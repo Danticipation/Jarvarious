@@ -1,33 +1,13 @@
 import express, { Request, Response, Express } from "express";
+
+
+
+
 import fs from "fs";
 import path from "path";
 import { createServer as createViteServer, createLogger } from "vite";
 import { type Server } from "http";
-
-// Define vite config inline to avoid import issues
-const viteConfig = {
-  resolve: {
-    alias: {
-      "@": path.resolve(__dirname, "../client/src"),
-      "@components": path.resolve(__dirname, "../client/src/components"),
-      "@server": path.resolve(__dirname, "../server"),
-      "@assets": path.resolve(__dirname, "../client/public/assets"),
-    },
-  },
-  root: path.resolve(__dirname, "../client"),
-  build: {
-    outDir: path.resolve(__dirname, "../dist/public"),
-    emptyOutDir: true,
-  },
-  server: {
-    host: "0.0.0.0",
-    port: 5173,
-    strictPort: true,
-    fs: {
-      allow: ["."],
-    },
-  },
-};
+import viteConfig from "../vite.config";
 import { nanoid } from "nanoid";
 
 const viteLogger = createLogger();
@@ -44,15 +24,9 @@ export function log(message: string, source = "vite") {
 
 export async function setupVite(app: Express, server: Server) {
   const vite = await createViteServer({
+    ...viteConfig,
     configFile: false,
     appType: "custom",
-    mode: "development",
-    base: "/",
-    publicDir: path.resolve(__dirname, "../client/public"),
-    cacheDir: path.resolve(__dirname, "../node_modules/.vite"),
-    resolve: viteConfig.resolve,
-    root: viteConfig.root,
-    build: viteConfig.build,
     server: {
       middlewareMode: true,
       hmr: {
@@ -79,15 +53,18 @@ export async function setupVite(app: Express, server: Server) {
 
     try {
       const templatePath = path.resolve(
-        __dirname,
+        import.meta.dirname,
         "..",
         "client",
         "index.html"
       );
 
-    
-      // always reload the index.html file from disk in case it changes
+<<<<<<< HEAD
       let template = await fs.promises.readFile(templatePath, "utf-8");
+=======
+      // always reload the index.html file from disk in case it changes
+      let template = await fs.promises.readFile(clientTemplate, "utf-8");
+>>>>>>> origin/codex/add-newline-at-eof-for-specified-files
       template = template.replace(
         'src="/src/main.tsx"',
         `src="/src/main.tsx?v=${nanoid()}"`
@@ -103,7 +80,7 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = path.resolve(__dirname, "public");
+  const distPath = path.resolve(import.meta.dirname, "public");
 
   if (!fs.existsSync(distPath)) {
     throw new Error(

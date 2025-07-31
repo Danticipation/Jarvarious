@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Progress } from '@/components/ui/progress';
 import { Card, CardContent } from '@/components/ui/card';
@@ -17,8 +17,6 @@ const SmartspendCard = () => {
     automationWins: 0,
     flaggedWaste: 0,
     recurringReviewItems: 0,
-    mostRecentEntry: '',
-    totalVendorsTracked: 0,
   });
 
   useEffect(() => {
@@ -36,8 +34,6 @@ const SmartspendCard = () => {
       let automationWins = 0;
       let flaggedWaste = 0;
       let recurringReviewItems = 0;
-      let vendors = new Set();
-      let latestDate = '';
 
       for (const r of records) {
         totalSavings += parseFloat(r.fields['💰 Total Saved ($)'] || '0');
@@ -45,11 +41,6 @@ const SmartspendCard = () => {
         automationWins += r.fields['✅ Automation Success'] === true ? 1 : 0;
         flaggedWaste += r.fields['🚨 Flagged as Waste'] === true ? 1 : 0;
         recurringReviewItems += r.fields['🔁 Recurring Review?'] === 'Yes' ? 1 : 0;
-        if (r.fields['🏢 Vendor Name']) vendors.add(r.fields['🏢 Vendor Name']);
-        if (r.fields['📅 Date Logged']) {
-          const entryDate = new Date(r.fields['📅 Date Logged']);
-          if (!latestDate || entryDate > new Date(latestDate)) latestDate = entryDate.toISOString().split('T')[0];
-        }
       }
 
       const total = records.length || 1;
@@ -59,8 +50,6 @@ const SmartspendCard = () => {
         automationWins,
         flaggedWaste,
         recurringReviewItems,
-        mostRecentEntry: latestDate,
-        totalVendorsTracked: vendors.size,
       });
     });
   }, []);
@@ -90,12 +79,6 @@ const SmartspendCard = () => {
           <div>
             <p className="text-sm">🔁 Recurring Reviews: <span className="text-[#9933ff] font-bold text-lg">{metrics.recurringReviewItems}</span></p>
             <Progress value={Math.min(metrics.recurringReviewItems, 100)} className="mt-1" />
-          </div>
-          <div>
-            <p className="text-sm">🏢 Vendors Tracked: <span className="text-[#99ccff] font-bold text-lg">{metrics.totalVendorsTracked}</span></p>
-          </div>
-          <div>
-            <p className="text-sm">🕓 Last Entry Date: <span className="text-[#cccccc] font-bold text-md">{metrics.mostRecentEntry || 'N/A'}</span></p>
           </div>
         </div>
       </CardContent>

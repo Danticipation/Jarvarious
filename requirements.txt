@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # === YoBot® Command Center – Final Runtime Dependencies ===
 
 Flask==3.1.1               # HTTP endpoints for schema + other modules
@@ -10,8 +11,8 @@ pyicloud-ipd==0.10.2       # iCloud calendar sync
 pytz==2022.7.1             # Timezone (required for pyicloud-ipd)
 
 loguru==0.7.2              # Structured logging
-
-reportlab
-docusign-esign
-google-api-python-client
-google-auth
+=======
+Flask==3.1.1
+requests
+pyicloud_ipd==0.10.2
+>>>>>>> 692751fa02aec1a95d0ca2c3113091d5e0732d44

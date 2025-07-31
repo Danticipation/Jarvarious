@@ -4,12 +4,18 @@ import axios from 'axios';
 
 import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, getAirtableApiKey } from '@shared/airtableConfig';
 
+
+const router = express.Router();
+
+// Airtable configuration
+
+const API_KEY = process.env.AIRTABLE_API_KEY as string;
+const BASE_ID = COMMAND_CENTER_BASE_ID;
 const router = express.Router();
 
 // Airtable configuration
 const API_KEY = process.env.AIRTABLE_API_KEY as string;
 const BASE_ID = COMMAND_CENTER_BASE_ID;
-
 const HEADERS = {
   "Authorization": `Bearer ${API_KEY}`,
   "Content-Type": "application/json"
@@ -415,4 +421,7 @@ router.post('/execute-all', async (req: Request, res: Response) => {
   }
 });
 
+
+export default router;
+=======
 export default router;

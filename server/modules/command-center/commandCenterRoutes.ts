@@ -1,5 +1,9 @@
 import type { Express } from "express";
+
+import { COMMAND_CENTER_BASE_ID } from "../../config/airtableBase";
+
 import { COMMAND_CENTER_BASE_ID } from "@shared/airtableConfig";
+
 
 // Import system mode from main routes
 let systemMode: 'test' | 'live' = 'live';
@@ -124,7 +128,7 @@ async function logToAirtableQA(testData: {
     logOperation('airtable-qa-log', testData, 'success', `QA log written to Airtable in ${systemMode} mode`);
   } catch (error) {
     console.log('Airtable QA logging failed, using fallback logging');
-    logOperation('airtable-qa-log', testData, 'error', `Airtable logging failed: ${(error as Error).message}`);
+    logOperation('airtable-qa-log', testData, 'error', `Airtable logging failed: ${error.message}`);
   }
 }
 
@@ -157,7 +161,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('new-booking-sync', req.body, 'error', `Booking sync failed: ${(error as Error).message}`);
+      logOperation('new-booking-sync', req.body, 'error', `Booking sync failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to sync booking',
@@ -223,7 +227,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('new-support-ticket', req.body, 'error', `Support ticket creation failed: ${(error as Error).message}`);
+      logOperation('new-support-ticket', req.body, 'error', `Support ticket creation failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to create support ticket',
@@ -305,7 +309,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('sales-orders', req.body, 'error', `Sales order processing failed: ${(error as Error).message}`);
+      logOperation('sales-orders', req.body, 'error', `Sales order processing failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to process sales order',
@@ -366,7 +370,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('send-sms', req.body, 'error', `SMS send failed: ${(error as Error).message}`);
+      logOperation('send-sms', req.body, 'error', `SMS send failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to send SMS',
@@ -446,7 +450,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('critical-escalation', req.body, 'error', `Critical escalation failed: ${(error as Error).message}`);
+      logOperation('critical-escalation', req.body, 'error', `Critical escalation failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to trigger critical escalation',
@@ -493,7 +497,7 @@ export function registerCommandCenterRoutes(app: Express) {
         timestamp: new Date().toISOString()
       });
     } catch (error) {
-      logOperation('start-pipeline', req.body, 'error', `Pipeline start failed: ${(error as Error).message}`);
+      logOperation('start-pipeline', req.body, 'error', `Pipeline start failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to start pipeline calls',
@@ -598,7 +602,7 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
         });
       }
     } catch (error) {
-      logOperation('data-export', req.body, 'error', `Data export failed: ${(error as Error).message}`);
+      logOperation('data-export', req.body, 'error', `Data export failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to generate data export',
@@ -700,7 +704,7 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
       });
 
     } catch (error) {
-      logOperation('content-creator-publy', req.body, 'error', `Content creation failed: ${(error as Error).message}`);
+      logOperation('content-creator-publy', req.body, 'error', `Content creation failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to create content with Publy',
@@ -747,7 +751,7 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
       });
 
     } catch (error) {
-      logOperation('publy-publish', req.body, 'error', `Publishing failed: ${(error as Error).message}`);
+      logOperation('publy-publish', req.body, 'error', `Publishing failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to publish content via Publy',
@@ -808,7 +812,7 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
       });
 
     } catch (error) {
-      logOperation('publy-analytics', req.query, 'error', `Analytics retrieval failed: ${(error as Error).message}`);
+      logOperation('publy-analytics', req.query, 'error', `Analytics retrieval failed: ${error.message}`);
       res.status(500).json({
         success: false,
         error: 'Failed to retrieve Publy analytics',
