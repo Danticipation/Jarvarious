@@ -13,7 +13,7 @@ yarn-error.log*
 # Environments
 .env
 .env.*
-<<<<<<< HEAD
+
 !.env.example
 
 # Ignore client environment
@@ -23,7 +23,6 @@ client/src/.env
 client/src/.env
 !.env.example
 
->>>>>>> dev
 # Node modules
 node_modules/
 
@@ -55,13 +54,13 @@ __pycache__/
 *.bak
 *.tmp
 
-<<<<<<< HEAD
+
 # Temporary text documents
 client/src/lib/New Text Document.txt
 
 .config/
 
-=======
+
 # Command Center zipped page
 client/src/pages/Command-Center.zip
 
@@ -69,4 +68,4 @@ client/src/pages/Command-Center.zip
 client/src/lib/New Text Document.txt
 
 .config/
->>>>>>> dev
+

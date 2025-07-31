@@ -1,6 +1,12 @@
 # YoBotAssistant
 
 
+## Environment Variables
+
+The server expects an `AIRTABLE_API_KEY` environment variable to authorize API calls.
+Copy `.env.example` to `.env` and fill in your key.
+
+
 
 ## Setup
 
@@ -26,7 +32,7 @@
 ## Environment Variables
 
 The application relies on a number of environment variables for external services. Below is a consolidated list of all variables referenced in the codebase:
-=======
+
 YoBotAssistant is the backend command center that powers YoBot’s automation and metrics tracking. It exposes a small Express API and a collection of modules for scraping, voice generation, automation runs and more.
 
 ## Running the Express Server
@@ -236,7 +242,7 @@ The front‑end lives in `client/`. Launch the Vite dev server:
 ```bash
 cd client
 npm run dev
-=======
+
 ### 1. Clone the Repo
 ```bash
 git clone https://github.com/tyson-yobot/command-center.git
@@ -291,7 +297,7 @@ AIRTABLE_TABLE_NAME=Command Center - Metrics Tracker Table
 ICLOUD_USERNAME=your-icloud-username
 ICLOUD_PASSWORD=your-icloud-password
 DATABASE_URL=postgres-connection-string
-=======
+
 ```
 
 AIRTABLE_API_KEY=your_airtable_api_key
@@ -437,5 +443,6 @@ All Airtable Base IDs and Table IDs are hardcoded.
 No parameters, no shells — the code must be 100% production-ready.
 
 Backend integration is built using Flask.
+
 
 

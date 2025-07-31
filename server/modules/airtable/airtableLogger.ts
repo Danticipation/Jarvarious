@@ -54,11 +54,15 @@ class AirtableLogger {
     this.tableId = AIRTABLE_BASES.COMMAND_CENTER.tables.INTEGRATION_TEST_LOG;
     this.baseId = 'appRt8V3tH4g5Z51f';
     this.tableId = 'tbly0fjE2M5uHET9X';
+
+    this.apiKey = process.env.AIRTABLE_API_KEY || '';
+
     this.apiKey = process.env.AIRTABLE_API_KEY as string;
 
     if (!this.apiKey) {
       throw new Error('AIRTABLE_API_KEY not configured for AirtableLogger');
     }
+
 
     this.baseUrl = `https://api.airtable.com/v0/${this.baseId}/${this.tableId}`;
   }

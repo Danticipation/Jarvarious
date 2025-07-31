@@ -74,9 +74,11 @@ export async function fetchMetrics() {
 import axios from "axios";
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
+
 if (!AIRTABLE_API_KEY) {
   throw new Error('AIRTABLE_API_KEY is not set');
 }
+
 const BASE_ID = "appRt8V3tH4g5Z51f";
 const TABLE_NAME = "Command Center - Metrics Tracker Table";
 
