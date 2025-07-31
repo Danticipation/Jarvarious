@@ -1,12 +1,4 @@
-// Core Modal Imports
-import { CustomerProfileModal } from '@/components/modals/CustomerProfileModal';
-import { PipelineStatusModal } from '@/components/modals/PipelineStatusModal';
-import { VersionControlModal } from '@/components/modals/VersionControlModal';
-import { FormConfiguratorModal } from '@/components/modals/FormConfiguratorModal';
-import { MetricsPanelModal } from '@/components/modals/MetricsPanelModal';
-import { AuditLogModal } from '@/components/modals/AuditLogModal';
-
-// Additional Modal Imports
+// Modal Imports
 import { LeadScraperModal } from '@/components/modals/LeadScraperModal';
 import VoiceStudioModal from '@/components/modals/VoiceStudioModal';
 import { CalendarModal } from '@/components/modals/CalendarModal';
@@ -21,12 +13,12 @@ import { DiagnosticsModal } from '@/components/modals/DiagnosticsModal';
 import { EmergencyModal } from '@/components/modals/EmergencyModal';
 import { SalesOrderModal } from '@/components/modals/SalesOrderModal';
 import { CopilotModal } from '@/components/modals/CopilotModal';
-import { PDFUploadModal } from '@/components/modals/PdfUploadModal';
+import { PdfUploadModal } from '@/components/modals/PdfUploadModal';
 import { CallQueueModal } from '@/components/modals/CallQueueModal';
 import { AirtableSyncModal } from '@/components/modals/AirtableSyncModal';
 import { LoggerTrackerModal } from '@/components/modals/LoggerTrackerModal';
 import { BehaviorTuningModal } from '@/components/modals/BehaviorTuningModal';
-import { RAGModal } from '@/components/modals/RagModal';
+import { RagModal } from '@/components/modals/RagModal';
 import { RAGInsightsModal } from '@/components/modals/RAGInsightsModal';
 import { RevenueChartsModal } from '@/components/modals/RevenueChartsModal';
 import { SlackMonitorModal } from '@/components/modals/SlackMonitorModal';
@@ -215,12 +207,12 @@ export default function CommandCenter() {
           <h2 className="section-title">🔧 Core Modules</h2>
         </div>
         <div className="quick-action-grid">
-          <QuickActionCard label="👤 Customer Profiles" onClick={() => openModal('customerProfile', '👤 Customer Profiles')} />
-          <QuickActionCard label="📊 Pipeline Status" onClick={() => openModal('pipelineStatus', '📊 Pipeline Status')} />
-          <QuickActionCard label="🔄 Version Control" onClick={() => openModal('versionControl', '🔄 Version Control')} />
-          <QuickActionCard label="📝 Form Configurator" onClick={() => openModal('formConfigurator', '📝 Form Configurator')} />
-          <QuickActionCard label="📈 Metrics Panel" onClick={() => openModal('metricsPanel', '📈 Metrics Panel')} />
-          <QuickActionCard label="🔍 Audit Logs" onClick={() => openModal('auditLog', '🔍 Audit Logs')} />
+          <QuickActionCard label="🔍 Lead Scraper" onClick={() => openModal('leadScraper', '🔍 Lead Scraper')} />
+          <QuickActionCard label="🧾 Sales Order" onClick={() => openModal('salesOrder', '🧾 Sales Order')} />
+          <QuickActionCard label="🎨 Content Creator" onClick={() => openModal('contentCreator', '🎨 Content Creator')} />
+          <QuickActionCard label="📆 SmartCalendar" onClick={() => openModal('calendar', '📆 SmartCalendar')} />
+          <QuickActionCard label="🎫 Submit Ticket" onClick={() => openModal('ticket', '🎫 Submit Ticket')} />
+          <QuickActionCard label="🤖 Smart Quoting" onClick={() => openModal('quoting', '🤖 Smart Quoting')} />
         </div>
 
         {/* Operations Tools Section */}
@@ -282,15 +274,7 @@ export default function CommandCenter() {
           </div>
         </div>
 
-        {/* Core Module Modals */}
-        {selectedModal === 'customerProfile' && <CustomerProfileModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'pipelineStatus' && <PipelineStatusModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'versionControl' && <VersionControlModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'formConfigurator' && <FormConfiguratorModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'metricsPanel' && <MetricsPanelModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'auditLog' && <AuditLogModal isOpen={true} onClose={closeModal} />}
-        
-        {/* Additional Modals */}
+        {/* Modals */}
         {selectedModal === 'leadScraper' && <LeadScraperModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'voiceStudio' && <VoiceStudioModal onClose={closeModal} />}
         {selectedModal === 'calendar' && <CalendarModal isOpen={true} onClose={closeModal} />}
@@ -300,8 +284,8 @@ export default function CommandCenter() {
         {selectedModal === 'hubspot' && <HubspotModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'export' && <ExportModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'admin' && <AdminPanelModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'pdf' && <PDFUploadModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'rag' && <RAGModal isOpen={true} onClose={closeModal} />}
+        {selectedModal === 'pdf' && <PdfUploadModal isOpen={true} onClose={closeModal} />}
+        {selectedModal === 'rag' && <RagModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'diagnostics' && <DiagnosticsModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'emergency' && <EmergencyModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'salesOrder' && <SalesOrderModal isOpen={true} onClose={closeModal} />}
