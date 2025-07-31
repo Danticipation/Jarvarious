@@ -1,18 +1,6 @@
 import axios from 'axios';
-
-import { logEventToAirtable } from './hubspotCRM';
-import {
-  getApiKey,
-  COMMAND_CENTER_BASE_ID='appGtcRZU6QJngkQS',
-  SCRAPED_LEADS_TABLE_ID='tbl185XqDi71n76II',
-  OPS_BASE_ID='appGtcRZU6QJngkQS',
-  tableUrl,
-  recordUrl
-} from '@shared/airtableConfig';
-
 import { logEventToAirtable } from './airtableIntegrationLogger';
-import { COMMAND_CENTER_BASE_ID, getApiKey, BASE_ID, SCRAPED_LEADS_TABLE_ID, tableUrl, recordUrl, OPS_BASE_ID } from '@shared/airtableConfig';
-
+import { COMMAND_CENTER_BASE_ID, getAirtableApiKey, SCRAPED_LEADS_TABLE_ID, tableUrl, recordUrl, OPS_BASE_ID } from '@shared/airtableConfig';
 
 export interface LeadData {
   first_name: string;
@@ -63,21 +51,8 @@ async function enrichWithApollo(firstName: string, lastName: string, companyDoma
 // Deduplication check - returns record ID if duplicate found
 async function isDuplicate(email?: string, fullName?: string, domain?: string): Promise<string | null> {
   try {
-    const airtableBaseId = "appRt8V3tH4g5Z5if";
-    const airtableTableId = "tblPRZ4nHbtj9opU"; // 📥 Scraped Leads · Universal
-    const airtableToken = process.env.AIRTABLE_API_KEY || "";
-
-    const headers = { Authorization: `Bearer ${getApiKey()}` };
+    const headers = { Authorization: `Bearer ${getAirtableApiKey()}` };
     let filterFormula = '';
-
-
-    const airtableBaseId = 'appGtcRZU6QJngkQS';
-    const airtableTableId = 'tbl185XqDi71n76II';
-    const airtableToken = getApiKey();
-    const headers = {
-      "Authorization": `Bearer ${airtableToken}`
-    };
-
 
     if (email) {
       filterFormula = `{📧 Email} = '${email}'`;
@@ -102,23 +77,9 @@ async function isDuplicate(email?: string, fullName?: string, domain?: string): 
 // Flag duplicate in Airtable
 async function flagDuplicateInAirtable(recordId: string): Promise<boolean> {
   try {
-    const airtableBaseId = "appRt8V3tH4g5Z5if";
-    const airtableTableId = "tblPRZ4nHbtj9opU";
-    const airtableToken = process.env.AIRTABLE_API_KEY || "";
-
     const url = recordUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID, recordId);
-
-    const airtableBaseId = 'appGtcRZU6QJngkQS';
-    const airtableTableId = 'tbl185XqDi71n76II';
-    const airtableToken = getApiKey();
-
-    const url = recordUrl(airtableBaseId, airtableTableId, recordId);
-
-
-
-
     const headers = {
-      Authorization: `Bearer ${getApiKey()}`,
+      Authorization: `Bearer ${getAirtableApiKey()}`,
       'Content-Type': 'application/json'
     };
     const payload = { fields: { '⚠️ Duplicates Found': true } };
@@ -133,25 +94,9 @@ async function flagDuplicateInAirtable(recordId: string): Promise<boolean> {
 // Update existing lead with new data
 async function updateExistingLead(recordId: string, email?: string, phone?: string, jobTitle?: string): Promise<boolean> {
   try {
-
-    const airtableBaseId = "appRt8V3tH4g5Z5if";
-    const airtableTableId = "tblPRZ4nHbtj9opU";
-    const airtableToken = process.env.AIRTABLE_API_KEY || "";
-=======
-
-
     const url = recordUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID, recordId);
-
-
-    const airtableBaseId = 'appGtcRZU6QJngkQS';
-    const airtableTableId = 'tbl185XqDi71n76II';
-    const airtableToken = getApiKey();
-
-    const url = recordUrl(airtableBaseId, airtableTableId, recordId);
-
-
     const headers = {
-      Authorization: `Bearer ${getApiKey()}`,
+      Authorization: `Bearer ${getAirtableApiKey()}`,
       'Content-Type': 'application/json'
     };
     const fields: any = {};
@@ -182,24 +127,10 @@ async function notifyDuplicateSlack(fullName: string, domain: string): Promise<v
 // Push to Airtable Scraped Leads table
 async function pushToAirtableLeads(leadData: LeadData): Promise<boolean> {
   try {
-
     const airtableUrl = tableUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID);
-
-    const airtableBaseId = 'appGtcRZU6QJngkQS';
-    const airtableTableId = 'tbl185XqDi71n76II';
-    const airtableToken = getApiKey();
-
-    const airtableUrl = tableUrl(airtableBaseId, airtableTableId);
-
-
     const headers = {
-l
-      "Authorization": `Bearer ${process.env.AIRTABLE_API_KEY}`,
-      "Content-Type": "application/json"
-
-      Authorization: `Bearer ${getApiKey()}`,
+      Authorization: `Bearer ${getAirtableApiKey()}`,
       'Content-Type': 'application/json'
-
     };
     const payload = {
       fields: {
@@ -246,24 +177,9 @@ async function syncToHubSpot(leadData: LeadData): Promise<boolean> {
 async function updateSyncStatus(email: string, synced: boolean): Promise<void> {
   try {
     const airtableUrl = tableUrl(OPS_BASE_ID, 'tblScrapedLeads');
-    const headers = { Authorization: `Bearer ${getApiKey()}` };
-
-
-    const airtableBaseId = 'appGtcRZU6QJngkQS';
-    const airtableTableId = 'tbl185XqDi71n76II';
-    const airtableToken = getApiKey();
-
-    const airtableUrl = tableUrl(airtableBaseId, airtableTableId);
-
-    const headers = {
-      "Authorization": `Bearer ${process.env.AIRTABLE_API_KEY}`
-
-      "Authorization": `Bearer ${getApiKey()}`
-
-    };
+    const headers = { Authorization: `Bearer ${getAirtableApiKey()}` };
 
     // Find record by email
-
     const searchResponse = await axios.get(airtableUrl, {
       headers,
       params: { filterByFormula: `{📧 Email} = "${email}"`, maxRecords: 1 }
@@ -281,7 +197,7 @@ async function sendSlackAlert(eventType: string, source: string, status: string,
   try {
     const slackUrl = process.env.SLACK_WEBHOOK_URL;
     if (!slackUrl) return;
-    const slackPayload = { text: `📡 *${eventType}* from *${source}*\nStatus: *${status}*\n🧾 ${details}` };
+    const slackPayload = { text: `📡 *${eventType}* from *${source}*\n${status}: *${status}*\n🧾 ${details}` };
     await axios.post(slackUrl, slackPayload);
   } catch (error: any) {
     console.error('Failed to send Slack alert:', error.message);

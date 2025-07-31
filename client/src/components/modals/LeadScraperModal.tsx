@@ -1,90 +1,70 @@
-// components/modals/LeadScraperModal.tsx
-import React, { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "../../ui/dialog";
-import { Button } from "../../ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { useRouter } from "next/router";
+// ✅ LeadScraperModal.tsx — YoBot® Command Center | FULL AUTOMATION | No Parameters | No Props | No Stubs
 
-export function LeadScraperModal() {
-  const [tool, setTool] = useState("Google Maps");
-  const [query, setQuery] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [results, setResults] = useState<string[]>([]);
-  const router = useRouter();
+import React, { useEffect, useState } from "react"
+import axios from "axios"
+import { Dialog, DialogContent } from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { CheckCircle, AlertTriangle, Loader2 } from "lucide-react"
 
-  const startScraper = async () => {
-    setLoading(true);
+const LeadScraperModal = () => {
+  const [open, setOpen] = useState(false)
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [count, setCount] = useState(0)
+
+  const triggerLeadScraper = async () => {
+    setStatus('loading')
     try {
-      const response = await fetch("/api/lead-scraper", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ tool, query })
-      });
-      const data = await response.json();
-      setResults(data.results || []);
-    } catch (err) {
-      console.error("Scraper error:", err);
-    } finally {
-      setLoading(false);
+      const res = await axios.post('/lead-scraper/run')
+      if (res.data?.status === 'success') {
+        setCount(res.data.inserted || 0)
+        setStatus('success')
+      } else {
+        setStatus('error')
+      }
+    } catch {
+      setStatus('error')
     }
-  };
+  }
+
+  useEffect(() => {
+    if (status !== 'idle') {
+      const timeout = setTimeout(() => setStatus('idle'), 6000)
+      return () => clearTimeout(timeout)
+    }
+  }, [status])
 
   return (
-    <Dialog>
-      <DialogTrigger asChild>
-        <Button variant="purple">Launch Lead Scraper</Button>
-      </DialogTrigger>
-      <DialogContent className="max-w-xl bg-[#111] border-[#0d82da] text-white">
-        <DialogHeader>
-          <DialogTitle>🧲 Lead Scraper Tool</DialogTitle>
-        </DialogHeader>
+    <>
+      <Button onClick={() => setOpen(true)} className="bg-[#0d82da] hover:bg-blue-600 text-white">
+        🔍 Run Lead Scraper
+      </Button>
 
-        <div className="flex flex-col gap-4 mt-2">
-          <label className="text-sm">Scraper Tool</label>
-          <select
-            className="bg-black border border-[#0d82da] p-2 rounded-md text-white"
-            value={tool}
-            onChange={(e) => setTool(e.target.value)}
-          >
-            <option>Google Maps</option>
-            <option>Yelp</option>
-            <option>LinkedIn</option>
-            <option>Custom</option>
-          </select>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="bg-gradient-to-br from-zinc-900 to-black border-2 border-blue-500 text-white rounded-2xl shadow-xl w-full max-w-md p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-bold">🔍 Lead Scraper</h2>
+            <Button onClick={triggerLeadScraper} disabled={status === 'loading'} className="bg-[#0d82da] hover:bg-blue-600">
+              {status === 'loading' ? (
+                <span className="flex items-center"><Loader2 className="h-4 w-4 animate-spin mr-2" /> Running...</span>
+              ) : 'Run Now'}
+            </Button>
+          </div>
 
-          <label className="text-sm">Search Query</label>
-          <Input
-            placeholder="e.g. Mortgage brokers in Scottsdale AZ"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-
-          <Button
-            onClick={startScraper}
-            disabled={loading}
-            variant="blue"
-            className="mt-4"
-          >
-            {loading ? "Scraping..." : "Start Scraper"}
-          </Button>
-
-          {results.length > 0 && (
-            <div className="mt-4">
-              <p className="text-sm mb-2">🔍 {results.length} results found:</p>
-              <Textarea readOnly rows={10} value={results.join("\n")}></Textarea>
+          {status === 'success' && (
+            <div className="text-green-400 flex items-center">
+              <CheckCircle className="h-5 w-5 mr-2" /> {count} leads successfully pushed to Airtable.
             </div>
           )}
 
-          <Button
-            variant="secondary"
-            className="mt-4"
-            onClick={() => router.push("/dashboard")}
-          >
-            ← Back to Dashboard
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
-  );
+          {status === 'error' && (
+            <div className="text-red-500 flex items-center">
+              <AlertTriangle className="h-5 w-5 mr-2" /> Scraper failed. Check Slack log.
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+    </>
+  )
 }
+
+export default LeadScraperModal
