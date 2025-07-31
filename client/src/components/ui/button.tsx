@@ -1,55 +1,66 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+// -----------------------------------------------------------------------------
+// 📦 YoBot® Button Component — Full Scale, Design-System Match
+// File: src/components/ui/button.tsx
+// -----------------------------------------------------------------------------
 
+import * as React from "react";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
+
+// 🎨 Tailwind utility variants with emoji-labels and gradient support
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center rounded-2xl font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        /** 🔵 BRAND‑PRIMARY */
+        primary: "bg-[#0d82da] text-white hover:bg-[#1277c0]",
+        /** 🔷 YoBot Blue */
+        default: "bg-yobot-blue text-white hover:bg-yobot-blue-hover",
+        /** 🔷 Legacy Blue */
+        blue: "bg-[#0d82da] text-white hover:bg-[#1277c0]",
+        /** ⚫ Neutral Gradient */
+        secondary: "bg-gradient-to-r from-gray-300 to-gray-500 text-black hover:from-gray-400 hover:to-gray-600",
+        /** 🔲 Outlined Action */
+        outline: "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        /** 👻 Ghost Hover */
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        /** 🔗 Inline Link */
+        link: "underline-offset-4 hover:underline text-primary",
+        /** ❌ Destructive Red */
+        destructive: "bg-red-600 text-white hover:bg-red-700",
+        /** 🚨 Emergency Gradient */
+        emergency: "bg-gradient-to-r from-red-600 to-red-900 text-white hover:opacity-90",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-11 rounded-md px-8",
+        sm: "h-8 px-3 text-sm",
+        md: "h-10 px-4 text-base",
+        lg: "h-12 px-6 text-lg",
         icon: "h-10 w-10",
       },
     },
     defaultVariants: {
       variant: "default",
-      size: "default",
+      size: "md",
     },
   }
-)
+);
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof buttonVariants> {
-  asChild?: boolean
-}
+// ✨ Final prop types
+export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> &
+  VariantProps<typeof buttonVariants>;
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+// 🔁 Forwarded YoBot Button
+export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant, size, ...props }, ref) => {
     return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, className }))}
+      <button
         ref={ref}
+        className={cn(buttonVariants({ variant, size }), className)}
         {...props}
       />
-    )
+    );
   }
-)
-Button.displayName = "Button"
+);
 
-export { Button, buttonVariants }
+Button.displayName = "Button";
