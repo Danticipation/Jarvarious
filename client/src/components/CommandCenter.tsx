@@ -34,27 +34,26 @@ import AIAvatarOverlayCard from '@/components/ui/cards/AIAvatarOverlayCard';
 import SupportChatWidget from '@/components/widgets/SupportChatWidget';
 import TopNavBar from '@/components/nav/TopNavBar';
 
-import { useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '@/styles/CommandCenter.css';
 import '@/styles/NeonTheme.css';
 import '@/styles/StyledComponents.css';
 
-import {
-  openVoiceStudio,
-  runContentCreation,
-  submitSupportTicket,
-  syncHubSpotContacts,
-  exportAllData,
-  syncContactsToCRM,
-  logEvent,
-  toggleFeature,
-  submitRagQueryToAirtable,
-  syncRagArticles,
-  runSystemDiagnostics,
-  triggerEmergencyProtocol,
-  openMailchimpPage,
-  openHubSpotPage
-} from '@/utils/function_library';
+// Mock functions for now
+const openVoiceStudio = async () => console.log('Voice Studio opened');
+const runContentCreation = async () => console.log('Content creation started');
+const submitSupportTicket = async (data: any) => console.log('Ticket submitted:', data);
+const syncHubSpotContacts = async () => console.log('HubSpot contacts synced');
+const exportAllData = async () => console.log('Data exported');
+const syncContactsToCRM = async () => console.log('Contacts synced to CRM');
+const logEvent = async (data: any) => console.log('Event logged:', data);
+const toggleFeature = async (feature: string, enabled: boolean) => console.log('Feature toggled:', feature, enabled);
+const submitRagQueryToAirtable = async () => console.log('RAG query submitted');
+const syncRagArticles = async () => console.log('RAG articles synced');
+const runSystemDiagnostics = async () => console.log('System diagnostics run');
+const triggerEmergencyProtocol = async () => console.log('Emergency protocol triggered');
+const openMailchimpPage = async () => console.log('Mailchimp page opened');
+const openHubSpotPage = async () => console.log('HubSpot page opened');
 
 const neonColors = ['#FFFF33', '#39FF14', '#FF6EC7', '#DA70D6', '#FFA500'];
 
