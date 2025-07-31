@@ -30,6 +30,13 @@ interface ImportMetaEnv {
   // add other custom env variables here if needed
 }
 
+// Extend ImportMeta globally to include env property for Vite
+declare global {
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
+}
+
 interface VoiceStudioModalProps {
   onClose: () => void;
 }
@@ -74,31 +81,16 @@ const VoiceStudioModal: React.FC<VoiceStudioModalProps> = ({ onClose }) => {
       }
     };
 
-    const fetchStyles = async () => {
-      try {
-<<<<<<< HEAD
-        const res = await axios.get<any>(
-          `${AIRTABLE_API_URL}/${import.meta.env.VITE_AIRTABLE_STYLE_TABLE}`,
-          {
-            headers: {
-              Authorization: `Bearer ${import.meta.env.VITE_AIRTABLE_KEY}`,
-            },
-          }
-        );
-        const styles = res.data.records.map((r: any) => ({
-          label: r.fields['🎚️ Style Label'],
-          value: r.fields['🔑 Style Value'],
-        }));
-=======
-        const res = await axios.get('/api/airtable/voice-styles');
-        const { styles } = res.data as { styles: { label: string; value: string }[] };
->>>>>>> 6ceca54e23ef93c85c6cc94b0ba290772fdbfea3
-        setStyleList(styles);
-        if (styles.length > 0) setStyleOption(styles[0].value);
-      } catch {
-        setStyleList([]);
-      }
-    };
+const fetchStyles = async () => {
+  try {
+    const res = await axios.get('/api/airtable/voice-styles');
+    const { styles } = res.data as { styles: { label: string; value: string }[] };
+    setStyleList(styles);
+    if (styles.length > 0) setStyleOption(styles[0].value);
+  } catch {
+    setStyleList([]);
+  }
+};
 
     fetchVoices();
     fetchStyles();

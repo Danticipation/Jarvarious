@@ -5,7 +5,9 @@ import BotalyticsCard from '@/components/ui/cards/BotalyticsCard';
 import KPIAnalyticsCard from '@/components/ui/cards/KPIAnalyticsCard';
 import TopNavBar from '@/components/nav/TopNavBar';
 import AIAgentOverlay from '@/components/ui/cards/AIAvatarOverlayCard';
-import SupportChatWidget from '@/components/ui/cards/SupportChatWidget';
+import SupportChatWidget from '@/components/widgets/SupportChatWidget';
+import { callPythonFunction } from '../../../../server/function_library';
+
 
 // Modal imports
 import LeadScraperModal from '@/components/modals/LeadScraperModal';
@@ -28,7 +30,7 @@ import { AirtableSyncModal } from '@/components/modals/AirtableSyncModal';
 import { LoggerTrackerModal } from '@/components/modals/LoggerTrackerModal';
 import { MetricsPanelModal } from '@/components/modals/MetricsPanelModal';
 import { BehaviorTuningModal } from '@/components/modals/BehaviorTuningModal';
-import RAGModal from '@/components/modals/RAGModal';
+import RAGModal from '@/components/modals/RagModal';
 import { RevenueChartsModal } from '@/components/modals/RevenueChartsModal';
 import { SlackMonitorModal } from '@/components/modals/SlackMonitorModal';
 import { AdminSettingsModal } from '@/components/modals/AdminSettingsModal';
@@ -71,7 +73,13 @@ import {
   triggerSocialPoster,
   fetchSmartSpendStats,
   fetchBotalyticsStats
-} from '@/server/function_library';
+} from '../../../../server/function_library';
+
+const checkHipaa = async () => {
+  const result = await callPythonFunction("function_check_hipaa_flags");
+  console.log(result);
+};
+
 
 const neonColors = ['#FFFF33', '#39FF14', '#FF6EC7', '#DA70D6', '#FFA500'];
 
@@ -122,6 +130,7 @@ const kpiGroups = [
   }
 ];
 
+
 export default function CommandCenter() {
   const [selectedModal, setSelectedModal] = useState<string | null>(null);
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
@@ -134,122 +143,115 @@ export default function CommandCenter() {
   const mode = liveMode ? 'LIVE' : 'TEST';
 
   const openModal = async (modalName: string, label: string) => {
-    setSelectedModal(modalName);
-    await logEvent({ module: label, trigger: 'Command Center', mode });
+  setSelectedModal(modalName);
 
-    switch (modalName) {
-      case 'pipeline':
-        console.log('Opening Pipeline Calls');
-        break;
-      case 'manual':
-        console.log('Opening Manual Call');
-        break;
-      case 'leadScraper':
-        await fetchLeadsFromApollo(userEmail);
-        break;
-      case 'voiceStudio':
-        await openVoiceStudio();
-        await createVoiceStudioRecord(userEmail, mode);
-        break;
-      case 'calendar':
-        await getUpcomingCalendarEvents(userEmail);
-        await syncCalendarToAirtable(userEmail, mode);
-        break;
-      case 'quoting':
-        await generateQuotePDF(leadId);
-        await submitQuoteToAirtable(leadId, mode);
-        break;
-      case 'contentCreator':
-        await runContentCreation();
-        await submitContentPost(userEmail, mode);
-        break;
-      case 'ticket':
-        await submitSupportTicket({ email: userEmail, message: `Submitted from ${mode} Command Center` });
-        await submitTicketToAirtable(userEmail, mode);
-        break;
-      case 'hubspot':
-        await syncHubSpotContacts();
-        await syncContactsToCRM();
-        await openHubSpotPage();
-        break;
-      case 'mailchimp':
-        await postToMailchimp(userEmail);
-        await openMailchimpPage();
-        break;
-      case 'export':
-        await exportAllData();
-        await pushExportToDrive(mode);
-        break;
-      case 'admin':
-        await toggleFeature('maintenance_mode', true);
-        break;
-      case 'pdf':
-        await submitPdfUploadToAirtable(userEmail, mode);
-        break;
-      case 'rag':
-        await submitRagQueryToAirtable();
-        await syncRagArticles();
-        break;
-      case 'diagnostics':
-        await runSystemDiagnostics();
-        break;
-      case 'emergency':
-        await triggerEmergencyProtocol();
-        break;
-      case 'salesOrder':
-        await submitSalesOrderToQBO(userEmail, mode);
-        await syncQuickBooksInvoices(userEmail);
-        break;
-      case 'socialPoster':
-        await triggerSocialPoster(userEmail);
-        break;
-      case 'adminSettings':
-        console.log('Opening Admin Settings');
-        break;
-      case 'airtableSync':
-        console.log('Opening Airtable Sync Log');
-        break;
-      case 'behaviorTuning':
-        console.log('Opening Bot Behavior Tuning');
-        break;
-      case 'callQueue':
-        console.log('Opening Live Call Queue');
-        break;
-      case 'copilot':
-        console.log('Opening Copilot Assistant');
-        break;
-      case 'loggerTracker':
-        console.log('Opening Logger Tracker');
-        break;
-      case 'metricsPanel':
-        console.log('Opening Metrics Panel');
-        break;
-      case 'ragInsights':
-        console.log('Opening RAG Article Insights');
-        break;
-      case 'revenueCharts':
-        console.log('Opening Live Revenue Charts');
-        break;
-      case 'slackMonitor':
-        console.log('Opening Slack Monitor');
-        break;
-      case 'smartScheduler':
-        console.log('Opening Smart Scheduler');
-        break;
-      case 'auditLog':
-        console.log('Opening Audit Log');
-        break;
-      case 'slackTest':
-        console.log('Opening Slack Test Ping');
-        break;
-      case 'adminLogin':
-        console.log('Opening Admin Login');
-        break;
-      default:
-        console.log(`Processing modal: ${modalName}`);
-        break;
-    }
-  };
+  await logEvent(); // original used args — wrapper doesn’t accept them
+
+  switch (modalName) {
+    case 'pipeline':
+    case 'manual':
+      console.log(`Opening ${label}`);
+      break;
+
+    case 'leadScraper':
+      await fetchLeadsFromApollo();
+      break;
+
+    case 'voiceStudio':
+      await openVoiceStudio();
+      await createVoiceStudioRecord();
+      break;
+
+    case 'calendar':
+      await getUpcomingCalendarEvents();
+      await syncCalendarToAirtable();
+      break;
+
+    case 'quoting':
+      await generateQuotePDF();
+      await submitQuoteToAirtable();
+      break;
+
+    case 'contentCreator':
+      await runContentCreation();
+      await submitContentPost();
+      break;
+
+    case 'ticket':
+      await submitSupportTicket();
+      await submitTicketToAirtable();
+      break;
+
+    case 'hubspot':
+      await syncHubSpotContacts();
+      await syncContactsToCRM();
+      await openHubSpotPage();
+      break;
+
+    case 'mailchimp':
+      await postToMailchimp();
+      await openMailchimpPage();
+      break;
+
+    case 'export':
+      await exportAllData();
+      await pushExportToDrive();
+      break;
+
+    case 'admin':
+      await toggleFeature();
+      break;
+
+    case 'pdf':
+      await submitPdfUploadToAirtable();
+      break;
+
+    case 'rag':
+      await submitRagQueryToAirtable();
+      await syncRagArticles();
+      break;
+
+    case 'diagnostics':
+      await runSystemDiagnostics();
+      break;
+
+    case 'emergency':
+      await triggerEmergencyProtocol();
+      break;
+
+    case 'salesOrder':
+      await submitSalesOrderToQBO();
+      await syncQuickBooksInvoices();
+      break;
+
+    case 'socialPoster':
+      await triggerSocialPoster();
+      break;
+
+    // 🧠 UI-only placeholders, no backend calls needed
+    case 'adminSettings':
+    case 'airtableSync':
+    case 'behaviorTuning':
+    case 'callQueue':
+    case 'copilot':
+    case 'loggerTracker':
+    case 'metricsPanel':
+    case 'ragInsights':
+    case 'revenueCharts':
+    case 'slackMonitor':
+    case 'smartScheduler':
+    case 'auditLog':
+    case 'slackTest':
+    case 'adminLogin':
+      console.log(`Opening ${label}`);
+      break;
+
+    default:
+      console.log(`Processing modal: ${modalName}`);
+      break;
+  }
+};
+
 
   const closeModal = () => setSelectedModal(null);
 
@@ -424,47 +426,16 @@ export default function CommandCenter() {
       {selectedModal === 'manual' && <CallQueueModal isOpen={true} onClose={closeModal} title="Manual Call" />}
     </div>
   );
-}tion"
-            color="#0d82da"
-            showMeter={true} 
-            meterThresholds={{ green: 75, yellow: 50, red: 25 }}
-          />
-        </div>
-      </div>
-
-      {/* Modals */}
-      {selectedModal === 'leadScraper' && <LeadScraperModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'voiceStudio' && <VoiceStudioModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'calendar' && <CalendarModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'quoting' && <SmartQuotingModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'contentCreator' && <ContentCreatorModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'ticket' && <SubmitTicketModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'hubspot' && <HubspotModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'export' && <ExportModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'admin' && <AdminPanelModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'pdf' && <PdfUploadModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'rag' && <RAGModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'diagnostics' && <DiagnosticsModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'emergency' && <EmergencyModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'salesOrder' && <SalesOrderModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'scheduler' && <SmartSchedulerModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'copilot' && <CopilotModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'callQueue' && <CallQueueModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'airtableSync' && <AirtableSyncModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'loggerTracker' && <LoggerTrackerModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'ragInsights' && <RAGModal isOpen={true} onClose={closeModal} title="RAG Article Insights" />}
-      {selectedModal === 'revenueCharts' && <RevenueChartsModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'slackMonitor' && <SlackMonitorModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'adminSettings' && <AdminSettingsModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'metricsPanel' && <MetricsPanelModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'behaviorTuning' && <BehaviorTuningModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'adminLogin' && <AdminLoginModal isOpen={true} onClose={closeModal} />}
-      {selectedModal === 'auditLog' && <LoggerTrackerModal isOpen={true} onClose={closeModal} title="Audit Log" />}
-      {selectedModal === 'slackTest' && <SlackMonitorModal isOpen={true} onClose={closeModal} title="Slack Test Ping" />}
-      {selectedModal === 'mailchimp' && <HubspotModal isOpen={true} onClose={closeModal} title="Mailchimp Integration" />}
-      {selectedModal === 'socialPoster' && <ContentCreatorModal isOpen={true} onClose={closeModal} title="Social Poster" />}
-      {selectedModal === 'pipeline' && <CallQueueModal isOpen={true} onClose={closeModal} title="Pipeline Calls" />}
-      {selectedModal === 'manual' && <CallQueueModal isOpen={true} onClose={closeModal} title="Manual Call" />}
-    </div>
-  );
 }
+
+/* QuickActionCard is imported from '@/components/ui/cards/QuickActionCard' */
+
+type QuickActionCardProps = {
+  label: string;
+  onClick: () => void | Promise<void>;
+};
+
+const QuickActionCard: React.FC<QuickActionCardProps> = ({ label, onClick }) => {
+  // component implementation using label and onClick
+};
+

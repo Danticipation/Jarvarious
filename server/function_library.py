@@ -589,3 +589,22 @@ def updateBotBehavior():
     except Exception as e:
         logger.error(f"Failed to update bot behavior: {str(e)}")
         return {"status": "error", "message": str(e)}
+
+if __name__ == "__main__":
+    import sys
+    func_map = {
+        "function_check_hipaa_flags": function_check_hipaa_flags,
+        "function_post_daily_stats_to_slack": function_post_daily_stats_to_slack,
+        "function_verify_ssl_expiry": function_verify_ssl_expiry,
+        "function_store_ai_training_stats": function_store_ai_training_stats,
+        "function_run_qbo_sync": function_run_qbo_sync,
+        # Add others as needed
+    }
+
+    func_name = sys.argv[1] if len(sys.argv) > 1 else None
+    if func_name not in func_map:
+        print(json.dumps({"error": f"Function '{func_name}' not found"}))
+        sys.exit(1)
+
+    result = func_map[func_name]()
+    print(json.dumps(result))
