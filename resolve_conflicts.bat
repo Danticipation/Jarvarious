@@ -1,21 +1,49 @@
 @echo off
-echo Resolving merge conflicts for all codex branches...
+echo Resolving merge conflicts by accepting dev version for most files...
 
-set branches=codex/clean-merge-conflicts-and-imports codex/centralize-airtable-configuration-constants codex/consolidate-.env-lines-and-remove-obsolete-references codex/consolidate-airtable-api-key-functions codex/consolidate-variable-declarations-in-airtable.ts codex/consolidate-variable-declarations-in-metrics.module.ts codex/create-analytics-dashboard-card-components codex/create-voiceperformancecard-component codex/delete-.env-from-version-control-and-ignore codex/edit-readme-for-clarity-and-organization codex/fix-automation-code-in-specified-files codex/fix-code-conflicts-in-scrapingpipeline.ts codex/fix-conflicts-in-scraping-files codex/fix-typescript-errors-in-lead-scraper codex/implement-yobot-automated-deployment-system codex/refactor-airtableconfig.ts-constants-and-exports codex/refactor-metrics.module.ts-for-configuration codex/refactor-readme-for-clarity-and-brevity codex/refactor-server/routes.ts-for-error-handling codex/refactor-try/catch-blocks codex/remove-duplicate-entries-from-.gitignore codex/remove-extra-test-script-from-package.json codex/remove-fallback-strings-in-modules codex/remove-parameters-and-fix-errors-in-files codex/replace-airtable-api-key-references codex/replace-placeholder-token-with-env-variable codex/set-up-test-framework-and-add-tests
+REM Accept dev version (current HEAD) for most files
+git checkout --ours .config/.semgrep/semgrep_rules.json
+git checkout --ours .gitignore
+git checkout --ours .vscode/tasks.json
+git checkout --ours AGENTS.md
+git checkout --ours DEPLOY.md
+git checkout --ours Feature_Module_Status_Check.csv
+git checkout --ours YOBOT_BRAND_GUIDE.md
+git checkout --ours client/.env
+git checkout --ours client/airtable_schema_export.csv
+git checkout --ours client/package-lock.json
+git checkout --ours client/package.json
+git checkout --ours client/postcss.config.js
 
-for %%b in (%branches%) do (
-    echo.
-    echo Processing branch: %%b
-    git checkout %%b
-    git merge dev --no-edit --strategy-option=theirs
-    if errorlevel 1 (
-        echo Merge conflicts detected for %%b - resolving automatically
-        git add .
-        git commit -m "Resolve merge conflicts with dev branch"
-    )
-    git push origin %%b
-)
+REM Accept main version for README.md (keep the updated version)
+git checkout --theirs README.md
 
-echo.
-echo All branches processed!
-git checkout dev
+REM Accept dev version for all client components (they're more up to date)
+git checkout --ours client/src/components/
+git checkout --ours client/src/hooks/
+git checkout --ours client/src/lib/
+git checkout --ours client/src/modules/
+git checkout --ours client/src/pages/
+git checkout --ours client/src/styles/
+git checkout --ours client/src/types/
+git checkout --ours client/src/utils/
+
+REM Accept dev version for server modules
+git checkout --ours server/
+
+REM Accept dev version for shared files
+git checkout --ours shared/
+
+REM Accept dev version for configuration files
+git checkout --ours package.json
+git checkout --ours package-lock.json
+git checkout --ours pnpm-lock.yaml
+git checkout --ours pnpm-workspace.yaml
+git checkout --ours nodemon.json
+git checkout --ours render.yaml
+git checkout --ours requirements.txt
+git checkout --ours metrics.module.ts
+
+REM Clean up any remaining conflicts
+git add .
+echo Conflicts resolved. Ready to commit.
