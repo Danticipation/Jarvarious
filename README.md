@@ -26,6 +26,20 @@ pnpm dev
 ### 🌐 Environment Setup
 Create a .env file in the root of the project with the following variables:
 
+<<<<<<< HEAD
+## Environment Variables
+
+At minimum provide the following variables:
+
+```bash
+AIRTABLE_API_KEY=your-airtable-api-key
+AIRTABLE_BASE_ID=your-airtable-base-id
+AIRTABLE_TABLE_NAME=Command Center - Metrics Tracker Table
+ICLOUD_USERNAME=your-icloud-username
+ICLOUD_PASSWORD=your-icloud-password
+DATABASE_URL=postgres-connection-string
+INTERNAL_API_KEY=internal-voicebot-api-key
+=======
 ```
 AIRTABLE_API_KEY=your_airtable_api_key
 AIRTABLE_BASE_ID=your_airtable_base_id
@@ -34,6 +48,7 @@ SLACK_WEBHOOK_URL=your_slack_webhook_url
 OPENAI_API_KEY=your_openai_key
 ICLOUD_USERNAME=your_icloud_username
 ICLOUD_PASSWORD=your_icloud_app_specific_password
+>>>>>>> dev
 ```
 
 ### 🐍 Python Setup (optional)
