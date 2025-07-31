@@ -4,10 +4,12 @@
  */
 
 import axios from 'axios';
+
 import { COMMAND_CENTER_BASE_ID } from "../config/airtableBase";
 import { AIRTABLE_BASES } from './airtableConfig';
 import { COMMAND_CENTER_BASE_ID } from "@shared/airtableConfig";
 import { AIRTABLE_BASES } from './airtableConfig';
+
 
 
 interface LogEntry {
@@ -26,6 +28,18 @@ class AirtableLogger {
   private baseUrl: string;
 
   constructor() {
+
+    this.baseId = 'appRt8V3tH4g5Z51f';
+    this.tableId = 'tbly0fjE2M5uHET9X';
+    const key = process.env.AIRTABLE_API_KEY;
+    if (!key) {
+      throw new Error('AIRTABLE_API_KEY is not set for AirtableLogger');
+    }
+    this.apiKey = key;
+    this.baseUrl = `https://api.airtable.com/v0/${this.baseId}/${this.tableId}`;
+  }
+
+
 
 
     this.baseId = COMMAND_CENTER_BASE_ID;
@@ -48,6 +62,7 @@ class AirtableLogger {
 
     this.baseUrl = `https://api.airtable.com/v0/${this.baseId}/${this.tableId}`;
   }
+
   async testConnection(): Promise<boolean> {
     try {
       const response = await axios.get(this.baseUrl, {
@@ -116,4 +131,7 @@ class AirtableLogger {
 
 
 export const airtableLogger = new AirtableLogger();
+
 export const airtableLogger = new AirtableLogger();
+export const airtableLogger = new AirtableLogger();
+

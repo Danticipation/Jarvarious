@@ -57,6 +57,15 @@ export class AirtableService {
   private config: AirtableConfig;
 
   constructor() {
+
+    const apiKey = process.env.AIRTABLE_API_KEY;
+    if (!apiKey) {
+      throw new Error('AIRTABLE_API_KEY not configured for AirtableService');
+    }
+    this.config = {
+      baseId: process.env.AIRTABLE_BASE_ID || 'appb2F3D77tC4DWla', // YoBot Lead Engine
+      apiKey,
+
     const apiKey = process.env.AIRTABLE_API_KEY as string;
     if (!apiKey) {
       throw new Error('AIRTABLE_API_KEY not configured for AirtableService');
@@ -68,6 +77,7 @@ export class AirtableService {
       apiKey,
 
       apiKey: process.env.AIRTABLE_API_KEY as string,
+
 
       tables: {
         scrapedLeads: 'Scraped Leads (Universal) Table', // Scraped Leads (Universal)
@@ -318,4 +328,8 @@ export class AirtableService {
   }
 }
 
+
 export const airtableService = new AirtableService();
+
+export const airtableService = new AirtableService();
+

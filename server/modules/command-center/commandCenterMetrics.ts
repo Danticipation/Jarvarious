@@ -1,16 +1,41 @@
+
+/**
+ * Command Center Metrics Tracker
+ * Unified Airtable integration for all button actions
+ * Base: YoBot® Command Center (Live Ops)
+ * Base ID: appRt8V3tH4g5Z51f
+ */
+
+import type { Express } from "express";
+
+interface MetricsRecord {
+  '🛠️ Triggered Action': string;
+  'Status'?: string;
+  'Triggered By': string;
+  'Timestamp': string;
+  'Source'?: string;
+  'Pipeline'?: string;
+  'Voice Trigger'?: boolean;
+  '🎙️ Voice Source'?: string;
+  'Call Type'?: string;
+  'Pipeline Stage'?: string;
+  'Calendar Name'?: string;
+  'File Type'?: string;
+  'Severity'?: string;
+
 // ✅ FINAL PRODUCTION FILE — commandCenterMetrics.ts
 // 🔒 100% Automation | No placeholders | Fully wired to Flask + Airtable backend
 
 import axios from 'axios';
 export interface MetricsRecord {
-=======
+
 import { COMMAND_CENTER_BASE_ID } from "../../config/airtableBase";
 
 import { COMMAND_CENTER_BASE_ID } from "@shared/airtableConfig";
 
 
 interface MetricsRecord {
-=======
+
 import { COMMAND_CENTER_BASE_ID } from "../../shared/airtableConfig";
 import { Express } from 'express';
 
@@ -28,14 +53,33 @@ interface MetricsRecord {
   'Calendar Name'?: string;
   'File Type'?: string;
   Severity?: string;
+
   'Session ID'?: string;
   'Voice Persona Test'?: boolean;
   'Selected Voice'?: string;
   'Trigger Type'?: string;
+
+  'Channel'?: string;
+
   'Client ID'?: string;
   'Sales Status'?: string;
   'Workflow ID'?: string;
   'Export Type'?: string;
+
+  'Export Status'?: string;
+  'Export File'?: string;
+  'Client Context'?: string;
+  'Triggered From'?: string;
+  'Method'?: string;
+  'Result'?: string;
+  'Voice Action'?: string;
+  'Voice Status'?: string;
+  'Caller'?: string;
+  'System Status'?: string;
+  'Initiator'?: string;
+}
+
+
   'Export File'?: string;
   'Client Email'?: string;
   'Triggered From'?: string;
@@ -95,6 +139,7 @@ export const logMetricsAction = async (record: MetricsRecord): Promise<void> => 
 };
 
 
+
 interface IntegrationTestRecord {
   'Triggered Action': string;
   'Triggered From': string;
@@ -103,19 +148,31 @@ interface IntegrationTestRecord {
 }
 
 class CommandCenterMetrics {
+
+  private baseId = 'appRt8V3tH4g5Z51f';
+
   private baseId = COMMAND_CENTER_BASE_ID;
-=======
+
   baseId = COMMAND_CENTER_BASE_ID;
+
   private metricsTableId = 'tbl7K5RthCtD69BE1'; // Command Center - Metrics Tracker Table
   private integrationTestTableId = 'tblIntegrationTest'; // Integration Test Log Table
   private apiKey: string;
   private localBackupLog: any[] = [];
 
   constructor() {
+
+    const key = process.env.AIRTABLE_API_KEY;
+    if (!key) {
+      throw new Error('AIRTABLE_API_KEY not configured for Command Center Metrics');
+    }
+    this.apiKey = key;
+
     this.apiKey = process.env.AIRTABLE_API_KEY as string;
     if (!this.apiKey) {
       throw new Error('AIRTABLE_API_KEY not configured for Command Center Metrics');
     }
+
   }
 
   private storeLocalBackup(logEntry: any): void {
@@ -162,10 +219,14 @@ class CommandCenterMetrics {
       return JSON.parse(responseText);
     } catch (error) {
       console.error('Airtable request failed:', error);
+
+      return { success: false, error: error.message };
+
      return { success: false, error: (error as Error).message };
 
-=======
+
       return { success: false, error: (error as Error).message };
+
     }
   }
 
@@ -183,8 +244,9 @@ class CommandCenterMetrics {
     // Always log locally for immediate tracking
     const localLog = {
       action: record['Triggered Action'],
-=======
+
       action: record['🛠️ Triggered Action'],
+
       user: record['Triggered By'],
       timestamp,
       data: record
@@ -230,6 +292,7 @@ class CommandCenterMetrics {
     return await this.makeAirtableRequest('PATCH', this.metricsTableId, data);
   }
 }
+
 
 export interface MetricsRecord {
   ['🛠️ Triggered Action']: string;
@@ -282,7 +345,6 @@ export const commandCenterMetrics = new CommandCenterMetrics();
 
 import { Express } from 'express';
 import { commandCenterMetrics } from './metrics-core';
-=======
 
 export const commandCenterMetrics = new CommandCenterMetrics();
 
@@ -367,8 +429,9 @@ export function registerCommandCenterMetrics(app: Express) {
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Voice Start',
         '🎙️ Voice Source': 'Voice',
-=======
+
         '🧠 Voice Source': 'Voice',
+
         'Triggered By': triggeredBy,
         'Method': 'Button',
         'Timestamp': new Date().toISOString()
@@ -395,8 +458,12 @@ export function registerCommandCenterMetrics(app: Express) {
         '🛠️ Triggered Action': 'Manual Call',
 
         'Call Type': 'Outbound',
-=======
+
+
+        'Call Type': 'Outbound',
+
         '📞 Call Type': 'Outbound',
+
 
         'Pipeline': 'N/A',
         'Source': 'UI',
@@ -547,7 +614,11 @@ export function registerCommandCenterMetrics(app: Express) {
         'Voice Action': action === 'start' ? 'Start Pipeline' : 'End Pipeline',
 
         '🎙️ Voice Source': 'Voice',
+
+
+        '🎙️ Voice Source': 'Voice',
         '🧠 Voice Source': 'Voice',
+
         'Triggered By': triggeredBy,
         'Session ID': sessionId,
         'Timestamp': new Date().toISOString()
@@ -634,9 +705,13 @@ export function registerCommandCenterMetrics(app: Express) {
       res.json({
         success: true,
 
+        message: 'Sales flow automation logged to Command Center Metrics',
+
+
         message: '        Sales flow automation logged to Command Center Metrics',
 
         message: 'Sales flow automation logged to Command Center Metrics',
+
 
         action: 'Automate Sales Flow'
       });
@@ -754,7 +829,11 @@ export function registerCommandCenterMetrics(app: Express) {
         return res.status(400).json({ success: false, error: 'No API key configured' });
       }
 
+
+      const response = await fetch(`https://api.airtable.com/v0/appRt8V3tH4g5Z51f/tbl7K5RthCtD69BE1?maxRecords=1`, {
+
       const response = await fetch(`https://api.airtable.com/v0/${COMMAND_CENTER_BASE_ID}/tbl7K5RthCtD69BE1?maxRecords=1`, {
+
         headers: {
           'Authorization': `Bearer ${apiKey}`,
           'Content-Type': 'application/json'
@@ -777,8 +856,15 @@ export function registerCommandCenterMetrics(app: Express) {
   });
 }
 
+
+      res.status(500).json({ success: false, error: error.message });
+    }
+  });
+}
+
       res.status(500).json({ success: false, error: (error as Error).message });
     }
   });
 }
+
 

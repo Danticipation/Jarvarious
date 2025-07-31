@@ -15,7 +15,7 @@ const getAirtableApiKey = () => {
 
 const AIRTABLE_API_KEY = getAirtableApiKey();
 if (!AIRTABLE_API_KEY) {
-  console.warn('AIRTABLE_API_KEY is not set');
+  throw new Error('AIRTABLE_API_KEY is not set');
 }
 const BASE_ID = COMMAND_CENTER_BASE_ID;
 const TABLE_NAME = METRICS_TABLE_NAME;
