@@ -5,7 +5,6 @@
 
 import express, { Request, Response } from 'express';
 import crypto from 'crypto';
-// @ts-ignore: no type declarations for 'express-rate-limit'
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import cors from 'cors';

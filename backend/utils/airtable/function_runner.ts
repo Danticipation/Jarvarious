@@ -19,16 +19,33 @@ export const runFunction = async (name: string, payload: unknown) => {
         break;
       }
 
+      // 🚨 Critical alert from system, compliance, or monitoring
       case "onHighPriorityLog": {
         const slackMsg = `🚨 High Priority Alert:\n\`\`\`${JSON.stringify(payload, null, 2)}\`\`\``;
         await sendSlackAlert(slackMsg);
         break;
       }
 
+      // 🧠 RAG (Retrieval-Augmented Generation) document or data upload
+      case "onRAGIngest": {
+        const slackMsg = `🧠 RAG Upload Complete:\n\`\`\`${JSON.stringify(payload, null, 2)}\`\`\``;
+        await sendSlackAlert(slackMsg);
+        break;
+      }
+
+      // 🎙️ Voice transcript sent for Whisper Labeling
+      case "onVoiceTranscriptLabel": {
+        const slackMsg = `🎙️ Voice Transcript Ready for Labeling:\n\`\`\`${JSON.stringify(payload, null, 2)}\`\`\``;
+        await sendSlackAlert(slackMsg);
+        break;
+      }
+
       default:
-        logInfo(`⚠️ No hook defined for function: ${name}`);
+        logInfo(`⚠️ No handler defined for function: ${name}`);
     }
   } catch (err) {
     logError(`❌ runFunction error (${name}): ${err}`);
   }
 };
+
+export default runFunction;
