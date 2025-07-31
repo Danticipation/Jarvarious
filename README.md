@@ -2,6 +2,9 @@
 
 The **YoBot® Command Center** is the central hub for managing automation, analytics, communication, and integration. Fully automated and built for scalability, it includes:
 
+<<<<<<< HEAD
+## Prerequisites
+=======
 - Real-time dashboards for monitoring metrics
 - Integration with Slack, HubSpot, Stripe, QuickBooks, and Airtable
 - Automated voice handling, lead scraping, billing, and more
@@ -18,6 +21,7 @@ cd command-center
 ### 2. Install Dependencies
 
 pnpm install
+>>>>>>> dev
 
 ### 3. Run Dev Server
 
@@ -26,6 +30,38 @@ pnpm dev
 ### 🌐 Environment Setup
 Create a .env file in the root of the project with the following variables:
 
+<<<<<<< HEAD
+## Modules
+
+Server modules live under [`server/modules`](server/modules) and include:
+
+- **airtable** – Airtable integrations and lead management
+- **automation** – automation batch scripts
+- **auth** – authentication helpers
+- **command-center** – metrics and live data providers
+- **control-center** – configuration helpers
+- **lead-scraper** – scraping pipelines for lead generation
+- **pdf** – PDF generation utilities
+- **qa** – QA tracking and validation
+- **rag** – RAG engine helpers
+- **sales** – sales order processing
+- **scraper** – generic scraping routes
+- **voice** – voice generation and callbacks
+- **webhooks** – centralized webhook processing
+
+Refer to the code in each module for detailed usage. UI guidelines are documented in [`YOBOT_BRAND_GUIDE.md`](YOBOT_BRAND_GUIDE.md).
+## Environment Variables
+
+At minimum provide the following variables:
+
+```bash
+AIRTABLE_API_KEY=your-airtable-api-key
+AIRTABLE_BASE_ID=your-airtable-base-id
+AIRTABLE_TABLE_NAME=Command Center - Metrics Tracker Table
+ICLOUD_USERNAME=your-icloud-username
+ICLOUD_PASSWORD=your-icloud-password
+DATABASE_URL=postgres-connection-string
+=======
 ```
 AIRTABLE_API_KEY=your_airtable_api_key
 AIRTABLE_BASE_ID=your_airtable_base_id
@@ -34,6 +70,7 @@ SLACK_WEBHOOK_URL=your_slack_webhook_url
 OPENAI_API_KEY=your_openai_key
 ICLOUD_USERNAME=your_icloud_username
 ICLOUD_PASSWORD=your_icloud_app_specific_password
+>>>>>>> dev
 ```
 
 ### 🐍 Python Setup (optional)
