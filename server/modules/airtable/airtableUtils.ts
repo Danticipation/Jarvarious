@@ -287,7 +287,11 @@ export function categorizeFeatureRequest(requestBody: string): string {
     'Bot Logic': ['bot', 'ai', 'response', 'conversation', 'nlp', 'intent'],
     'Add-On': ['addon', 'add-on', 'module', 'plugin', 'extension'],
     'Tally Form': ['form', 'tally', 'input', 'field', 'submission'],
+
+    'Code Module': ['code', 'function', 'script', 'webhook'],
+
     'Custom Module': ['code', 'function', 'script', 'webhook'],
+
     'Other': []
   };
 

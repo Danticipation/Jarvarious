@@ -147,7 +147,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -212,7 +214,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Zendesk",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -293,7 +297,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Airtable",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -355,7 +361,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Twilio",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -435,7 +443,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Slack",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -482,7 +492,9 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "VoiceBot",
+
         scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -568,7 +580,9 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
           recordCreated: true,
           retryAttempted: false,
           moduleType: "Airtable",
+
           scenarioLink: "N/A"
+
         });
         
         return res.send(csvData);
@@ -585,7 +599,9 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
           recordCreated: true,
           retryAttempted: false,
           moduleType: "Airtable",
+
           scenarioLink: "N/A"
+
         });
         
         res.json({
