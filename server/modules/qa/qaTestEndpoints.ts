@@ -46,6 +46,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Slack",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -63,6 +66,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Slack",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -97,6 +103,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Airtable",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -115,6 +124,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Airtable",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -148,6 +160,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Stripe",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -166,6 +181,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Stripe",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -199,6 +217,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "VoiceBot",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -217,6 +238,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "VoiceBot",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -248,6 +272,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "System",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -266,6 +293,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "System",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -303,6 +333,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Mobile",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -321,6 +354,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Mobile",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,
@@ -358,6 +394,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Command UI",
+
+        scenarioLink: "N/A"
+
       });
       
       res.json({
@@ -376,6 +415,9 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Command UI",
+
+        scenarioLink: "N/A"
+
       });
       res.status(500).json({
         success: false,

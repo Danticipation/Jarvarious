@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 import type { Express } from "express";
 import { officialQATracker } from "./officialQATracker";
 import { sendSlackAlert } from "./alerts";
@@ -39,6 +39,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.json({
@@ -57,6 +60,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -101,6 +107,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.json({
@@ -119,6 +128,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -163,6 +175,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+    
       });
 
       res.json({
@@ -181,6 +196,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -225,6 +243,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Command UI",
+
+        scenarioLink: "N/A"
+
       });
 
       res.json({
@@ -243,6 +264,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Command UI",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -286,6 +310,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.json({
@@ -304,6 +331,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -377,6 +407,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "System",
+
+        scenarioLink: "N/A"
+
       });
 
       res.json({
@@ -395,6 +428,9 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "System",
+
+        scenarioLink: "N/A"
+
       });
 
       res.status(500).json({
@@ -405,7 +441,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
     }
   });
 }
-=======
+
 import type { Express } from "express";
 import { officialQATracker } from "./officialQATracker";
 import { sendSlackAlert } from "./alerts";
@@ -820,4 +856,4 @@ export function registerCoreAutomationEndpoints(app: Express) {
     }
   });
 }
->>>>>>> dev
+

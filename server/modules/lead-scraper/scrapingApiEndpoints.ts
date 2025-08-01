@@ -35,6 +35,9 @@ export function registerScrapingEndpoints(app: Express) {
               '📁 Record Created?': true,
               '🔁 Retry Attempted?': false,
               '⚙️ Module Type': 'Scraper',
+
+              '🔗 Related Scenario Link': 'N/A'
+
             }
           })
         });
