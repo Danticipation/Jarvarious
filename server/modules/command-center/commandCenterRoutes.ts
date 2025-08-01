@@ -147,7 +147,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/calendar-sync"
       });
       
       res.json({
@@ -212,7 +211,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Zendesk",
-        scenarioLink: "https://replit.dev/scenario/zendesk-log"
       });
       
       res.json({
@@ -293,7 +291,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Airtable",
-        scenarioLink: "https://replit.dev/scenario/command-sales-order"
       });
       
       res.json({
@@ -355,7 +352,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Twilio",
-        scenarioLink: "https://replit.dev/scenario/sms-send"
       });
       
       res.json({
@@ -435,7 +431,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Slack",
-        scenarioLink: "https://replit.dev/scenario/system-alert"
       });
       
       res.json({
@@ -482,7 +477,6 @@ export function registerCommandCenterRoutes(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "VoiceBot",
-        scenarioLink: "https://replit.dev/scenario/voicebot-call"
       });
       
       res.json({
@@ -568,7 +562,6 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
           recordCreated: true,
           retryAttempted: false,
           moduleType: "Airtable",
-          scenarioLink: "https://replit.dev/scenario/airtable-export"
         });
         
         return res.send(csvData);
@@ -585,7 +578,6 @@ ${new Date().toISOString().split('T')[0]},Automation,Success,${Math.floor(record
           recordCreated: true,
           retryAttempted: false,
           moduleType: "Airtable",
-          scenarioLink: "https://replit.dev/scenario/airtable-export"
         });
         
         res.json({

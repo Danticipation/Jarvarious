@@ -46,7 +46,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Slack",
-        scenarioLink: "https://replit.dev/scenario/slack-alert-qaflow"
       });
       
       res.json({
@@ -64,7 +63,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Slack",
-        scenarioLink: "https://replit.dev/scenario/slack-alert-qaflow"
       });
       res.status(500).json({
         success: false,
@@ -99,7 +97,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Airtable",
-        scenarioLink: "https://replit.dev/scenario/airtable-sync-sales"
       });
       
       res.json({
@@ -118,7 +115,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Airtable",
-        scenarioLink: "https://replit.dev/scenario/airtable-sync-sales"
       });
       res.status(500).json({
         success: false,
@@ -152,7 +148,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Stripe",
-        scenarioLink: "https://replit.dev/scenario/stripe-onetime"
       });
       
       res.json({
@@ -171,7 +166,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Stripe",
-        scenarioLink: "https://replit.dev/scenario/stripe-onetime"
       });
       res.status(500).json({
         success: false,
@@ -205,7 +199,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "VoiceBot",
-        scenarioLink: "https://replit.dev/scenario/voicebot-sentiment"
       });
       
       res.json({
@@ -224,7 +217,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "VoiceBot",
-        scenarioLink: "https://replit.dev/scenario/voicebot-sentiment"
       });
       res.status(500).json({
         success: false,
@@ -256,7 +248,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "System",
-        scenarioLink: "https://replit.dev/scenario/control-toggle"
       });
       
       res.json({
@@ -275,7 +266,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "System",
-        scenarioLink: "https://replit.dev/scenario/control-toggle"
       });
       res.status(500).json({
         success: false,
@@ -313,7 +303,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Mobile",
-        scenarioLink: "https://replit.dev/scenario/mobile-bizcard-scan"
       });
       
       res.json({
@@ -332,7 +321,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Mobile",
-        scenarioLink: "https://replit.dev/scenario/mobile-bizcard-scan"
       });
       res.status(500).json({
         success: false,
@@ -370,7 +358,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: false,
         moduleType: "Command UI",
-        scenarioLink: "https://replit.dev/scenario/command-sales-order"
       });
       
       res.json({
@@ -389,7 +376,6 @@ export function registerQATestEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Command UI",
-        scenarioLink: "https://replit.dev/scenario/command-sales-order"
       });
       res.status(500).json({
         success: false,

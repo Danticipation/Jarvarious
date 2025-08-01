@@ -63,7 +63,7 @@ const FIELD_NAME = "👤 Name";
 // Trigger voice callback using VoiceBot
 export async function triggerVoiceCallback(phoneNumber: string, callId: string): Promise<TriggerVoiceCallbackResponse> {
   try {
-    const url = "https://replit.yobot.bot/trigger-voicebot-callback";
+    const url = process.env.VOICEBOT_CALLBACK_URL ?? "";
     const data = {
       phone: phoneNumber,
       call_id: callId,

@@ -1,6 +1,3 @@
-# Replit & build files
-.replit
-*.replit
 build/
 dist/
 
