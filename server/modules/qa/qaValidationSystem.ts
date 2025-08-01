@@ -34,7 +34,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/critical-escalation",
     expectedBehavior: "Send Slack alert with retry and dynamic message support",
     testData: { severity: "High", description: "Test critical alert", clientId: "TEST_001" },
-    scenarioLink: "https://replit.dev/scenario/slack-alert-qaflow",
+    scenarioLink: "N/A",
     moduleType: "Slack"
   },
   {
@@ -42,7 +42,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/sales-orders", 
     expectedBehavior: "Create sales order record in Airtable with proper field mapping",
     testData: { clientName: "Test Client", product: "YoBot Pro", amount: 2500, currency: "USD" },
-    scenarioLink: "https://replit.dev/scenario/airtable-sync-sales",
+    scenarioLink: "N/A",
     moduleType: "Airtable"
   },
   {
@@ -50,7 +50,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/new-support-ticket",
     expectedBehavior: "Create Zendesk ticket and log to system",
     testData: { subject: "QA Test Ticket", description: "Automated validation test", priority: "normal" },
-    scenarioLink: "https://replit.dev/scenario/zendesk-log",
+    scenarioLink: "N/A",
     moduleType: "Zendesk"
   },
   {
@@ -58,7 +58,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/voicebot/start-pipeline",
     expectedBehavior: "Start voice pipeline with call logging and sentiment capture",
     testData: { campaignId: "QA_CAMPAIGN", contactList: ["test@example.com"], scriptId: "SCRIPT_001" },
-    scenarioLink: "https://replit.dev/scenario/voicebot-call",
+    scenarioLink: "N/A",
     moduleType: "VoiceBot"
   },
   {
@@ -66,7 +66,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/voicebot/initiate-call",
     expectedBehavior: "Log sentiment data from voice interactions",
     testData: { phoneNumber: "+1234567890", script: "QA Test Script", sentiment: "positive" },
-    scenarioLink: "https://replit.dev/scenario/voicebot-sentiment",
+    scenarioLink: "N/A",
     moduleType: "VoiceBot"
   },
   {
@@ -74,7 +74,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/mobile/scan-business-card",
     expectedBehavior: "Extract business card data and sync to CRM",
     testData: { imageData: "base64_image_placeholder", route: "mobile" },
-    scenarioLink: "https://replit.dev/scenario/mobile-bizcard-scan", 
+    scenarioLink: "N/A", 
     moduleType: "Mobile"
   },
   {
@@ -82,7 +82,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/data/export",
     expectedBehavior: "Export Airtable data to CSV/JSON formats",
     testData: { format: "csv", table: "tblCommandCenter", dateRange: "last_30_days" },
-    scenarioLink: "https://replit.dev/scenario/airtable-export",
+    scenarioLink: "N/A",
     moduleType: "Airtable"
   },
   {
@@ -90,7 +90,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/send-sms", 
     expectedBehavior: "Send SMS via Twilio with delivery confirmation",
     testData: { to: "+1234567890", message: "QA Test Message", clientId: "TEST_CLIENT" },
-    scenarioLink: "https://replit.dev/scenario/sms-send",
+    scenarioLink: "N/A",
     moduleType: "Twilio"
   },
   {
@@ -98,7 +98,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/new-booking-sync",
     expectedBehavior: "Sync booking to calendar and database",
     testData: { clientId: "TEST_CLIENT", date: "2025-06-15", service: "Consultation" },
-    scenarioLink: "https://replit.dev/scenario/calendar-sync",
+    scenarioLink: "N/A",
     moduleType: "Core Automation"
   }
 ];
@@ -335,7 +335,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/critical-escalation",
     expectedBehavior: "Send Slack alert with retry and dynamic message support",
     testData: { severity: "High", description: "Test critical alert", clientId: "TEST_001" },
-    scenarioLink: "https://replit.dev/scenario/slack-alert-qaflow",
+    scenarioLink: "N/A",
     moduleType: "Slack"
   },
   {
@@ -343,7 +343,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/sales-orders", 
     expectedBehavior: "Create sales order record in Airtable with proper field mapping",
     testData: { clientName: "Test Client", product: "YoBot Pro", amount: 2500, currency: "USD" },
-    scenarioLink: "https://replit.dev/scenario/airtable-sync-sales",
+    scenarioLink: "N/A",
     moduleType: "Airtable"
   },
   {
@@ -351,7 +351,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/new-support-ticket",
     expectedBehavior: "Create Zendesk ticket and log to system",
     testData: { subject: "QA Test Ticket", description: "Automated validation test", priority: "normal" },
-    scenarioLink: "https://replit.dev/scenario/zendesk-log",
+    scenarioLink: "N/A",
     moduleType: "Zendesk"
   },
   {
@@ -359,7 +359,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/voicebot/start-pipeline",
     expectedBehavior: "Start voice pipeline with call logging and sentiment capture",
     testData: { campaignId: "QA_CAMPAIGN", contactList: ["test@example.com"], scriptId: "SCRIPT_001" },
-    scenarioLink: "https://replit.dev/scenario/voicebot-call",
+    scenarioLink: "N/A",
     moduleType: "VoiceBot"
   },
   {
@@ -367,7 +367,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/voicebot/initiate-call",
     expectedBehavior: "Log sentiment data from voice interactions",
     testData: { phoneNumber: "+1234567890", script: "QA Test Script", sentiment: "positive" },
-    scenarioLink: "https://replit.dev/scenario/voicebot-sentiment",
+    scenarioLink: "N/A",
     moduleType: "VoiceBot"
   },
   {
@@ -375,7 +375,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/mobile/scan-business-card",
     expectedBehavior: "Extract business card data and sync to CRM",
     testData: { imageData: "base64_image_placeholder", route: "mobile" },
-    scenarioLink: "https://replit.dev/scenario/mobile-bizcard-scan", 
+    scenarioLink: "N/A", 
     moduleType: "Mobile"
   },
   {
@@ -383,7 +383,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/data/export",
     expectedBehavior: "Export Airtable data to CSV/JSON formats",
     testData: { format: "csv", table: "tblCommandCenter", dateRange: "last_30_days" },
-    scenarioLink: "https://replit.dev/scenario/airtable-export",
+    scenarioLink: "N/A",
     moduleType: "Airtable"
   },
   {
@@ -391,7 +391,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/send-sms", 
     expectedBehavior: "Send SMS via Twilio with delivery confirmation",
     testData: { to: "+1234567890", message: "QA Test Message", clientId: "TEST_CLIENT" },
-    scenarioLink: "https://replit.dev/scenario/sms-send",
+    scenarioLink: "N/A",
     moduleType: "Twilio"
   },
   {
@@ -399,7 +399,7 @@ const QA_VALIDATION_SPECS: QAValidationSpec[] = [
     endpoint: "/api/automation/new-booking-sync",
     expectedBehavior: "Sync booking to calendar and database",
     testData: { clientId: "TEST_CLIENT", date: "2025-06-15", service: "Consultation" },
-    scenarioLink: "https://replit.dev/scenario/calendar-sync",
+    scenarioLink: "N/A",
     moduleType: "Core Automation"
   }
 ];

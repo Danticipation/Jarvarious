@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Mic, Loader2 } from 'lucide-react';
-import { useWhisper } from '@yobot/voice/hooks/useWhisper';
+import { useWhisper } from '../../../../packages/voice/hooks/useWhisper';
 import useTextToSpeech from '@/lib/hooks/useTextToSpeech';
 import AiAvatar from '@/components/ui/ai-avatar';
 import useRagPipeline from '@/lib/hooks/useRagPipeline';

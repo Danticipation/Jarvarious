@@ -166,7 +166,7 @@ export function registerRealScrapingRoutes(app: Express) {
         recordCreated: airtableStored,
         retryAttempted: false,
         moduleType: "Scraper",
-        relatedScenarioLink: "https://replit.com/@YoBot/lead-scraper"
+        relatedScenarioLink: "N/A"
       });
 
       res.json({ 
@@ -329,7 +329,7 @@ export function registerRealScrapingRoutes(app: Express) {
         recordCreated: airtableStored,
         retryAttempted: false,
         moduleType: "Scraper",
-        relatedScenarioLink: "https://replit.com/@YoBot/lead-scraper"
+        relatedScenarioLink: "N/A"
       });
 
       res.json({ 
@@ -495,7 +495,7 @@ export function registerRealScrapingRoutes(app: Express) {
         recordCreated: airtableStored,
         retryAttempted: false,
         moduleType: "Scraper",
-        relatedScenarioLink: "https://replit.com/@YoBot/lead-scraper"
+        relatedScenarioLink: "N/A"
       });
 
       res.json({ 

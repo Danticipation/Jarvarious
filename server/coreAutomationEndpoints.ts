@@ -39,7 +39,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/calendar-sync"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -58,7 +58,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/calendar-sync"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
@@ -103,7 +103,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/zendesk-log"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -122,7 +122,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/zendesk-log"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
@@ -167,7 +167,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/follow-up-caller"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -186,7 +186,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/follow-up-caller"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
@@ -231,7 +231,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Command UI",
-        scenarioLink: "https://replit.dev/scenario/command-sales-order"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -250,7 +250,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Command UI",
-        scenarioLink: "https://replit.dev/scenario/command-sales-order"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
@@ -294,7 +294,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/sms-send"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -313,7 +313,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "Core Automation",
-        scenarioLink: "https://replit.dev/scenario/sms-send"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
@@ -387,7 +387,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: true,
         retryAttempted: false,
         moduleType: "System",
-        scenarioLink: "https://replit.dev/scenario/system-alert"
+        scenarioLink: "N/A"
       });
 
       res.json({
@@ -406,7 +406,7 @@ export function registerCoreAutomationEndpoints(app: Express) {
         recordCreated: false,
         retryAttempted: true,
         moduleType: "System",
-        scenarioLink: "https://replit.dev/scenario/system-alert"
+        scenarioLink: "N/A"
       });
 
       res.status(500).json({
