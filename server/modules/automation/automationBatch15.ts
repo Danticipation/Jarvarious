@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import type { Express } from "express";
 import { logIntegrationTest } from "./airtableIntegrations";
 
@@ -9,7 +8,7 @@ function generateTrainingPrompt(qaList: any[]): string {
 }
 
 // 142 - System Cold Start Logger
-async function logColdStartEvent(source = "Replit"): Promise<any> {
+async function logColdStartEvent(source = "system"): Promise<any> {
   return {
     id: `coldstart_${Date.now()}`,
     event_type: "Cold Start",
@@ -325,7 +324,6 @@ export function registerBatch15Routes(app: Express): void {
     }
   });
 }
-=======
 import type { Express } from "express";
 import { logIntegrationTest } from "./airtableIntegrations";
 
@@ -336,7 +334,7 @@ function generateTrainingPrompt(qaList: any[]): string {
 }
 
 // 142 - System Cold Start Logger
-async function logColdStartEvent(source = "Replit"): Promise<any> {
+async function logColdStartEvent(source = "system"): Promise<any> {
   return {
     id: `coldstart_${Date.now()}`,
     event_type: "Cold Start",
@@ -651,4 +649,3 @@ export function registerBatch15Routes(app: Express): void {
     }
   });
 }
->>>>>>> dev

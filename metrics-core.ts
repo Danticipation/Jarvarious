@@ -3,10 +3,18 @@
 import axios from 'axios';
 
 export class CommandCenterMetrics {
-  baseId = 'appRt8V3tH4g5Z5if';
-  tableId = 'tblhxA9YOTf4ynJi2';
-  integrationTestTable = 'tblvEZM0GLZP58m8m';
+  baseId = process.env.AIRTABLE_BASE_ID || process.env.COMMAND_CENTER_BASE_ID || 'appRt8V3tH4g5Z5if';
+  tableId = process.env.AIRTABLE_TABLE_ID || process.env.METRICS_TABLE_ID || 'tblhxA9YOTf4ynJi2';
+  integrationTestTable = process.env.INTEGRATION_TEST_TABLE_ID || 'tblvEZM0GLZP58m8m';
   localBackup: any[] = [];
+
+  private getApiKey() {
+    const key = process.env.AIRTABLE_API_KEY;
+    if (!key) {
+      throw new Error('AIRTABLE_API_KEY is not set');
+    }
+    return key;
+  }
 
   async logMetricsAction(fields: Record<string, any>) {
     const payload = {
@@ -19,7 +27,7 @@ export class CommandCenterMetrics {
         payload,
         {
           headers: {
-            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+            Authorization: `Bearer ${this.getApiKey()}`,
             'Content-Type': 'application/json'
           }
         }
@@ -42,7 +50,7 @@ export class CommandCenterMetrics {
         payload,
         {
           headers: {
-            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+            Authorization: `Bearer ${this.getApiKey()}`,
             'Content-Type': 'application/json'
           }
         }

@@ -1,166 +1,651 @@
-// CommandCenter.tsx
-// Final Production UI - YoBot® Command Center
-
+import { useQuery } from "@tanstack/react-query";
+import { KpiCard } from "@/components/ui/kpi-card";
+import type { KpiMetric } from "@shared/schema";
+import VoicePerformanceCard from "@/components/ui/cards/VoicePerformanceCard";
+import SmartSpendCard from "@/components/ui/cards/SmartSpendCard";
+import BotalyticsCard from "@/components/ui/cards/BotalyticsCard";
+import AIAvatarOverlayCard from "@/components/ui/cards/AIAvatarOverlayCard";
+import CallSentimentLogCard from "@/components/ui/cards/CallSentimentLogCard";
 import { useState } from "react";
+import { RAGModal } from "@/components/modals/RagModal";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import MissedCallLogCard from "@/components/ui/cards/MissedCallLogCard";
+import ComplianceCheckerCard from "@/components/ui/cards/ComplianceCheckerCard";
+import FollowUpTrackerCard from "@/components/ui/cards/FollowUpTrackerCard";
+import LeadQualifierCard from "@/components/ui/cards/LeadQualifierCard";
+import PDFGeneratorCard from "@/components/ui/cards/PDFGeneratorCard";
+import PredictiveAnalyticsCard from "@/components/ui/cards/PredictiveAnalyticsCard";
+import SlackAlertsCard from "@/components/ui/cards/SlackAlertsCard";
+import SmartQuotingEngineCard from "@/components/ui/cards/SmartQuotingEngineCard";
 
-import { Card, CardContent } from "@/components/ui/card";
-import { Button }            from "@/components/ui/button";
+interface AnalyticsDashboardProps {
+  onChatClick?: () => void;
+}
 
-import yobotLogo             from "@/assets/Engage Smarter Logo Transparent.png";
+export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardProps) {
+  const [ragModalOpen, setRagModalOpen] = useState(false);
+  
+  const { data: allMetrics = [] } = useQuery<KpiMetric[]>({
+    queryKey: ['/api/kpi-metrics'],
+  });
 
-import AIAvatarOverlayCard   from "@/components/cards/AIAvatarOverlayCard";
-import SmartCalendarCard     from "@/components/cards/SmartCalendarCard";
-import VoiceStudioCard       from "@/components/cards/VoiceStudioCard";
-import RAGKnowledgeCard      from "@/components/cards/RAGKnowledgeCard";
-import CallsCompletedCard    from "@/components/cards/CallsCompletedCard";
-import MissedCallLogCard     from "@/components/cards/MissedCallLogCard";
-import CallSentimentLogCard  from "@/components/cards/CallSentimentLogCard";
-import VoicePerformanceCard  from "@/components/cards/VoicePerformanceCard";
-import MonthlyRevenueCard    from "@/components/cards/MonthlyRevenueCard";
-import SmartSpendCard        from "@/components/cards/SmartSpendCard";
-import PredictiveAnalyticsCard from "@/components/cards/PredictiveAnalyticsCard";
-import CRMHealthCheckCard    from "@/components/cards/CRMHealthCheckCard";
-import BotalyticsCard        from "@/components/cards/BotalyticsCard";
+  // Group metrics by category
+  const metricsByCategory = allMetrics.reduce((acc, metric) => {
+    if (!acc[metric.category]) {
+      acc[metric.category] = [];
+    }
+    acc[metric.category].push(metric);
+    return acc;
+  }, {} as Record<string, KpiMetric[]>);
 
-import PipelineCallsModal    from "@/components/modals/PipelineCallsModal";
-import ManualDialerModal     from "@/components/modals/ManualDialerModal";
-import SubmitTicketModal     from "@/components/modals/SubmitTicketModal";
-import ContentCreatorModal   from "@/components/modals/ContentCreatorModal";
-import SalesOrderModal       from "@/components/modals/SalesOrderModal";
-import SmartQuotingModal     from "@/components/modals/SmartQuotingModal";
-import SmartSchedulerModal   from "@/components/modals/SmartSchedulerModal";
-import SlackMonitorModal     from "@/components/modals/SlackMonitorModal";
-
-import GenerateSocialContent from "@/backend/generate_social_content";
-
-export default function CommandCenter() {
-  const [openModal, setOpenModal] = useState<string>("");
-  const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
-
-  const buttonClass = "bg-white/20 text-white hover:bg-white/40 backdrop-blur border border-white/30 rounded-xl shadow-lg px-4 py-2";
-
-<<<<<<< HEAD
-  const launchButtons = [
-    <Button key="pipeline" onClick={() => setOpenModal("pipeline")} className={buttonClass}>📡 Pipeline Calls</Button>,
-    <Button key="mailchimp" onClick={() => window.open("https://mailchimp.com", "_blank")} className={buttonClass}>📬 Mailchimp</Button>,
-    <Button key="hubspot" onClick={() => window.open("https://hubspot.com", "_blank")} className={buttonClass}>🧩 HubSpot</Button>,
-    <Button key="aiAgent" onClick={() => setOpenModal("aiAgent")} className={buttonClass}>🤖 AI Support Agent</Button>,
-    <Button key="manualCall" onClick={() => setOpenModal("manualCall")} className={buttonClass}>📞 Manual Call</Button>,
-    <Button key="reportGen" onClick={() => setOpenModal("reportGen")} className={buttonClass}>📄 Generate Report</Button>,
-    <Button key="salesOrder" onClick={() => setOpenModal("salesOrder")} className={buttonClass}>💼 Sales Order</Button>,
-    <Button key="contentCreator" onClick={() => setOpenModal("contentCreator")} className={buttonClass}>📈 Content Creator</Button>,
-    <Button key="submitTicket" onClick={() => setOpenModal("submitTicket")} className={buttonClass}>🎟 Submit Ticket</Button>,
-    <Button key="leads" onClick={() => setOpenModal("leads")} className={buttonClass}>🌟 Lead Scraper</Button>,
-    <Button key="queue" onClick={() => setOpenModal("queue")} className={buttonClass}>📞 Live Call Queue</Button>,
-    <Button key="liveTransfer" onClick={() => setOpenModal("liveTransfer")} className={buttonClass}>📲 Live Transfer</Button>
-  ];
-=======
-  const openModal = async (modalName: string, label: string) => {
-    setSelectedModal(modalName);
-    await logEvent({ module: label, trigger: 'Command Center' });
->>>>>>> 6ceca54e23ef93c85c6cc94b0ba290772fdbfea3
-
-  const advancedButtons = [
-    <Button key="calendar" onClick={() => setOpenModal("calendar")} className={buttonClass}>📅 Calendar Booking</Button>,
-    <Button key="quoting" onClick={() => setOpenModal("quoting")} className={buttonClass}>📄 Quote Generator</Button>,
-    <Button key="abTest" onClick={() => setOpenModal("abTest")} className={buttonClass}>🧪 A/B Testing Engine</Button>,
-    <Button key="slackAlerts" onClick={() => setOpenModal("slackAlerts")} className={buttonClass}>💬 Slack Alerts</Button>,
-    <Button key="persona" onClick={() => setOpenModal("persona")} className={buttonClass}>🎭 Persona Designer</Button>,
-    <Button key="generator" onClick={() => setOpenModal("generator")} className={buttonClass}>🧬 Content Generator</Button>,
-    <Button key="analyzer" onClick={() => setOpenModal("analyzer")} className={buttonClass}>🧠 Conversation Analyzer</Button>,
-    <Button key="admin" onClick={() => setOpenModal("admin")} className={buttonClass}>🔒 Admin Control</Button>,
-    <Button key="radar" onClick={() => setOpenModal("radar")} className={buttonClass}>📡 Competitor Tracker</Button>,
-    <Button key="integration" onClick={() => setOpenModal("integration")} className={buttonClass}>🔌 Data Integrations</Button>,
-    <Button key="journey" onClick={() => setOpenModal("journey")} className={buttonClass}>🧭 Journey Automation</Button>,
-    <Button key="whiteLabel" onClick={() => setOpenModal("whiteLabel")} className={buttonClass}>🏷️ White Label Manager</Button>,
-    <Button key="sync" onClick={() => setOpenModal("sync")} className={buttonClass}>📶 Airtable Sync</Button>,
-    <Button key="booster" onClick={() => setOpenModal("booster")} className={buttonClass}>🤖 ChatGPT Booster</Button>,
-    <Button key="smartspend" onClick={() => setOpenModal("smartspend")} className={buttonClass}>💰 SmartSpend™</Button>,
-    <Button key="botalytics" onClick={() => setOpenModal("botalytics")} className={buttonClass}>📊 Botalytics™</Button>,
-    <Button key="quickbooks" onClick={() => setOpenModal("quickbooks")} className={buttonClass}>🧾 QuickBooks Sync</Button>,
-    <Button key="sentiment" onClick={() => setOpenModal("sentiment")} className={buttonClass}>🎤 Sentiment Logger</Button>
-  ];
-
-  const modalComponents: Record<string, JSX.Element> = {
-    pipeline: <PipelineCallsModal isOpen={openModal === "pipeline"} onClose={() => setOpenModal("")} tableId="tblYcNm6ywiAP1RzW" baseId="appRt8V3tH4g5Z5if" />,
-    contentCreator: <ContentCreatorModal isOpen={openModal === "contentCreator"} onClose={() => setOpenModal("")} />,
-    submitTicket: <SubmitTicketModal isOpen={openModal === "submitTicket"} onClose={() => setOpenModal("")} />,
-    manualCall: <ManualDialerModal isOpen={openModal === "manualCall"} onClose={() => setOpenModal("")} />,
-    quoting: <SmartQuotingModal isOpen={openModal === "quoting"} onClose={() => setOpenModal("")} />,
-    smartScheduler: <SmartSchedulerModal isOpen={openModal === "smartScheduler"} onClose={() => setOpenModal("")} />,
-    slackAlerts: <SlackMonitorModal isOpen={openModal === "slackAlerts"} onClose={() => setOpenModal("")} />,
-    salesOrder: <SalesOrderModal isOpen={openModal === "salesOrder"} onClose={() => setOpenModal("")} />
+  const formatMetricsForCard = (metrics: KpiMetric[]) => {
+    return metrics.map(metric => ({
+      label: metric.name,
+      value: metric.value,
+      color: metric.color as 'lime' | 'pink' | 'yellow' | 'orange' | 'purple'
+    }));
   };
 
   return (
-    <div className="bg-black text-white min-h-screen p-4">
-      <div className="flex items-center justify-between bg-gradient-to-r from-white to-gray-300 rounded-xl p-3 mb-6">
-        <div className="flex items-center gap-4">
-          <img src={yobotLogo} alt="YoBot Logo" className="h-12" />
-          <div className="text-black text-xl font-bold">YoBot® Command Center</div>
+    <section className="mb-8 w-full px-6">
+      <h2 className="text-2xl font-bold mb-6 text-white text-center">Analytics Dashboard</h2>
+      
+      {/* Core Performance Metrics */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center justify-center">
+          <i className="fas fa-chart-line text-yobot-blue mr-2"></i>Core Performance Metrics
+        </h3>
+        <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="analytics-card-container-large">
+            <SmartSpendCard />
+          </div>
+          <div className="analytics-card-container-large">
+            <BotalyticsCard />
+          </div>
         </div>
-        <div className="text-black text-sm italic">Engage Smarter, Not Harder</div>
+        
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <VoicePerformanceCard />
+          </div>
+          <div className="analytics-card-container">
+            <MissedCallLogCard />
+          </div>
+          <div className="analytics-card-container">
+            <AIAvatarOverlayCard onChatClick={onChatClick} />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container-tall">
+            <Card 
+              className="yobot-card rounded-2xl p-6 glow-thick border-bottom-lime h-full cursor-pointer"
+              onClick={() => setRagModalOpen(true)}
+            >
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-semibold text-white flex items-center">
+                  <i className="fas fa-brain text-yobot-blue mr-2"></i>
+                  <span className="card-title-with-underline">🧠 RAG Knowledge Center</span>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0 pb-4 flex-1 flex flex-col h-full overflow-hidden justify-between">
+                <div className="space-y-4 flex-1">
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-300 mb-2">📚 Documents Indexed</p>
+                    <p className="text-xl font-semibold text-cyan-400 mb-2">1,247</p>
+                    <Progress value={85} className="h-2" />
+                  </div>
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-300 mb-2">🔍 Search Accuracy</p>
+                    <p className="text-xl font-semibold text-cyan-400 mb-2">94.2%</p>
+                    <Progress value={94} className="h-2" />
+                  </div>
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-300 mb-2">⚡ Query Response</p>
+                    <p className="text-xl font-semibold text-cyan-400 mb-2">0.8s</p>
+                    <Progress value={75} className="h-2" />
+                  </div>
+                  <div className="mb-4">
+                    <p className="text-sm text-gray-300 mb-2">🎯 Relevance Score</p>
+                    <p className="text-xl font-semibold text-cyan-400 mb-2">96.8%</p>
+                    <Progress value={97} className="h-2" />
+                  </div>
+                  <div className="mb-6">
+                    <p className="text-sm text-gray-300 mb-2">📈 Usage Growth</p>
+                    <p className="text-xl font-semibold text-cyan-400 mb-2">+23.4%</p>
+                    <Progress value={65} className="h-2" />
+                  </div>
+                </div>
+                
+                {/* Knowledge Source Distribution */}
+                <div className="pt-4 border-t border-gray-700 space-y-3">
+                  <div className="flex justify-between items-center">
+                    <div className="text-sm text-gray-400">Knowledge Sources</div>
+                    <div className="flex gap-4 text-sm">
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                        <span className="text-gray-400">Docs: 847</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                        <span className="text-gray-400">API: 400</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Status Indicator */}
+                <div className="flex justify-between items-center pt-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-sm text-gray-400">AI Active</span>
+                  </div>
+                  <span className="text-sm text-gray-400">Click to explore</span>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <div className="analytics-card-container-tall">
+            <CallSentimentLogCard />
+          </div>
+          <div className="analytics-card-container-tall">
+            <SmartQuotingEngineCard />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-2 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <SlackAlertsCard />
+          </div>
+          <div className="analytics-card-container">
+            <ComplianceCheckerCard />
+          </div>
+        </div>
       </div>
 
-      <Card className="bg-gradient-to-br from-gray-200 to-gray-400 border-4 border-blue-500 rounded-2xl shadow-xl mb-4">
-        <CardContent className="p-4">
-          <h2 className="text-xl font-bold text-center text-black mb-2 border-b-4 border-blue-500 pb-1">
-            🚀 YoBot® Quick Action Launchpad
-          </h2>
-          <div className="grid grid-cols-4 gap-3">
-            {launchButtons}
+      {/* Predictive Analytics Section */}
+      <div className="kpi-group mb-8">
+        <h3 className="kpi-title neon-text text-center">
+          <span className="mr-2">📈</span>
+          Predictive Analytics
+        </h3>
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="📅 Revenue Forecast"
+              icon="fas fa-chart-line"
+              borderColor="pink"
+              className="h-full"
+              metrics={[
+                { label: 'Q1 Forecast', value: '$125,000', color: 'pink', progress: 85, trend: '+8%' },
+                { label: 'Q2 Projection', value: '$142,000', color: 'lime', progress: 92, trend: '+12%' },
+                { label: 'YoY Growth', value: '+28%', color: 'yellow', progress: 78, trend: '+5%' },
+                { label: 'Confidence', value: '94%', color: 'orange', progress: 94, trend: '+2%' },
+                { label: 'Risk Factor', value: 'Low', color: 'purple', progress: 25, trend: 'Stable' },
+              ]}
+            />
           </div>
-
-          <div className="text-center mt-4">
-            <Button
-              onClick={() => setShowAdvanced(!showAdvanced)}
-              className="text-white border border-white/40 bg-black/20 hover:bg-black/40 rounded-full px-6 py-2"
-            >
-              {showAdvanced ? "🔽 Hide Advanced Tools" : "🔼 Show Advanced Tools"}
-            </Button>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="📉 Projected Churn"
+              icon="fas fa-arrow-down"
+              borderColor="yellow"
+              className="h-full"
+              metrics={[
+                { label: 'Current Churn', value: '12%', color: 'purple', progress: 12, trend: '-2%' },
+                { label: 'Predicted Churn', value: '8.5%', color: 'orange', progress: 8, trend: '-3.5%' },
+                { label: 'At-Risk Accounts', value: '24', color: 'pink', progress: 48, trend: '-6' },
+                { label: 'Retention Rate', value: '88%', color: 'lime', progress: 88, trend: '+4%' },
+                { label: 'Intervention Success', value: '76%', color: 'yellow', progress: 76, trend: '+8%' },
+              ]}
+            />
           </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="📈 Growth Trajectory"
+              icon="fas fa-arrow-up"
+              borderColor="lime"
+              className="h-full"
+              metrics={[
+                { label: 'Monthly Growth', value: '+34%', color: 'lime', progress: 84, trend: '+6%' },
+                { label: 'User Acquisition', value: '+127', color: 'pink', progress: 67, trend: '+23' },
+                { label: 'Revenue Growth', value: '+42%', color: 'yellow', progress: 82, trend: '+8%' },
+                { label: 'Market Expansion', value: '+18%', color: 'orange', progress: 68, trend: '+5%' },
+                { label: 'Efficiency Gain', value: '+56%', color: 'purple', progress: 89, trend: '+12%' },
+              ]}
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🧠 Behavior Forecast"
+              icon="fas fa-brain"
+              borderColor="yellow"
+              className="h-full"
+              metrics={[
+                { label: 'Prediction Accuracy', value: '92%', color: 'yellow', progress: 92, trend: '+2.1%' },
+                { label: 'Behavior Patterns', value: '156', color: 'lime', progress: 78, trend: '+12' },
+                { label: 'Trend Analysis', value: '98.2%', color: 'pink', progress: 98, trend: '+0.8%' },
+                { label: 'Future Actions', value: '89%', color: 'orange', progress: 89, trend: '+3.2%' },
+                { label: 'Model Confidence', value: '94.7%', color: 'purple', progress: 95, trend: '+1.1%' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🧲 AI Deal Prediction"
+              icon="fas fa-bullseye"
+              borderColor="orange"
+              className="h-full"
+              metrics={[
+                { label: 'Deal Confidence', value: '87%', color: 'orange', progress: 87, trend: '+5%' },
+                { label: 'Win Probability', value: '73%', color: 'lime', progress: 73, trend: '+8%' },
+                { label: 'Pipeline Value', value: '$89K', color: 'pink', progress: 67, trend: '+12K' },
+                { label: 'Close Timeline', value: '14d', color: 'yellow', progress: 85, trend: '-2d' },
+                { label: 'Risk Assessment', value: 'Low', color: 'purple', progress: 92, trend: 'Stable' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <PredictiveAnalyticsCard />
+          </div>
+        </div>
+      </div>
 
-          {showAdvanced && (
-            <div className="mt-6 grid grid-cols-4 gap-3 border-t border-white/20 pt-4">
-              {advancedButtons}
+      {/* Business Intelligence & Automation */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center justify-center">
+          <i className="fas fa-brain text-yobot-blue mr-2"></i>Business Intelligence & Automation
+        </h3>
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <ComplianceCheckerCard />
+          </div>
+          <div className="analytics-card-container">
+            <FollowUpTrackerCard />
+          </div>
+          <div className="analytics-card-container">
+            <LeadQualifierCard />
+          </div>
+        </div>
+      </div>
+
+      {/* Production Tools & Integrations */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center justify-center">
+          <i className="fas fa-tools text-yobot-blue mr-2"></i>Production Tools & Integrations
+        </h3>
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <SlackAlertsCard />
+          </div>
+          <div className="analytics-card-container">
+            <PDFGeneratorCard />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🔧 API Integration Hub"
+              icon="fas fa-plug"
+              borderColor="blue"
+              className="h-full"
+              metrics={[
+                { label: 'Active APIs', value: '24', color: 'lime', progress: 96, trend: '+2' },
+                { label: 'Uptime', value: '99.7%', color: 'pink', progress: 99, trend: '+0.2%' },
+                { label: 'Requests/min', value: '1,247', color: 'yellow', progress: 75, trend: '+156' },
+                { label: 'Error Rate', value: '0.03%', color: 'orange', progress: 97, trend: '-0.01%' },
+                { label: 'Avg Response', value: '145ms', color: 'purple', progress: 88, trend: '-12ms' },
+              ]}
+            />
+          </div>
+          
+          {/* Keep legacy sentiment data if available */}
+          {metricsByCategory.sentiment && (
+            <div className="analytics-card-container">
+              <KpiCard
+                title="📊 Sentiment Analysis"
+                icon="fas fa-smile"
+                borderColor="lime"
+                className="h-full"
+                metrics={formatMetricsForCard(metricsByCategory.sentiment)}
+              />
             </div>
           )}
-        </CardContent>
-      </Card>
-
-      {openModal && modalComponents[openModal]}
-
-      <div id="smart-calendar" className="mb-6">
-        <SmartCalendarCard />
+        </div>
       </div>
 
-      <div id="voice-studio" className="mb-6">
-        <VoiceStudioCard />
+      {/* AI Logic & Learning Section */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center justify-center">
+          <i className="fas fa-brain text-yobot-blue mr-2"></i>AI Logic & Learning
+        </h3>
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="RAG Insights"
+              icon="fas fa-search"
+              borderColor="lime"
+              className="h-full"
+              metrics={[
+                { label: 'Queries', value: '2,341', color: 'lime', progress: 85, trend: '+341' },
+                { label: 'Accuracy', value: '96.8%', color: 'pink', progress: 97, trend: '+1.2%' },
+                { label: 'Avg Response', value: '0.8s', color: 'yellow', progress: 92, trend: '-0.1s' },
+                { label: 'Knowledge Base', value: '15.2K', color: 'orange', progress: 76, trend: '+1.2K' },
+                { label: 'Relevance', value: '94.3%', color: 'purple', progress: 94, trend: '+0.8%' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Personality Pack"
+              icon="fas fa-masks-theater"
+              borderColor="pink"
+              className="h-full"
+              metrics={[
+                { label: 'Active Personas', value: '7', color: 'lime', progress: 78, trend: '+2' },
+                { label: 'Engagement', value: '89.2%', color: 'pink', progress: 89, trend: '+3.1%' },
+                { label: 'Adaptation', value: '92.7%', color: 'yellow', progress: 93, trend: '+1.5%' },
+                { label: 'Satisfaction', value: '8.4/10', color: 'orange', progress: 84, trend: '+0.3' },
+                { label: 'Learning Rate', value: '+5.2%', color: 'purple', progress: 78, trend: '+0.8%' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🤖 Neural Network Engine"
+              icon="fas fa-project-diagram"
+              borderColor="purple"
+              className="h-full"
+              metrics={[
+                { label: 'Model Accuracy', value: '96.8%', color: 'lime', progress: 97, trend: '+1.2%' },
+                { label: 'Training Speed', value: '2.4x', color: 'pink', progress: 80, trend: '+0.3x' },
+                { label: 'Inference Time', value: '12ms', color: 'yellow', progress: 88, trend: '-2ms' },
+                { label: 'GPU Utilization', value: '87.3%', color: 'orange', progress: 87, trend: '+3.1%' },
+                { label: 'Memory Usage', value: '4.2GB', color: 'purple', progress: 70, trend: '+0.2GB' },
+              ]}
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🧠 Machine Learning Ops"
+              icon="fas fa-cogs"
+              borderColor="orange"
+              className="h-full"
+              metrics={[
+                { label: 'Models Deployed', value: '17', color: 'lime', progress: 68, trend: '+2' },
+                { label: 'Training Jobs', value: '8', color: 'pink', progress: 32, trend: '+1' },
+                { label: 'Data Pipeline', value: '99.2%', color: 'yellow', progress: 99, trend: '+0.5%' },
+                { label: 'A/B Tests Active', value: '5', color: 'orange', progress: 50, trend: '+1' },
+                { label: 'Auto-scaling', value: 'On', color: 'purple', progress: 100, trend: 'Active' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🔬 Deep Learning Lab"
+              icon="fas fa-flask"
+              borderColor="yellow"
+              className="h-full"
+              metrics={[
+                { label: 'Experiments', value: '142', color: 'lime', progress: 71, trend: '+12' },
+                { label: 'Success Rate', value: '78.4%', color: 'pink', progress: 78, trend: '+2.3%' },
+                { label: 'Hyperparameters', value: '1,247', color: 'yellow', progress: 83, trend: '+47' },
+                { label: 'Convergence', value: '94.1%', color: 'orange', progress: 94, trend: '+1.2%' },
+                { label: 'Optimization', value: '+23%', color: 'purple', progress: 77, trend: '+3%' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="🎯 Reinforcement Learning"
+              icon="fas fa-bullseye"
+              borderColor="pink"
+              className="h-full"
+              metrics={[
+                { label: 'Agents Active', value: '12', color: 'lime', progress: 48, trend: '+2' },
+                { label: 'Reward Score', value: '847', color: 'pink', progress: 85, trend: '+47' },
+                { label: 'Episodes', value: '15.2K', color: 'yellow', progress: 76, trend: '+1.2K' },
+                { label: 'Learning Rate', value: '0.001', color: 'orange', progress: 67, trend: 'Stable' },
+                { label: 'Exploration', value: '23.7%', color: 'purple', progress: 24, trend: '+2.1%' },
+              ]}
+            />
+          </div>
+        </div>
       </div>
 
-      <div id="rag-knowledge" className="mb-6">
-        <RAGKnowledgeCard />
+      {/* Sales Intelligence Section */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center">
+          <i className="fas fa-chart-line text-yobot-blue mr-2"></i>Sales Intelligence
+        </h3>
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Predictive Analytics"
+              icon="fas fa-crystal-ball"
+              borderColor="lime"
+              className="h-full"
+              metrics={[
+                { label: 'Next Month', value: '$127K', color: 'lime', progress: 85, trend: '+$12K' },
+                { label: 'Probability', value: '87.3%', color: 'pink', progress: 87, trend: '+3.2%' },
+                { label: 'Growth', value: '+18.2%', color: 'yellow', progress: 73, trend: '+2.1%' },
+                { label: 'Risk Score', value: 'Low', color: 'orange', progress: 15, trend: 'Stable' },
+                { label: 'Confidence', value: '94.1%', color: 'purple', progress: 94, trend: '+1.5%' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Follow Up Tracker"
+              icon="fas fa-clock"
+              borderColor="pink"
+              className="h-full"
+              metrics={[
+                { label: 'Due Today', value: '17', color: 'lime', progress: 68, trend: '+3' },
+                { label: 'Overdue', value: '3', color: 'pink', progress: 12, trend: '-2' },
+                { label: 'This Week', value: '42', color: 'yellow', progress: 84, trend: '+8' },
+                { label: 'Completion', value: '89.2%', color: 'orange', progress: 89, trend: '+2.1%' },
+                { label: 'Avg Response', value: '1.8d', color: 'purple', progress: 72, trend: '-0.2d' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Lead Qualification"
+              icon="fas fa-filter"
+              borderColor="yellow"
+              className="h-full"
+              metrics={[
+                { label: 'Hot Leads', value: '34', color: 'lime', progress: 68, trend: '+7' },
+                { label: 'Warm Leads', value: '67', color: 'pink', progress: 67, trend: '+12' },
+                { label: 'Cold Leads', value: '123', color: 'yellow', progress: 49, trend: '+18' },
+                { label: 'Qualification Rate', value: '42.8%', color: 'orange', progress: 43, trend: '+3.1%' },
+                { label: 'Conversion', value: '18.7%', color: 'purple', progress: 19, trend: '+2.3%' },
+              ]}
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="ROI Tracking"
+              icon="fas fa-percentage"
+              borderColor="orange"
+              className="h-full"
+              metrics={[
+                { label: 'Total ROI', value: '347%', color: 'lime', progress: 87, trend: '+23%' },
+                { label: 'Monthly', value: '28.9%', color: 'pink', progress: 72, trend: '+4.2%' },
+                { label: 'Ad Spend', value: '$12.4K', color: 'yellow', progress: 62, trend: '+$1.2K' },
+                { label: 'Revenue', value: '$43.1K', color: 'orange', progress: 86, trend: '+$5.2K' },
+                { label: 'Cost Per Lead', value: '$47', color: 'purple', progress: 53, trend: '-$3' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            {metricsByCategory.deals ? (
+              <KpiCard
+                title="Deals Closed"
+                icon="fas fa-handshake"
+                borderColor="purple"
+                className="h-full"
+                metrics={formatMetricsForCard(metricsByCategory.deals)}
+              />
+            ) : (
+              <KpiCard
+                title="Deals Closed"
+                icon="fas fa-handshake"
+                borderColor="purple"
+                className="h-full"
+                metrics={[
+                  { label: 'This Month', value: '47', color: 'lime', progress: 78, trend: '+8' },
+                  { label: 'This Quarter', value: '142', color: 'pink', progress: 71, trend: '+23' },
+                  { label: 'Win Rate', value: '73.2%', color: 'yellow', progress: 73, trend: '+4.1%' },
+                  { label: 'Avg Deal Size', value: '$12.4K', color: 'orange', progress: 62, trend: '+$1.2K' },
+                  { label: 'Pipeline Value', value: '$234K', color: 'purple', progress: 78, trend: '+$34K' },
+                ]}
+              />
+            )}
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Sales Performance"
+              icon="fas fa-trophy"
+              borderColor="blue"
+              className="h-full"
+              metrics={[
+                { label: 'Top Rep', value: 'Sarah M.', color: 'lime', progress: 95, trend: 'Leading' },
+                { label: 'Team Quota', value: '87.3%', color: 'pink', progress: 87, trend: '+5.2%' },
+                { label: 'Calls Made', value: '1,247', color: 'yellow', progress: 83, trend: '+127' },
+                { label: 'Conversion Rate', value: '18.7%', color: 'orange', progress: 75, trend: '+2.1%' },
+                { label: 'Avg Deal Time', value: '21d', color: 'purple', progress: 84, trend: '-3d' },
+              ]}
+            />
+          </div>
+        </div>
       </div>
 
-      <h2 className="text-center text-xl font-bold text-white mt-10 mb-4 border-b-2 border-blue-600 pb-1">
-        📊 Analytics Dashboard
-      </h2>
-
-      <div className="grid grid-cols-4 gap-4 mb-20">
-        <CallsCompletedCard />
-        <MissedCallLogCard />
-        <CallSentimentLogCard />
-        <VoicePerformanceCard />
-        <MonthlyRevenueCard />
-        <SmartSpendCard />
-        <PredictiveAnalyticsCard />
-        <CRMHealthCheckCard />
-        <BotalyticsCard />
+      {/* Revenue & Accounting Section */}
+      <div className="mb-8">
+        <h3 className="text-lg font-semibold mb-4 text-white flex items-center">
+          <i className="fas fa-dollar-sign text-yobot-blue mr-2"></i>Revenue & Accounting
+        </h3>
+        <div className="grid grid-cols-3 gap-6 mb-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="SmartSpend™"
+              icon="fas fa-brain"
+              borderColor="lime"
+              className="h-full"
+              metrics={[
+                { label: 'Monthly Savings', value: '$8.2K', color: 'lime', progress: 82, trend: '+$1.2K' },
+                { label: 'ROI', value: '432%', color: 'pink', progress: 86, trend: '+34%' },
+                { label: 'Efficiency', value: '94.7%', color: 'yellow', progress: 95, trend: '+2.1%' },
+                { label: 'Cost Reduction', value: '-23.4%', color: 'orange', progress: 77, trend: '-3.2%' },
+                { label: 'YTD Savings', value: '$47.8K', color: 'purple', progress: 96, trend: '+$5.8K' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            {metricsByCategory.revenue ? (
+              <KpiCard
+                title="Monthly Revenue"
+                icon="fas fa-chart-bar"
+                borderColor="pink"
+                className="h-full"
+                metrics={formatMetricsForCard(metricsByCategory.revenue)}
+              />
+            ) : (
+              <KpiCard
+                title="Monthly Revenue"
+                icon="fas fa-chart-bar"
+                borderColor="pink"
+                className="h-full"
+                metrics={[
+                  { label: 'This Month', value: '$94.7K', color: 'lime', progress: 95, trend: '+$7.5K' },
+                  { label: 'Last Month', value: '$87.2K', color: 'pink', progress: 87, trend: '+$5.2K' },
+                  { label: 'Growth', value: '+8.6%', color: 'yellow', progress: 69, trend: '+2.1%' },
+                  { label: 'Target', value: '$100K', color: 'orange', progress: 95, trend: 'On Track' },
+                  { label: 'YTD Total', value: '$1.2M', color: 'purple', progress: 80, trend: '+$120K' },
+                ]}
+              />
+            )}
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Stripe Revenue"
+              icon="fab fa-stripe"
+              borderColor="yellow"
+              className="h-full"
+              metrics={[
+                { label: 'Processed', value: '$94.7K', color: 'lime', progress: 95, trend: '+$12.3K' },
+                { label: 'Fees', value: '$2.84K', color: 'pink', progress: 29, trend: '+$0.4K' },
+                { label: 'Net', value: '$91.86K', color: 'yellow', progress: 92, trend: '+$11.9K' },
+                { label: 'Transactions', value: '847', color: 'orange', progress: 85, trend: '+97' },
+                { label: 'Success Rate', value: '98.7%', color: 'purple', progress: 99, trend: '+0.3%' },
+              ]}
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-3 gap-6">
+          <div className="analytics-card-container">
+            <KpiCard
+              title="PDF Generator"
+              icon="fas fa-file-pdf"
+              borderColor="orange"
+              className="h-full"
+              metrics={[
+                { label: 'Generated', value: '342', color: 'lime', progress: 68, trend: '+47' },
+                { label: 'Success Rate', value: '99.1%', color: 'pink', progress: 99, trend: '+0.3%' },
+                { label: 'Avg Size', value: '247KB', color: 'yellow', progress: 62, trend: '+12KB' },
+                { label: 'Processing Time', value: '2.3s', color: 'orange', progress: 77, trend: '-0.2s' },
+                { label: 'Storage Used', value: '84.2MB', color: 'purple', progress: 84, trend: '+8.2MB' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Financial Overview"
+              icon="fas fa-calculator"
+              borderColor="purple"
+              className="h-full"
+              metrics={[
+                { label: 'Total Revenue', value: '$1.2M', color: 'lime', progress: 80, trend: '+$120K' },
+                { label: 'Expenses', value: '$840K', color: 'pink', progress: 70, trend: '+$84K' },
+                { label: 'Net Profit', value: '$360K', color: 'yellow', progress: 72, trend: '+$36K' },
+                { label: 'Profit Margin', value: '30%', color: 'orange', progress: 75, trend: '+3%' },
+                { label: 'Cash Flow', value: '+$47K', color: 'purple', progress: 78, trend: '+$8K' },
+              ]}
+            />
+          </div>
+          <div className="analytics-card-container">
+            <KpiCard
+              title="Cost Analytics"
+              icon="fas fa-chart-pie"
+              borderColor="blue"
+              className="h-full"
+              metrics={[
+                { label: 'OpEx', value: '$42.7K', color: 'lime', progress: 85, trend: '+$4.2K' },
+                { label: 'CapEx', value: '$18.3K', color: 'pink', progress: 37, trend: '+$1.8K' },
+                { label: 'COGS', value: '$29.8K', color: 'yellow', progress: 60, trend: '+$2.9K' },
+                { label: 'Marketing', value: '$12.4K', color: 'orange', progress: 62, trend: '+$1.2K' },
+                { label: 'Overhead', value: '$8.9K', color: 'purple', progress: 45, trend: '+$0.9K' },
+              ]}
+            />
+          </div>
+        </div>
       </div>
-
-      <div id="ai-support-agent" className="fixed bottom-6 right-6 z-50">
-        <AIAvatarOverlayCard />
-      </div>
-    </div>
+      
+      <RAGModal 
+        isOpen={ragModalOpen} 
+        onClose={() => setRagModalOpen(false)} 
+      />
+    </section>
   );
 }

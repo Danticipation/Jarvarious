@@ -35,7 +35,9 @@ export function registerScrapingEndpoints(app: Express) {
               '📁 Record Created?': true,
               '🔁 Retry Attempted?': false,
               '⚙️ Module Type': 'Scraper',
-              '🔗 Related Scenario Link': 'https://replit.com/@YoBot/lead-scraper'
+
+              '🔗 Related Scenario Link': 'N/A'
+
             }
           })
         });
@@ -113,7 +115,6 @@ export function registerScrapingEndpoints(app: Express) {
             '📁 Record Created?': true,
             '🔁 Retry Attempted?': false,
             '⚙️ Module Type': 'Preset',
-            '🔗 Related Scenario Link': ''
           }
         })
       });
@@ -156,7 +157,6 @@ export function registerScrapingEndpoints(app: Express) {
               '📁 Record Created?': true,
               '🔁 Retry Attempted?': false,
               '⚙️ Module Type': 'CSV Export',
-              '🔗 Related Scenario Link': ''
             }
           })
         });

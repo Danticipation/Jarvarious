@@ -1,6 +1,6 @@
-# Replit & build files
-.replit
-*.replit
+
+# Build output
+
 build/
 dist/
 

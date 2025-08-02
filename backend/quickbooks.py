@@ -1,8 +1,8 @@
 # quickbooks.py (router)
 
 from flask import Flask
-from qbo_invoice_trigger import qbo_invoice_trigger
-from qbo_webhook_handler import qbo_webhook_handler
+from .qbo_invoice_trigger import qbo_invoice_trigger
+from .qbo_webhook_handler import qbo_webhook_handler
 
 app = Flask(__name__)
 
