@@ -217,7 +217,7 @@ export class TestKnowledgeStorage implements IKnowledgeStorage {
   private items: KnowledgeItem[] = [];
 
   async getKnowledgeItems(): Promise<KnowledgeItem[]> {
-    return [];
+    return this.items;
   }
 
   async createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem> {
