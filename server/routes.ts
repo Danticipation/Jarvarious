@@ -2,6 +2,7 @@ import type { Express } from "express";
 import airtableRouter from "./modules/airtable/airtableRouter.js";
 import voiceRouter from "./modules/voice/routes.js";
 import leadScraperRouter from "./modules/lead-scraper/routes.js";
+import billingRouter from "./modules/billing/routes.js";
 
 const logger = {
   info: console.log,
@@ -20,6 +21,9 @@ export function registerRoutes(app: Express): void {
 
   // Lead Scraper module routes (Phase 2)
   app.use('/api/lead-scraper', leadScraperRouter);
+
+  // Billing module routes (Phase 3)
+  app.use('/api/billing', billingRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
