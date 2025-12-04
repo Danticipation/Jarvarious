@@ -451,63 +451,69 @@ class PricingService {
     return [
       {
         packageId: 'pkg-starter',
-        name: 'YoBot Starter',
-        description: 'Perfect for small businesses getting started with AI automation',
+        name: 'Starter Bot',
+        description: 'AI Chatbot, SMS/Email Flows, Basic CRM Logging, Simple Integrations',
         tier: 'starter',
-        monthlyPrice: 299,
-        setupFee: 500,
+        monthlyPrice: 499,
+        setupFee: 5000,
         features: [
-          'Up to 500 voice minutes/month',
-          'Basic lead scraping (100 leads/month)',
-          '1 user account',
-          'Email support',
-          'Standard integrations'
+          'AI Chatbot',
+          'SMS/Email Flows',
+          'Basic CRM Logging',
+          'Simple Integrations'
         ],
-        includedMinutes: 500,
-        includedLeads: 100,
-        includedUsers: 1,
         active: true,
         displayOrder: 1
       },
       {
-        packageId: 'pkg-professional',
-        name: 'YoBot Professional',
-        description: 'For growing businesses needing advanced automation',
+        packageId: 'pkg-pro',
+        name: 'Pro Bot',
+        description: 'All Starter + VoiceBot, Calendar Tools, Smart Follow-Ups',
         tier: 'professional',
-        monthlyPrice: 799,
-        setupFee: 1000,
+        monthlyPrice: 999,
+        setupFee: 8500,
         features: [
-          'Up to 2,000 voice minutes/month',
-          'Advanced lead scraping (500 leads/month)',
-          '5 user accounts',
-          'Priority support',
-          'Custom integrations',
-          'Advanced analytics'
+          'All Starter features',
+          'VoiceBot',
+          'Calendar Tools',
+          'Smart Follow-Ups'
         ],
-        includedMinutes: 2000,
-        includedLeads: 500,
-        includedUsers: 5,
         active: true,
         displayOrder: 2
       },
       {
         packageId: 'pkg-enterprise',
-        name: 'YoBot Enterprise',
-        description: 'For large organizations requiring enterprise-grade solutions',
+        name: 'Enterprise Bot',
+        description: 'All Pro + Lead Scoring, Quoting Engine, Performance Dashboards, Multi-Platform Sync',
         tier: 'enterprise',
-        monthlyPrice: 2499,
-        setupFee: 5000,
+        monthlyPrice: 1499,
+        setupFee: 12500,
         features: [
-          'Unlimited voice minutes',
-          'Unlimited lead scraping',
-          'Unlimited users',
-          'Dedicated success manager',
-          'Custom development',
-          'SLA guarantees',
-          'White-label options'
+          'All Pro features',
+          'Lead Scoring',
+          'Quoting Engine',
+          'Performance Dashboards',
+          'Multi-Platform Sync'
         ],
         active: true,
         displayOrder: 3
+      },
+      {
+        packageId: 'pkg-platinum',
+        name: 'Platinum Bot',
+        description: 'All Enterprise + Full White Label, Custom Analytics, Unlimited Workflows, Support Rep',
+        tier: 'custom',
+        monthlyPrice: 1999,
+        setupFee: 25000,
+        features: [
+          'All Enterprise features',
+          'Full White Label',
+          'Custom Analytics',
+          'Unlimited Workflows',
+          'Dedicated Support Rep'
+        ],
+        active: true,
+        displayOrder: 4
       }
     ];
   }
@@ -518,46 +524,102 @@ class PricingService {
   private getDefaultAddOns(): AddOn[] {
     return [
       {
-        addonId: 'addon-extra-minutes',
-        name: 'Additional Voice Minutes',
-        description: 'Extra voice call minutes beyond package limits',
-        category: 'voice',
-        pricingModel: 'tiered',
-        unit: 'minute',
-        tiers: [
-          { minQuantity: 1, maxQuantity: 500, pricePerUnit: 0.10 },
-          { minQuantity: 501, maxQuantity: 2000, pricePerUnit: 0.08 },
-          { minQuantity: 2001, pricePerUnit: 0.06 }
-        ],
+        addonId: 'addon-smartspend',
+        name: 'SmartSpend™ Dashboard',
+        description: 'Track expenses, budget, and ROI directly inside your bot system',
+        category: 'integration',
+        pricingModel: 'flat_rate',
+        flatRate: 50,
         active: true
       },
       {
-        addonId: 'addon-extra-leads',
-        name: 'Additional Lead Credits',
-        description: 'Extra lead scraping credits beyond package limits',
-        category: 'leads',
-        pricingModel: 'per_unit',
-        unitPrice: 2.50,
-        unit: 'lead',
+        addonId: 'addon-command-center',
+        name: 'YoBot Command Center Dashboard',
+        description: 'KPI dashboard – sales, leads, usage, reporting',
+        category: 'integration',
+        pricingModel: 'flat_rate',
+        flatRate: 75,
         active: true
       },
       {
-        addonId: 'addon-extra-users',
-        name: 'Additional User Seats',
-        description: 'Extra user accounts for team members',
-        category: 'users',
-        pricingModel: 'per_unit',
-        unitPrice: 50,
-        unit: 'user',
-        active: true
-      },
-      {
-        addonId: 'addon-premium-support',
-        name: 'Premium Support Package',
-        description: '24/7 phone support with 1-hour response time SLA',
-        category: 'other',
+        addonId: 'addon-chatgpt-booster',
+        name: 'ChatGPT Booster',
+        description: 'Adds advanced AI logic (OpenAI API layer)',
+        category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 499,
+        active: true
+      },
+      {
+        addonId: 'addon-slack-notifications',
+        name: 'Slack Notifications',
+        description: 'Sends hot-lead alerts to your team instantly',
+        category: 'integration',
+        pricingModel: 'flat_rate',
+        flatRate: 249,
+        active: true
+      },
+      {
+        addonId: 'addon-ab-testing',
+        name: 'A/B Script Testing Engine',
+        description: 'Optimize messaging with data-backed split tests',
+        category: 'other',
+        pricingModel: 'flat_rate',
+        flatRate: 299,
+        active: true
+      },
+      {
+        addonId: 'addon-live-transfer',
+        name: 'Live Transfer Routing',
+        description: 'Send leads directly to sales reps',
+        category: 'voice',
+        pricingModel: 'flat_rate',
+        flatRate: 399,
+        active: true
+      },
+      {
+        addonId: 'addon-quoting-engine',
+        name: 'Smart Quoting Engine',
+        description: 'Auto-send branded quotes in chat/SMS',
+        category: 'other',
+        pricingModel: 'flat_rate',
+        flatRate: 349,
+        active: true
+      },
+      {
+        addonId: 'addon-personality-pack',
+        name: 'Custom Personality Pack',
+        description: 'Define tone (e.g., Chill, Corporate, Wild)',
+        category: 'other',
+        pricingModel: 'flat_rate',
+        flatRate: 299,
+        active: true
+      },
+      {
+        addonId: 'addon-quickbooks',
+        name: 'QuickBooks Online Sync',
+        description: 'Invoice + payment tracking with CRM sync',
+        category: 'integration',
+        pricingModel: 'flat_rate',
+        flatRate: 20,
+        active: true
+      },
+      {
+        addonId: 'addon-booking-tool',
+        name: 'Booking Tool Setup',
+        description: 'Calendly, TidyCal, or Google Calendar integrations',
+        category: 'integration',
+        pricingModel: 'flat_rate',
+        flatRate: 399,
+        active: true
+      },
+      {
+        addonId: 'addon-white-label',
+        name: 'White Label Mode',
+        description: 'Rebrand the bot + remove YoBot® branding',
+        category: 'other',
+        pricingModel: 'flat_rate',
+        flatRate: 1999,
         active: true
       }
     ];
