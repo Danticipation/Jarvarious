@@ -1,5 +1,7 @@
 import type { Express } from "express";
 import airtableRouter from "./modules/airtable/airtableRouter.js";
+import voiceRouter from "./modules/voice/routes.js";
+import leadScraperRouter from "./modules/lead-scraper/routes.js";
 
 const logger = {
   info: console.log,
@@ -9,10 +11,16 @@ const logger = {
 let systemMode = 'live';
 
 export function registerRoutes(app: Express): void {
-  
+
   // Airtable routes
   app.use('/api/airtable', airtableRouter);
-  
+
+  // Voice module routes (Phase 1)
+  app.use('/api/voice', voiceRouter);
+
+  // Lead Scraper module routes (Phase 2)
+  app.use('/api/lead-scraper', leadScraperRouter);
+
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
     res.json({ 
@@ -89,18 +97,7 @@ export function registerRoutes(app: Express): void {
     });
   });
 
-  // Voice endpoints (simplified)
-  app.get('/api/voice/personas', (req, res) => {
-    res.json({ success: true, data: [] });
-  });
-
-  app.post('/api/voice/generate', (req, res) => {
-    res.json({ success: false, error: 'Voice generation not configured' });
-  });
-
-  app.post('/api/voice/test', (req, res) => {
-    res.json({ success: false, message: 'Voice service not configured' });
-  });
+  // Note: Voice endpoints now handled by /api/voice router (see voice module routes above)
 
   // Calls endpoints (simplified)
   app.get('/api/calls/active', (req, res) => {

@@ -1,8 +1,6 @@
 import axios, { AxiosError } from 'axios';
-
-
-import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, getAirtableApiKey } from '@shared/airtableConfig';
-import { sendFollowupSMS, logFollowupEvent } from '../automation/followupAutomation';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, getAirtableApiKey } from '../../../shared/airtableConfig.js';
+import { sendFollowupSMS, logFollowupEvent } from '../automation/followupAutomation.js';
 
 const BASE_ID = COMMAND_CENTER_BASE_ID;
 const FOLLOWUP_TABLE = TABLE_NAMES.FOLLOW_UP_REMINDER;
@@ -63,9 +61,6 @@ const FIELD_NAME = "👤 Name";
 // Trigger voice callback using VoiceBot
 export async function triggerVoiceCallback(phoneNumber: string, callId: string): Promise<TriggerVoiceCallbackResponse> {
   try {
-
-    const url = process.env.VOICEBOT_CALLBACK_URL ?? "";
-
     const url = process.env.VOICEBOT_CALLBACK_URL || "";
 
     const data = {

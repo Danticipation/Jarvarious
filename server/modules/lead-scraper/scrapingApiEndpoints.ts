@@ -1,5 +1,5 @@
 import type { Express } from 'express';
-import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl } from '@shared/airtableConfig';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl } from '../../../shared/airtableConfig.js';
 
 export function registerScrapingEndpoints(app: Express) {
   // Launch scraper endpoint - handles all three tools
