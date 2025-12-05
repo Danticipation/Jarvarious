@@ -8,6 +8,7 @@ import automationRouter from "./modules/automation/routes.js";
 import analyticsRouter from "./modules/analytics/routes.js";
 import knowledgeRouter from "./modules/knowledge/routes.js";
 import qaRouter from "./modules/qa/routes.js";
+import tasksRouter from "./modules/tasks/routes.js";
 
 const logger = {
   info: console.log,
@@ -44,6 +45,9 @@ export function registerRoutes(app: Express): void {
 
   // QA module routes (Phase 8)
   app.use('/api/qa', qaRouter);
+
+  // Tasks module routes (Phase 9)
+  app.use('/api/tasks', tasksRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
