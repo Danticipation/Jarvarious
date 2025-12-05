@@ -5,6 +5,7 @@ import leadScraperRouter from "./modules/lead-scraper/routes.js";
 import billingRouter from "./modules/billing/routes.js";
 import communicationsRouter from "./modules/communications/routes.js";
 import automationRouter from "./modules/automation/routes.js";
+import analyticsRouter from "./modules/analytics/routes.js";
 
 const logger = {
   info: console.log,
@@ -32,6 +33,9 @@ export function registerRoutes(app: Express): void {
 
   // Automation module routes (Phase 5)
   app.use('/api/automation', automationRouter);
+
+  // Analytics module routes (Phase 6)
+  app.use('/api/analytics', analyticsRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
