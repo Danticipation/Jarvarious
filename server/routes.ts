@@ -9,6 +9,7 @@ import analyticsRouter from "./modules/analytics/routes.js";
 import knowledgeRouter from "./modules/knowledge/routes.js";
 import qaRouter from "./modules/qa/routes.js";
 import tasksRouter from "./modules/tasks/routes.js";
+import customersRouter from "./modules/customers/routes.js";
 
 const logger = {
   info: console.log,
@@ -48,6 +49,9 @@ export function registerRoutes(app: Express): void {
 
   // Tasks module routes (Phase 9)
   app.use('/api/tasks', tasksRouter);
+
+  // Customers module routes (Phase 10)
+  app.use('/api/customers', customersRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
