@@ -14,6 +14,7 @@ import usersRouter from "./modules/users/routes.js";
 import notificationsRouter from "./modules/notifications/routes.js";
 import systemAdminRouter from "./modules/system-admin/routes.js";
 import calendarRouter from "./modules/calendar/routes.js";
+import integrationsRouter from "./modules/integrations/routes.js";
 
 const logger = {
   info: console.log,
@@ -68,6 +69,9 @@ export function registerRoutes(app: Express): void {
 
   // Calendar & Scheduling module routes (Phase 14)
   app.use('/api/calendar', calendarRouter);
+
+  // Integrations module routes (Phase 15)
+  app.use('/api/integrations', integrationsRouter);
 
   // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
