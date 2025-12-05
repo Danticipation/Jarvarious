@@ -11,6 +11,7 @@ import qaRouter from "./modules/qa/routes.js";
 import tasksRouter from "./modules/tasks/routes.js";
 import customersRouter from "./modules/customers/routes.js";
 import usersRouter from "./modules/users/routes.js";
+import notificationsRouter from "./modules/notifications/routes.js";
 
 const logger = {
   info: console.log,
@@ -56,6 +57,9 @@ export function registerRoutes(app: Express): void {
 
   // Users & Teams module routes (Phase 11)
   app.use('/api/users', usersRouter);
+
+  // Notifications module routes (Phase 12)
+  app.use('/api/notifications', notificationsRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
