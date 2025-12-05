@@ -7,6 +7,7 @@ import communicationsRouter from "./modules/communications/routes.js";
 import automationRouter from "./modules/automation/routes.js";
 import analyticsRouter from "./modules/analytics/routes.js";
 import knowledgeRouter from "./modules/knowledge/routes.js";
+import qaRouter from "./modules/qa/routes.js";
 
 const logger = {
   info: console.log,
@@ -40,6 +41,9 @@ export function registerRoutes(app: Express): void {
 
   // Knowledge module routes (Phase 7)
   app.use('/api/knowledge', knowledgeRouter);
+
+  // QA module routes (Phase 8)
+  app.use('/api/qa', qaRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
