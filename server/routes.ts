@@ -12,6 +12,7 @@ import tasksRouter from "./modules/tasks/routes.js";
 import customersRouter from "./modules/customers/routes.js";
 import usersRouter from "./modules/users/routes.js";
 import notificationsRouter from "./modules/notifications/routes.js";
+import systemAdminRouter from "./modules/system-admin/routes.js";
 
 const logger = {
   info: console.log,
@@ -61,12 +62,15 @@ export function registerRoutes(app: Express): void {
   // Notifications module routes (Phase 12)
   app.use('/api/notifications', notificationsRouter);
 
-  // System mode endpoints
+  // System Admin module routes (Phase 13)
+  app.use('/api/system-admin', systemAdminRouter);
+
+  // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
-    res.json({ 
-      success: true, 
-      systemMode, 
-      timestamp: new Date().toISOString() 
+    res.json({
+      success: true,
+      systemMode,
+      timestamp: new Date().toISOString()
     });
   });
 
@@ -80,137 +84,42 @@ export function registerRoutes(app: Express): void {
     }
   });
 
-  // Dashboard metrics
+  // Legacy endpoints - now handled by /api/system-admin router (Phase 13)
+  // Redirects maintained for backward compatibility
   app.get('/api/dashboard-metrics', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: "Live data - Airtable integration required"
-    });
+    res.redirect(307, '/api/system-admin/dashboard-metrics');
   });
 
-  // Live activity
   app.get('/api/live-activity', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: "Live data - API integration required"
-    });
+    res.redirect(307, '/api/system-admin/live-activity');
   });
 
-  // System health
   app.get('/api/system-health', (req, res) => {
-    res.json({
-      success: true,
-      message: "System health status operational"
-    });
+    res.redirect(307, '/api/system-admin/system-health');
   });
 
-  // Automation performance
   app.get('/api/automation-performance', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: "Live data - API integration required"
-    });
+    res.redirect(307, '/api/system-admin/automation-performance');
   });
 
-  // Knowledge stats
-  app.get('/api/knowledge/stats', (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        totalDocuments: 4,
-        lastUpdated: new Date().toISOString()
-      }
-    });
-  });
-
-  // Knowledge documents
-  app.get('/api/knowledge/documents', (req, res) => {
-    res.json({
-      success: true,
-      data: []
-    });
-  });
-
-  // Note: Voice endpoints now handled by /api/voice router (see voice module routes above)
-
-  // Calls endpoints (simplified)
-  app.get('/api/calls/active', (req, res) => {
-    res.json({ success: true, data: [] });
-  });
-
-  app.get('/api/calls/metrics', (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        totalCalls: 0,
-        completedCalls: 0,
-        avgDuration: '0m 0s'
-      }
-    });
-  });
-
-  // Audit endpoints
   app.get('/api/audit/log', (req, res) => {
-    res.json({ success: true, data: [] });
+    res.redirect(307, '/api/system-admin/audit/log');
+  });
+
+  app.post('/api/audit/log', (req, res) => {
+    res.redirect(307, '/api/system-admin/audit/log');
   });
 
   app.get('/api/audit/health', (req, res) => {
-    res.status(200).send('OK');
+    res.redirect(307, '/api/system-admin/audit/health');
   });
 
-  // Memory activity
   app.get('/api/memory/activity', (req, res) => {
-    res.json({ success: true, data: [] });
+    res.redirect(307, '/api/system-admin/memory/activity');
   });
 
-  // System log event endpoint (for CommandCenter logging)
   app.post('/api/system/log-event', (req, res) => {
-    const { module, trigger } = req.body;
-    logger.info(`System event logged - Module: ${module}, Trigger: ${trigger}`);
-    res.json({ 
-      success: true, 
-      message: 'Event logged successfully',
-      timestamp: new Date().toISOString()
-    });
-  });
-
-  // Content creation endpoint
-  app.post('/api/content/create', (req, res) => {
-    logger.info('Content creation triggered');
-    res.json({
-      success: true,
-      message: 'Content creation process initiated',
-      timestamp: new Date().toISOString(),
-      data: {
-        contentId: `content_${Date.now()}`,
-        status: 'processing'
-      }
-    });
-  });
-
-  // Pipeline endpoints (simplified)
-  app.post('/api/pipeline/start', (req, res) => {
-    res.json({
-      success: true,
-      message: 'Pipeline started (demo mode)',
-      total_records: 0,
-      active_calls: 0,
-      activeCalls: []
-    });
-  });
-
-  app.post('/api/stop-pipeline-calls', (req, res) => {
-    res.json({
-      success: true,
-      message: 'Pipeline stopped (demo mode)',
-      stopped_calls: 0
-    });
+    res.redirect(307, '/api/system-admin/system/log-event');
   });
 
   logger.info("✅ Command Center routes registered successfully");
