@@ -6,6 +6,7 @@ import billingRouter from "./modules/billing/routes.js";
 import communicationsRouter from "./modules/communications/routes.js";
 import automationRouter from "./modules/automation/routes.js";
 import analyticsRouter from "./modules/analytics/routes.js";
+import knowledgeRouter from "./modules/knowledge/routes.js";
 
 const logger = {
   info: console.log,
@@ -36,6 +37,9 @@ export function registerRoutes(app: Express): void {
 
   // Analytics module routes (Phase 6)
   app.use('/api/analytics', analyticsRouter);
+
+  // Knowledge module routes (Phase 7)
+  app.use('/api/knowledge', knowledgeRouter);
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
