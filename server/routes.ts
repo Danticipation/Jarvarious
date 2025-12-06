@@ -17,6 +17,8 @@ import calendarRouter from "./modules/calendar/routes.js";
 import integrationsRouter from "./modules/integrations/routes.js";
 import reportingRouter from "./modules/reporting/routes.js";
 import workflowsRouter from "./modules/workflows/routes.js";
+import settingsRouter from "./modules/settings/routes.js";
+import aiRouter from "./modules/ai/routes.js";
 import filesRouter from "./modules/files/routes.js";
 
 const logger = {
@@ -82,6 +84,10 @@ export function registerRoutes(app: Express): void {
   app.use('/api/files', filesRouter);
   // Workflows & Processes module routes (Phase 18)
   app.use('/api/workflows', workflowsRouter);
+  // Settings & Configuration module routes (Phase 19)
+  app.use('/api/settings', settingsRouter);
+  // AI & Machine Learning module routes (Phase 20)
+  app.use('/api/ai', aiRouter);
 
   // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
