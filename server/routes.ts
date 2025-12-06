@@ -21,6 +21,7 @@ import settingsRouter from "./modules/settings/routes.js";
 import aiRouter from "./modules/ai/routes.js";
 import filesRouter from "./modules/files/routes.js";
 import searchRouter from "./modules/search/routes.js";
+import tagsRouter from "./modules/tags/routes.js";
 
 const logger = {
   info: console.log,
@@ -91,6 +92,8 @@ export function registerRoutes(app: Express): void {
   app.use('/api/ai', aiRouter);
   // Search & Indexing module routes (Phase 21)
   app.use('/api/search', searchRouter);
+  // Tags & Categories module routes (Phase 22)
+  app.use('/api/tags', tagsRouter);
 
   // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
