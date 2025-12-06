@@ -24,6 +24,7 @@ import searchRouter from "./modules/search/routes.js";
 import tagsRouter from "./modules/tags/routes.js";
 import templatesRouter from "./modules/templates/routes.js";
 import webhooksRouter from "./modules/webhooks/routes.js";
+import auditRouter from "./modules/audit/routes.js";
 
 const logger = {
   info: console.log,
@@ -103,6 +104,8 @@ export function registerRoutes(app: Express): void {
   // Webhooks & Events module routes (Phase 24)
   app.use('/api/webhooks', webhooksRouter);
   app.get('/api/system-mode', (req, res) => {
+  // Audit & Compliance module routes (Phase 25)
+  app.use('/api/audit', auditRouter);
     res.json({
       success: true,
       systemMode,
