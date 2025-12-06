@@ -25,6 +25,7 @@ import tagsRouter from "./modules/tags/routes.js";
 import templatesRouter from "./modules/templates/routes.js";
 import webhooksRouter from "./modules/webhooks/routes.js";
 import auditRouter from "./modules/audit/routes.js";
+import gatewayRouter from "./modules/gateway/routes.js";
 
 const logger = {
   info: console.log,
@@ -107,6 +108,8 @@ export function registerRoutes(app: Express): void {
   // Audit & Compliance module routes (Phase 25)
   app.use('/api/audit', auditRouter);
     res.json({
+  // API Gateway & Rate Limiting module routes (Phase 26)
+  app.use('/api/gateway', gatewayRouter);
       success: true,
       systemMode,
       timestamp: new Date().toISOString()
