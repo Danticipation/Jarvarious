@@ -20,6 +20,7 @@ import workflowsRouter from "./modules/workflows/routes.js";
 import settingsRouter from "./modules/settings/routes.js";
 import aiRouter from "./modules/ai/routes.js";
 import filesRouter from "./modules/files/routes.js";
+import searchRouter from "./modules/search/routes.js";
 
 const logger = {
   info: console.log,
@@ -88,6 +89,8 @@ export function registerRoutes(app: Express): void {
   app.use('/api/settings', settingsRouter);
   // AI & Machine Learning module routes (Phase 20)
   app.use('/api/ai', aiRouter);
+  // Search & Indexing module routes (Phase 21)
+  app.use('/api/search', searchRouter);
 
   // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
