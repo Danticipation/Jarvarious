@@ -22,6 +22,7 @@ import aiRouter from "./modules/ai/routes.js";
 import filesRouter from "./modules/files/routes.js";
 import searchRouter from "./modules/search/routes.js";
 import tagsRouter from "./modules/tags/routes.js";
+import templatesRouter from "./modules/templates/routes.js";
 
 const logger = {
   info: console.log,
@@ -95,6 +96,8 @@ export function registerRoutes(app: Express): void {
   // Tags & Categories module routes (Phase 22)
   app.use('/api/tags', tagsRouter);
 
+  // Templates module routes (Phase 23)
+  app.use('/api/templates', templatesRouter);
   // System mode endpoints (legacy - kept for backward compatibility)
   app.get('/api/system-mode', (req, res) => {
     res.json({
