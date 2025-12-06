@@ -23,6 +23,7 @@ import filesRouter from "./modules/files/routes.js";
 import searchRouter from "./modules/search/routes.js";
 import tagsRouter from "./modules/tags/routes.js";
 import templatesRouter from "./modules/templates/routes.js";
+import webhooksRouter from "./modules/webhooks/routes.js";
 
 const logger = {
   info: console.log,
@@ -99,6 +100,8 @@ export function registerRoutes(app: Express): void {
   // Templates module routes (Phase 23)
   app.use('/api/templates', templatesRouter);
   // System mode endpoints (legacy - kept for backward compatibility)
+  // Webhooks & Events module routes (Phase 24)
+  app.use('/api/webhooks', webhooksRouter);
   app.get('/api/system-mode', (req, res) => {
     res.json({
       success: true,
