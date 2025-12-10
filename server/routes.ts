@@ -29,6 +29,7 @@ import gatewayRouter from "./modules/gateway/routes.js";
 import monitoringRouter from "./modules/monitoring/routes.js";
 import jobsRouter from "./modules/jobs/routes.js";
 import cacheRouter from "./modules/cache/routes.js";
+import exportRouter from "./modules/export/routes.js";
 
 const logger = {
   info: console.log,
@@ -122,6 +123,8 @@ export function registerRoutes(app: Express): void {
       timestamp: new Date().toISOString()
   // Caching & Session Management module routes (Phase 29)
   app.use('/api/cache', cacheRouter);
+n  // Export & Import module routes (Phase 30)
+  app.use('/api/export', exportRouter);
     });
   });
 
