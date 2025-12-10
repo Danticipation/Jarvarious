@@ -34,6 +34,7 @@ import tenancyRouter from "./modules/tenancy/routes.js";
 import securityRouter from "./modules/security/routes.js";
 import i18nRouter from "./modules/i18n/routes.js";
 import { registerCommandCenterRoutes } from "./modules/command-center/commandCenterRoutes.js";
+import collaborationRouter from "./modules/collaboration/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -134,6 +135,8 @@ n  // Multi-Tenancy & Organization Management module routes (Phase 31)
 n  // Security & Access Control module routes (Phase 32)
   app.use('/api/security', securityRouter);
 n  // Localization & Internationalization module routes (Phase 33)
+n  // Real-time Collaboration & Presence module routes (Phase 34)
+  app.use('/api/collaboration', collaborationRouter);
   app.use('/api/i18n', i18nRouter);
   app.use('/api/export', exportRouter);
     });
