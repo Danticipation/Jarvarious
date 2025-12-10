@@ -31,6 +31,7 @@ import jobsRouter from "./modules/jobs/routes.js";
 import cacheRouter from "./modules/cache/routes.js";
 import exportRouter from "./modules/export/routes.js";
 import tenancyRouter from "./modules/tenancy/routes.js";
+import securityRouter from "./modules/security/routes.js";
 
 const logger = {
   info: console.log,
@@ -127,6 +128,8 @@ export function registerRoutes(app: Express): void {
 n  // Export & Import module routes (Phase 30)
 n  // Multi-Tenancy & Organization Management module routes (Phase 31)
   app.use('/api/tenancy', tenancyRouter);
+n  // Security & Access Control module routes (Phase 32)
+  app.use('/api/security', securityRouter);
   app.use('/api/export', exportRouter);
     });
   });
