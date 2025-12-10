@@ -26,6 +26,8 @@ import templatesRouter from "./modules/templates/routes.js";
 import webhooksRouter from "./modules/webhooks/routes.js";
 import auditRouter from "./modules/audit/routes.js";
 import gatewayRouter from "./modules/gateway/routes.js";
+import monitoringRouter from "./modules/monitoring/routes.js";
+import jobsRouter from "./modules/jobs/routes.js";
 
 const logger = {
   info: console.log,
@@ -111,7 +113,11 @@ export function registerRoutes(app: Express): void {
   // API Gateway & Rate Limiting module routes (Phase 26)
   app.use('/api/gateway', gatewayRouter);
       success: true,
+  // Monitoring & Observability module routes (Phase 27)
+  app.use('/api/monitoring', monitoringRouter);
       systemMode,
+  // Background Jobs & Task Queue module routes (Phase 28)
+  app.use('/api/jobs', jobsRouter);
       timestamp: new Date().toISOString()
     });
   });
