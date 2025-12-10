@@ -38,6 +38,7 @@ import collaborationRouter from "./modules/collaboration/routes.js";
 import cmsRouter from "./modules/cms/routes.js";
 import emailRouter from "./modules/email-campaigns/routes.js";
 import socialMediaRouter from "./modules/social-media/routes.js";
+import formsRouter from "./modules/forms/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -146,6 +147,8 @@ n  // Email Campaigns & Marketing Automation module routes (Phase 36)
   app.use('/api/email', emailRouter);
   app.use('/api/i18n', i18nRouter);
 n  // Social Media Management module routes (Phase 37)
+n  // Forms & Surveys module routes (Phase 38)
+  app.use('/api/forms', formsRouter);
   app.use('/api/social', socialMediaRouter);
   app.use('/api/export', exportRouter);
     });
