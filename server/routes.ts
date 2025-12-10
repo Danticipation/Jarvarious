@@ -35,6 +35,7 @@ import securityRouter from "./modules/security/routes.js";
 import i18nRouter from "./modules/i18n/routes.js";
 import { registerCommandCenterRoutes } from "./modules/command-center/commandCenterRoutes.js";
 import collaborationRouter from "./modules/collaboration/routes.js";
+import cmsRouter from "./modules/cms/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -137,6 +138,8 @@ n  // Security & Access Control module routes (Phase 32)
 n  // Localization & Internationalization module routes (Phase 33)
 n  // Real-time Collaboration & Presence module routes (Phase 34)
   app.use('/api/collaboration', collaborationRouter);
+n  // Content Management System module routes (Phase 35)
+  app.use('/api/cms', cmsRouter);
   app.use('/api/i18n', i18nRouter);
   app.use('/api/export', exportRouter);
     });
