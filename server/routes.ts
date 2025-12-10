@@ -33,6 +33,8 @@ import exportRouter from "./modules/export/routes.js";
 import tenancyRouter from "./modules/tenancy/routes.js";
 import securityRouter from "./modules/security/routes.js";
 import i18nRouter from "./modules/i18n/routes.js";
+import { registerCommandCenterRoutes } from "./modules/command-center/commandCenterRoutes.js";
+import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
   info: console.log,
@@ -184,6 +186,10 @@ n  // Localization & Internationalization module routes (Phase 33)
   app.post('/api/system/log-event', (req, res) => {
     res.redirect(307, '/api/system-admin/system/log-event');
   });
+
+  // Function-based route registrations (legacy modules)
+  registerCommandCenterRoutes(app);
+  registerRealSalesOrderRoutes(app);
 
   logger.info("✅ Command Center routes registered successfully");
 }
