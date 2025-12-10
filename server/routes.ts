@@ -32,6 +32,7 @@ import cacheRouter from "./modules/cache/routes.js";
 import exportRouter from "./modules/export/routes.js";
 import tenancyRouter from "./modules/tenancy/routes.js";
 import securityRouter from "./modules/security/routes.js";
+import i18nRouter from "./modules/i18n/routes.js";
 
 const logger = {
   info: console.log,
@@ -130,6 +131,8 @@ n  // Multi-Tenancy & Organization Management module routes (Phase 31)
   app.use('/api/tenancy', tenancyRouter);
 n  // Security & Access Control module routes (Phase 32)
   app.use('/api/security', securityRouter);
+n  // Localization & Internationalization module routes (Phase 33)
+  app.use('/api/i18n', i18nRouter);
   app.use('/api/export', exportRouter);
     });
   });
