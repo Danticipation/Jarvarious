@@ -46,6 +46,8 @@ import inventoryRouter from "./modules/inventory/routes.js";
 import marketingRouter from "./modules/marketing/routes.js";
 import supportRouter from "./modules/support/routes.js";
 import hrRouter from "./modules/hr/routes.js";
+import assetsRouter from "./modules/assets/routes.js";
+import appointmentsRouter from "./modules/appointments/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -166,6 +168,10 @@ n  // Inventory Management module routes (Phase 43)
 n  // Marketing Campaigns module routes (Phase 44)
 n  // Customer Support & Ticketing module routes (Phase 45)
 n  // HR Management module routes (Phase 46)
+n  // Asset Management module routes (Phase 47)
+  app.use('/api/assets', assetsRouter);
+  // Appointment/Booking System module routes (Phase 48)
+  app.use('/api/appointments', appointmentsRouter);
   app.use('/api/hr', hrRouter);
   app.use('/api/support', supportRouter);
   app.use('/api/marketing', marketingRouter);
