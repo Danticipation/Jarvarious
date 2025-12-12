@@ -51,6 +51,7 @@ import appointmentsRouter from "./modules/appointments/routes.js";
 import complianceRouter from "./modules/compliance/routes.js";
 import biRouter from "./modules/bi/routes.js";
 import eventsRouter from "./modules/events/routes.js";
+import supplyChainRouter from "./modules/supply-chain/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -180,6 +181,8 @@ n  // Asset Management module routes (Phase 47)
   // Business Intelligence & Data Warehouse module routes (Phase 50)
 n  // Event Management module routes (Phase 51)
   app.use('/api/events', eventsRouter);
+  // Supply Chain Management module routes (Phase 52)
+  app.use('/api/supply-chain', supplyChainRouter);
   app.use('/api/bi', biRouter);
   app.use('/api/hr', hrRouter);
   app.use('/api/support', supportRouter);
