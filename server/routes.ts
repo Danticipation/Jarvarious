@@ -42,6 +42,7 @@ import formsRouter from "./modules/forms/routes.js";
 import paymentsRouter from "./modules/payments/routes.js";
 import documentsRouter from "./modules/documents/routes.js";
 import projectsRouter from "./modules/projects/routes.js";
+import inventoryRouter from "./modules/inventory/routes.js";
 import { registerRealSalesOrderRoutes } from "./modules/sales/realSalesOrderRoutes.js";
 
 const logger = {
@@ -158,6 +159,8 @@ n  // Document Management module routes (Phase 41)
   app.use('/api/forms', formsRouter);
   app.use('/api/social', socialMediaRouter);
 n  // Project Management module routes (Phase 42)
+n  // Inventory Management module routes (Phase 43)
+  app.use('/api/inventory', inventoryRouter);
   app.use('/api/projects', projectsRouter);
   app.use('/api/export', exportRouter);
     });
