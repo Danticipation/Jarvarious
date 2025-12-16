@@ -22,3 +22,4 @@ export * from './trustService';
 export * from './conflictService';
 export * from './aiDocumentService';
 export * from './aiResearchService';
+export * from './voiceService';

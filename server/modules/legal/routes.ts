@@ -17,6 +17,7 @@ import * as trustService from './trustService';
 import * as conflictService from './conflictService';
 import * as aiDocumentService from './aiDocumentService';
 import * as aiResearchService from './aiResearchService';
+import * as voiceService from './voiceService';
 
 const router = express.Router();
 
@@ -765,6 +766,60 @@ router.get('/ai/research/:researchId', async (req: Request, res: Response) => {
 });
 
 // ============================================================================
+// VOICE & SMS ROUTES
+// ============================================================================
+
+router.post('/voice/call', async (req: Request, res: Response) => {
+  try {
+    const result = await voiceService.initiateCall(req.body);
+    result.success ? res.status(201).json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/voice/twiml', (req: Request, res: Response) => {
+  const twiml = voiceService.generateCallTwiML();
+  res.type('text/xml');
+  res.send(twiml);
+});
+
+router.post('/voice/transcribe', async (req: Request, res: Response) => {
+  try {
+    const result = await voiceService.transcribeAudio(req.body);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/voice/summary', async (req: Request, res: Response) => {
+  try {
+    const { transcription, matterId } = req.body;
+    if (!transcription || !matterId) {
+      return res.status(400).json({ success: false, error: 'transcription and matterId are required' });
+    }
+    const result = await voiceService.generateCallSummary(transcription, matterId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/sms/send', async (req: Request, res: Response) => {
+  try {
+    const { to, message, matterId } = req.body;
+    if (!to || !message) {
+      return res.status(400).json({ success: false, error: 'to and message are required' });
+    }
+    const result = await voiceService.sendSMS(to, message, matterId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
 // HEALTH & INFO
 // ============================================================================
 
@@ -774,7 +829,7 @@ router.get('/health', (req, res) => {
     module: 'LegalBot',
     status: 'operational',
     version: '1.0.0',
-    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts', 'ai-analysis', 'ai-research'],
+    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts', 'ai-analysis', 'ai-research', 'voice'],
     timestamp: new Date().toISOString()
   });
 });
