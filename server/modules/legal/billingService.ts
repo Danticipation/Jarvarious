@@ -694,3 +694,138 @@ export async function getOutstandingAR(
     };
   }
 }
+
+// ============================================================================
+// LEDES EXPORT
+// ============================================================================
+
+/**
+ * Export invoice to LEDES format
+ * LEDES (Legal Electronic Data Exchange Standard) is used by corporate legal departments
+ * NOTE: This is a simplified LEDES 1998B implementation
+ */
+export async function exportToLEDES(
+  invoiceId: string
+): Promise<ServiceResponse<{ ledesData: string; filename: string }>> {
+  try {
+    // Get invoice
+    const invoice = await fetchRecord<LegalInvoiceFields>(
+      LEGAL_TABLES.INVOICES,
+      invoiceId
+    );
+
+    const invoiceNumber = invoice.fields['📋 Invoice Number'];
+    const invoiceDate = invoice.fields['📅 Invoice Date'];
+    const clientId = invoice.fields['🔗 Client']?.[0];
+    const matterId = invoice.fields['🔗 Matter']?.[0];
+
+    if (!clientId) {
+      return {
+        success: false,
+        error: 'Invoice must have a client'
+      };
+    }
+
+    // Get client info
+    const client = await fetchRecord(LEGAL_TABLES.CLIENTS, clientId);
+    const clientName = client.fields['👤 Client Name'];
+
+    // Get matter info if available
+    let matterName = '';
+    if (matterId) {
+      const matter = await fetchRecord(LEGAL_TABLES.MATTERS, matterId);
+      matterName = matter.fields['📋 Matter Name'];
+    }
+
+    // Get time entries
+    const timeEntryIds = invoice.fields['🔗 Time Entries'] || [];
+    const timeEntries: AirtableRecord<LegalTimeEntryFields>[] = [];
+
+    for (const entryId of timeEntryIds) {
+      const entry = await fetchRecord<LegalTimeEntryFields>(
+        LEGAL_TABLES.TIME_ENTRIES,
+        entryId
+      );
+      timeEntries.push(entry);
+    }
+
+    // Build LEDES file
+    // LEDES 1998B Format (pipe-delimited):
+    // INVOICE_DATE|INVOICE_NUMBER|CLIENT_ID|LAW_FIRM_MATTER_ID|LINE_ITEM_NUMBER|
+    // EXP_FEE_INV_ADJ_TYPE|LINE_ITEM_NUMBER_OF_UNITS|LINE_ITEM_ADJUSTMENT_AMOUNT|
+    // LINE_ITEM_TOTAL|LINE_ITEM_DATE|LINE_ITEM_TASK_CODE|LINE_ITEM_EXPENSE_CODE|
+    // LINE_ITEM_ACTIVITY_CODE|TIMEKEEPER_ID|LINE_ITEM_DESCRIPTION|LAW_FIRM_ID|
+    // LINE_ITEM_UNIT_COST|UTBMS_CODE|TIMEKEEPER_NAME|TIMEKEEPER_CLASSIFICATION
+
+    let ledesLines: string[] = [];
+    let lineNumber = 1;
+
+    for (const entry of timeEntries) {
+      const attorneyId = entry.fields['👤 Attorney']?.[0];
+      let timekeeperName = 'Unknown';
+      let timekeeperClass = 'Associate';
+
+      if (attorneyId) {
+        try {
+          const attorney = await fetchRecord(LEGAL_TABLES.ATTORNEYS, attorneyId);
+          timekeeperName = attorney.fields['👤 Full Name'];
+          timekeeperClass = attorney.fields['👔 Role'] || 'Associate';
+        } catch (err) {
+          // Attorney not found, use defaults
+        }
+      }
+
+      const date = entry.fields['📅 Date'];
+      const hours = entry.fields['⏱️ Hours'] || 0;
+      const rate = entry.fields['💰 Rate'] || 0;
+      const amount = entry.fields['💵 Amount'] || 0;
+      const description = (entry.fields['📋 Description'] || '').replace(/[\r\n|]/g, ' ');
+      const taskCode = entry.fields['🏷️ Task Code'] || 'L100';
+
+      const ledesLine = [
+        invoiceDate,              // INVOICE_DATE
+        invoiceNumber,            // INVOICE_NUMBER
+        clientName,               // CLIENT_ID
+        matterName || 'General',  // LAW_FIRM_MATTER_ID
+        lineNumber.toString(),    // LINE_ITEM_NUMBER
+        'F',                      // EXP_FEE_INV_ADJ_TYPE (F=Fee)
+        hours.toFixed(2),         // LINE_ITEM_NUMBER_OF_UNITS
+        '0.00',                   // LINE_ITEM_ADJUSTMENT_AMOUNT
+        amount.toFixed(2),        // LINE_ITEM_TOTAL
+        date,                     // LINE_ITEM_DATE
+        taskCode,                 // LINE_ITEM_TASK_CODE
+        '',                       // LINE_ITEM_EXPENSE_CODE (blank for time)
+        '',                       // LINE_ITEM_ACTIVITY_CODE
+        attorneyId || 'UNKNOWN',  // TIMEKEEPER_ID
+        description,              // LINE_ITEM_DESCRIPTION
+        'YOBOT',                  // LAW_FIRM_ID
+        rate.toFixed(2),          // LINE_ITEM_UNIT_COST
+        '',                       // UTBMS_CODE
+        timekeeperName,           // TIMEKEEPER_NAME
+        timekeeperClass           // TIMEKEEPER_CLASSIFICATION
+      ].join('|');
+
+      ledesLines.push(ledesLine);
+      lineNumber++;
+    }
+
+    const ledesData = ledesLines.join('\n');
+    const filename = `${invoiceNumber.replace(/[^a-zA-Z0-9-]/g, '_')}_LEDES.txt`;
+
+    console.log(`✅ Exported invoice ${invoiceNumber} to LEDES format (${timeEntries.length} line items)`);
+
+    return {
+      success: true,
+      data: {
+        ledesData,
+        filename
+      }
+    };
+  } catch (error: any) {
+    console.error(`❌ Failed to export invoice to LEDES:`, error.message);
+    return {
+      success: false,
+      error: error.message
+    };
+  }
+}
