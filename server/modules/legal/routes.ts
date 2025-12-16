@@ -15,6 +15,7 @@ import * as deadlineService from './deadlineService';
 import * as billingService from './billingService';
 import * as trustService from './trustService';
 import * as conflictService from './conflictService';
+import * as aiDocumentService from './aiDocumentService';
 
 const router = express.Router();
 
@@ -634,6 +635,78 @@ router.get('/clients/:clientId/conflicts', async (req: Request, res: Response) =
 });
 
 // ============================================================================
+// AI DOCUMENT ANALYSIS ROUTES
+// ============================================================================
+
+router.post('/ai/analyze-document', async (req: Request, res: Response) => {
+  try {
+    const { documentId, documentContent } = req.body;
+    if (!documentId || !documentContent) {
+      return res.status(400).json({ success: false, error: 'documentId and documentContent are required' });
+    }
+    const result = await aiDocumentService.analyzeDocument(documentId, documentContent);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/extract-clauses', async (req: Request, res: Response) => {
+  try {
+    const { documentId, documentContent } = req.body;
+    if (!documentId || !documentContent) {
+      return res.status(400).json({ success: false, error: 'documentId and documentContent are required' });
+    }
+    const result = await aiDocumentService.extractContractClauses(documentId, documentContent);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/compare-documents', async (req: Request, res: Response) => {
+  try {
+    const { document1Id, document1Content, document2Id, document2Content } = req.body;
+    if (!document1Id || !document1Content || !document2Id || !document2Content) {
+      return res.status(400).json({
+        success: false,
+        error: 'document1Id, document1Content, document2Id, and document2Content are required'
+      });
+    }
+    const result = await aiDocumentService.compareDocuments(document1Id, document1Content, document2Id, document2Content);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/client-summary', async (req: Request, res: Response) => {
+  try {
+    const { documentId, documentContent } = req.body;
+    if (!documentId || !documentContent) {
+      return res.status(400).json({ success: false, error: 'documentId and documentContent are required' });
+    }
+    const result = await aiDocumentService.generateClientSummary(documentId, documentContent);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/batch-analyze', async (req: Request, res: Response) => {
+  try {
+    const { documentIds, documentContents } = req.body;
+    if (!documentIds || !documentContents || !Array.isArray(documentIds)) {
+      return res.status(400).json({ success: false, error: 'documentIds (array) and documentContents (object) are required' });
+    }
+    const result = await aiDocumentService.batchAnalyzeDocuments(documentIds, documentContents);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
 // HEALTH & INFO
 // ============================================================================
 
@@ -643,7 +716,7 @@ router.get('/health', (req, res) => {
     module: 'LegalBot',
     status: 'operational',
     version: '1.0.0',
-    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts'],
+    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts', 'ai-analysis'],
     timestamp: new Date().toISOString()
   });
 });
