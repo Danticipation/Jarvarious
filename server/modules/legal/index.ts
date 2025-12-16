@@ -23,3 +23,7 @@ export * from './conflictService';
 export * from './aiDocumentService';
 export * from './aiResearchService';
 export * from './voiceService';
+export * from './communicationService';
+export * from './automationService';
+export * from './analyticsService';
+export * from './portalService';
