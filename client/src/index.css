@@ -27,6 +27,41 @@
   --cc-border: 1px solid rgba(255,255,255,0.08);
   --cc-gap: 1.5rem;
   --cc-pad: 1rem;
+
+  /* Tailwind theme variables */
+  --background: 0 0% 0%; /* black */
+  --foreground: 0 0% 97%; /* off-white */
+  --border: 0 0% 15%;
+  --card: 0 0% 6%;
+  --card-foreground: 0 0% 97%;
+  --popover: 0 0% 6%;
+  --popover-foreground: 0 0% 97%;
+  --primary: 204 95% 45%; /* #0d82da */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 0 0% 20%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 70%;
+  --accent: 204 95% 45%;
+  --accent-foreground: 0 0% 100%;
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 0 0% 15%;
+  --ring: 204 95% 45%;
+  --radius: 0.5rem;
+  --chart-1: 204 95% 45%;
+  --chart-2: 142 76% 52%;
+  --chart-3: 300 76% 52%;
+  --chart-4: 60 100% 51%;
+  --chart-5: 9 100% 64%;
+  --sidebar-background: 0 0% 6%;
+  --sidebar-foreground: 0 0% 97%;
+  --sidebar-primary: 204 95% 45%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 0 0% 15%;
+  --sidebar-accent-foreground: 0 0% 97%;
+  --sidebar-border: 0 0% 15%;
+  --sidebar-ring: 204 95% 45%;
 }
 
 @layer base {
@@ -34,7 +69,8 @@
     border-color: hsl(var(--border));
   }
   body {
-    @apply bg-background text-foreground;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
   }
 }
 
@@ -181,3 +217,11 @@
   border-top: 1px solid rgba(255,255,255,0.1);
   margin-top: 4rem;
 }
+
+
+
+
+
+
+
+
