@@ -16,6 +16,7 @@ import * as billingService from './billingService';
 import * as trustService from './trustService';
 import * as conflictService from './conflictService';
 import * as aiDocumentService from './aiDocumentService';
+import * as aiResearchService from './aiResearchService';
 
 const router = express.Router();
 
@@ -707,6 +708,63 @@ router.post('/ai/batch-analyze', async (req: Request, res: Response) => {
 });
 
 // ============================================================================
+// AI LEGAL RESEARCH ROUTES
+// ============================================================================
+
+router.post('/ai/research', async (req: Request, res: Response) => {
+  try {
+    const result = await aiResearchService.conductResearch(req.body);
+    result.success ? res.status(201).json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/research/:researchId/memo', async (req: Request, res: Response) => {
+  try {
+    const { matterId, query, cases } = req.body;
+    if (!matterId || !query || !cases) {
+      return res.status(400).json({ success: false, error: 'matterId, query, and cases are required' });
+    }
+    const result = await aiResearchService.generateLegalMemo(req.params.researchId, matterId, query, cases);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/ai/research/save-session', async (req: Request, res: Response) => {
+  try {
+    const { matterId, query, jurisdiction, practiceArea } = req.body;
+    if (!matterId || !query) {
+      return res.status(400).json({ success: false, error: 'matterId and query are required' });
+    }
+    const result = await aiResearchService.saveResearchSession(matterId, query, jurisdiction, practiceArea);
+    result.success ? res.status(201).json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/matters/:matterId/research', async (req: Request, res: Response) => {
+  try {
+    const result = await aiResearchService.getResearchHistory(req.params.matterId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/ai/research/:researchId', async (req: Request, res: Response) => {
+  try {
+    const result = await aiResearchService.getSavedResearch(req.params.researchId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(404).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
 // HEALTH & INFO
 // ============================================================================
 
@@ -716,7 +774,7 @@ router.get('/health', (req, res) => {
     module: 'LegalBot',
     status: 'operational',
     version: '1.0.0',
-    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts', 'ai-analysis'],
+    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts', 'ai-analysis', 'ai-research'],
     timestamp: new Date().toISOString()
   });
 });
