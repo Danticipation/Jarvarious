@@ -1,0 +1,21 @@
+/**
+ * LegalBot Module Exports
+ * YoBot Command Center - Legal Practice Management
+ */
+
+// Export router
+export { default as legalRouter } from './routes';
+
+// Export types
+export * from './types';
+
+// Export Airtable service
+export * from './legalAirtable';
+
+// Export services
+export * from './clientService';
+// export * from './matterService';
+// export * from './documentService';
+// export * from './deadlineService';
+// export * from './billingService';
+// export * from './trustService';
