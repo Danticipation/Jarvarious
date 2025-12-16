@@ -12,10 +12,10 @@ export * from './types';
 // Export Airtable service
 export * from './legalAirtable';
 
-// Export services
+// Export ALL services
 export * from './clientService';
-// export * from './matterService';
-// export * from './documentService';
-// export * from './deadlineService';
-// export * from './billingService';
-// export * from './trustService';
+export * from './matterService';
+export * from './documentService';
+export * from './deadlineService';
+export * from './billingService';
+export * from './trustService';
