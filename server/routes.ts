@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import airtableRouter from "./modules/airtable/airtableRouter.js";
+import { initializeFieldServiceModule } from "./modules/field-service/index.js";
 
 const logger = {
   info: console.log,
@@ -8,10 +9,19 @@ const logger = {
 
 let systemMode = 'live';
 
-export function registerRoutes(app: Express): void {
-  
+export async function registerRoutes(app: Express, io?: any): Promise<void> {
+
   // Airtable routes
   app.use('/api/airtable', airtableRouter);
+
+  // Field Service module (Phase 53)
+  try {
+    const fieldServiceRouter = await initializeFieldServiceModule(app, io);
+    app.use('/api/field-service', fieldServiceRouter);
+    logger.info('✅ Field Service module registered at /api/field-service');
+  } catch (error) {
+    logger.error('❌ Failed to initialize Field Service module:', error);
+  }
   
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {

@@ -10,6 +10,12 @@ export { jobService } from './services/jobService';
 export { dispatchService } from './services/dispatchService';
 export { estimateService } from './services/estimateService';
 export { aiService } from './services/aiService';
+export { paymentService } from './services/paymentService';
+export { inventoryService } from './services/inventoryService';
+export { pricebookService } from './services/pricebookService';
+export { serviceAgreementService } from './services/serviceAgreementService';
+export { gpsService } from './services/gpsService';
+export { communicationService } from './services/communicationService';
 
 // Export types
 export * from './types';
@@ -45,15 +51,12 @@ export async function initializeFieldServiceModule(app: any, io?: any): Promise<
     });
   });
 
-  // TODO: Register API routes in Phase 6
-  // const routes = await import('./routes');
-  // router.use(routes.default);
+  // Register API routes (Phase 6)
+  const routes = await import('./routes');
+  router.use(routes.default);
 
-  // TODO: Setup WebSocket handlers in Phase 7
-  // if (io) {
-  //   const { setupWebSocket } = await import('./websocket/dispatchWebSocket');
-  //   setupWebSocket(io);
-  // }
+  // WebSocket already integrated in dispatchService
+  // No separate WebSocket setup needed - dispatchService broadcasts via jobService events
 
   console.log('✅ Field Service module initialized');
 
