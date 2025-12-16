@@ -14,6 +14,7 @@ import * as documentService from './documentService';
 import * as deadlineService from './deadlineService';
 import * as billingService from './billingService';
 import * as trustService from './trustService';
+import * as conflictService from './conflictService';
 
 const router = express.Router();
 
@@ -566,6 +567,73 @@ router.get('/trust/reconcile/:month/:year', async (req: Request, res: Response) 
 });
 
 // ============================================================================
+// CONFLICT CHECKING ROUTES
+// ============================================================================
+
+router.post('/conflicts/check', async (req: Request, res: Response) => {
+  try {
+    const result = await conflictService.runConflictCheck(req.body);
+    result.success ? res.status(201).json({ success: true, data: result.data }) : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/conflicts/:id/link-client', async (req: Request, res: Response) => {
+  try {
+    const { clientId } = req.body;
+    if (!clientId) return res.status(400).json({ success: false, error: 'clientId is required' });
+    const result = await conflictService.linkConflictCheckToClient(req.params.id, clientId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/conflicts/:id/waiver', async (req: Request, res: Response) => {
+  try {
+    const result = await conflictService.recordConflictWaiver({
+      conflictCheckId: req.params.id,
+      ...req.body
+    });
+    result.success ? res.json({ success: true, data: result.data }) : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/conflicts/:id/clear', async (req: Request, res: Response) => {
+  try {
+    const { clearanceReason, clearedById } = req.body;
+    if (!clearanceReason || !clearedById) {
+      return res.status(400).json({ success: false, error: 'clearanceReason and clearedById are required' });
+    }
+    const result = await conflictService.clearConflict(req.params.id, clearanceReason, clearedById);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/conflicts/pending', async (req: Request, res: Response) => {
+  try {
+    const result = await conflictService.getPendingConflictReviews();
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/clients/:clientId/conflicts', async (req: Request, res: Response) => {
+  try {
+    const result = await conflictService.getClientConflictHistory(req.params.clientId);
+    result.success ? res.json({ success: true, data: result.data }) : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
 // HEALTH & INFO
 // ============================================================================
 
@@ -575,7 +643,7 @@ router.get('/health', (req, res) => {
     module: 'LegalBot',
     status: 'operational',
     version: '1.0.0',
-    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust'],
+    services: ['clients', 'matters', 'documents', 'deadlines', 'billing', 'trust', 'conflicts'],
     timestamp: new Date().toISOString()
   });
 });

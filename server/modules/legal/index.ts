@@ -19,3 +19,4 @@ export * from './documentService';
 export * from './deadlineService';
 export * from './billingService';
 export * from './trustService';
+export * from './conflictService';
