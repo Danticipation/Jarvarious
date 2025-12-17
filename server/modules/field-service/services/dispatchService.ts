@@ -1,19 +1,16 @@
 // Field Service Module - Dispatch Service
-// Dispatch board data aggregation, WebSocket broadcasting, and AI suggestions
+// Handles dispatch board data, technician assignment, and scheduling
 
+import type { WebSocket } from 'ws';
 import {
   Tables,
   fetchAllRecords,
   findRecordById,
   updateRecord,
-  combineFilters,
-  buildLinkedRecordFilter,
-  buildDateRangeFilter,
   clearCache,
   clearTableCache,
 } from './fieldServiceAirtable';
 import { jobService } from './jobService';
-import { aiService } from './aiService';
 import type {
   Job,
   Technician,
@@ -21,81 +18,23 @@ import type {
   DispatchBoardData,
   TechnicianSchedule,
   DispatchStats,
-  WebSocketClient,
+  AIDispatchSuggestion,
   TimeSlot,
   ServiceResponse,
-  AIDispatchSuggestion,
-  AssignJobRequest,
 } from '../types';
-import {
-  JobStatus,
-  TechnicianStatus,
-  DEFAULTS,
-  TIME,
-} from '../constants';
-import type { JobStatusType } from '../constants';
+import { TechnicianStatus, JobStatus, DEFAULTS } from '../constants';
 
 // ============================================================================
 // WEBSOCKET CLIENT MANAGEMENT
 // ============================================================================
 
+interface WebSocketClient {
+  id: string;
+  ws: WebSocket;
+  subscriptions: Set<string>;
+}
+
 const connectedClients = new Map<string, WebSocketClient>();
-
-/**
- * Register a WebSocket client for real-time updates
- */
-export function registerWebSocketClient(
-  ws: any,
-  userId: string,
-  technicianId?: string
-): void {
-  const client: WebSocketClient = {
-    ws,
-    userId,
-    technicianId,
-    connectedAt: new Date(),
-    lastHeartbeat: new Date(),
-  };
-
-  const clientId = `${userId}-${Date.now()}`;
-  connectedClients.set(clientId, client);
-
-  console.log(`WebSocket client registered: ${clientId} (technician: ${technicianId || 'none'})`);
-}
-
-/**
- * Unregister a WebSocket client
- */
-export function unregisterWebSocketClient(ws: any): void {
-  const entries = Array.from(connectedClients.entries());
-  for (const [clientId, client] of entries) {
-    if (client.ws === ws) {
-      connectedClients.delete(clientId);
-      console.log(`WebSocket client unregistered: ${clientId}`);
-      break;
-    }
-  }
-}
-
-/**
- * Update client heartbeat
- */
-export function updateHeartbeat(ws: any): void {
-  const entries = Array.from(connectedClients.entries());
-  for (const [clientId, client] of entries) {
-    if (client.ws === ws) {
-      client.lastHeartbeat = new Date();
-      break;
-    }
-  }
-}
-
-/**
- * Get connected client count
- */
-export function getConnectedClientCount(): number {
-  return connectedClients.size;
-}
 
 // ============================================================================
 // DISPATCH SERVICE CLASS
@@ -103,61 +42,126 @@ export function getConnectedClientCount(): number {
 
 class DispatchService {
   /**
-   * Get complete dispatch board data for a specific date
+   * Register a WebSocket client
+   */
+  registerClient(clientId: string, ws: WebSocket): void {
+    connectedClients.set(clientId, {
+      id: clientId,
+      ws,
+      subscriptions: new Set(),
+    });
+
+    console.log(`📡 Dispatch client registered: ${clientId}`);
+  }
+
+  /**
+   * Unregister a WebSocket client
+   */
+  unregisterClient(clientId: string): void {
+    connectedClients.delete(clientId);
+    console.log(`📡 Dispatch client unregistered: ${clientId}`);
+  }
+
+  /**
+   * Broadcast update to all connected clients
+   */
+  broadcastUpdate(data: { type: string; payload: any }): void {
+    const message = JSON.stringify(data);
+
+    const clients = Array.from(connectedClients.values());
+    for (const client of clients) {
+      if (client.ws.readyState === 1) {
+        // OPEN state
+        try {
+          client.ws.send(message);
+        } catch (error) {
+          console.error(`Error broadcasting to client ${client.id}:`, error);
+        }
+      }
+    }
+  }
+
+  /**
+   * Get dispatch board data for a specific date
    */
   async getDispatchBoardData(
     date: Date,
     filters?: {
-      tradeFilter?: string;
-      technicianIds?: string[];
+      trade?: string;
+      status?: string;
+      priority?: string;
     }
-  ): Promise<ServiceResponse<DispatchBoardData>> {
+  ): Promise<DispatchBoardData> {
     try {
       const dateStr = date.toISOString().split('T')[0];
 
-      // Fetch all technicians
-      let technicians = await fetchAllRecords<Technician>(Tables.TECHNICIANS, {
+      // Fetch all active technicians
+      const technicians = await fetchAllRecords<Technician>(Tables.TECHNICIANS, {
         filterFormula: `{Is Active} = TRUE()`,
-        sort: [{ field: 'Last Name', direction: 'asc' }],
+        sort: [{ field: 'First Name', direction: 'asc' }],
       });
 
-      // Apply filters
-      if (filters?.tradeFilter) {
-        technicians = technicians.filter((tech) =>
-          tech['Trades']?.includes(filters.tradeFilter as any)
+      // Filter by trade if specified
+      let filteredTechnicians = technicians;
+      if (filters?.trade) {
+        filteredTechnicians = technicians.filter((tech) =>
+          tech['Trades']?.includes(filters.trade as any)
         );
       }
 
-      if (filters?.technicianIds && filters.technicianIds.length > 0) {
-        technicians = technicians.filter((tech) => filters.technicianIds!.includes(tech.id));
+      // Fetch jobs for the date
+      let jobsFilterFormula = `{Scheduled Date} = '${dateStr}'`;
+      if (filters?.status) {
+        jobsFilterFormula = `AND(${jobsFilterFormula}, {Status} = '${filters.status}')`;
+      }
+      if (filters?.priority) {
+        jobsFilterFormula = `AND(${jobsFilterFormula}, {Priority} = '${filters.priority}')`;
+      }
+      if (filters?.trade) {
+        jobsFilterFormula = `AND(${jobsFilterFormula}, {Trade} = '${filters.trade}')`;
       }
 
-      // Fetch all jobs for the date
       const jobs = await fetchAllRecords<Job>(Tables.JOBS, {
-        filterFormula: `{Scheduled Date} = '${dateStr}'`,
+        filterFormula: jobsFilterFormula,
         sort: [{ field: 'Scheduled Start Time', direction: 'asc' }],
       });
 
-      // Fetch all schedule events for the date
+      // Fetch schedule events for the date
       const scheduleEvents = await fetchAllRecords<ScheduleEvent>(Tables.SCHEDULE_EVENTS, {
-        filterFormula: combineFilters([
-          buildDateRangeFilter('Start Time', dateStr, dateStr),
-        ]),
-        sort: [{ field: 'Start Time', direction: 'asc' }],
+        filterFormula: `{Date} = '${dateStr}'`,
+      });
+
+      // Fetch unassigned jobs
+      const unassignedJobs = await fetchAllRecords<Job>(Tables.JOBS, {
+        filterFormula: `AND({Status} = 'unscheduled', OR({Technician} = BLANK(), {Scheduled Date} = BLANK()))`,
+        sort: [
+          { field: 'Priority', direction: 'desc' },
+          { field: 'Created At', direction: 'asc' },
+        ],
+        maxRecords: 50, // Limit to first 50 unassigned
       });
 
       // Build technician schedules
       const technicianSchedules: TechnicianSchedule[] = [];
 
-      for (const technician of technicians) {
+      for (const technician of filteredTechnicians) {
+        // Get jobs for this technician
         const techJobs = jobs.filter(
-          (job) => job['Technician']?.[0] === technician.id
+          (job) =>
+            job['Technician'] &&
+            job['Technician'].length > 0 &&
+            job['Technician'][0] === technician.id
         );
 
+        // Get schedule events for this technician
         const techEvents = scheduleEvents.filter(
-          (event) => event['Technician']?.[0] === technician.id
+          (event) =>
+            event['Technician'] &&
+            event['Technician'].length > 0 &&
+            event['Technician'][0] === technician.id
         );
 
+        // Calculate available slots
         const availableSlots = this.calculateAvailableSlots(
           technician,
           techJobs,
@@ -166,17 +170,17 @@ class DispatchService {
         );
 
         // Calculate metrics
-        const completedJobs = techJobs.filter(
-          (job) => job['Status'] === JobStatus.COMPLETED || job['Status'] === JobStatus.PAID
-        ).length;
-
-        const scheduledMinutes = techJobs.reduce((sum, job) => {
-          return sum + (job['Duration Minutes'] || DEFAULTS.DEFAULT_JOB_DURATION_MINUTES);
-        }, 0);
-
-        const workdayMinutes = this.getWorkdayDurationMinutes();
-        const availableMinutes = workdayMinutes - scheduledMinutes;
-        const utilizationPercent = (scheduledMinutes / workdayMinutes) * 100;
+        const completedJobs = techJobs.filter((job) => job['Status'] === 'completed');
+        const revenueToday = techJobs.reduce((sum, job) => sum + (job['Total'] || 0), 0);
+        const totalMinutesScheduled = techJobs.reduce(
+          (sum, job) => sum + (job['Estimated Duration Minutes'] || 60),
+          0
+        );
+        const workdayMinutes =
+          this.calculateWorkdayMinutes(
+            technician['Default Start Time'],
+            technician['Default End Time']
+          ) || 480; // Default 8 hours
 
         technicianSchedules.push({
           technician,
@@ -184,51 +188,196 @@ class DispatchService {
           scheduleEvents: techEvents,
           availableSlots,
           metrics: {
-            totalJobsToday: techJobs.length,
-            completedJobs,
-            scheduledMinutes,
-            availableMinutes: Math.max(0, availableMinutes),
-            utilizationPercent: Math.min(100, utilizationPercent),
+            totalJobs: techJobs.length,
+            completedJobs: completedJobs.length,
+            revenueToday,
+            utilizationPercent: Math.round((totalMinutesScheduled / workdayMinutes) * 100),
           },
         });
       }
 
-      // Get unassigned jobs
-      const unassignedJobs = jobs.filter(
-        (job) => !job['Technician'] || job['Technician'].length === 0
-      );
-
-      // Calculate stats
+      // Calculate overall stats
       const stats: DispatchStats = {
         totalJobs: jobs.length,
-        assignedJobs: jobs.length - unassignedJobs.length,
+        scheduledJobs: jobs.filter((job) => job['Status'] === 'scheduled').length,
         unassignedJobs: unassignedJobs.length,
-        completedJobs: jobs.filter(
-          (job) => job['Status'] === JobStatus.COMPLETED || job['Status'] === JobStatus.PAID
+        inProgressJobs: jobs.filter((job) =>
+          ['dispatched', 'en_route', 'on_site', 'in_progress'].includes(job['Status'] as string)
         ).length,
-        availableTechnicians: technicians.filter(
-          (tech) => tech['Status'] === TechnicianStatus.AVAILABLE
-        ).length,
-        busyTechnicians: technicians.filter(
-          (tech) =>
-            tech['Status'] === TechnicianStatus.ON_JOB ||
-            tech['Status'] === TechnicianStatus.EN_ROUTE
-        ).length,
-        avgUtilizationPercent:
-          technicianSchedules.reduce((sum, ts) => sum + ts.metrics.utilizationPercent, 0) /
-          (technicianSchedules.length || 1),
+        completedJobs: jobs.filter((job) => job['Status'] === 'completed').length,
+        totalRevenue: jobs.reduce((sum, job) => sum + (job['Total'] || 0), 0),
+        averageTicket:
+          jobs.length > 0
+            ? jobs.reduce((sum, job) => sum + (job['Total'] || 0), 0) / jobs.length
+            : 0,
       };
 
-      const boardData: DispatchBoardData = {
+      return {
         date: dateStr,
         technicians: technicianSchedules,
         unassignedJobs,
         stats,
       };
-
-      return { success: true, data: boardData };
     } catch (error: any) {
       console.error('Error getting dispatch board data:', error);
+      throw new Error(`Failed to get dispatch board data: ${error.message}`);
+    }
+  }
+
+  /**
+   * Get AI-powered dispatch suggestions for a job
+   */
+  async getAIDispatchSuggestions(jobId: string): Promise<AIDispatchSuggestion[]> {
+    try {
+      const job = await findRecordById<Job>(Tables.JOBS, jobId);
+      if (!job) {
+        throw new Error('Job not found');
+      }
+
+      // Get all available technicians for the job's trade
+      const technicians = await fetchAllRecords<Technician>(Tables.TECHNICIANS, {
+        filterFormula: `AND({Is Active} = TRUE(), FIND('${job['Trade']}', ARRAYJOIN({Trades})))`,
+      });
+
+      if (technicians.length === 0) {
+        return [];
+      }
+
+      // Score each technician
+      const suggestions: AIDispatchSuggestion[] = [];
+
+      for (const tech of technicians) {
+        let score = 0;
+        const reasons: string[] = [];
+
+        // Trade match (0-30 points)
+        const trades = tech['Trades'] || [];
+        if (trades.includes(job['Trade'])) {
+          score += 30;
+          reasons.push(`Certified in ${job['Trade']}`);
+        }
+
+        // Skill level (0-20 points)
+        const skillPoints: Record<string, number> = {
+          master: 20,
+          senior: 15,
+          journeyman: 10,
+          apprentice: 5,
+        };
+        score += skillPoints[tech['Skill Level']] || 0;
+        if (tech['Skill Level'] === 'master' || tech['Skill Level'] === 'senior') {
+          reasons.push(`${tech['Skill Level']} level technician`);
+        }
+
+        // Availability (0-25 points)
+        if (tech['Status'] === 'available') {
+          score += 25;
+          reasons.push('Currently available');
+        } else if (tech['Status'] === 'on_job') {
+          score += 10;
+        }
+
+        // Rating (0-15 points)
+        const rating = tech['Avg Rating'] || 0;
+        score += Math.round((rating / 5) * 15);
+        if (rating >= 4.5) {
+          reasons.push(`Excellent rating (${rating.toFixed(1)}⭐)`);
+        }
+
+        // Low callback rate (0-10 points)
+        const callbackRate = tech['Callback Rate Percent'] || 0;
+        if (callbackRate < 5) {
+          score += 10;
+          reasons.push('Low callback rate');
+        }
+
+        // TODO: Add distance/travel time calculation when GPS service is implemented
+        // For now, add placeholder
+        const estimatedArrivalTime = undefined;
+        const travelDistanceMiles = undefined;
+        const travelTimeMinutes = undefined;
+
+        suggestions.push({
+          technicianId: tech.id,
+          technicianName: `${tech['First Name']} ${tech['Last Name']}`,
+          score,
+          reasons,
+          estimatedArrivalTime,
+          travelDistanceMiles,
+          travelTimeMinutes,
+        });
+      }
+
+      // Sort by score (highest first)
+      suggestions.sort((a, b) => b.score - a.score);
+
+      return suggestions;
+    } catch (error: any) {
+      console.error('Error getting AI dispatch suggestions:', error);
+      throw new Error(`Failed to get AI dispatch suggestions: ${error.message}`);
+    }
+  }
+
+  /**
+   * Reschedule a job
+   */
+  async rescheduleJob(
+    jobId: string,
+    newDate: string,
+    newStartTime?: string,
+    newEndTime?: string,
+    userId?: string
+  ): Promise<ServiceResponse<Job>> {
+    try {
+      const job = await findRecordById<Job>(Tables.JOBS, jobId);
+      if (!job) {
+        return { success: false, error: 'Job not found' };
+      }
+
+      // Update job
+      const updateFields: Record<string, any> = {
+        'Scheduled Date': newDate,
+      };
+
+      if (newStartTime) {
+        updateFields['Scheduled Start Time'] = newStartTime;
+      }
+
+      if (newEndTime) {
+        updateFields['Scheduled End Time'] = newEndTime;
+      }
+
+      const updatedJob = await updateRecord<Job>(Tables.JOBS, jobId, updateFields);
+
+      // Update schedule event if exists
+      const scheduleEvents = await fetchAllRecords<ScheduleEvent>(Tables.SCHEDULE_EVENTS, {
+        filterFormula: `FIND('${jobId}', ARRAYJOIN({Job}))`,
+        maxRecords: 1,
+      });
+
+      if (scheduleEvents.length > 0) {
+        const event = scheduleEvents[0];
+        await updateRecord(Tables.SCHEDULE_EVENTS, event.id, {
+          'Date': newDate,
+          'Start Time': newStartTime || event['Start Time'],
+          'End Time': newEndTime || event['End Time'],
+        });
+      }
+
+      // Clear cache
+      clearCache(`${Tables.JOBS}:${jobId}`);
+      clearTableCache(Tables.JOBS);
+      clearTableCache(Tables.SCHEDULE_EVENTS);
+
+      // Broadcast update
+      this.broadcastUpdate({
+        type: 'job_rescheduled',
+        payload: { job: updatedJob, newDate, newStartTime, newEndTime },
+      });
+
+      return { success: true, data: updatedJob };
+    } catch (error: any) {
+      console.error('Error rescheduling job:', error);
       return { success: false, error: error.message };
     }
   }
@@ -243,270 +392,173 @@ class DispatchService {
     date: Date
   ): TimeSlot[] {
     const slots: TimeSlot[] = [];
-    const dateStr = date.toISOString().split('T')[0];
 
-    // Convert workday times to minutes since midnight
-    const workdayStart = this.timeToMinutes(DEFAULTS.WORKDAY_START_TIME);
-    const workdayEnd = this.timeToMinutes(DEFAULTS.WORKDAY_END_TIME);
+    const startTime = technician['Default Start Time'] || DEFAULTS.DEFAULT_START_TIME;
+    const endTime = technician['Default End Time'] || DEFAULTS.DEFAULT_END_TIME;
 
-    // Create array of busy periods
+    const workdayStart = this.timeToMinutes(startTime);
+    const workdayEnd = this.timeToMinutes(endTime);
+
+    // Create busy periods from jobs and events
     const busyPeriods: Array<{ start: number; end: number }> = [];
 
-    // Add jobs as busy periods
     for (const job of jobs) {
       if (job['Scheduled Start Time'] && job['Scheduled End Time']) {
-        const start = this.timeToMinutes(job['Scheduled Start Time']);
-        const end = this.timeToMinutes(job['Scheduled End Time']);
-        busyPeriods.push({ start, end });
-      } else if (job['Scheduled Start Time']) {
-        const start = this.timeToMinutes(job['Scheduled Start Time']);
-        const duration = job['Duration Minutes'] || DEFAULTS.DEFAULT_JOB_DURATION_MINUTES;
-        busyPeriods.push({ start, end: start + duration });
+        busyPeriods.push({
+          start: this.timeToMinutes(job['Scheduled Start Time']),
+          end: this.timeToMinutes(job['Scheduled End Time']),
+        });
       }
     }
 
-    // Add schedule events as busy periods
     for (const event of events) {
       if (event['Start Time'] && event['End Time']) {
-        const start = this.timeToMinutes(
-          new Date(event['Start Time']).toISOString().split('T')[1].substring(0, 5)
-        );
-        const end = this.timeToMinutes(
-          new Date(event['End Time']).toISOString().split('T')[1].substring(0, 5)
-        );
-        busyPeriods.push({ start, end });
+        busyPeriods.push({
+          start: this.timeToMinutes(event['Start Time']),
+          end: this.timeToMinutes(event['End Time']),
+        });
       }
     }
 
-    // Sort busy periods by start time
+    // Sort busy periods
     busyPeriods.sort((a, b) => a.start - b.start);
 
-    // Find gaps between busy periods
+    // Find gaps (available slots)
     let currentTime = workdayStart;
 
     for (const busy of busyPeriods) {
       if (busy.start > currentTime) {
-        // There's a gap before this busy period
-        const duration = busy.start - currentTime;
-        if (duration >= 15) {
-          // Only include slots >= 15 minutes
-          slots.push({
-            start: `${dateStr}T${this.minutesToTime(currentTime)}:00`,
-            end: `${dateStr}T${this.minutesToTime(busy.start)}:00`,
-            durationMinutes: duration,
-          });
-        }
+        // There's a gap
+        slots.push({
+          startTime: this.minutesToTime(currentTime),
+          endTime: this.minutesToTime(busy.start),
+          durationMinutes: busy.start - currentTime,
+          isAvailable: true,
+        });
       }
       currentTime = Math.max(currentTime, busy.end);
     }
 
-    // Add final gap if any
+    // Add final slot if there's time left
     if (currentTime < workdayEnd) {
-      const duration = workdayEnd - currentTime;
-      if (duration >= 15) {
-        slots.push({
-          start: `${dateStr}T${this.minutesToTime(currentTime)}:00`,
-          end: `${dateStr}T${this.minutesToTime(workdayEnd)}:00`,
-          durationMinutes: duration,
-        });
-      }
+      slots.push({
+        startTime: this.minutesToTime(currentTime),
+        endTime: this.minutesToTime(workdayEnd),
+        durationMinutes: workdayEnd - currentTime,
+        isAvailable: true,
+      });
     }
 
     return slots;
   }
 
   /**
-   * Convert HH:MM time string to minutes since midnight
+   * Calculate workday minutes from start/end times
    */
-  private timeToMinutes(time: string): number {
-    const [hours, minutes] = time.split(':').map(Number);
-    return hours * TIME.MINUTES_PER_HOUR + minutes;
-  }
+  private calculateWorkdayMinutes(
+    startTime?: string,
+    endTime?: string
+  ): number | null {
+    if (!startTime || !endTime) {
+      return null;
+    }
 
-  /**
-   * Convert minutes since midnight to HH:MM time string
-   */
-  private minutesToTime(minutes: number): string {
-    const hours = Math.floor(minutes / TIME.MINUTES_PER_HOUR);
-    const mins = minutes % TIME.MINUTES_PER_HOUR;
-    return `${hours.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
-  }
+    const start = this.timeToMinutes(startTime);
+    const end = this.timeToMinutes(endTime);
 
-  /**
-   * Get workday duration in minutes
-   */
-  private getWorkdayDurationMinutes(): number {
-    const start = this.timeToMinutes(DEFAULTS.WORKDAY_START_TIME);
-    const end = this.timeToMinutes(DEFAULTS.WORKDAY_END_TIME);
     return end - start;
   }
 
   /**
-   * Get AI dispatch suggestions for a job
+   * Convert time string (HH:MM) to minutes since midnight
    */
-  async getDispatchSuggestions(jobId: string): Promise<ServiceResponse<AIDispatchSuggestion[]>> {
+  private timeToMinutes(time: string): number {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  }
+
+  /**
+   * Convert minutes since midnight to time string (HH:MM)
+   */
+  private minutesToTime(minutes: number): string {
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${String(hours).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
+  }
+
+  /**
+   * Check for scheduling conflicts
+   */
+  async checkConflicts(
+    technicianId: string,
+    date: string,
+    startTime: string,
+    endTime: string,
+    excludeJobId?: string
+  ): Promise<{
+    hasConflict: boolean;
+    conflicts: Array<{ type: 'job' | 'event'; id: string; title: string }>;
+  }> {
     try {
-      const jobResult = await jobService.getJobById(jobId);
-      if (!jobResult.success || !jobResult.data) {
-        return { success: false, error: 'Job not found' };
+      const start = this.timeToMinutes(startTime);
+      const end = this.timeToMinutes(endTime);
+
+      const conflicts: Array<{ type: 'job' | 'event'; id: string; title: string }> = [];
+
+      // Check job conflicts
+      let jobsFilter = `AND({Scheduled Date} = '${date}', FIND('${technicianId}', ARRAYJOIN({Technician})))`;
+      if (excludeJobId) {
+        jobsFilter = `AND(${jobsFilter}, RECORD_ID() != '${excludeJobId}')`;
       }
 
-      const job = jobResult.data;
-
-      // Get all active technicians with matching trade
-      const technicians = await fetchAllRecords<Technician>(Tables.TECHNICIANS, {
-        filterFormula: `AND({Is Active} = TRUE(), FIND('${job['Trade']}', ARRAYJOIN({Trades})))`,
+      const jobs = await fetchAllRecords<Job>(Tables.JOBS, {
+        filterFormula: jobsFilter,
       });
 
-      if (technicians.length === 0) {
-        return {
-          success: true,
-          data: [],
-          message: 'No available technicians found for this trade',
-        };
+      for (const job of jobs) {
+        if (job['Scheduled Start Time'] && job['Scheduled End Time']) {
+          const jobStart = this.timeToMinutes(job['Scheduled Start Time']);
+          const jobEnd = this.timeToMinutes(job['Scheduled End Time']);
+
+          // Check for overlap
+          if (!(end <= jobStart || start >= jobEnd)) {
+            conflicts.push({
+              type: 'job',
+              id: job.id,
+              title: job['Job Number'] || job.id,
+            });
+          }
+        }
       }
 
-      // Use AI service to score technicians
-      const suggestions = await aiService.scoreTechniciansForJob(job, technicians);
+      // Check schedule event conflicts
+      const events = await fetchAllRecords<ScheduleEvent>(Tables.SCHEDULE_EVENTS, {
+        filterFormula: `AND({Date} = '${date}', FIND('${technicianId}', ARRAYJOIN({Technician})))`,
+      });
 
-      return { success: true, data: suggestions };
-    } catch (error: any) {
-      console.error('Error getting dispatch suggestions:', error);
-      return { success: false, error: error.message };
-    }
-  }
+      for (const event of events) {
+        if (event['Start Time'] && event['End Time']) {
+          const eventStart = this.timeToMinutes(event['Start Time']);
+          const eventEnd = this.timeToMinutes(event['End Time']);
 
-  /**
-   * Assign job to technician with validation
-   */
-  async assignJobToTechnician(
-    request: AssignJobRequest,
-    userId: string
-  ): Promise<ServiceResponse<Job>> {
-    try {
-      // Use jobService to assign
-      const result = await jobService.assignJob(request, userId);
-
-      if (result.success && result.data) {
-        // Broadcast update to all connected clients
-        this.broadcastUpdate({
-          type: 'job:assigned',
-          payload: {
-            job: result.data,
-            technicianId: request.technicianId,
-          },
-        });
+          // Check for overlap
+          if (!(end <= eventStart || start >= eventEnd)) {
+            conflicts.push({
+              type: 'event',
+              id: event.id,
+              title: event['Title'],
+            });
+          }
+        }
       }
 
-      return result;
-    } catch (error: any) {
-      console.error('Error assigning job:', error);
-      return { success: false, error: error.message };
-    }
-  }
-
-  /**
-   * Reschedule job to different time slot
-   */
-  async rescheduleJob(
-    jobId: string,
-    scheduledDate: string,
-    scheduledStartTime: string,
-    scheduledEndTime?: string,
-    userId?: string
-  ): Promise<ServiceResponse<Job>> {
-    try {
-      const job = await findRecordById<Job>(Tables.JOBS, jobId);
-      if (!job) {
-        return { success: false, error: 'Job not found' };
-      }
-
-      const updateFields: Record<string, any> = {
-        'Scheduled Date': scheduledDate,
-        'Scheduled Start Time': scheduledStartTime,
+      return {
+        hasConflict: conflicts.length > 0,
+        conflicts,
       };
-
-      if (scheduledEndTime) {
-        updateFields['Scheduled End Time'] = scheduledEndTime;
-      }
-
-      const updatedJob = await updateRecord<Job>(Tables.JOBS, jobId, updateFields);
-
-      clearCache(`${Tables.JOBS}:${jobId}`);
-      clearTableCache(Tables.JOBS);
-
-      // Broadcast update
-      this.broadcastUpdate({
-        type: 'job:rescheduled',
-        payload: {
-          job: updatedJob,
-        },
-      });
-
-      return { success: true, data: updatedJob };
     } catch (error: any) {
-      console.error('Error rescheduling job:', error);
-      return { success: false, error: error.message };
-    }
-  }
-
-  /**
-   * Broadcast update to all connected WebSocket clients
-   */
-  broadcastUpdate(data: { type: string; payload: any }): void {
-    const message = JSON.stringify(data);
-    const clients = Array.from(connectedClients.values());
-
-    let sentCount = 0;
-    for (const client of clients) {
-      if (client.ws.readyState === 1) {
-        // WebSocket.OPEN
-        client.ws.send(message);
-        sentCount++;
-      }
-    }
-
-    console.log(`Broadcast: ${data.type} to ${sentCount} clients`);
-  }
-
-  /**
-   * Broadcast update to specific technician's clients
-   */
-  broadcastToTechnician(technicianId: string, data: { type: string; payload: any }): void {
-    const message = JSON.stringify(data);
-    const clients = Array.from(connectedClients.values());
-
-    let sentCount = 0;
-    for (const client of clients) {
-      if (client.technicianId === technicianId && client.ws.readyState === 1) {
-        client.ws.send(message);
-        sentCount++;
-      }
-    }
-
-    console.log(`Broadcast to technician ${technicianId}: ${data.type} to ${sentCount} clients`);
-  }
-
-  /**
-   * Clean up stale WebSocket connections
-   */
-  cleanupStaleConnections(): void {
-    const now = new Date();
-    const STALE_THRESHOLD_MS = 5 * 60 * 1000; // 5 minutes
-    const entries = Array.from(connectedClients.entries());
-
-    let cleanedCount = 0;
-    for (const [clientId, client] of entries) {
-      const timeSinceHeartbeat = now.getTime() - client.lastHeartbeat.getTime();
-
-      if (timeSinceHeartbeat > STALE_THRESHOLD_MS) {
-        connectedClients.delete(clientId);
-        cleanedCount++;
-      }
-    }
-
-    if (cleanedCount > 0) {
-      console.log(`Cleaned up ${cleanedCount} stale WebSocket connections`);
+      console.error('Error checking conflicts:', error);
+      throw new Error(`Failed to check conflicts: ${error.message}`);
     }
   }
 }
@@ -517,53 +569,3 @@ class DispatchService {
 
 export const dispatchService = new DispatchService();
 export default dispatchService;
-
-// ============================================================================
-// SETUP EVENT LISTENERS
-// ============================================================================
-
-// Listen to job events and broadcast to WebSocket clients
-jobService.on('job:created', (job: Job) => {
-  dispatchService.broadcastUpdate({
-    type: 'job:created',
-    payload: { job },
-  });
-});
-
-jobService.on('job:assigned', (data: { job: Job; technicianId: string }) => {
-  dispatchService.broadcastUpdate({
-    type: 'job:assigned',
-    payload: data,
-  });
-
-  dispatchService.broadcastToTechnician(data.technicianId, {
-    type: 'job:assigned_to_you',
-    payload: { job: data.job },
-  });
-});
-
-jobService.on('job:statusChanged', (data: { job: Job; previousStatus: string; newStatus: string }) => {
-  dispatchService.broadcastUpdate({
-    type: 'job:statusChanged',
-    payload: data,
-  });
-
-  if (data.job['Technician']?.[0]) {
-    dispatchService.broadcastToTechnician(data.job['Technician'][0], {
-      type: 'job:statusChanged',
-      payload: data,
-    });
-  }
-});
-
-jobService.on('job:completed', (data: { job: Job }) => {
-  dispatchService.broadcastUpdate({
-    type: 'job:completed',
-    payload: data,
-  });
-});
-
-// Setup periodic cleanup of stale connections
-setInterval(() => {
-  dispatchService.cleanupStaleConnections();
-}, 60000); // Every minute

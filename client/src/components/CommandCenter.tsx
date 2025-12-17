@@ -1,29 +1,29 @@
 // Modal Imports
-import { LeadScraperModal } from '@/components/modals/LeadScraperModal';
+import LeadScraperModal from '@/components/modals/LeadScraperModal';
 import VoiceStudioModal from '@/components/modals/VoiceStudioModal';
-import { CalendarModal } from '@/components/modals/CalendarModal';
-import { SmartQuotingModal } from '@/components/modals/SmartQuotingModal';
-import { ContentCreatorModal } from '@/components/modals/ContentCreatorModal';
+import CalendarModal from '@/components/modals/CalendarModal';
+import SmartQuotingModal from '@/components/modals/SmartQuotingModal';
+import ContentCreatorModal from '@/components/modals/ContentCreatorModal';
 import SubmitTicketModal from '@/components/modals/SubmitTicketModal';
-import { ExportModal } from '@/components/modals/ExportModal';
-import { HubspotModal } from '@/components/modals/HubspotModal';
+import ExportModal from '@/components/modals/ExportModal';
+import HubspotModal from '@/components/modals/HubspotModal';
 import { AdminPanelModal } from '@/components/modals/AdminPanelModal';
 import AdminLoginModal from '@/components/modals/AdminLoginModal';
-import { DiagnosticsModal } from '@/components/modals/DiagnosticsModal';
-import { EmergencyModal } from '@/components/modals/EmergencyModal';
-import { SalesOrderModal } from '@/components/modals/SalesOrderModal';
-import { CopilotModal } from '@/components/modals/CopilotModal';
-import { PdfUploadModal } from '@/components/modals/PdfUploadModal';
-import { CallQueueModal } from '@/components/modals/CallQueueModal';
-import { AirtableSyncModal } from '@/components/modals/AirtableSyncModal';
-import { LoggerTrackerModal } from '@/components/modals/LoggerTrackerModal';
-import { BehaviorTuningModal } from '@/components/modals/BehaviorTuningModal';
-import { RagModal } from '@/components/modals/RagModal';
-import { RAGInsightsModal } from '@/components/modals/RAGInsightsModal';
-import { RevenueChartsModal } from '@/components/modals/RevenueChartsModal';
-import { SlackMonitorModal } from '@/components/modals/SlackMonitorModal';
-import { AdminSettingsModal } from '@/components/modals/AdminSettingsModal';
-import { SmartSchedulerModal } from '@/components/modals/SmartSchedulerModal';
+import DiagnosticsModal from '@/components/modals/DiagnosticsModal';
+import EmergencyModal from '@/components/modals/EmergencyModal';
+import SalesOrderModal from '@/components/modals/SalesOrderModal';
+import CopilotModal from '@/components/modals/CopilotModal';
+import PDFUploadModal from '@/components/modals/PdfUploadModal';
+import CallQueueModal from '@/components/modals/CallQueueModal';
+import AirtableSyncModal from '@/components/modals/AirtableSyncModal';
+import LoggerTrackerModal from '@/components/modals/LoggerTrackerModal';
+import BehaviorTuningModal from '@/components/modals/BehaviorTuningModal';
+import RAGModal from '@/components/modals/RagModal';
+import RAGInsightsModal from '@/components/modals/RAGInsightsModal';
+import RevenueChartsModal from '@/components/modals/RevenueChartsModal';
+import SlackMonitorModal from '@/components/modals/SlackMonitorModal';
+import AdminSettingsModal from '@/components/modals/AdminSettingsModal';
+import SmartSchedulerModal from '@/components/modals/SmartSchedulerModal';
 
 // UI Components
 import QuickActionCard from '@/components/ui/cards/QuickActionCard';
@@ -283,8 +283,8 @@ export default function CommandCenter() {
         {selectedModal === 'hubspot' && <HubspotModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'export' && <ExportModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'admin' && <AdminPanelModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'pdf' && <PdfUploadModal isOpen={true} onClose={closeModal} />}
-        {selectedModal === 'rag' && <RagModal isOpen={true} onClose={closeModal} />}
+        {selectedModal === 'pdf' && <PDFUploadModal isOpen={true} onClose={closeModal} />}
+        {selectedModal === 'rag' && <RAGModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'diagnostics' && <DiagnosticsModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'emergency' && <EmergencyModal isOpen={true} onClose={closeModal} />}
         {selectedModal === 'salesOrder' && <SalesOrderModal isOpen={true} onClose={closeModal} />}

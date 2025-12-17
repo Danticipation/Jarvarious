@@ -1,23 +1,40 @@
 import { useQuery } from "@tanstack/react-query";
-import KpiCard from "../../components/ui/cards/KPIAnalyticsCard";
-import type { KpiMetric } from "../../../../shared/schema";
-import VoicePerformanceCard from "../../components/ui/cards/VoicePerformanceCard";
-import SmartSpendCard from "../../components/ui/cards/SmartSpendCard";
-import BotalyticsCard from "../../components/ui/cards/BotalyticsCard";
-import AIAvatarOverlayCard from "../../components/ui/cards/AIAvatarOverlayCard";
-import CallSentimentLogCard from "../../components/ui/cards/CallSentimentLogCard";
+import { KpiCard } from "@/components/ui/kpi-card";
+import type { KpiMetric } from "@shared/schema";
+import VoicePerformanceCard from "./cards/VoicePerformanceCard";
+import SmartSpendCard from "./cards/SmartSpendCard";
+import BotalyticsCard from "./cards/BotalyticsCard";
+import AIAvatarOverlayCard from "../ui/cards/AIAvatarOverlayCard";
+import CallSentimentLogCard from "../ui/cards/CallSentimentLogCard";
 import { useState } from "react";
-import { RAGModal } from "../../components/modals/RagModal";
-import { Card, CardContent, CardHeader, CardTitle } from "../../components/ui/card";
-import { Progress } from "../../components/ui/progress";
-import MissedCallLogCard from "../../components/ui/cards/MissedCallLogCard";
-import ComplianceCheckerCard from "../../components/ui/cards/ComplianceCheckerCard";
-import FollowUpTrackerCard from "../../components/ui/cards/FollowUpTrackerCard";
-import LeadQualifierCard from "../../components/ui/cards/LeadQualifierCard";
-import PDFGeneratorCard from "../../components/ui/cards/PDFGeneratorCard";
-import PredictiveAnalyticsCard from "../../components/ui/cards/PredictiveAnalyticsCard";
-import SlackAlertsCard from "../../components/ui/cards/SlackAlertsCard";
-import SmartQuotingEngineCard from "../../components/ui/cards/SmartQuotingEngineCard";
+import { RAGModal } from "../modals/RAGModal";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import CallLogsCard from "./cards/CallLogsCard";
+import ComplianceChecklistCard from "./cards/ComplianceChecklistCard";
+import FollowUpRemindersCard from "./cards/FollowUpRemindersCard";
+import LeadQualifierCard from "./cards/LeadQualifierCard";
+import PDFQuoteGeneratorCard from "./cards/PDFQuoteGeneratorCard";
+import PredictiveAnalyticsCard from "./cards/PredictiveAnalyticsCard";
+import SlackAlertsCard from "./cards/SlackAlertsCard";
+import SmartQuotingCard from "./cards/SmartQuotingCard";
+import SmartCalendarCard from "../ui/cards/SmartCalendarCard";
+import VoiceStudioCard       from "@/components/cards/VoiceStudioCard";
+import RAGKnowledgeCard      from "@/components/cards/RAGKnowledgeCard";
+import CallsCompletedCard    from "@/components/cards/CallsCompletedCard";
+import MissedCallLogCard     from "@/components/cards/MissedCallLogCard";
+import MonthlyRevenueCard    from "@/components/cards/MonthlyRevenueCard";
+import CRMHealthCheckCard    from "@/components/cards/CRMHealthCheckCard";
+import PipelineCallsModal    from "@/components/modals/PipelineCallsModal";
+import ManualDialerModal     from "@/components/modals/ManualDialerModal";
+import SubmitTicketModal     from "@/components/modals/SubmitTicketModal";
+import ContentCreatorModal   from "@/components/modals/ContentCreatorModal";
+import SalesOrderModal       from "@/components/modals/SalesOrderModal";
+import SmartQuotingModal     from "@/components/modals/SmartQuotingModal";
+import SmartSchedulerModal   from "@/components/modals/SmartSchedulerModal";
+import SlackMonitorModal     from "@/components/modals/SlackMonitorModal";
+import GenerateSocialContent from "@/backend/generate_social_content";
+
 
 interface AnalyticsDashboardProps {
   onChatClick?: () => void;
@@ -70,7 +87,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <VoicePerformanceCard />
           </div>
           <div className="analytics-card-container">
-            <MissedCallLogCard />
+            <CallLogsCard />
           </div>
           <div className="analytics-card-container">
             <AIAvatarOverlayCard onChatClick={onChatClick} />
@@ -150,7 +167,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <CallSentimentLogCard />
           </div>
           <div className="analytics-card-container-tall">
-            <SmartQuotingEngineCard />
+            <SmartQuotingCard />
           </div>
         </div>
         
@@ -159,7 +176,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <SlackAlertsCard />
           </div>
           <div className="analytics-card-container">
-            <ComplianceCheckerCard />
+            <ComplianceChecklistCard />
           </div>
         </div>
       </div>
@@ -262,10 +279,10 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
         </h3>
         <div className="grid grid-cols-3 gap-6">
           <div className="analytics-card-container">
-            <ComplianceCheckerCard />
+            <ComplianceChecklistCard />
           </div>
           <div className="analytics-card-container">
-            <FollowUpTrackerCard />
+            <FollowUpRemindersCard />  
           </div>
           <div className="analytics-card-container">
             <LeadQualifierCard />
@@ -283,7 +300,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <SlackAlertsCard />
           </div>
           <div className="analytics-card-container">
-            <PDFGeneratorCard />
+            <PDFQuoteGeneratorCard />
           </div>
           <div className="analytics-card-container">
             <KpiCard

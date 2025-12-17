@@ -1,447 +1,540 @@
-# YoBotAssistant
+# YoBot® Command Center
 
+**Production-grade control plane for multi-agent operations, automation, and business intelligence.**
 
-## Environment Variables
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-The server expects an `AIRTABLE_API_KEY` environment variable to authorize API calls.
-Copy `.env.example` to `.env` and fill in your key.
+---
 
+## What is YoBot Command Center?
 
+YoBot Command Center is a full-stack TypeScript/React application that serves as the central hub for:
 
-## Setup
+- 🎯 **Multi-Agent Orchestration** - Coordinate AI agents across voice, text, and automation workflows
+- 📊 **Real-Time Dashboards** - Monitor metrics, calls, leads, sales, and system health
+- 🤖 **Voice Automation** - Tw
 
-1. Install the Node.js dependencies:
+ilio-based telephony with ElevenLabs voice synthesis
+- 🔍 **Lead Generation** - Apollo.io, Phantombuster, and custom scraping pipelines
+- 💰 **Sales & Billing** - Quote generation, invoice processing, Stripe/QuickBooks integration
+- 📚 **Knowledge Management** - RAG-powered document ingestion and search
+- 🔗 **Integrations** - Airtable, Slack, HubSpot, Zendesk, DocuSign, and more
+
+---
+
+## Technology Stack
+
+### Frontend
+- **Framework:** React 19 + TypeScript 5.8
+- **Build Tool:** Vite 7
+- **Styling:** Tailwind CSS 4.1 with custom YoBot design system
+- **State Management:** @tanstack/react-query (no Redux/Zustand)
+- **Routing:** Wouter
+- **UI Components:** Radix UI primitives
+
+### Backend
+- **Runtime:** Node.js 18+ / TypeScript 5.8
+- **Framework:** Express 4.21
+- **Database:** PostgreSQL with Drizzle ORM
+- **Validation:** Zod
+- **Process Manager:** tsx (development) / node (production)
+
+### Python (Optional)
+- **RAG Engine:** OpenAI-powered document retrieval
+- **Calendar Sync:** iCloud calendar integration
+- **Dependencies:** See `requirements.txt`
+
+---
+
+## Quick Start
+
+### Prerequisites
+
+- **Node.js:** v18 or higher
+- **pnpm:** v9+ (recommended) or npm
+- **PostgreSQL:** v14+ (for persistent storage)
+- **Python:** 3.9+ (optional, for RAG/calendar features)
+
+### Installation
+
+1. **Clone the repository**
    ```bash
-   npm install
+   git clone https://github.com/tyson-yobot/command-center.git
+   cd command-center
    ```
-2. Install the Python requirements if you plan to run the iCloud sync service:
+
+2. **Install dependencies**
    ```bash
-   pip install -r requirements.txt
-   ```
-3. Copy `.env.example` to `.env` and fill in the environment variables.
-4. Start the development server:
-   ```bash
-   npm run dev
-   ```
-   The server listens on the port defined by `PORT` (defaults to `3000`).
-5. To manually start the iCloud calendar sync run:
-   ```bash
-   python app.py
-   ```
-
-## Environment Variables
-
-The application relies on a number of environment variables for external services. Below is a consolidated list of all variables referenced in the codebase:
-
-YoBotAssistant is the backend command center that powers YoBot’s automation and metrics tracking. It exposes a small Express API and a collection of modules for scraping, voice generation, automation runs and more.
-
-## Running the Express Server
-
-1. Install dependencies:
-
-   ```bash
-   npm install
-   ```
-
-2. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-   The server listens on `http://localhost:3000` by default or the value of the `PORT` environment variable.
-
-## Environment Variables
-
-Create a `.env` file based on `.env.example` and fill in the values for your environment. At minimum the server expects:
-
-```bash
-AIRTABLE_API_KEY=your-airtable-api-key
-AIRTABLE_BASE_ID=your-airtable-base-id
-AIRTABLE_TABLE_NAME=Command Center · Metrics Tracker
-ICLOUD_USERNAME=your-icloud-username
-ICLOUD_PASSWORD=your-icloud-password
-DATABASE_URL=postgres-connection-string
-```
-
-The `DATABASE_URL` is required for the database pool and `PORT` can be set to change the listening port. Other environment variables such as `ELEVENLABS_API_KEY`, `SLACK_WEBHOOK_URL` or `TWILIO_*` enable additional integrations.
-
-## Available Modules
-
-Server modules live under [`server/modules`](server/modules) and include:
-
-- **airtable** – Airtable integrations and lead management
-- **automation** – various automation batch scripts
-- **auth** – auth helpers and role utilities
-- **command-center** – dashboard metrics and real/live data providers
-- **control-center** – configuration helpers
-- **lead-scraper** – scraping pipelines for lead generation
-- **pdf** – PDF generation utilities
-- **qa** – QA tracking and validation
-- **rag** – RAG engine and knowledge store helpers
-- **sales** – sales order processing
-- **scraper** – generic scraping routes
-- **voice** – voice generation and callback handling
-- **webhooks** – centralized webhook processing
-
-See [`YOBOT_BRAND_GUIDE.md`](YOBOT_BRAND_GUIDE.md) for UI styling guidelines.
-YoBot® Command Center
-md
-Copy
-Edit
-# 🧠 YoBot® Command Center
-
-
-```
-ADMIN_PASSWORD
-AIRTABLE_API_KEY
-AIRTABLE_BASE_ID
-AIRTABLE_COMMAND_CENTER_BASE_TOKEN
-AIRTABLE_PERSONAL_ACCESS_TOKEN
-AIRTABLE_TABLE_ID
-AIRTABLE_TABLE_NAME
-AIRTABLE_VALID_TOKEN
-APIFY_API_KEY
-APOLLO_API_KEY
-BOOKING_LINK
-COMMAND_CENTER_URL
-DASHBOARD_ID
-DATABASE_URL
-ELEVENLABS_API_KEY
-ELEVENLABS_VOICE_ID
-EMAIL_APP_PASSWORD
-GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET
-GOOGLE_REFRESH_TOKEN
-HUBSPOT_API_KEY
-HUBSPOT_WEBHOOK_URL
-ICLOUD_PASSWORD
-ICLOUD_USERNAME
-KILL_SWITCH
-LINKEDIN_SESSION_COOKIE
-MAKE_WEBHOOK_URL
-NODE_ENV
-OPENAI_API_KEY
-PHANTOMBUSTER_AGENT_ID
-PHANTOMBUSTER_API_KEY
-PORT
-QUICKBOOKS_ACCESS_TOKEN
-QUICKBOOKS_REALM_ID
-SLACK_BOT_TOKEN
-SLACK_CHANNEL_ID
-SLACK_WEBHOOK_URL
-STRIPE_SECRET_KEY
-SYSTEM_MODE
-TWILIO_ACCOUNT_SID
-TWILIO_AUTH_TOKEN
-TWILIO_PHONE_NUMBER
-TWILIO_SMS_URL
-VOICEBOT_API_KEY
-VOICEBOT_TRIGGER_URL
-ZENDESK_API_TOKEN
-ZENDESK_DOMAIN
-ZENDESK_EMAIL
-
-YoBotAssistant is the backend command center that powers YoBot’s automation and metrics tracking. It exposes a small Express API and a collection of modules for scraping, voice generation, automation runs and more.
-
-## Running the Express Server
-
-1. Install dependencies:
-
-
-## Installation
-
-1. Install Node dependencies in the project root:
-
-   ```bash
+   pnpm install
+   # or
    npm install
    ```
 
-
-2. Start the development server:
-
+3. **Configure environment variables**
    ```bash
+   cp .env.example .env
+   # Edit .env with your API keys and credentials
+   ```
+
+4. **Start development server**
+   ```bash
+   pnpm dev
+   # or
    npm run dev
    ```
 
-   The server listens on `http://localhost:3000` by default or the value of the `PORT` environment variable.
+   This starts:
+   - **Backend:** Express server on `http://localhost:3001`
+   - **Frontend:** Vite dev server on `http://localhost:5177` (proxies `/api` to backend)
 
-2. Install dependencies for the React client:
-   ```bash
-   cd client && npm install
-   ```
-
-3. (Optional) Install Python requirements if you plan to run the sync scripts:
+5. **(Optional) Install Python dependencies**
    ```bash
    pip install -r requirements.txt
    ```
 
+---
 
 ## Environment Variables
 
-Create a `.env` file based on `.env.example` and fill in the values for your environment. At minimum the server expects:
+### Required for Core Operations
 
 ```bash
-AIRTABLE_API_KEY=<your-airtable-api-key>
-AIRTABLE_BASE_ID=your-airtable-base-id
-AIRTABLE_TABLE_NAME=Command Center · Metrics Tracker
-ICLOUD_USERNAME=your-icloud-username
-ICLOUD_PASSWORD=your-icloud-password
-DATABASE_URL=postgres-connection-string
+# Database
+DATABASE_URL=postgresql://user:password@localhost:5432/yobot
 
+# Server
+PORT=3001
+NODE_ENV=development
 
-The `DATABASE_URL` is required for the database pool and `PORT` can be set to change the listening port. Other environment variables such as `ELEVENLABS_API_KEY`, `SLACK_WEBHOOK_URL` or `TWILIO_*` enable additional integrations.
-## Prerequisites
-- Real-time dashboards for monitoring metrics
-- Integration with Slack, HubSpot, Stripe, QuickBooks, and Airtable
-- Automated voice handling, lead scraping, billing, and more
-
-
-## Available Modules
-
-
-
-Not every variable is required for a basic development setup, but specific features (voice automation, Slack integration, lead scraping, etc.) will require the related keys.
-Server modules live under [`server/modules`](server/modules) and include:
-
-- **airtable** – Airtable integrations and lead management
-- **automation** – various automation batch scripts
-- **auth** – auth helpers and role utilities
-- **command-center** – dashboard metrics and real/live data providers
-- **control-center** – configuration helpers
-- **lead-scraper** – scraping pipelines for lead generation
-- **pdf** – PDF generation utilities
-- **qa** – QA tracking and validation
-- **rag** – RAG engine and knowledge store helpers
-- **sales** – sales order processing
-- **scraper** – generic scraping routes
-- **voice** – voice generation and callback handling
-- **webhooks** – centralized webhook processing
-
-See [`YOBOT_BRAND_GUIDE.md`](YOBOT_BRAND_GUIDE.md) for UI styling guidelines.
-
-Ensure `AIRTABLE_API_KEY` is provided in your environment before running the server.
-
-These variables are used throughout the server modules for Airtable and iCloud integrations.
-
-## Running the Node/Express Server
-
-Start the API server from the project root:
-
-```bash
-npm run dev
+# Airtable (used by 6+ modules)
+AIRTABLE_API_KEY=keyXXXXXXXXXXXXXX
+AIRTABLE_BASE_ID=appXXXXXXXXXXXXXX
+AIRTABLE_TABLE_NAME="Command Center - Metrics Tracker"
+COMMAND_CENTER_BASE_ID=appXXXXXXXXXXXXXX
 ```
 
-The server listens on `PORT` (default `3000`).
+### Feature-Specific Variables
 
-## Starting the React Client
-
-The front‑end lives in `client/`. Launch the Vite dev server:
-
+#### Phase 1: Voice & Telephony
 ```bash
-cd client
-npm run dev
+TWILIO_ACCOUNT_SID=ACXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
+TWILIO_AUTH_TOKEN=your_auth_token
+TWILIO_PHONE_NUMBER=+1XXXXXXXXXX
+ELEVENLABS_API_KEY=your_api_key
+ELEVENLABS_VOICE_ID=voice_id
+VOICEBOT_API_KEY=your_voicebot_key
+VOICEBOT_TRIGGER_URL=https://...
+VOICEBOT_CALLBACK_URL=https://...
+```
 
-### 1. Clone the Repo
+#### Phase 2: Lead Scraping
 ```bash
-git clone https://github.com/tyson-yobot/command-center.git
-cd command-center
-2. Install Dependencies
-bash
-Copy
-Edit
-pnpm install
-3. Run Dev Server
-bash
-Copy
-Edit
+APOLLO_API_KEY=your_apollo_key
+PHANTOMBUSTER_API_KEY=your_phantombuster_key
+PHANTOMBUSTER_AGENT_ID=agent_id
+LINKEDIN_SESSION_COOKIE=your_session_cookie
+APIFY_API_KEY=your_apify_key
+```
 
-### 3. Run Dev Server
+#### Phase 3: Sales & Documents
+```bash
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REFRESH_TOKEN=your_refresh_token
+DOCUSIGN_ACCESS_TOKEN=your_docusign_token
+DOCUSIGN_TEMPLATE_ID=template_id
+EMAIL_APP_PASSWORD=your_email_password
+```
+
+#### Phase 4: Integrations
+```bash
+SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+SLACK_BOT_TOKEN=xoxb-...
+STRIPE_SECRET_KEY=sk_test_...
+QUICKBOOKS_ACCESS_TOKEN=your_qb_token
+QUICKBOOKS_REALM_ID=your_realm_id
+HUBSPOT_API_KEY=your_hubspot_key
+ZENDESK_API_TOKEN=your_zendesk_token
+ZENDESK_DOMAIN=your_domain.zendesk.com
+ZENDESK_EMAIL=your_email@example.com
+```
+
+#### Phase 6: AI/RAG (Python)
+```bash
+OPENAI_API_KEY=sk-...
+```
+
+#### Optional
+```bash
+KILL_SWITCH=false
+SYSTEM_MODE=live
+COMMAND_CENTER_URL=https://your-domain.com
+BOOKING_LINK=https://calendly.com/your-link
+INTERNAL_API_KEY=your_internal_key
+```
+
+**See `.env.example` for a complete list with descriptions.**
+
+---
+
+## Project Structure
+
+```
+command-center/
+├── client/                    # React frontend (Vite)
+│   ├── src/
+│   │   ├── components/        # UI components
+│   │   │   ├── ui/            # Base primitives (Radix)
+│   │   │   ├── analytics-cards/  # Dashboard cards
+│   │   │   └── modals/        # Feature modals
+│   │   ├── pages/             # Page components
+│   │   ├── hooks/             # Custom React hooks
+│   │   ├── lib/               # Utilities
+│   │   └── types/             # Frontend types
+│   ├── public/                # Static assets
+│   └── package.json           # Client dependencies
+│
+├── server/                    # Express backend
+│   ├── modules/               # Domain modules (see below)
+│   ├── routes/                # Additional route handlers
+│   ├── core/                  # Core utilities
+│   ├── utils/                 # Helper functions
+│   ├── server.ts              # Main entry point
+│   ├── routes.ts              # Route registration
+│   └── db.ts                  # Database connection
+│
+├── shared/                    # Shared code (client + server)
+│   ├── schema.ts              # Drizzle database schema
+│   ├── types.ts               # Shared TypeScript types
+│   └── airtableConfig.ts      # Airtable configuration
+│
+├── docs/                      # Documentation
+│   └── architecture/          # Architecture docs
+│
+├── scripts/                   # Build & dev scripts
+├── tests/                     # Test files
+├── .env.example               # Environment variable template
+├── package.json               # Root workspace configuration
+├── pnpm-workspace.yaml        # pnpm workspace config
+└── README.md                  # This file
+```
+
+---
+
+## Server Modules
+
+All server modules live under `server/modules/`. Each module is self-contained with its own routes, services, and types.
+
+| Module | Purpose | Status | API Routes |
+|--------|---------|--------|------------|
+| **airtable** | Airtable integration & sync | ✅ Active | `/api/airtable/*` |
+| **automation** | Automation batch scripts (1040+ functions) | ⚠️ Not Registered | N/A |
+| **auth** | Authentication & RBAC | ✅ Implemented | Middleware only |
+| **command-center** | Dashboard metrics & live data | ✅ Active | `/api/command-center/*` |
+| **control-center** | Feature flags & configuration | ✅ Implemented | Service layer |
+| **lead-scraper** | Apollo, Phantombuster, LinkedIn scraping | ⚠️ Not Registered | N/A |
+| **pdf** | PDF generation (quotes, reports) | ✅ Implemented | Service layer |
+| **qa** | QA validation & testing | ⚠️ Not Registered | N/A |
+| **rag** | RAG engine & knowledge base | ⚠️ Partial | `/api/rag/*` |
+| **sales** | Sales order processing | ⚠️ Not Registered | N/A |
+| **voice** | Twilio telephony & ElevenLabs TTS | ⚠️ No Routes | N/A |
+| **webhooks** | Centralized webhook handling | ⚠️ Not Registered | N/A |
+
+**Note:** Many modules are implemented but not yet registered in the main server. See `docs/architecture/server-modules-inventory.md` for detailed analysis.
+
+---
+
+## Available Scripts
+
+### Development
+```bash
+# Start full stack (client + server)
 pnpm dev
-🌐 Environment Setup
-Create a .env file in the root of the project with the following variables
 
-env
-Copy
-Edit
+# Start server only
+pnpm dev:server
 
+# Start client only
+pnpm dev:client
 
-## Modules
+# Run dev environment check
+pnpm check
+```
 
-Server modules live under [`server/modules`](server/modules) and include:
+### Production
+```bash
+# Build client for production
+pnpm build
 
-- **airtable** – Airtable integrations and lead management
-- **automation** – automation batch scripts
-- **auth** – authentication helpers
-- **command-center** – metrics and live data providers
-- **control-center** – configuration helpers
-- **lead-scraper** – scraping pipelines for lead generation
-- **pdf** – PDF generation utilities
-- **qa** – QA tracking and validation
-- **rag** – RAG engine helpers
-- **sales** – sales order processing
-- **scraper** – generic scraping routes
-- **voice** – voice generation and callbacks
-- **webhooks** – centralized webhook processing
+# Start production server
+pnpm start
+```
 
-Refer to the code in each module for detailed usage. UI guidelines are documented in [`YOBOT_BRAND_GUIDE.md`](YOBOT_BRAND_GUIDE.md).
-## Environment Variables
+### Testing
+```bash
+# Run test suite
+pnpm test
+```
 
-At minimum provide the following variables:
+### Utilities
+```bash
+# Kill process on port 3000 (Windows)
+pnpm kill3000
+```
+
+---
+
+## Development Workflow
+
+### 1. Start Development Environment
 
 ```bash
-AIRTABLE_API_KEY=your-airtable-api-key
-AIRTABLE_BASE_ID=your-airtable-base-id
-AIRTABLE_TABLE_NAME=Command Center - Metrics Tracker Table
-ICLOUD_USERNAME=your-icloud-username
-ICLOUD_PASSWORD=your-icloud-password
-DATABASE_URL=postgres-connection-string
-
+pnpm dev
 ```
 
-AIRTABLE_API_KEY=your_airtable_api_key
-SLACK_WEBHOOK_URL=your_slack_webhook_url
-OPENAI_API_KEY=your_openai_key
+This runs both:
+- **Backend:** `tsx server/server.ts` (hot reload on file changes)
+- **Frontend:** `vite` (HMR for instant updates)
 
-📐 YoBot® Design System
+### 2. Access the Application
 
-ICLOUD_USERNAME=your_icloud_username
-ICLOUD_PASSWORD=your_icloud_app_specific_password
+- **Frontend:** http://localhost:5177
+- **Backend API:** http://localhost:3001
+- **Health Check:** http://localhost:3001/healthz
 
+### 3. Make Changes
 
-```
+- **Frontend:** Edit files in `client/src/` - changes reflect instantly via HMR
+- **Backend:** Edit files in `server/` - server auto-restarts via nodemon
+- **Shared Types:** Edit files in `shared/` - used by both client and server
 
-This starts the React client on port `5173` by default.
-
-## Optional Python Scripts
-
-Two helper scripts provide iCloud calendar syncing:
-
-* `app.py` – a small Flask server that schedules `sync_calendar_to_airtable` every 15 minutes.
-* `sync.py` – a standalone script for manual one‑off syncs.
-
-They require the same environment variables as above and the packages listed in `requirements.txt`.
-
-These variables are used throughout the server modules for Airtable and iCloud
-integrations.
-
-
-## Setup
-
-Install the Python dependencies:
+### 4. Build for Production
 
 ```bash
-pip install -r requirements.txt
+# Build client
+cd client && npm run build
+
+# Output: client/dist/
+# - index.html
+# - assets/index-[hash].css
+# - assets/index-[hash].js
+
+# Express serves these files in production
 ```
 
+---
 
-## Running Tests
+## Testing
 
-Install dependencies if you haven't already:
-
+### Unit Tests
 ```bash
-npm install
+pnpm test
 ```
 
-Then run the test suite with:
+Uses Jest + ts-jest for TypeScript testing.
 
+### Integration Tests
+
+QA validation system in `server/modules/qa/`:
+- Apollo.io scraper validation
+- Airtable sync validation
+- Voice callback validation
+- Sales order processing validation
+- Webhook handler validation
+- PDF generation validation
+
+*(Tests need to be registered - see Phase 5)*
+
+---
+
+## Deployment
+
+See [`DEPLOY.md`](DEPLOY.md) for detailed deployment instructions.
+
+### Quick Production Deployment
+
+1. **Build client**
+   ```bash
+   cd client && npm run build
+   ```
+
+2. **Set environment variables**
+   ```bash
+   export NODE_ENV=production
+   export PORT=3001
+   export DATABASE_URL=postgresql://...
+   # ... other vars
+   ```
+
+3. **Start server**
+   ```bash
+   npm start
+   # or
+   tsx server/server.ts
+   ```
+
+Server serves both API and static frontend from `client/dist/`.
+
+---
+
+## Architecture Documentation
+
+Comprehensive architecture documentation is available in `docs/architecture/`:
+
+- **[command-center-overview.md](docs/architecture/command-center-overview.md)** - Complete architecture guide, technology stack, and extension points for Phase 1-6
+- **[server-modules-inventory.md](docs/architecture/server-modules-inventory.md)** - Detailed inventory of all 12 server modules with implementation status
+- **[reorganization-compliance.md](docs/architecture/reorganization-compliance.md)** - Analysis of current structure vs. proposed reorganization plan
+
+---
+
+## Key Features
+
+### 🎯 Real-Time Dashboard
+- Live metrics from Airtable
+- Auto-refreshing analytics cards
+- System health monitoring
+- Call queue management
+- Lead funnel visualization
+
+### 🤖 Voice Automation
+- Twilio-powered telephony
+- ElevenLabs text-to-speech
+- Automated call workflows
+- Call queue & escalation
+- SMS follow-ups
+
+### 🔍 Lead Generation
+- Apollo.io API integration
+- Phantombuster automation
+- LinkedIn profile scraping
+- Automatic Airtable storage
+- Deduplication & enrichment
+
+### 💰 Sales & Billing
+- Quote PDF generation
+- Invoice processing
+- Stripe payment integration
+- QuickBooks sync
+- DocuSign e-signatures
+
+### 📚 Knowledge Base
+- Multi-format document ingestion (PDF, DOCX, MD, CSV)
+- RAG-powered search
+- OpenAI embeddings
+- Airtable synchronization
+
+### 🔗 Integrations
+- **CRM:** Airtable, HubSpot
+- **Communication:** Slack, Twilio
+- **Payments:** Stripe, QuickBooks
+- **Support:** Zendesk
+- **Documents:** Google Drive, DocuSign
+- **Calendar:** iCloud (Python)
+
+---
+
+## Design System
+
+All UI components follow the **YoBot® Design System**. See [`YOBOT_BRAND_GUIDE.md`](YOBOT_BRAND_GUIDE.md) for:
+
+- Color palette (`#000000` background, `#0d82da` electric blue accents)
+- Typography guidelines
+- Button styles
+- Card layouts
+- Animation patterns
+
+**Key Design Principles:**
+- Dark mode by default (pure black `#000000`)
+- Neon accent colors for CTAs and metrics
+- Glass-morphism effects on cards
+- Emoji labels for better UX
+- Consistent spacing and borders
+
+---
+
+## Agent System
+
+YoBot Command Center coordinates multiple AI agents for different tasks. See [`AGENTS.md`](AGENTS.md) for:
+
+- Agent types and capabilities
+- Trigger conditions
+- Integration points
+- Escalation workflows
+- Decision matrices
+
+---
+
+## Contributing
+
+### Code Style
+- **TypeScript:** Strict mode, no `any` unless documented
+- **React:** Functional components with hooks
+- **Naming:** camelCase (TS/JS), PascalCase (components), kebab-case (files)
+- **Imports:** Absolute paths using `@/` alias
+
+### Pull Request Process
+1. Create feature branch from `main`
+2. Write tests for new functionality
+3. Ensure `pnpm build` succeeds
+4. Update documentation as needed
+5. Submit PR with clear description
+
+---
+
+## Troubleshooting
+
+### Port Already in Use
 ```bash
-npm test
+# Kill process on port 3000 (Windows)
+pnpm kill3000
+
+# Or manually:
+netstat -ano | findstr :3000
+taskkill /PID <PID> /F
 ```
+
+### Module Not Found Errors
+```bash
+# Reinstall dependencies
+rm -rf node_modules
+pnpm install
+```
+
+### Database Connection Issues
+```bash
+# Verify DATABASE_URL in .env
+echo $DATABASE_URL
+
+# Test PostgreSQL connection
+psql $DATABASE_URL
+```
+
+### Build Failures
+```bash
+# Clear Vite cache
+rm -rf client/node_modules/.vite
+rm -rf client/dist
+
+# Rebuild
+cd client && npm run build
+```
+
+---
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE)
+This project is licensed under the [MIT License](LICENSE).
 
-## 📐 YoBot® Design System
-All components, styles, and behaviors must align with the YoBot® Design System for a consistent user experience.
+---
 
-✅ Global Styling Reference
-Element	Style
-Background	#000000 (pure black)
-Cards	#1a1a1a with electric-blue border-4 border-[#0d82da] and shadow-2xl
-Fonts	text-white by default, text-[#c3c3c3] for secondary text
-Primary Buttons	.btn-blue, .btn-green, .btn-red, .btn-silver, etc. with emojis for UX
-Analytics Cards	Dark background, thin electric-blue border, inner glow
+## Support & Resources
 
-🎨 Components Styling
-Buttons: Rounded, large padding, glowing on hover.
+- **Documentation:** `docs/architecture/`
+- **Issues:** [GitHub Issues](https://github.com/tyson-yobot/command-center/issues)
+- **Brand Guidelines:** `YOBOT_BRAND_GUIDE.md`
+- **Deployment Guide:** `DEPLOY.md`
+- **Agent Workflows:** `AGENTS.md`
 
-Card Containers: Charcoal background #1a1a1a, glowing box shadow #0d82da.
+---
 
-Title Styling: Emoji labels required on every title for better UX.
-
-📌 Quick Tip: Never create new color schemes or button styles that deviate from this structure. This system is built for automation and scalability.
-
-🧩 Command Center Layout
-🔲 Main Container
-bg-[#000000], text-white, p-10, space-y-12
-
-🚀 Interactive Tools Section
-Container styling for all buttons:
-
-bg-[#1a1a1a], border-4 border-[#0d82da], glowing box-shadow
-
-Top Row Buttons (Example):
-Emoji	Action	Color
-📞	Start Pipeline	Green
-💬	Manual Call	Green
-🔍	Lead Scraper	Green
-✍️	Content Creator	Purple
-📩	Mailchimp	Purple
-
-📊 Analytics Dashboard Cards (Live, Auto-Refreshed)
-The following cards are powered by real-time data from Airtable and refreshed every 30 seconds.
-
-File	Card Purpose
-ABTestCard.tsx	🧪 A/B Script Testing Metrics
-AIavatarOverlayCard.tsx	👤 AI Avatar Rendering Overlay
-BotalyticsCard.tsx	📈 SmartSpend™ ROI Tracker
-CalendarSyncCard.tsx	📆 Calendar Sync Status
-CallsCompletedCard.tsx	📞 Calls Completed Count
-ComplianceCheckerCard.tsx	✅ Compliance Checklist Completion
-ContactRatioCard.tsx	🧠 Contact Rate %
-CRMSyncCard.tsx	🗂 CRM Sync Verification
-DealsClosedCard.tsx	🟢 Closed Deals Log
-FollowUpTrackerCard.tsx	✅ Follow-Up Reminder Tracker
-KPIAnalyticsCard.tsx	📊 Master KPI Summary Grid
-LeadQualifierCard.tsx	🎯 Lead Score & Source Breakdown
-LoggerIntegrityCard.tsx	🕵️‍♂️ Logger Tampering Detection
-MissedCallLogCard.tsx	⚠️ Missed Calls Overview
-MonthlyRevenueCard.tsx	💰 Monthly Recurring Revenue
-PDFGeneratorCard.tsx	🧾 Quotes Generated (PDF)
-PersonalityPackCard.tsx	🧠 AI Personality Module Status
-QuickActionCard.tsx	🚀 Quick Action Launchpad UI
-QuickBooksSyncCard.tsx	💳 QuickBooks Integration Status
-RAGInsightCard.tsx	📚 RAG/Knowledge Search Metrics
-RepScorecardCard.tsx	🧑‍💼 Agent Scorecard (QA)
-SentimentCard.tsx	😄 Avg. Sentiment Score
-SlackAlertsCard.tsx	📣 Slack Alert Logger
-SmartCalendarCard.tsx	🗓 Smart Calendar Sync/Filters
-SmartSpendCard.tsx	🧮 SmartSpend™ Calculations
-StripeBillingCard.tsx	💵 Stripe Billing Tracker
-TicketReviewCard.tsx	🧾 Zendesk Review Scorecard
-TopNavBarCard.tsx	⬆️ Command Center Navbar
-VoicePerformanceCard.tsx	🎤 VoiceBot Call Metrics
-
-🧠 AI Agent System
-For detailed agent workflows and behavior logic, refer to AGENTS.md.
-
-📂 Related Links
-🧠 Design System Wiki
-
-🧱 Deployment Guide (if exists)
-
-📊 Botalytics + SmartSpend™ dashboards
-
-📁 AGENTS.md 
-
-🔧 Build & Notes
-All Airtable Base IDs and Table IDs are hardcoded.
-
-No parameters, no shells — the code must be 100% production-ready.
-
-Backend integration is built using Flask.
-
-
-
+**Built with ❤️ by the YoBot team**

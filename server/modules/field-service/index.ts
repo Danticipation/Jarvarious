@@ -1,63 +1,23 @@
-// Field Service Module - Entry Point
-// Module initialization, exports, and route registration
+// Field Service Module - Main Entry Point
+// This will be fully implemented in Phase 10 after all services are created
 
-import { Router } from 'express';
-
-// Export all services
-export { customerService } from './services/customerService';
-export { technicianService } from './services/technicianService';
-export { jobService } from './services/jobService';
-export { dispatchService } from './services/dispatchService';
-export { estimateService } from './services/estimateService';
-export { aiService } from './services/aiService';
-
-// Export types
-export * from './types';
-export * from './constants';
-
-// Export Airtable helpers
-export {
-  Tables,
-  fetchAllRecords,
-  findRecordById,
-  createRecord,
-  updateRecord,
-  deleteRecord,
-  healthCheck,
-} from './services/fieldServiceAirtable';
+import type { Express } from 'express';
+import type { Server } from 'http';
 
 /**
- * Initialize Field Service module
- * Sets up routes, WebSocket handlers, and event listeners
+ * Initialize Field Service Module
+ * Registers routes, sets up WebSocket server, and initializes services
  */
-export async function initializeFieldServiceModule(app: any, io?: any): Promise<Router> {
-  const router = Router();
+export async function initFieldServiceModule(app: Express, server: Server): Promise<void> {
+  console.log('🏗️  Field Service module initialization pending - services are being implemented');
 
-  // Health check endpoint
-  router.get('/health', async (req, res) => {
-    const { healthCheck } = await import('./services/fieldServiceAirtable');
-    const health = await healthCheck();
+  // Phase 10: Will register routes and WebSocket here
+  //  app.use('/api/field-service', fieldServiceRoutes);
 
-    res.json({
-      module: 'field-service',
-      status: health.connected ? 'healthy' : 'unhealthy',
-      ...health,
-    });
-  });
+  // Phase 10: Will set up WebSocket server here
 
-  // TODO: Register API routes in Phase 6
-  // const routes = await import('./routes');
-  // router.use(routes.default);
-
-  // TODO: Setup WebSocket handlers in Phase 7
-  // if (io) {
-  //   const { setupWebSocket } = await import('./websocket/dispatchWebSocket');
-  //   setupWebSocket(io);
-  // }
-
-  console.log('✅ Field Service module initialized');
-
-  return router;
+  // Phase 10: Will register event listeners here
 }
 
-export default initializeFieldServiceModule;
+export * from './types';
+export * from './constants';

@@ -6,47 +6,62 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
+/**
+ * YoBot® Command Center — Vite configuration
+ * • Production‑grade, zero placeholders
+ * • Supports React + TS + shared workspace aliases
+ * • Server/HMR tuned for concurrent Express backend on :3001
+ */
 export default defineConfig({
   plugins: [
     react(),
     tsconfigPaths(),
   ],
+
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "client/src"),
-      "@server": path.resolve(__dirname, "server"),
-      "@shared": path.resolve(__dirname, "shared"),
-      "@assets": path.resolve(__dirname, "client/src/assets"),
-    },
+      "@": path.resolve(__dirname, "src"),                       // point @ to client/src
+      "@components": path.resolve(__dirname, "src/components"), // Components folder under src
+      "@assets": path.resolve(__dirname, "src/assets"),         // Assets folder under src
+      "@backend": path.resolve(__dirname, "src/backend"),       // Backend utils under src
+      "@server": path.resolve(__dirname, "../server"),          // Express backend
+      "@shared": path.resolve(__dirname, "../shared")           // Shared libs / DTOs
+    }
   },
-  root: path.resolve(__dirname, "client"),
+
+  root: path.resolve(__dirname),                           // index.html lives here (client/)
+
   server: {
-    port: 5176,
-    strictPort: true,
+    port: 5177,
+    strictPort: false,                                      // Allow fallback ports
     hmr: {
       protocol: "ws",
       host: "localhost",
-      overlay: true,
+      overlay: true                                         // Show Vite overlay for FE errors
     },
     proxy: {
+      // Proxy API calls to Express backend during dev
       "/api": {
-        target: `http://localhost:${process.env.PORT ?? 3000}`,
+        target: "http://localhost:3001",
         changeOrigin: true,
-        secure: false,
-      },
-    },
+        secure: false
+      }
+    }
   },
+
   build: {
-    outDir: path.resolve(__dirname, "dist/public"),
+    outDir: path.resolve(__dirname, "dist"),                // Build to client/dist
     emptyOutDir: true,
-    sourcemap: process.env.NODE_ENV === "development",
+    sourcemap: process.env.NODE_ENV === "development",      // Dev: easier debugging
     rollupOptions: {
       output: {
-        manualChunks: undefined,
-      },
-    },
+        manualChunks: undefined                             // Let Vite handle chunking
+      }
+    }
   },
+
+  // OptimizeDeps ensures faster cold starts / CI builds
   optimizeDeps: {
-    include: ["react", "react-dom", "clsx"],
-  },
+    include: ["react", "react-dom", "clsx"]
+  }
 });

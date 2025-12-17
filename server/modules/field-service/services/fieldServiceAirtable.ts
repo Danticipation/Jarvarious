@@ -1,7 +1,8 @@
-// Field Service Module - Airtable Service Layer
-// Generic CRUD operations, caching, and filter helpers for Field Service Airtable base
+// Field Service Module - Airtable Base Service
+// Handles all Airtable operations with caching
 
 import * as Airtable from 'airtable';
+import type { FieldSet, Records } from 'airtable';
 import { DEFAULTS } from '../constants';
 
 // ============================================================================
@@ -9,23 +10,22 @@ import { DEFAULTS } from '../constants';
 // ============================================================================
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
-const FIELD_SERVICE_BASE_ID = process.env.FIELD_SERVICE_BASE_ID;
+const FIELD_SERVICE_BASE_ID = process.env.FIELD_SERVICE_BASE_ID || process.env.COMMAND_CENTER_BASE_ID;
 
 if (!AIRTABLE_API_KEY) {
-  throw new Error('AIRTABLE_API_KEY environment variable is required');
+  console.warn('⚠️  AIRTABLE_API_KEY not set. Field Service module will not function.');
 }
 
 if (!FIELD_SERVICE_BASE_ID) {
   console.warn('⚠️  FIELD_SERVICE_BASE_ID not set. Field Service module will not function.');
 }
 
-// Initialize Airtable base
-const base = FIELD_SERVICE_BASE_ID
+const base = AIRTABLE_API_KEY && FIELD_SERVICE_BASE_ID
   ? new (Airtable as any).default({ apiKey: AIRTABLE_API_KEY }).base(FIELD_SERVICE_BASE_ID)
   : null;
 
 // ============================================================================
-// TABLE NAMES
+// TABLE REFERENCES
 // ============================================================================
 
 export const Tables = {
@@ -49,6 +49,8 @@ export const Tables = {
   REVIEW_REQUESTS: 'FS_Review_Requests',
 } as const;
 
+export type TableName = typeof Tables[keyof typeof Tables];
+
 // ============================================================================
 // CACHE MANAGEMENT
 // ============================================================================
@@ -61,24 +63,19 @@ interface CacheEntry<T> {
 const cache = new Map<string, CacheEntry<any>>();
 
 /**
- * Get cached data if available and not expired
+ * Get cached data
  */
 export function getCached<T>(key: string): T | null {
   const entry = cache.get(key);
-  if (!entry) {
-    return null;
+  if (entry && entry.expiry > Date.now()) {
+    return entry.data as T;
   }
-
-  if (entry.expiry < Date.now()) {
-    cache.delete(key);
-    return null;
-  }
-
-  return entry.data as T;
+  cache.delete(key);
+  return null;
 }
 
 /**
- * Set cache entry with TTL
+ * Set cache data with TTL
  */
 export function setCache<T>(key: string, data: T, ttl: number = DEFAULTS.CACHE_TTL): void {
   cache.set(key, {
@@ -88,45 +85,56 @@ export function setCache<T>(key: string, data: T, ttl: number = DEFAULTS.CACHE_T
 }
 
 /**
- * Clear specific cache entry
+ * Clear cache by prefix or all
  */
-export function clearCache(key: string): void {
-  cache.delete(key);
-}
-
-/**
- * Clear all cache entries for a table
- */
-export function clearTableCache(tableName: string): void {
-  const keysToDelete: string[] = [];
-  const keys = Array.from(cache.keys());
-
-  for (const key of keys) {
-    if (key.startsWith(`${tableName}:`)) {
-      keysToDelete.push(key);
+export function clearCache(prefix?: string): void {
+  if (prefix) {
+    const keys = Array.from(cache.keys());
+    for (const key of keys) {
+      if (key.startsWith(prefix)) {
+        cache.delete(key);
+      }
     }
-  }
-
-  for (const key of keysToDelete) {
-    cache.delete(key);
+  } else {
+    cache.clear();
   }
 }
 
 /**
- * Clear all cache
+ * Clear cache for a specific table
  */
-export function clearAllCache(): void {
-  cache.clear();
+export function clearTableCache(tableName: TableName): void {
+  clearCache(`${tableName}:`);
+}
+
+// ============================================================================
+// BASE ACCESS
+// ============================================================================
+
+/**
+ * Get Airtable base instance
+ */
+export function getBase() {
+  if (!base) {
+    throw new Error(
+      'Field Service Airtable not configured. Set AIRTABLE_API_KEY and FIELD_SERVICE_BASE_ID environment variables.'
+    );
+  }
+  return base;
 }
 
 /**
- * Get cache statistics
+ * Get Airtable table instance
  */
-export function getCacheStats(): { size: number; keys: string[] } {
-  return {
-    size: cache.size,
-    keys: Array.from(cache.keys()),
-  };
+export function getTable(tableName: TableName) {
+  return getBase()(tableName);
+}
+
+/**
+ * Check if Airtable is configured
+ */
+export function isConfigured(): boolean {
+  return Boolean(AIRTABLE_API_KEY && FIELD_SERVICE_BASE_ID);
 }
 
 // ============================================================================
@@ -135,365 +143,425 @@ export function getCacheStats(): { size: number; keys: string[] } {
 
 export interface FetchOptions {
   filterFormula?: string;
-  sort?: Array<{ field: string; direction: 'asc' | 'desc' }>;
+  sort?: Array<{ field: string; direction?: 'asc' | 'desc' }>;
   maxRecords?: number;
+  fields?: string[];
   pageSize?: number;
-  view?: string;
 }
 
 /**
- * Fetch all records from a table with optional filtering and sorting
+ * Fetch all records from a table
  */
-export async function fetchAllRecords<T>(
-  tableName: string,
+export async function fetchAllRecords<T extends Record<string, any>>(
+  tableName: TableName,
   options: FetchOptions = {}
 ): Promise<T[]> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
-  }
+  try {
+    const records: T[] = [];
+    const table = getTable(tableName);
 
-  const cacheKey = `${tableName}:list:${JSON.stringify(options)}`;
-  const cached = getCached<T[]>(cacheKey);
-  if (cached) {
-    return cached;
-  }
+    const queryOptions: any = {
+      pageSize: options.pageSize || 100,
+    };
 
-  const records: T[] = [];
+    if (options.filterFormula) {
+      queryOptions.filterByFormula = options.filterFormula;
+    }
 
-  const selectOptions: any = {
-    pageSize: options.pageSize || DEFAULTS.PAGE_SIZE,
-  };
+    if (options.sort && options.sort.length > 0) {
+      queryOptions.sort = options.sort;
+    }
 
-  if (options.filterFormula) {
-    selectOptions.filterByFormula = options.filterFormula;
-  }
+    if (options.maxRecords) {
+      queryOptions.maxRecords = options.maxRecords;
+    }
 
-  if (options.sort) {
-    selectOptions.sort = options.sort;
-  }
+    if (options.fields && options.fields.length > 0) {
+      queryOptions.fields = options.fields;
+    }
 
-  if (options.maxRecords) {
-    selectOptions.maxRecords = options.maxRecords;
-  }
-
-  if (options.view) {
-    selectOptions.view = options.view;
-  }
-
-  await base(tableName)
-    .select(selectOptions)
-    .eachPage((pageRecords: any[], fetchNextPage: () => void) => {
-      pageRecords.forEach((record) => {
-        records.push({
-          id: record.id,
-          ...record.fields,
-          createdTime: record.createdTime,
-        } as T);
+    await table
+      .select(queryOptions)
+      .eachPage((pageRecords, fetchNextPage) => {
+        for (const record of pageRecords) {
+          records.push({
+            id: record.id,
+            ...record.fields,
+          } as T);
+        }
+        fetchNextPage();
       });
-      fetchNextPage();
-    });
 
-  setCache(cacheKey, records);
-  return records;
+    return records;
+  } catch (error: any) {
+    console.error(`Error fetching records from ${tableName}:`, error.message);
+    throw new Error(`Failed to fetch records from ${tableName}: ${error.message}`);
+  }
+}
+
+/**
+ * Fetch first page of records (for pagination)
+ */
+export async function fetchFirstPage<T extends Record<string, any>>(
+  tableName: TableName,
+  options: FetchOptions = {}
+): Promise<{ records: T[]; offset?: string }> {
+  try {
+    const table = getTable(tableName);
+
+    const queryOptions: any = {
+      pageSize: options.maxRecords || 100,
+    };
+
+    if (options.filterFormula) {
+      queryOptions.filterByFormula = options.filterFormula;
+    }
+
+    if (options.sort && options.sort.length > 0) {
+      queryOptions.sort = options.sort;
+    }
+
+    if (options.fields && options.fields.length > 0) {
+      queryOptions.fields = options.fields;
+    }
+
+    const page = await table.select(queryOptions).firstPage();
+
+    const records = page.map((record) => ({
+      id: record.id,
+      ...record.fields,
+    })) as T[];
+
+    // Get offset for next page if available
+    const offset = (page as any)._offset;
+
+    return { records, offset };
+  } catch (error: any) {
+    console.error(`Error fetching first page from ${tableName}:`, error.message);
+    throw new Error(`Failed to fetch first page from ${tableName}: ${error.message}`);
+  }
 }
 
 /**
  * Find a single record by ID
  */
-export async function findRecordById<T>(tableName: string, recordId: string): Promise<T | null> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
-  }
-
-  const cacheKey = `${tableName}:${recordId}`;
-  const cached = getCached<T>(cacheKey);
-  if (cached) {
-    return cached;
-  }
-
+export async function findRecordById<T extends Record<string, any>>(
+  tableName: TableName,
+  id: string
+): Promise<T | null> {
   try {
-    const record = await base(tableName).find(recordId);
-    const data = {
+    // Check cache first
+    const cacheKey = `${tableName}:${id}`;
+    const cached = getCached<T>(cacheKey);
+    if (cached) {
+      return cached;
+    }
+
+    const table = getTable(tableName);
+    const record = await table.find(id);
+
+    const result = {
       id: record.id,
       ...record.fields,
-      createdTime: record.createdTime,
     } as T;
 
-    setCache(cacheKey, data);
-    return data;
+    // Cache the result
+    setCache(cacheKey, result);
+
+    return result;
   } catch (error: any) {
     if (error.statusCode === 404) {
       return null;
     }
-    throw error;
+    console.error(`Error finding record in ${tableName}:`, error.message);
+    throw new Error(`Failed to find record in ${tableName}: ${error.message}`);
   }
 }
 
 /**
- * Create a new record
+ * Find records by filter formula
  */
-export async function createRecord<T>(
-  tableName: string,
-  fields: Record<string, any>
+export async function findRecords<T extends Record<string, any>>(
+  tableName: TableName,
+  filterFormula: string,
+  options: Omit<FetchOptions, 'filterFormula'> = {}
+): Promise<T[]> {
+  return fetchAllRecords<T>(tableName, { ...options, filterFormula });
+}
+
+/**
+ * Create a single record
+ */
+export async function createRecord<T extends Record<string, any>>(
+  tableName: TableName,
+  fields: FieldSet
 ): Promise<T> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+  try {
+    const table = getTable(tableName);
+    const record = await table.create(fields);
+
+    const result = {
+      id: record.id,
+      ...record.fields,
+    } as T;
+
+    // Clear table cache
+    clearTableCache(tableName);
+
+    return result;
+  } catch (error: any) {
+    console.error(`Error creating record in ${tableName}:`, error.message);
+    throw new Error(`Failed to create record in ${tableName}: ${error.message}`);
   }
-
-  const record = await base(tableName).create(fields);
-  const data = {
-    id: record.id,
-    ...record.fields,
-    createdTime: record.createdTime,
-  } as T;
-
-  // Clear table cache since we added a record
-  clearTableCache(tableName);
-
-  return data;
 }
 
 /**
  * Create multiple records in batch
  */
-export async function createRecords<T>(
-  tableName: string,
-  recordsData: Array<Record<string, any>>
+export async function createRecords<T extends Record<string, any>>(
+  tableName: TableName,
+  recordsData: FieldSet[]
 ): Promise<T[]> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+  try {
+    const table = getTable(tableName);
+    const results: T[] = [];
+
+    // Airtable API limits batch operations to 10 records at a time
+    const batchSize = 10;
+    for (let i = 0; i < recordsData.length; i += batchSize) {
+      const batch = recordsData.slice(i, i + batchSize);
+      const batchRecords = await table.create(batch);
+
+      for (const record of batchRecords) {
+        results.push({
+          id: record.id,
+          ...record.fields,
+        } as T);
+      }
+    }
+
+    // Clear table cache
+    clearTableCache(tableName);
+
+    return results;
+  } catch (error: any) {
+    console.error(`Error creating batch records in ${tableName}:`, error.message);
+    throw new Error(`Failed to create batch records in ${tableName}: ${error.message}`);
   }
-
-  // Airtable allows max 10 records per batch
-  const BATCH_SIZE = 10;
-  const results: T[] = [];
-
-  for (let i = 0; i < recordsData.length; i += BATCH_SIZE) {
-    const batch = recordsData.slice(i, i + BATCH_SIZE);
-    const batchFields = batch.map((fields) => ({ fields }));
-
-    const records = await base(tableName).create(batchFields);
-
-    records.forEach((record: any) => {
-      results.push({
-        id: record.id,
-        ...record.fields,
-        createdTime: record.createdTime,
-      } as T);
-    });
-  }
-
-  // Clear table cache since we added records
-  clearTableCache(tableName);
-
-  return results;
 }
 
 /**
- * Update a record
+ * Update a single record
  */
-export async function updateRecord<T>(
-  tableName: string,
-  recordId: string,
-  fields: Record<string, any>
+export async function updateRecord<T extends Record<string, any>>(
+  tableName: TableName,
+  id: string,
+  fields: FieldSet
 ): Promise<T> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+  try {
+    const table = getTable(tableName);
+    const record = await table.update(id, fields);
+
+    const result = {
+      id: record.id,
+      ...record.fields,
+    } as T;
+
+    // Clear cache for this specific record and table
+    clearCache(`${tableName}:${id}`);
+    clearTableCache(tableName);
+
+    return result;
+  } catch (error: any) {
+    console.error(`Error updating record in ${tableName}:`, error.message);
+    throw new Error(`Failed to update record in ${tableName}: ${error.message}`);
   }
-
-  const record = await base(tableName).update(recordId, fields);
-  const data = {
-    id: record.id,
-    ...record.fields,
-    createdTime: record.createdTime,
-  } as T;
-
-  // Clear cache for this record and table
-  clearCache(`${tableName}:${recordId}`);
-  clearTableCache(tableName);
-
-  return data;
 }
 
 /**
  * Update multiple records in batch
  */
-export async function updateRecords<T>(
-  tableName: string,
-  updates: Array<{ id: string; fields: Record<string, any> }>
+export async function updateRecords<T extends Record<string, any>>(
+  tableName: TableName,
+  updates: Array<{ id: string; fields: FieldSet }>
 ): Promise<T[]> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+  try {
+    const table = getTable(tableName);
+    const results: T[] = [];
+
+    // Airtable API limits batch operations to 10 records at a time
+    const batchSize = 10;
+    for (let i = 0; i < updates.length; i += batchSize) {
+      const batch = updates.slice(i, i + batchSize);
+      const batchRecords = await table.update(batch);
+
+      for (const record of batchRecords) {
+        results.push({
+          id: record.id,
+          ...record.fields,
+        } as T);
+      }
+    }
+
+    // Clear table cache
+    clearTableCache(tableName);
+
+    return results;
+  } catch (error: any) {
+    console.error(`Error updating batch records in ${tableName}:`, error.message);
+    throw new Error(`Failed to update batch records in ${tableName}: ${error.message}`);
   }
-
-  // Airtable allows max 10 records per batch
-  const BATCH_SIZE = 10;
-  const results: T[] = [];
-
-  for (let i = 0; i < updates.length; i += BATCH_SIZE) {
-    const batch = updates.slice(i, i + BATCH_SIZE);
-    const records = await base(tableName).update(batch);
-
-    records.forEach((record: any) => {
-      results.push({
-        id: record.id,
-        ...record.fields,
-        createdTime: record.createdTime,
-      } as T);
-    });
-  }
-
-  // Clear cache
-  updates.forEach((update) => clearCache(`${tableName}:${update.id}`));
-  clearTableCache(tableName);
-
-  return results;
 }
 
 /**
- * Delete a record
+ * Delete a single record
  */
-export async function deleteRecord(tableName: string, recordId: string): Promise<boolean> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+export async function deleteRecord(tableName: TableName, id: string): Promise<boolean> {
+  try {
+    const table = getTable(tableName);
+    await table.destroy(id);
+
+    // Clear cache
+    clearCache(`${tableName}:${id}`);
+    clearTableCache(tableName);
+
+    return true;
+  } catch (error: any) {
+    console.error(`Error deleting record from ${tableName}:`, error.message);
+    throw new Error(`Failed to delete record from ${tableName}: ${error.message}`);
   }
-
-  await base(tableName).destroy(recordId);
-
-  // Clear cache
-  clearCache(`${tableName}:${recordId}`);
-  clearTableCache(tableName);
-
-  return true;
 }
 
 /**
  * Delete multiple records in batch
  */
-export async function deleteRecords(tableName: string, recordIds: string[]): Promise<boolean> {
-  if (!base) {
-    throw new Error('Field Service Airtable base not configured');
+export async function deleteRecords(tableName: TableName, ids: string[]): Promise<boolean> {
+  try {
+    const table = getTable(tableName);
+
+    // Airtable API limits batch operations to 10 records at a time
+    const batchSize = 10;
+    for (let i = 0; i < ids.length; i += batchSize) {
+      const batch = ids.slice(i, i + batchSize);
+      await table.destroy(batch);
+    }
+
+    // Clear table cache
+    clearTableCache(tableName);
+
+    return true;
+  } catch (error: any) {
+    console.error(`Error deleting batch records from ${tableName}:`, error.message);
+    throw new Error(`Failed to delete batch records from ${tableName}: ${error.message}`);
   }
-
-  // Airtable allows max 10 records per batch
-  const BATCH_SIZE = 10;
-
-  for (let i = 0; i < recordIds.length; i += BATCH_SIZE) {
-    const batch = recordIds.slice(i, i + BATCH_SIZE);
-    await base(tableName).destroy(batch);
-  }
-
-  // Clear cache
-  recordIds.forEach((id) => clearCache(`${tableName}:${id}`));
-  clearTableCache(tableName);
-
-  return true;
 }
 
 // ============================================================================
-// FILTER FORMULA BUILDERS
+// HELPER FUNCTIONS
 // ============================================================================
 
 /**
- * Build a search filter for multiple fields
- * Searches for a term across multiple text fields
+ * Build filter formula for searching across multiple fields
  */
 export function buildSearchFilter(fields: string[], searchTerm: string): string {
-  const searchLower = searchTerm.toLowerCase();
-  const conditions = fields.map((field) => `FIND('${searchLower}', LOWER({${field}}))`);
+  if (!searchTerm || fields.length === 0) {
+    return '';
+  }
+
+  const conditions = fields.map((field) =>
+    `FIND(LOWER("${searchTerm.toLowerCase()}"), LOWER({${field}}))`
+  );
+
   return `OR(${conditions.join(', ')})`;
 }
 
 /**
- * Combine multiple filter conditions with AND
+ * Build filter formula for date range
  */
-export function combineFilters(filters: string[]): string {
-  if (filters.length === 0) {
-    return '';
-  }
-  if (filters.length === 1) {
-    return filters[0];
-  }
-  return `AND(${filters.join(', ')})`;
-}
-
-/**
- * Combine multiple filter conditions with OR
- */
-export function combineFiltersOr(filters: string[]): string {
-  if (filters.length === 0) {
-    return '';
-  }
-  if (filters.length === 1) {
-    return filters[0];
-  }
-  return `OR(${filters.join(', ')})`;
-}
-
-/**
- * Build a date range filter
- */
-export function buildDateRangeFilter(
-  field: string,
-  startDate?: string,
-  endDate?: string
-): string | null {
+export function buildDateRangeFilter(field: string, startDate?: string, endDate?: string): string {
   const conditions: string[] = [];
 
   if (startDate) {
-    conditions.push(`IS_AFTER({${field}}, '${startDate}')`);
+    conditions.push(`IS_AFTER({${field}}, "${startDate}")`);
   }
 
   if (endDate) {
-    conditions.push(`IS_BEFORE({${field}}, '${endDate}')`);
+    conditions.push(`IS_BEFORE({${field}}, "${endDate}")`);
   }
 
   if (conditions.length === 0) {
+    return '';
+  }
+
+  return conditions.length === 1 ? conditions[0] : `AND(${conditions.join(', ')})`;
+}
+
+/**
+ * Build filter formula for multiple values (OR condition)
+ */
+export function buildMultiValueFilter(field: string, values: string[]): string {
+  if (values.length === 0) {
+    return '';
+  }
+
+  if (values.length === 1) {
+    return `{${field}} = "${values[0]}"`;
+  }
+
+  const conditions = values.map((value) => `{${field}} = "${value}"`);
+  return `OR(${conditions.join(', ')})`;
+}
+
+/**
+ * Combine multiple filter formulas with AND
+ */
+export function combineFilters(filters: string[]): string {
+  const nonEmpty = filters.filter((f) => f.trim().length > 0);
+
+  if (nonEmpty.length === 0) {
+    return '';
+  }
+
+  if (nonEmpty.length === 1) {
+    return nonEmpty[0];
+  }
+
+  return `AND(${nonEmpty.join(', ')})`;
+}
+
+/**
+ * Format value for Airtable (handle arrays, objects, etc.)
+ */
+export function formatValue(value: any): any {
+  if (value === null || value === undefined) {
     return null;
   }
 
-  return combineFilters(conditions);
+  if (Array.isArray(value)) {
+    return value;
+  }
+
+  if (typeof value === 'object') {
+    return JSON.stringify(value);
+  }
+
+  return value;
 }
 
 /**
- * Build a linked record filter
- * Checks if a linked record field contains a specific record ID
+ * Parse value from Airtable (handle JSON strings)
  */
-export function buildLinkedRecordFilter(field: string, recordId: string): string {
-  return `FIND('${recordId}', ARRAYJOIN({${field}}))`;
-}
-
-/**
- * Build an array contains filter
- * Checks if an array field contains a specific value
- */
-export function buildArrayContainsFilter(field: string, value: string): string {
-  return `FIND('${value}', ARRAYJOIN({${field}}))`;
-}
-
-/**
- * Build a number range filter
- */
-export function buildNumberRangeFilter(
-  field: string,
-  min?: number,
-  max?: number
-): string | null {
-  const conditions: string[] = [];
-
-  if (min !== undefined) {
-    conditions.push(`{${field}} >= ${min}`);
+export function parseValue(value: any): any {
+  if (typeof value === 'string') {
+    // Try to parse as JSON
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
   }
 
-  if (max !== undefined) {
-    conditions.push(`{${field}} <= ${max}`);
-  }
-
-  if (conditions.length === 0) {
-    return null;
-  }
-
-  return combineFilters(conditions);
+  return value;
 }
 
 // ============================================================================
@@ -501,85 +569,65 @@ export function buildNumberRangeFilter(
 // ============================================================================
 
 /**
- * Check if Airtable base is accessible
+ * Test Airtable connection
  */
 export async function healthCheck(): Promise<{
+  configured: boolean;
   connected: boolean;
-  baseId?: string;
   error?: string;
 }> {
-  if (!base) {
+  if (!isConfigured()) {
     return {
+      configured: false,
       connected: false,
-      error: 'FIELD_SERVICE_BASE_ID not configured',
+      error: 'AIRTABLE_API_KEY or FIELD_SERVICE_BASE_ID not set',
     };
   }
 
   try {
-    // Try to fetch a single record from Customers table to verify connection
-    await base(Tables.CUSTOMERS).select({ maxRecords: 1 }).firstPage();
-
+    // Try to fetch one record from Customers table as a test
+    await fetchAllRecords(Tables.CUSTOMERS, { maxRecords: 1 });
     return {
+      configured: true,
       connected: true,
-      baseId: FIELD_SERVICE_BASE_ID,
     };
   } catch (error: any) {
     return {
+      configured: true,
       connected: false,
-      baseId: FIELD_SERVICE_BASE_ID,
       error: error.message,
     };
   }
 }
 
 // ============================================================================
-// UTILITY FUNCTIONS
+// EXPORTS
 // ============================================================================
 
-/**
- * Convert Airtable record to clean object
- */
-export function recordToObject<T>(record: any): T {
-  return {
-    id: record.id,
-    ...record.fields,
-    createdTime: record.createdTime,
-  } as T;
-}
-
-/**
- * Generate auto-incrementing number for records
- * Fetches the highest existing number and increments
- */
-export async function generateNextNumber(
-  tableName: string,
-  field: string,
-  prefix: string
-): Promise<string> {
-  const records = await fetchAllRecords(tableName, {
-    sort: [{ field: 'Created At', direction: 'desc' }],
-    maxRecords: 1,
-  });
-
-  let nextNumber = 1;
-
-  if (records.length > 0) {
-    const lastNumber = (records[0] as any)[field];
-    if (lastNumber && typeof lastNumber === 'string') {
-      const numberPart = lastNumber.replace(prefix, '');
-      const parsed = parseInt(numberPart, 10);
-      if (!isNaN(parsed)) {
-        nextNumber = parsed + 1;
-      }
-    }
-  }
-
-  return `${prefix}${nextNumber.toString().padStart(6, '0')}`;
-}
-
-/**
- * Escape single quotes in filter formulas
- */
-export function escapeFilterValue(value: string): string {
-  return value.replace(/'/g, "\\'");
-}
+export default {
+  Tables,
+  getCached,
+  setCache,
+  clearCache,
+  clearTableCache,
+  getBase,
+  getTable,
+  isConfigured,
+  fetchAllRecords,
+  fetchFirstPage,
+  findRecordById,
+  findRecords,
+  createRecord,
+  createRecords,
+  updateRecord,
+  updateRecords,
+  deleteRecord,
+  deleteRecords,
+  buildSearchFilter,
+  buildDateRangeFilter,
+  buildMultiValueFilter,
+  combineFilters,
+  formatValue,
+  parseValue,
+  healthCheck,
+};

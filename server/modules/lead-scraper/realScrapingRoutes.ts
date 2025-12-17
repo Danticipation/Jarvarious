@@ -8,7 +8,7 @@ import {
   SCRAPED_LEADS_TABLE,
   SCRAPED_LEADS_TABLE_NAME,
   tableUrl,
-} from "@shared/airtableConfig";
+} from "../../../shared/airtableConfig.js";
 
 
 // Real API integration for lead scraping with proper test/live mode separation
