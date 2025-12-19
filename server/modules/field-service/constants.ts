@@ -335,4 +335,25 @@ export const VALIDATION = {
   MAX_JOB_DURATION_MINUTES: 480, // 8 hours
   MAX_FOLLOW_UP_ATTEMPTS: 5,
   GPS_ACCURACY_THRESHOLD_METERS: 50,
+  PAYMENT_AMOUNT_MIN: 0.01,
+  PAYMENT_AMOUNT_MAX: 100000,
+  
+// ============================================================================
+// ERROR MESSAGES
+// ============================================================================
+
+export const ERROR_MESSAGES = {
+  PAYMENT_AMOUNT_INVALID: 'Invalid payment amount',
+  CUSTOMER_NOT_FOUND: 'Customer not found',
+  PAYMENT_FAILED: 'Payment processing failed',
+  REFUND_AMOUNT_EXCEEDS: 'Refund amount exceeds original payment',
+  JOB_NOT_FOUND: 'Job not found',
+  TECHNICIAN_NOT_FOUND: 'Technician not found',
+  ESTIMATE_NOT_FOUND: 'Estimate not found',
+  INVENTORY_NOT_FOUND: 'Inventory item not found',
+  INSUFFICIENT_INVENTORY: 'Insufficient inventory',
+  INVALID_STATUS_TRANSITION: 'Invalid status transition',
+  UNAUTHORIZED: 'Unauthorized access',
+  VALIDATION_FAILED: 'Validation failed',
 } as const;
+

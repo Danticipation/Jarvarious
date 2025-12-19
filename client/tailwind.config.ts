@@ -20,6 +20,58 @@ export default {
           white: "#ffffff",
           gray: "#c3c3c3",
         },
+        // Legal Module Colors
+        legal: {
+          // Primary (YoBot brand blue)
+          primary: {
+            DEFAULT: "#0d82da",
+            hover: "#0b6ab5",
+            light: "#3d9ae3",
+            dark: "#0a5a9e",
+          },
+          // Premium accents (gold/amber)
+          gold: {
+            DEFAULT: "#f59e0b",
+            light: "#fbbf24",
+            dark: "#d97706",
+            glow: "rgba(245, 158, 11, 0.4)",
+          },
+          // Status colors
+          status: {
+            active: "#10b981",      // Green - active matters
+            closed: "#6b7280",      // Gray - closed matters
+            pending: "#f59e0b",     // Amber - pending
+            urgent: "#ef4444",      // Red - urgent deadlines
+          },
+          // Risk indicators
+          risk: {
+            low: "#10b981",
+            medium: "#f59e0b",
+            high: "#ef4444",
+            critical: "#dc2626",
+          },
+          // Surfaces
+          surface: {
+            DEFAULT: "#1a1a1a",     // Dark surface
+            light: "#2a2a2a",       // Elevated surface
+            glass: "rgba(26, 26, 26, 0.7)",
+            document: "#1e293b",    // Document viewer bg
+          },
+          // Text
+          text: {
+            primary: "#f9fafb",
+            secondary: "#d1d5db",
+            muted: "#9ca3af",
+            legal: "#e5e7eb",       // Legal content text
+          },
+          // Accents
+          accent: {
+            blue: "#0d82da",
+            cyan: "#06b6d4",
+            purple: "#a855f7",
+            annotation: "#fef3c7",  // Highlight color
+          }
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {
@@ -73,6 +125,19 @@ export default {
       },
       fontFamily: {
         inter: ["Inter", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        serif: ["Merriweather", "Georgia", "serif"],
+        display: ["Playfair Display", "serif"],
+        mono: ["JetBrains Mono", "Consolas", "monospace"],
+      },
+      fontSize: {
+        'legal-xs': ['0.75rem', { lineHeight: '1.5' }],
+        'legal-sm': ['0.875rem', { lineHeight: '1.6' }],
+        'legal-base': ['1rem', { lineHeight: '1.7' }],
+        'legal-lg': ['1.125rem', { lineHeight: '1.7' }],
+        'legal-xl': ['1.25rem', { lineHeight: '1.7' }],
+        'legal-2xl': ['1.5rem', { lineHeight: '1.6' }],
+        'legal-title': ['2rem', { lineHeight: '1.3' }],
       },
       keyframes: {
         "accordion-down": {

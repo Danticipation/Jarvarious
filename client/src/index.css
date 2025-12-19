@@ -1,6 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Legal Module Styles */
+@import './styles/legal.css';
+
 /* ──────────────────────────────────────────────────────────────
    YoBot® Command-Center  GLOBAL STYLES  (index.css)
    • Dark-mode by default – full-bleed black background
