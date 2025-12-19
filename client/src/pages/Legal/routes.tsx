@@ -7,21 +7,12 @@ import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { LegalLayout } from '@/components/legal/layout/LegalLayout';
 import { Dashboard } from './Dashboard';
+import { MattersList } from './Matters/MattersList';
+import { MatterDetail } from './Matters/MatterDetail';
+import { ClientsList } from './Clients/ClientsList';
+import { ClientDetail } from './Clients/ClientDetail';
 
 // Placeholder components for routes (to be implemented in future phases)
-const Matters = () => (
-  <div className="legal-card p-8">
-    <h1 className="text-2xl font-bold text-legal-text-primary">Matters</h1>
-    <p className="text-legal-text-secondary mt-2">Matter management coming in Phase 4...</p>
-  </div>
-);
-
-const Clients = () => (
-  <div className="legal-card p-8">
-    <h1 className="text-2xl font-bold text-legal-text-primary">Clients</h1>
-    <p className="text-legal-text-secondary mt-2">Client management coming in Phase 5...</p>
-  </div>
-);
 
 const Documents = () => (
   <div className="legal-card p-8">
@@ -80,10 +71,12 @@ export const LegalRoutes: React.FC = () => {
         <Route path="dashboard" element={<Dashboard />} />
 
         {/* Matters */}
-        <Route path="matters" element={<Matters />} />
+        <Route path="matters" element={<MattersList />} />
+        <Route path="matters/:matterId" element={<MatterDetail />} />
 
         {/* Clients */}
-        <Route path="clients" element={<Clients />} />
+        <Route path="clients" element={<ClientsList />} />
+        <Route path="clients/:clientId" element={<ClientDetail />} />
 
         {/* Documents */}
         <Route path="documents" element={<Documents />} />

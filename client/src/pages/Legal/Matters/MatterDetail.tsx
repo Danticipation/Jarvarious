@@ -1,0 +1,381 @@
+/**
+ * LegalBot.ai - Matter Detail Page
+ * Detailed view of a single matter with tabs
+ */
+
+import React, { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Plus, Clock, FileText, Calendar, DollarSign, MessageSquare } from 'lucide-react';
+import { LegalButton } from '@/components/legal/ui/LegalButton';
+import { LegalCard, LegalCardHeader, LegalCardTitle, LegalCardContent } from '@/components/legal/ui/LegalCard';
+import { LegalTabs, LegalTabPanel } from '@/components/legal/ui/LegalTabs';
+import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
+import { DeadlineIndicator } from '@/components/legal/domain/DeadlineIndicator';
+import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
+import { Matter } from '@/types/legal';
+import { formatDate, formatCurrency, PracticeAreaConfig } from '@/lib/legalTheme';
+
+// ============================================================================
+// MOCK DATA
+// ============================================================================
+
+const mockMatter: Matter = {
+  matterId: 'm1',
+  matterNumber: '2024-0001',
+  clientId: 'c1',
+  clientName: 'John Smith',
+  title: 'Smith v. Jones - Personal Injury',
+  description: 'Auto accident case involving rear-end collision on I-95. Client sustained back injuries requiring ongoing medical treatment.',
+  practiceArea: 'litigation',
+  status: 'active',
+  openDate: '2024-01-15',
+  responsibleAttorney: 'Sarah Johnson',
+  originatingAttorney: 'Sarah Johnson',
+  billingType: 'contingency',
+  contingencyPercentage: 33,
+  relatedParties: [
+    { partyId: 'p1', name: 'Michael Jones', role: 'Defendant' },
+    { partyId: 'p2', name: 'Dr. Emily Williams', role: 'Expert Witness' },
+  ],
+  courtInfo: {
+    courtName: 'Superior Court of California, Los Angeles County',
+    caseNumber: 'BC-2024-123456',
+    judge: 'Hon. Robert Martinez',
+  },
+  createdAt: '2024-01-15T10:00:00Z',
+  updatedAt: '2024-12-15T14:30:00Z',
+};
+
+const mockDeadlines = [
+  { id: '1', title: 'File Answer to Complaint', date: '2025-01-05', type: 'court-filing' },
+  { id: '2', title: 'Complete Discovery Requests', date: '2025-01-15', type: 'discovery' },
+  { id: '3', title: 'Motion for Summary Judgment Due', date: '2025-02-01', type: 'court-filing' },
+];
+
+// ============================================================================
+// COMPONENT
+// ============================================================================
+
+export const MatterDetail: React.FC = () => {
+  const { matterId } = useParams<{ matterId: string }>();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState('overview');
+
+  const tabs = [
+    { id: 'overview', label: 'Overview', icon: <FileText className="w-4 h-4" /> },
+    { id: 'documents', label: 'Documents', icon: <FileText className="w-4 h-4" />, badge: 12 },
+    { id: 'time', label: 'Time Entries', icon: <Clock className="w-4 h-4" />, badge: 8 },
+    { id: 'billing', label: 'Billing', icon: <DollarSign className="w-4 h-4" /> },
+    { id: 'deadlines', label: 'Deadlines', icon: <Calendar className="w-4 h-4" />, badge: 3 },
+    { id: 'communications', label: 'Communications', icon: <MessageSquare className="w-4 h-4" /> },
+  ];
+
+  const practiceAreaConfig = PracticeAreaConfig[mockMatter.practiceArea];
+
+  return (
+    <div className="space-y-6">
+      {/* Breadcrumb */}
+      <div>
+        <button
+          onClick={() => navigate('/legal/matters')}
+          className="flex items-center gap-2 text-sm text-legal-text-secondary hover:text-legal-primary transition-colors mb-4"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Matters
+        </button>
+      </div>
+
+      {/* Header */}
+      <div className="flex items-start justify-between">
+        <div className="flex-1">
+          <div className="flex items-center gap-3 mb-2">
+            <h1 className="text-3xl font-display font-bold text-legal-text-primary">
+              {mockMatter.title}
+            </h1>
+            <MatterStatusBadge status={mockMatter.status} />
+          </div>
+
+          <div className="flex items-center gap-4 text-sm text-legal-text-secondary">
+            <span className="font-mono text-legal-primary">#{mockMatter.matterNumber}</span>
+            <span>•</span>
+            <span>Client: {mockMatter.clientName}</span>
+            <span>•</span>
+            <span>Opened {formatDate(mockMatter.openDate)}</span>
+          </div>
+        </div>
+
+        <div className="flex gap-3">
+          <LegalButton variant="ghost" leftIcon={<Clock className="w-4 h-4" />}>
+            Log Time
+          </LegalButton>
+          <LegalButton variant="ghost" leftIcon={<FileText className="w-4 h-4" />}>
+            Add Document
+          </LegalButton>
+          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+            Quick Action
+          </LegalButton>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <LegalTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
+        {/* Overview Tab */}
+        <LegalTabPanel tabId="overview" activeTab={activeTab}>
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {/* Main Content */}
+            <div className="lg:col-span-2 space-y-6">
+              {/* Matter Details */}
+              <LegalCard>
+                <LegalCardHeader>
+                  <LegalCardTitle>Matter Details</LegalCardTitle>
+                </LegalCardHeader>
+                <LegalCardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        Description
+                      </label>
+                      <p className="text-sm text-legal-text-primary mt-1 legal-content">
+                        {mockMatter.description}
+                      </p>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Practice Area
+                        </label>
+                        <div className="mt-1">
+                          <LegalBadge variant="ghost">
+                            <span>{practiceAreaConfig.icon}</span>
+                            <span>{practiceAreaConfig.label}</span>
+                          </LegalBadge>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Billing Type
+                        </label>
+                        <p className="text-sm text-legal-text-primary mt-1">
+                          {mockMatter.billingType === 'contingency' && `Contingency (${mockMatter.contingencyPercentage}%)`}
+                          {mockMatter.billingType === 'hourly' && `Hourly (${formatCurrency(mockMatter.billingRate || 0)}/hr)`}
+                          {mockMatter.billingType === 'flat-fee' && `Flat Fee (${formatCurrency(mockMatter.flatFeeAmount || 0)})`}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Responsible Attorney
+                        </label>
+                        <p className="text-sm text-legal-text-primary mt-1">
+                          {mockMatter.responsibleAttorney}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Originating Attorney
+                        </label>
+                        <p className="text-sm text-legal-text-primary mt-1">
+                          {mockMatter.originatingAttorney}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </LegalCardContent>
+              </LegalCard>
+
+              {/* Court Information */}
+              {mockMatter.courtInfo && (
+                <LegalCard>
+                  <LegalCardHeader>
+                    <LegalCardTitle>Court Information</LegalCardTitle>
+                  </LegalCardHeader>
+                  <LegalCardContent>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Court
+                        </label>
+                        <p className="text-sm text-legal-text-primary mt-1">
+                          {mockMatter.courtInfo.courtName}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Case Number
+                        </label>
+                        <p className="text-sm font-mono text-legal-primary mt-1">
+                          {mockMatter.courtInfo.caseNumber}
+                        </p>
+                      </div>
+
+                      <div>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                          Judge
+                        </label>
+                        <p className="text-sm text-legal-text-primary mt-1">
+                          {mockMatter.courtInfo.judge}
+                        </p>
+                      </div>
+                    </div>
+                  </LegalCardContent>
+                </LegalCard>
+              )}
+
+              {/* Related Parties */}
+              {mockMatter.relatedParties && mockMatter.relatedParties.length > 0 && (
+                <LegalCard>
+                  <LegalCardHeader>
+                    <LegalCardTitle>Related Parties</LegalCardTitle>
+                  </LegalCardHeader>
+                  <LegalCardContent>
+                    <div className="space-y-3">
+                      {mockMatter.relatedParties.map((party) => (
+                        <div
+                          key={party.partyId}
+                          className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"
+                        >
+                          <div>
+                            <p className="text-sm font-medium text-legal-text-primary">
+                              {party.name}
+                            </p>
+                            <p className="text-xs text-legal-text-muted mt-0.5">
+                              {party.role}
+                            </p>
+                          </div>
+                          {party.contactInfo && (
+                            <p className="text-xs text-legal-text-secondary">
+                              {party.contactInfo}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </LegalCardContent>
+                </LegalCard>
+              )}
+            </div>
+
+            {/* Sidebar */}
+            <div className="space-y-6">
+              {/* Upcoming Deadlines */}
+              <LegalCard variant="premium">
+                <LegalCardHeader>
+                  <LegalCardTitle>Upcoming Deadlines</LegalCardTitle>
+                </LegalCardHeader>
+                <LegalCardContent>
+                  <div className="space-y-2">
+                    {mockDeadlines.map((deadline) => (
+                      <DeadlineIndicator
+                        key={deadline.id}
+                        deadline={deadline.date}
+                        title={deadline.title}
+                      />
+                    ))}
+                  </div>
+                </LegalCardContent>
+              </LegalCard>
+
+              {/* Quick Stats */}
+              <LegalCard>
+                <LegalCardHeader>
+                  <LegalCardTitle>Quick Stats</LegalCardTitle>
+                </LegalCardHeader>
+                <LegalCardContent>
+                  <div className="space-y-4">
+                    <div>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        Total Time Logged
+                      </p>
+                      <p className="text-2xl font-bold text-legal-text-primary mt-1">
+                        45.5 hrs
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        Unbilled Amount
+                      </p>
+                      <p className="text-2xl font-bold text-legal-gold mt-1">
+                        {formatCurrency(15925)}
+                      </p>
+                    </div>
+
+                    <div>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        Documents
+                      </p>
+                      <p className="text-2xl font-bold text-legal-text-primary mt-1">
+                        12
+                      </p>
+                    </div>
+                  </div>
+                </LegalCardContent>
+              </LegalCard>
+            </div>
+          </div>
+        </LegalTabPanel>
+
+        {/* Documents Tab */}
+        <LegalTabPanel tabId="documents" activeTab={activeTab}>
+          <LegalEmptyState
+            icon={<FileText className="w-16 h-16" />}
+            title="No Documents Yet"
+            description="Upload documents or generate them with AI to get started."
+            action={
+              <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+                Add Document
+              </LegalButton>
+            }
+          />
+        </LegalTabPanel>
+
+        {/* Time Entries Tab */}
+        <LegalTabPanel tabId="time" activeTab={activeTab}>
+          <LegalCard>
+            <LegalCardContent>
+              <p className="text-legal-text-secondary text-center py-8">
+                Time entry management coming soon...
+              </p>
+            </LegalCardContent>
+          </LegalCard>
+        </LegalTabPanel>
+
+        {/* Other Tabs (Placeholders) */}
+        <LegalTabPanel tabId="billing" activeTab={activeTab}>
+          <LegalCard>
+            <LegalCardContent>
+              <p className="text-legal-text-secondary text-center py-8">
+                Billing details coming soon...
+              </p>
+            </LegalCardContent>
+          </LegalCard>
+        </LegalTabPanel>
+
+        <LegalTabPanel tabId="deadlines" activeTab={activeTab}>
+          <LegalCard>
+            <LegalCardContent>
+              <p className="text-legal-text-secondary text-center py-8">
+                Deadline management coming soon...
+              </p>
+            </LegalCardContent>
+          </LegalCard>
+        </LegalTabPanel>
+
+        <LegalTabPanel tabId="communications" activeTab={activeTab}>
+          <LegalCard>
+            <LegalCardContent>
+              <p className="text-legal-text-secondary text-center py-8">
+                Communication log coming soon...
+              </p>
+            </LegalCardContent>
+          </LegalCard>
+        </LegalTabPanel>
+      </LegalTabs>
+    </div>
+  );
+};
