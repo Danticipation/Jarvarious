@@ -337,7 +337,8 @@ export const VALIDATION = {
   GPS_ACCURACY_THRESHOLD_METERS: 50,
   PAYMENT_AMOUNT_MIN: 0.01,
   PAYMENT_AMOUNT_MAX: 100000,
-  
+} as const;
+
 // ============================================================================
 // ERROR MESSAGES
 // ============================================================================
