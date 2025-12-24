@@ -3,7 +3,7 @@
  * Main landing page with metrics, AI insights, and quick actions
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Scale, Users, DollarSign, Clock, AlertCircle, Plus, Sparkles, TrendingUp, FileText, Calendar, Landmark } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -11,6 +11,9 @@ import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
 import { LegalChart } from '@/components/legal/widgets/LegalChart';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { legalApi, DashboardStats } from '@/services/legalApi';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
 import '@/styles/legal.css';
 
@@ -32,8 +35,33 @@ const matterStatusData = [
 // ============================================================================
 
 export const Dashboard: React.FC = () => {
+  const { dataMode } = useLegalSettings();
+  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
   const today = new Date();
   const userName = 'Attorney'; // Could be fetched from user context
+
+  // Fetch dashboard stats on mount or when dataMode changes
+  useEffect(() => {
+    const fetchDashboardStats = async () => {
+      setLoading(true);
+      setError(null);
+
+      const response = await legalApi.getDashboardStats(dataMode);
+
+      if (response.success && response.data) {
+        setStats(response.data);
+      } else {
+        setError(response.error || 'Failed to load dashboard data');
+      }
+
+      setLoading(false);
+    };
+
+    fetchDashboardStats();
+  }, [dataMode]);
 
   return (
     <div className="space-y-6">
@@ -117,41 +145,56 @@ export const Dashboard: React.FC = () => {
 
       {/* Quick Stats Grid - Per prompt: Active Matters, Unbilled Time, Trust Balance, Upcoming Deadlines */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <LegalMetricsCard
-          title="Active Matters"
-          value="24"
-          icon={Scale}
-          variant="default"
-          trend={{
-            direction: 'up',
-            value: '+3',
-            label: 'this month',
-          }}
-        />
+        {loading ? (
+          <>
+            <LegalSkeleton height={120} />
+            <LegalSkeleton height={120} />
+            <LegalSkeleton height={120} />
+            <LegalSkeleton height={120} />
+          </>
+        ) : error ? (
+          <div className="col-span-4 p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">
+            {error}
+          </div>
+        ) : stats ? (
+          <>
+            <LegalMetricsCard
+              title="Active Matters"
+              value={stats.activeMatters.toString()}
+              icon={Scale}
+              variant="default"
+              trend={{
+                direction: 'up',
+                value: '+3',
+                label: 'this month',
+              }}
+            />
 
-        <LegalMetricsCard
-          title="Unbilled Time"
-          value={formatCurrency(12450)}
-          icon={DollarSign}
-          variant="premium"
-          subtitle="Ready to invoice"
-        />
+            <LegalMetricsCard
+              title="Unbilled Time"
+              value={formatCurrency(stats.unbilledTime)}
+              icon={DollarSign}
+              variant="premium"
+              subtitle="Ready to invoice"
+            />
 
-        <LegalMetricsCard
-          title="Trust Balance"
-          value={formatCurrency(45280)}
-          icon={Landmark}
-          variant="success"
-          subtitle="IOLTA Account"
-        />
+            <LegalMetricsCard
+              title="Trust Balance"
+              value={formatCurrency(stats.trustBalance)}
+              icon={Landmark}
+              variant="success"
+              subtitle="IOLTA Account"
+            />
 
-        <LegalMetricsCard
-          title="Upcoming Deadlines"
-          value="8"
-          icon={Clock}
-          variant="danger"
-          subtitle="Next 7 days"
-        />
+            <LegalMetricsCard
+              title="Upcoming Deadlines"
+              value={stats.upcomingDeadlines.toString()}
+              icon={Clock}
+              variant="danger"
+              subtitle="Next 7 days"
+            />
+          </>
+        ) : null}
       </div>
 
       {/* Charts Row */}
