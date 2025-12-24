@@ -3,15 +3,18 @@
  * Browse and filter legal matters
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Filter } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTable';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { legalApi } from '@/services/legalApi';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
 
@@ -76,39 +79,55 @@ const mockMatters: Matter[] = [
 
 export const MattersList: React.FC = () => {
   const navigate = useNavigate();
+  const { dataMode } = useLegalSettings();
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<MatterStatus | 'all'>('all');
   const [practiceAreaFilter, setPracticeAreaFilter] = useState<PracticeArea | 'all'>('all');
   const [sortBy, setSortBy] = useState<string>('matterNumber');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  // Filter and sort matters
-  const filteredMatters = mockMatters
-    .filter(matter => {
-      const matchesSearch =
-        searchQuery === '' ||
-        matter.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        matter.matterNumber.includes(searchQuery) ||
-        matter.clientName.toLowerCase().includes(searchQuery.toLowerCase());
+  const [matters, setMatters] = useState<Matter[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-      const matchesStatus = statusFilter === 'all' || matter.status === statusFilter;
-      const matchesPracticeArea = practiceAreaFilter === 'all' || matter.practiceArea === practiceAreaFilter;
+  // Fetch matters from API
+  useEffect(() => {
+    const fetchMatters = async () => {
+      setLoading(true);
+      setError(null);
 
-      return matchesSearch && matchesStatus && matchesPracticeArea;
-    })
-    .sort((a, b) => {
-      const direction = sortDirection === 'asc' ? 1 : -1;
-      if (sortBy === 'matterNumber') {
-        return direction * a.matterNumber.localeCompare(b.matterNumber);
+      const response = await legalApi.getMatters(dataMode, {
+        query: searchQuery || undefined,
+        status: statusFilter !== 'all' ? statusFilter : undefined,
+        practiceArea: practiceAreaFilter !== 'all' ? practiceAreaFilter : undefined,
+      });
+
+      if (response.success && response.data) {
+        setMatters(response.data);
+      } else {
+        setError(response.error || 'Failed to load matters');
       }
-      if (sortBy === 'clientName') {
-        return direction * a.clientName.localeCompare(b.clientName);
-      }
-      if (sortBy === 'openDate') {
-        return direction * (new Date(a.openDate).getTime() - new Date(b.openDate).getTime());
-      }
-      return 0;
-    });
+
+      setLoading(false);
+    };
+
+    fetchMatters();
+  }, [dataMode, searchQuery, statusFilter, practiceAreaFilter]);
+
+  // Sort matters (filtering is done by API)
+  const sortedMatters = [...matters].sort((a, b) => {
+    const direction = sortDirection === 'asc' ? 1 : -1;
+    if (sortBy === 'matterNumber') {
+      return direction * a.matterNumber.localeCompare(b.matterNumber);
+    }
+    if (sortBy === 'clientName') {
+      return direction * a.clientName.localeCompare(b.clientName);
+    }
+    if (sortBy === 'openDate') {
+      return direction * (new Date(a.openDate).getTime() - new Date(b.openDate).getTime());
+    }
+    return 0;
+  });
 
   // Table columns
   const columns: LegalTableColumn<Matter>[] = [
@@ -178,7 +197,7 @@ export const MattersList: React.FC = () => {
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Matters</h1>
           <p className="text-legal-text-secondary mt-1">
-            {filteredMatters.length} {filteredMatters.length === 1 ? 'matter' : 'matters'}
+            {loading ? 'Loading...' : `${sortedMatters.length} ${sortedMatters.length === 1 ? 'matter' : 'matters'}`}
           </p>
         </div>
 
@@ -228,15 +247,29 @@ export const MattersList: React.FC = () => {
       </div>
 
       {/* Table */}
-      <LegalTable
-        columns={columns}
-        data={filteredMatters}
-        sortBy={sortBy}
-        sortDirection={sortDirection}
-        onSort={handleSort}
-        onRowClick={handleRowClick}
-        emptyMessage="No matters found. Create your first matter to get started."
-      />
+      {loading ? (
+        <div className="legal-card p-6 space-y-4">
+          <LegalSkeleton height={60} />
+          <LegalSkeleton height={60} />
+          <LegalSkeleton height={60} />
+        </div>
+      ) : error ? (
+        <div className="legal-card p-6">
+          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">
+            {error}
+          </div>
+        </div>
+      ) : (
+        <LegalTable
+          columns={columns}
+          data={sortedMatters}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSort={handleSort}
+          onRowClick={handleRowClick}
+          emptyMessage="No matters found. Create your first matter to get started."
+        />
+      )}
     </div>
   );
 };
