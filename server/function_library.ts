@@ -51,4 +51,3 @@ export const openHubSpotPage = () => callPythonFunction('openHubSpotPage');
 export const triggerSocialPoster = () => callPythonFunction('triggerSocialPoster');
 export const fetchSmartSpendStats = () => callPythonFunction('fetchSmartSpendStats');
 export const fetchBotalyticsStats = () => callPythonFunction('fetchBotalyticsStats');
-  

@@ -1,42 +1,42 @@
-import express, { Request, Response, Express } from "express";
-import fs from "fs";
-import path from "path";
-import { createServer as createViteServer, createLogger } from "vite";
-import { type Server } from "http";
+import express, { Request, Response, Express } from 'express';
+import fs from 'fs';
+import path from 'path';
+import { createServer as createViteServer, createLogger } from 'vite';
+import { type Server } from 'http';
 
 // Define vite config inline to avoid import issues
 const viteConfig = {
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "../client/src"),
-      "@components": path.resolve(__dirname, "../client/src/components"),
-      "@server": path.resolve(__dirname, "../server"),
-      "@assets": path.resolve(__dirname, "../client/public/assets"),
+      '@': path.resolve(__dirname, '../client/src'),
+      '@components': path.resolve(__dirname, '../client/src/components'),
+      '@server': path.resolve(__dirname, '../server'),
+      '@assets': path.resolve(__dirname, '../client/public/assets'),
     },
   },
-  root: path.resolve(__dirname, "../client"),
+  root: path.resolve(__dirname, '../client'),
   build: {
-    outDir: path.resolve(__dirname, "../dist/public"),
+    outDir: path.resolve(__dirname, '../dist/public'),
     emptyOutDir: true,
   },
   server: {
-    host: "0.0.0.0",
+    host: '0.0.0.0',
     port: 5173,
     strictPort: true,
     fs: {
-      allow: ["."],
+      allow: ['.'],
     },
   },
 };
-import { nanoid } from "nanoid";
+import { nanoid } from 'nanoid';
 
 const viteLogger = createLogger();
 
-export function log(message: string, source = "vite") {
-  const formattedTime = new Date().toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
+export function log(message: string, source = 'vite') {
+  const formattedTime = new Date().toLocaleTimeString('en-US', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
     hour12: true,
   });
   console.log(`[${formattedTime}] [${source}] ${message}`);
@@ -45,11 +45,11 @@ export function log(message: string, source = "vite") {
 export async function setupVite(app: Express, server: Server) {
   const vite = await createViteServer({
     configFile: false,
-    appType: "custom",
-    mode: "development",
-    base: "/",
-    publicDir: path.resolve(__dirname, "../client/public"),
-    cacheDir: path.resolve(__dirname, "../node_modules/.vite"),
+    appType: 'custom',
+    mode: 'development',
+    base: '/',
+    publicDir: path.resolve(__dirname, '../client/public'),
+    cacheDir: path.resolve(__dirname, '../node_modules/.vite'),
     resolve: viteConfig.resolve,
     root: viteConfig.root,
     build: viteConfig.build,
@@ -74,27 +74,18 @@ export async function setupVite(app: Express, server: Server) {
 
   app.use(vite.middlewares);
 
-  app.use("*", async (req, res, next) => {
+  app.use('*', async (req, res, next) => {
     const url = req.originalUrl;
 
     try {
-      const templatePath = path.resolve(
-        __dirname,
-        "..",
-        "client",
-        "index.html"
-      );
+      const templatePath = path.resolve(__dirname, '..', 'client', 'index.html');
 
-    
       // always reload the index.html file from disk in case it changes
-      let template = await fs.promises.readFile(templatePath, "utf-8");
-      template = template.replace(
-        'src="/src/main.tsx"',
-        `src="/src/main.tsx?v=${nanoid()}"`
-      );
+      let template = await fs.promises.readFile(templatePath, 'utf-8');
+      template = template.replace('src="/src/main.tsx"', `src="/src/main.tsx?v=${nanoid()}"`);
 
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      res.status(200).set({ 'Content-Type': 'text/html' }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -103,16 +94,14 @@ export async function setupVite(app: Express, server: Server) {
 }
 
 export function serveStatic(app: Express) {
-  const distPath = path.resolve(__dirname, "public");
+  const distPath = path.resolve(__dirname, 'public');
 
   if (!fs.existsSync(distPath)) {
-    throw new Error(
-      `❌ Could not find static build directory: ${distPath}. Make sure you've run the build process.`
-    );
+    throw new Error(`❌ Could not find static build directory: ${distPath}. Make sure you've run the build process.`);
   }
 
   app.use(express.static(distPath));
-  app.use("*", (_req, res) => {
-    res.sendFile(path.resolve(distPath, "index.html"));
+  app.use('*', (_req, res) => {
+    res.sendFile(path.resolve(distPath, 'index.html'));
   });
 }

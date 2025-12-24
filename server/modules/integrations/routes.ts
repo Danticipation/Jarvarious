@@ -1,6 +1,6 @@
-import { Router, Request, Response } from "express";
-import { integrationsService } from "./integrationsService.js";
-import { oauthService } from "./oauthService.js";
+import { Router, Request, Response } from 'express';
+import { integrationsService } from './integrationsService.js';
+import { oauthService } from './oauthService.js';
 
 const router = Router();
 
@@ -14,22 +14,13 @@ const router = Router();
  */
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const {
-      userId,
-      provider,
-      displayName,
-      config,
-      credentials,
-      capabilities,
-      syncEnabled,
-      syncFrequency,
-      metadata
-    } = req.body;
+    const { userId, provider, displayName, config, credentials, capabilities, syncEnabled, syncFrequency, metadata } =
+      req.body;
 
     if (!userId || !provider || !displayName) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, provider, displayName'
+        error: 'Missing required fields: userId, provider, displayName',
       });
     }
 
@@ -42,7 +33,7 @@ router.post('/', async (req: Request, res: Response) => {
       capabilities,
       syncEnabled,
       syncFrequency,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, integration });
@@ -82,7 +73,7 @@ router.get('/', async (req: Request, res: Response) => {
       userId: userId as string,
       provider: provider as any,
       status: status as any,
-      syncEnabled: syncEnabled === 'true' ? true : syncEnabled === 'false' ? false : undefined
+      syncEnabled: syncEnabled === 'true' ? true : syncEnabled === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: integrations.length, integrations });
@@ -167,7 +158,7 @@ router.post('/oauth/authorize', async (req: Request, res: Response) => {
     if (!userId || !provider || !clientId || !redirectUri) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, provider, clientId, redirectUri'
+        error: 'Missing required fields: userId, provider, clientId, redirectUri',
       });
     }
 
@@ -177,7 +168,7 @@ router.post('/oauth/authorize', async (req: Request, res: Response) => {
       clientId,
       redirectUri,
       scopes,
-      metadata
+      metadata,
     });
 
     res.json({ success: true, authUrl });
@@ -197,7 +188,7 @@ router.post('/oauth/callback', async (req: Request, res: Response) => {
     if (!provider || !code || !state || !clientId || !clientSecret || !redirectUri) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: provider, code, state, clientId, clientSecret, redirectUri'
+        error: 'Missing required fields: provider, code, state, clientId, clientSecret, redirectUri',
       });
     }
 
@@ -207,7 +198,7 @@ router.post('/oauth/callback', async (req: Request, res: Response) => {
       state,
       clientId,
       clientSecret,
-      redirectUri
+      redirectUri,
     });
 
     res.json({ success: true, tokens: tokenResponse });
@@ -227,7 +218,7 @@ router.post('/oauth/refresh', async (req: Request, res: Response) => {
     if (!provider || !refreshToken || !clientId || !clientSecret) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: provider, refreshToken, clientId, clientSecret'
+        error: 'Missing required fields: provider, refreshToken, clientId, clientSecret',
       });
     }
 
@@ -235,7 +226,7 @@ router.post('/oauth/refresh', async (req: Request, res: Response) => {
       provider,
       refreshToken,
       clientId,
-      clientSecret
+      clientSecret,
     });
 
     res.json({ success: true, tokens: tokenResponse });
@@ -255,7 +246,7 @@ router.post('/oauth/revoke', async (req: Request, res: Response) => {
     if (!provider || !token || !clientId || !clientSecret) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: provider, token, clientId, clientSecret'
+        error: 'Missing required fields: provider, token, clientId, clientSecret',
       });
     }
 
@@ -263,7 +254,7 @@ router.post('/oauth/revoke', async (req: Request, res: Response) => {
       provider,
       token,
       clientId,
-      clientSecret
+      clientSecret,
     });
 
     res.json({ success: true, message: 'Token revoked successfully' });
@@ -333,7 +324,7 @@ router.post('/webhooks', async (req: Request, res: Response) => {
     if (!integrationId || !provider || !eventType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: integrationId, provider, eventType'
+        error: 'Missing required fields: integrationId, provider, eventType',
       });
     }
 
@@ -343,7 +334,7 @@ router.post('/webhooks', async (req: Request, res: Response) => {
       eventType,
       payload,
       headers,
-      verified
+      verified,
     });
 
     res.status(201).json({ success: true, event: webhookEvent });
@@ -383,7 +374,7 @@ router.get('/webhooks', async (req: Request, res: Response) => {
       integrationId: integrationId as string,
       provider: provider as any,
       processed: processed === 'true' ? true : processed === 'false' ? false : undefined,
-      eventType: eventType as string
+      eventType: eventType as string,
     });
 
     res.json({ success: true, count: events.length, events });
@@ -401,11 +392,7 @@ router.post('/webhooks/:eventId/mark-processed', async (req: Request, res: Respo
     const { eventId } = req.params;
     const { success, error } = req.body;
 
-    const event = await integrationsService.markWebhookProcessed(
-      eventId,
-      success ?? true,
-      error
-    );
+    const event = await integrationsService.markWebhookProcessed(eventId, success ?? true, error);
 
     res.json({ success: true, event });
   } catch (error: any) {
@@ -441,10 +428,7 @@ router.post('/:integrationId/sync', async (req: Request, res: Response) => {
     const { integrationId } = req.params;
     const { syncType } = req.body;
 
-    const syncLog = await integrationsService.triggerSync(
-      integrationId,
-      syncType || 'manual'
-    );
+    const syncLog = await integrationsService.triggerSync(integrationId, syncType || 'manual');
 
     res.json({ success: true, syncLog });
   } catch (error: any) {
@@ -461,10 +445,7 @@ router.get('/:integrationId/sync-logs', async (req: Request, res: Response) => {
     const { integrationId } = req.params;
     const { limit } = req.query;
 
-    const syncLogs = await integrationsService.getSyncLogs(
-      integrationId,
-      limit ? parseInt(limit as string) : 10
-    );
+    const syncLogs = await integrationsService.getSyncLogs(integrationId, limit ? parseInt(limit as string) : 10);
 
     res.json({ success: true, count: syncLogs.length, syncLogs });
   } catch (error: any) {
@@ -579,8 +560,8 @@ router.get('/health', (req: Request, res: Response) => {
       oauth: 'available',
       webhooks: 'available',
       sync: 'available',
-      templates: 'available'
-    }
+      templates: 'available',
+    },
   });
 });
 

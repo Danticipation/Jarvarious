@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -197,11 +197,9 @@ class AuditService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -221,7 +219,7 @@ class AuditService {
   }): Promise<AuditLog> {
     const now = new Date().toISOString();
 
-    const record = await this.base("AuditLogs").create({
+    const record = await this.base('AuditLogs').create({
       action: data.action,
       actor: JSON.stringify(data.actor),
       resource: JSON.stringify(data.resource),
@@ -231,7 +229,7 @@ class AuditService {
       userAgent: data.userAgent,
       status: data.status || 'success',
       errorMessage: data.errorMessage,
-      timestamp: now
+      timestamp: now,
     });
 
     this.logsCache.clear();
@@ -240,9 +238,9 @@ class AuditService {
 
   async getAuditLog(logId: string): Promise<AuditLog | null> {
     try {
-      const record = await this.base("AuditLogs").find(logId);
+      const record = await this.base('AuditLogs').find(logId);
       return this.mapRecordToAuditLog(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -262,10 +260,10 @@ class AuditService {
       formula = `OR(${statusFilters})`;
     }
 
-    const query = this.base("AuditLogs").select({
+    const query = this.base('AuditLogs').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'timestamp', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -288,20 +286,17 @@ class AuditService {
     return logs;
   }
 
-  async searchAuditLogs(params: {
-    query: string;
-    filters?: AuditFilters;
-    limit?: number;
-  }): Promise<AuditLog[]> {
+  async searchAuditLogs(params: { query: string; filters?: AuditFilters; limit?: number }): Promise<AuditLog[]> {
     const logs = await this.listAuditLogs({ ...params.filters, limit: params.limit || 100 });
 
     // Simple text search across relevant fields
     const query = params.query.toLowerCase();
-    return logs.filter(log =>
-      log.actor.name.toLowerCase().includes(query) ||
-      log.actor.email?.toLowerCase().includes(query) ||
-      log.resource.name?.toLowerCase().includes(query) ||
-      log.action.toLowerCase().includes(query)
+    return logs.filter(
+      log =>
+        log.actor.name.toLowerCase().includes(query) ||
+        log.actor.email?.toLowerCase().includes(query) ||
+        log.resource.name?.toLowerCase().includes(query) ||
+        log.action.toLowerCase().includes(query)
     );
   }
 
@@ -321,7 +316,7 @@ class AuditService {
   }): Promise<ComplianceRule> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ComplianceRules").create({
+    const record = await this.base('ComplianceRules').create({
       name: data.name,
       description: data.description,
       framework: data.framework,
@@ -331,7 +326,7 @@ class AuditService {
       checkSchedule: data.checkSchedule,
       isActive: data.isActive ?? true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToComplianceRule(record);
@@ -353,9 +348,9 @@ class AuditService {
       formula = formula ? `AND(${formula}, ${activeFilter})` : activeFilter;
     }
 
-    const query = this.base("ComplianceRules").select({
+    const query = this.base('ComplianceRules').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'severity', direction: 'desc' }]
+      sort: [{ field: 'severity', direction: 'desc' }],
     });
 
     const records = await query.all();
@@ -363,7 +358,7 @@ class AuditService {
   }
 
   async runComplianceCheck(ruleId: string, checkedBy: string): Promise<ComplianceCheck> {
-    const rule = await this.base("ComplianceRules").find(ruleId);
+    const rule = await this.base('ComplianceRules').find(ruleId);
     const complianceRule = this.mapRecordToComplianceRule(rule);
 
     // Simulate compliance check (in production, run actual checks)
@@ -376,27 +371,28 @@ class AuditService {
         description: 'Data retention policy not enforced on all modules',
         recommendation: 'Review and update retention policies for all data sources',
         affectedResources: ['module_a', 'module_b'],
-        evidence: { lastCheck: new Date().toISOString() }
+        evidence: { lastCheck: new Date().toISOString() },
       });
     }
 
-    const status = findings.length === 0 ? 'passed' : findings.some(f => f.severity === 'critical') ? 'failed' : 'warning';
-    const score = Math.max(0, 100 - (findings.length * 15));
+    const status =
+      findings.length === 0 ? 'passed' : findings.some(f => f.severity === 'critical') ? 'failed' : 'warning';
+    const score = Math.max(0, 100 - findings.length * 15);
 
     const now = new Date().toISOString();
-    const record = await this.base("ComplianceChecks").create({
+    const record = await this.base('ComplianceChecks').create({
       ruleId,
       status,
       findings: JSON.stringify(findings),
       score,
       checkedBy,
       checkedAt: now,
-      nextCheckAt: complianceRule.checkSchedule ? this.calculateNextCheck(now) : undefined
+      nextCheckAt: complianceRule.checkSchedule ? this.calculateNextCheck(now) : undefined,
     });
 
     // Update rule's last checked timestamp
-    await this.base("ComplianceRules").update(ruleId, {
-      lastCheckedAt: now
+    await this.base('ComplianceRules').update(ruleId, {
+      lastCheckedAt: now,
     });
 
     const check = this.mapRecordToComplianceCheck(record);
@@ -406,9 +402,9 @@ class AuditService {
 
   async getComplianceCheck(checkId: string): Promise<ComplianceCheck | null> {
     try {
-      const record = await this.base("ComplianceChecks").find(checkId);
+      const record = await this.base('ComplianceChecks').find(checkId);
       return this.mapRecordToComplianceCheck(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -429,10 +425,10 @@ class AuditService {
       formula = formula ? `AND(${formula}, ${statusFilter})` : statusFilter;
     }
 
-    const query = this.base("ComplianceChecks").select({
+    const query = this.base('ComplianceChecks').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'checkedAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 50
+      maxRecords: filters?.limit || 50,
     });
 
     const records = await query.all();
@@ -456,7 +452,7 @@ class AuditService {
   }): Promise<DataRetentionPolicy> {
     const now = new Date().toISOString();
 
-    const record = await this.base("DataRetentionPolicies").create({
+    const record = await this.base('DataRetentionPolicies').create({
       name: data.name,
       description: data.description,
       dataType: data.dataType,
@@ -467,7 +463,7 @@ class AuditService {
       legalHoldExempt: data.legalHoldExempt ?? false,
       isActive: data.isActive ?? true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToRetentionPolicy(record);
@@ -485,9 +481,9 @@ class AuditService {
       formula = formula ? `AND(${formula}, ${activeFilter})` : activeFilter;
     }
 
-    const query = this.base("DataRetentionPolicies").select({
+    const query = this.base('DataRetentionPolicies').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
+      sort: [{ field: 'createdAt', direction: 'desc' }],
     });
 
     const records = await query.all();
@@ -503,14 +499,14 @@ class AuditService {
       const affected = Math.floor(Math.random() * 100);
       recordsAffected += affected;
 
-      await this.base("DataRetentionPolicies").update(policy.id, {
-        lastEnforcedAt: new Date().toISOString()
+      await this.base('DataRetentionPolicies').update(policy.id, {
+        lastEnforcedAt: new Date().toISOString(),
       });
     }
 
     return {
       policiesEnforced: policies.length,
-      recordsAffected
+      recordsAffected,
     };
   }
 
@@ -528,7 +524,7 @@ class AuditService {
   }): Promise<DataAccessRequest> {
     const now = new Date().toISOString();
 
-    const record = await this.base("DataAccessRequests").create({
+    const record = await this.base('DataAccessRequests').create({
       type: data.type,
       subjectId: data.subjectId,
       subjectEmail: data.subjectEmail,
@@ -537,7 +533,7 @@ class AuditService {
       dueDate: data.dueDate,
       notes: data.notes,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToDataAccessRequest(record);
@@ -552,7 +548,7 @@ class AuditService {
     }
   ): Promise<DataAccessRequest> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.status) {
@@ -565,7 +561,7 @@ class AuditService {
     if (updates.notes !== undefined) updateData.notes = updates.notes;
     if (updates.attachments) updateData.attachments = JSON.stringify(updates.attachments);
 
-    const record = await this.base("DataAccessRequests").update(requestId, updateData);
+    const record = await this.base('DataAccessRequests').update(requestId, updateData);
     return this.mapRecordToDataAccessRequest(record);
   }
 
@@ -585,10 +581,10 @@ class AuditService {
       formula = formula ? `AND(${formula}, ${statusFilter})` : statusFilter;
     }
 
-    const query = this.base("DataAccessRequests").select({
+    const query = this.base('DataAccessRequests').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'createdAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 50
+      maxRecords: filters?.limit || 50,
     });
 
     const records = await query.all();
@@ -630,13 +626,13 @@ class AuditService {
         totalActions: logs.length,
         uniqueActors,
         failedActions,
-        complianceScore
+        complianceScore,
       },
       summary: `Audit report for period ${params.period.start} to ${params.period.end}. Total ${logs.length} actions logged.`,
       findings: this.generateFindings(logs),
       recommendations: this.generateRecommendations(logs),
       generatedBy: params.generatedBy,
-      generatedAt: new Date().toISOString()
+      generatedAt: new Date().toISOString(),
     };
 
     return report;
@@ -658,7 +654,7 @@ class AuditService {
   }): Promise<SecurityIncident> {
     const now = new Date().toISOString();
 
-    const record = await this.base("SecurityIncidents").create({
+    const record = await this.base('SecurityIncidents').create({
       title: data.title,
       description: data.description,
       severity: data.severity,
@@ -671,7 +667,7 @@ class AuditService {
       affectedUsers: data.affectedUsers ? JSON.stringify(data.affectedUsers) : undefined,
       reportedToAuthorities: false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToSecurityIncident(record);
@@ -688,7 +684,7 @@ class AuditService {
     }
   ): Promise<SecurityIncident> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.status) {
@@ -703,7 +699,7 @@ class AuditService {
     if (updates.remediation !== undefined) updateData.remediation = updates.remediation;
     if (updates.reportedToAuthorities !== undefined) updateData.reportedToAuthorities = updates.reportedToAuthorities;
 
-    const record = await this.base("SecurityIncidents").update(incidentId, updateData);
+    const record = await this.base('SecurityIncidents').update(incidentId, updateData);
     return this.mapRecordToSecurityIncident(record);
   }
 
@@ -723,10 +719,10 @@ class AuditService {
       formula = formula ? `AND(${formula}, ${statusFilter})` : statusFilter;
     }
 
-    const query = this.base("SecurityIncidents").select({
+    const query = this.base('SecurityIncidents').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'detectedAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 50
+      maxRecords: filters?.limit || 50,
     });
 
     const records = await query.all();
@@ -782,7 +778,7 @@ class AuditService {
       userAgent: record.fields.userAgent,
       status: record.fields.status,
       errorMessage: record.fields.errorMessage,
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 
@@ -799,7 +795,7 @@ class AuditService {
       isActive: record.fields.isActive ?? true,
       lastCheckedAt: record.fields.lastCheckedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -812,7 +808,7 @@ class AuditService {
       score: record.fields.score ?? 0,
       checkedBy: record.fields.checkedBy,
       checkedAt: record.fields.checkedAt,
-      nextCheckAt: record.fields.nextCheckAt
+      nextCheckAt: record.fields.nextCheckAt,
     };
   }
 
@@ -830,7 +826,7 @@ class AuditService {
       isActive: record.fields.isActive ?? true,
       lastEnforcedAt: record.fields.lastEnforcedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -847,7 +843,7 @@ class AuditService {
       notes: record.fields.notes,
       attachments: record.fields.attachments ? JSON.parse(record.fields.attachments) : undefined,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -869,7 +865,7 @@ class AuditService {
       resolvedAt: record.fields.resolvedAt,
       reportedToAuthorities: record.fields.reportedToAuthorities ?? false,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 

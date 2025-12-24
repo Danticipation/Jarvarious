@@ -1,26 +1,26 @@
-console.log("Starting basic test...");
+console.log('Starting basic test...');
 
-import express, { Request, Response, NextFunction } from "express";
-console.log("Express imported successfully");
+import express, { Request, Response, NextFunction } from 'express';
+console.log('Express imported successfully');
 
 import 'dotenv/config';
-console.log("Dotenv imported successfully");
+console.log('Dotenv imported successfully');
 
-import helmet from "helmet";
-console.log("Helmet imported successfully");
+import helmet from 'helmet';
+console.log('Helmet imported successfully');
 
-import cors from "cors";
-console.log("Cors imported successfully");
+import cors from 'cors';
+console.log('Cors imported successfully');
 
-import morgan from "morgan";
-console.log("Morgan imported successfully");
+import morgan from 'morgan';
+console.log('Morgan imported successfully');
 
-import { createEventAdapter } from "@slack/events-api";
-console.log("Slack Events API imported successfully");
+import { createEventAdapter } from '@slack/events-api';
+console.log('Slack Events API imported successfully');
 
-import path from "path";
-import { fileURLToPath } from "url";
-import { registerRoutes } from "./routes";
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { registerRoutes } from './routes';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -32,68 +32,69 @@ let runFunction: any;
 let pipelineDashboardRoutes: any;
 
 try {
-  airtableRouter = (await import("./modules/airtable/airtableRouter")).default;
-  console.log("Airtable router imported successfully");
+  airtableRouter = (await import('./modules/airtable/airtableRouter')).default;
+  console.log('Airtable router imported successfully');
 } catch (error) {
-  console.warn("⚠️ Could not load airtableRouter:", error);
+  console.warn('⚠️ Could not load airtableRouter:', error);
   airtableRouter = express.Router();
 }
 
 try {
-  loggerWebhookRouter = (await import("./routes/loggerWebhookRouter")).default;
-  console.log("Logger webhook router imported successfully");
+  loggerWebhookRouter = (await import('./routes/loggerWebhookRouter')).default;
+  console.log('Logger webhook router imported successfully');
 } catch (error) {
-  console.warn("⚠️ Could not load loggerWebhookRouter:", error);
+  console.warn('⚠️ Could not load loggerWebhookRouter:', error);
   loggerWebhookRouter = express.Router();
 }
 
 try {
-  featureRegistry = (await import("./feature-registry")).featureRegistry;
-  console.log("Feature registry imported successfully");
+  featureRegistry = (await import('./feature-registry')).featureRegistry;
+  console.log('Feature registry imported successfully');
 } catch (error) {
-  console.warn("⚠️ Could not load featureRegistry:", error);
-  featureRegistry = { status: "disabled" };
+  console.warn('⚠️ Could not load featureRegistry:', error);
+  featureRegistry = { status: 'disabled' };
 }
 
 try {
-  runFunction = (await import("../backend/utils/airtable/function_runner")).runFunction;
-  console.log("Function runner imported successfully");
+  runFunction = (await import('../backend/utils/airtable/function_runner')).runFunction;
+  console.log('Function runner imported successfully');
 } catch (error) {
-  console.warn("⚠️ Could not load runFunction:", error);
+  console.warn('⚠️ Could not load runFunction:', error);
   runFunction = async () => {};
 }
 
 try {
-  pipelineDashboardRoutes = (await import("./modules/command-center/pipelineDashboardRoutes")).registerPipelineDashboardRoutes;
-  console.log("Pipeline dashboard routes imported successfully");
+  pipelineDashboardRoutes = (await import('./modules/command-center/pipelineDashboardRoutes'))
+    .registerPipelineDashboardRoutes;
+  console.log('Pipeline dashboard routes imported successfully');
 } catch (error) {
-  console.warn("⚠️ Could not load pipelineDashboardRoutes:", error);
+  console.warn('⚠️ Could not load pipelineDashboardRoutes:', error);
   pipelineDashboardRoutes = () => {};
 }
 
-console.log("All imports successful, creating advanced server...");
+console.log('All imports successful, creating advanced server...');
 
 async function main() {
   try {
-    console.log("🚀 Starting advanced server...");
+    console.log('🚀 Starting advanced server...');
 
     const slackSigningSecret = process.env.SLACK_SIGNING_SECRET;
     let slackEventsAdapter: any = null;
 
     if (slackSigningSecret) {
-      console.log("🔗 Initializing Slack Events Adapter...");
+      console.log('🔗 Initializing Slack Events Adapter...');
       slackEventsAdapter = createEventAdapter(slackSigningSecret);
 
-      slackEventsAdapter.on("app_mention", async (event: any) => {
-        console.log("🤖 Mentioned in Slack:", event.text);
-        await runFunction("onSlackMention", event);
+      slackEventsAdapter.on('app_mention', async (event: any) => {
+        console.log('🤖 Mentioned in Slack:', event.text);
+        await runFunction('onSlackMention', event);
       });
 
-      slackEventsAdapter.on("error", (error: Error) => {
-        console.error("❌ Slack Event Error:", error);
+      slackEventsAdapter.on('error', (error: Error) => {
+        console.error('❌ Slack Event Error:', error);
       });
     } else {
-      console.log("⚠️ No Slack signing secret found, skipping Slack Events Adapter");
+      console.log('⚠️ No Slack signing secret found, skipping Slack Events Adapter');
     }
 
     const app = express();
@@ -101,71 +102,71 @@ async function main() {
 
     app.use(helmet());
     app.use(cors());
-    app.use(express.json({ limit: "2mb" }));
-    app.use(morgan("tiny"));
+    app.use(express.json({ limit: '2mb' }));
+    app.use(morgan('tiny'));
 
     // API Routes
-    app.get("/", (req: Request, res: Response) => {
-      res.json({ message: "Advanced server is working!" });
+    app.get('/', (req: Request, res: Response) => {
+      res.json({ message: 'Advanced server is working!' });
     });
 
-    app.get("/healthz", (req: Request, res: Response) => {
-      res.json({ status: "ok", timestamp: new Date().toISOString() });
+    app.get('/healthz', (req: Request, res: Response) => {
+      res.json({ status: 'ok', timestamp: new Date().toISOString() });
     });
 
-    app.get("/api/feature-status", (req: Request, res: Response) => {
+    app.get('/api/feature-status', (req: Request, res: Response) => {
       res.json(featureRegistry);
     });
 
-    app.post("/api/behavior-tuning", async (req: Request, res: Response) => {
+    app.post('/api/behavior-tuning', async (req: Request, res: Response) => {
       try {
-        const result = await runFunction("updateBotBehavior");
+        const result = await runFunction('updateBotBehavior');
         res.status(200).json({ success: true, result });
       } catch (err: any) {
-        console.error("❌ updateBotBehavior failed:", err.message);
+        console.error('❌ updateBotBehavior failed:', err.message);
         res.status(500).json({ success: false, error: err.message });
       }
     });
 
-    app.use("/api/airtable", airtableRouter);
-    app.use("/api/logger", loggerWebhookRouter);
+    app.use('/api/airtable', airtableRouter);
+    app.use('/api/logger', loggerWebhookRouter);
     pipelineDashboardRoutes(app);
-    
+
     // Register main API routes
     registerRoutes(app);
 
-    app.use("/api/slack", (req: Request, res: Response, next: NextFunction) => {
+    app.use('/api/slack', (req: Request, res: Response, next: NextFunction) => {
       if (slackEventsAdapter) {
         return slackEventsAdapter.expressMiddleware()(req as any, res as any, next);
       } else {
-        res.status(503).json({ error: "Slack Events Adapter not configured" });
+        res.status(503).json({ error: 'Slack Events Adapter not configured' });
       }
     });
 
     // 🔥 Serve Vite frontend (client/dist)
-    const distPath = path.join(__dirname, "../client/dist");
+    const distPath = path.join(__dirname, '../client/dist');
     app.use(express.static(distPath));
 
     // SPA fallback
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
+    app.get('*', (req, res) => {
+      res.sendFile(path.join(distPath, 'index.html'));
     });
 
     // 404 handler (for APIs)
     app.use((req: Request, res: Response) => {
       res.status(404).json({
-        error: "Endpoint not found",
+        error: 'Endpoint not found',
         path: req.originalUrl,
       });
     });
 
     // Global error handler
     app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
-      console.error("❌ Uncaught server error:", err);
+      console.error('❌ Uncaught server error:', err);
       res.status(500).json({ error: err.message });
     });
 
-    app.listen(PORT, "0.0.0.0", () => {
+    app.listen(PORT, '0.0.0.0', () => {
       console.log(`🚀 Advanced server running on port ${PORT}`);
       console.log(`🌐 Server accessible at: http://localhost:${PORT}`);
       console.log(`📋 Available endpoints:`);
@@ -178,15 +179,14 @@ async function main() {
       console.log(`   SPA  /*                   - React frontend`);
     });
   } catch (error) {
-    console.error("❌ Server startup error:", error);
+    console.error('❌ Server startup error:', error);
     process.exit(1);
   }
 }
 
-main().catch((error) => {
-  console.error("❌ Unhandled error in main:", error);
+main().catch(error => {
+  console.error('❌ Unhandled error in main:', error);
   process.exit(1);
 
   // open(`http://localhost:${PORT}`); // Removed 'await' as it's not valid here
 });
-;

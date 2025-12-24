@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -209,7 +209,7 @@ class CollaborationService {
     const existing = await this.base('UserPresence')
       .select({
         filterByFormula: `{userId} = '${params.userId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -223,7 +223,7 @@ class CollaborationService {
       isTyping: params.isTyping || false,
       device: JSON.stringify(params.device),
       location: params.location ? JSON.stringify(params.location) : undefined,
-      updatedAt: now
+      updatedAt: now,
     };
 
     let record;
@@ -247,7 +247,7 @@ class CollaborationService {
     const records = await this.base('UserPresence')
       .select({
         filterByFormula: `{userId} = '${userId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -258,10 +258,7 @@ class CollaborationService {
     return presence;
   }
 
-  async listPresence(params?: {
-    status?: PresenceStatus;
-    document?: string;
-  }): Promise<UserPresence[]> {
+  async listPresence(params?: { status?: PresenceStatus; document?: string }): Promise<UserPresence[]> {
     const filters: string[] = [];
     if (params?.status) filters.push(`{status} = '${params.status}'`);
     if (params?.document) filters.push(`{currentDocument} = '${params.document}'`);
@@ -271,7 +268,7 @@ class CollaborationService {
     const records = await this.base('UserPresence')
       .select({
         filterByFormula,
-        sort: [{ field: 'lastSeen', direction: 'desc' }]
+        sort: [{ field: 'lastSeen', direction: 'desc' }],
       })
       .all();
 
@@ -303,7 +300,7 @@ class CollaborationService {
       changeHistory: [],
       createdBy: params.createdBy,
       createdAt: now,
-      lastModifiedAt: now
+      lastModifiedAt: now,
     });
 
     return this.formatDocumentRecord(record);
@@ -313,18 +310,14 @@ class CollaborationService {
     const records = await this.base('CollaborativeDocuments')
       .select({
         filterByFormula: `{documentId} = '${documentId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     return records.length > 0 ? this.formatDocumentRecord(records[0]) : null;
   }
 
-  async updateDocument(params: {
-    documentId: string;
-    content?: any;
-    userId: string;
-  }): Promise<CollaborativeDocument> {
+  async updateDocument(params: { documentId: string; content?: any; userId: string }): Promise<CollaborativeDocument> {
     const doc = await this.getDocument(params.documentId);
     if (!doc) throw new Error('Document not found');
 
@@ -340,7 +333,7 @@ class CollaborationService {
         userId: params.userId,
         operation: 'update',
         data: params.content,
-        timestamp: now
+        timestamp: now,
       };
       doc.changeHistory.push(change);
     }
@@ -348,7 +341,7 @@ class CollaborationService {
     const updateData: any = {
       version: newVersion,
       changeHistory: JSON.stringify(doc.changeHistory),
-      lastModifiedAt: now
+      lastModifiedAt: now,
     };
 
     if (params.content) {
@@ -366,7 +359,7 @@ class CollaborationService {
     if (!doc.activeUsers.includes(userId)) {
       doc.activeUsers.push(userId);
       const record = await this.base('CollaborativeDocuments').update(doc.id, {
-        activeUsers: doc.activeUsers
+        activeUsers: doc.activeUsers,
       });
       return this.formatDocumentRecord(record);
     }
@@ -380,7 +373,7 @@ class CollaborationService {
 
     doc.activeUsers = doc.activeUsers.filter(id => id !== userId);
     const record = await this.base('CollaborativeDocuments').update(doc.id, {
-      activeUsers: doc.activeUsers
+      activeUsers: doc.activeUsers,
     });
     return this.formatDocumentRecord(record);
   }
@@ -399,9 +392,7 @@ class CollaborationService {
     if (!doc) throw new Error('Document not found');
 
     // Check if section is already locked
-    const existingLock = doc.locks.find(
-      lock => lock.section === params.section && lock.isActive
-    );
+    const existingLock = doc.locks.find(lock => lock.section === params.section && lock.isActive);
 
     if (existingLock) {
       throw new Error('Section is already locked');
@@ -418,13 +409,13 @@ class CollaborationService {
       lockedBy: params.userId,
       lockedAt: now.toISOString(),
       expiresAt: expiresAt.toISOString(),
-      isActive: true
+      isActive: true,
     };
 
     doc.locks.push(lock);
 
     await this.base('CollaborativeDocuments').update(doc.id, {
-      locks: JSON.stringify(doc.locks)
+      locks: JSON.stringify(doc.locks),
     });
 
     return lock;
@@ -434,12 +425,10 @@ class CollaborationService {
     const doc = await this.getDocument(documentId);
     if (!doc) throw new Error('Document not found');
 
-    doc.locks = doc.locks.map(lock =>
-      lock.id === lockId ? { ...lock, isActive: false } : lock
-    );
+    doc.locks = doc.locks.map(lock => (lock.id === lockId ? { ...lock, isActive: false } : lock));
 
     await this.base('CollaborativeDocuments').update(doc.id, {
-      locks: JSON.stringify(doc.locks)
+      locks: JSON.stringify(doc.locks),
     });
   }
 
@@ -468,13 +457,13 @@ class CollaborationService {
       mentions: params.mentions || [],
       reactions: [],
       isResolved: false,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     doc.comments.push(comment);
 
     await this.base('CollaborativeDocuments').update(doc.id, {
-      comments: JSON.stringify(doc.comments)
+      comments: JSON.stringify(doc.comments),
     });
 
     return comment;
@@ -490,13 +479,13 @@ class CollaborationService {
             ...comment,
             isResolved: true,
             resolvedBy: userId,
-            resolvedAt: new Date().toISOString()
+            resolvedAt: new Date().toISOString(),
           }
         : comment
     );
 
     await this.base('CollaborativeDocuments').update(doc.id, {
-      comments: JSON.stringify(doc.comments)
+      comments: JSON.stringify(doc.comments),
     });
 
     const resolved = doc.comments.find(c => c.id === commentId);
@@ -518,14 +507,14 @@ class CollaborationService {
         comment.reactions.push({
           userId: params.userId,
           emoji: params.emoji,
-          timestamp: new Date().toISOString()
+          timestamp: new Date().toISOString(),
         });
       }
       return comment;
     });
 
     await this.base('CollaborativeDocuments').update(doc.id, {
-      comments: JSON.stringify(doc.comments)
+      comments: JSON.stringify(doc.comments),
     });
 
     const updated = doc.comments.find(c => c.id === params.commentId);
@@ -553,35 +542,39 @@ class CollaborationService {
       enableChat: true,
       enableVoice: false,
       enableVideo: false,
-      enableScreenShare: false
+      enableScreenShare: false,
     };
 
     const record = await this.base('CollaborationRooms').create({
       name: params.name,
       type: params.type,
       documentId: params.documentId,
-      participants: JSON.stringify([{
-        userId: params.createdBy,
-        role: 'owner',
-        permissions: ['all'],
-        joinedAt: now,
-        isActive: true
-      }]),
+      participants: JSON.stringify([
+        {
+          userId: params.createdBy,
+          role: 'owner',
+          permissions: ['all'],
+          joinedAt: now,
+          isActive: true,
+        },
+      ]),
       activeParticipants: [params.createdBy],
       settings: JSON.stringify({ ...defaultSettings, ...params.settings }),
       createdBy: params.createdBy,
       createdAt: now,
-      lastActivityAt: now
+      lastActivityAt: now,
     });
 
     return this.formatRoomRecord(record);
   }
 
   async joinRoom(roomId: string, userId: string, role: ParticipantRole = 'viewer'): Promise<CollaborationRoom> {
-    const records = await this.base('CollaborationRooms').select({
-      filterByFormula: `RECORD_ID() = '${roomId}'`,
-      maxRecords: 1
-    }).all();
+    const records = await this.base('CollaborationRooms')
+      .select({
+        filterByFormula: `RECORD_ID() = '${roomId}'`,
+        maxRecords: 1,
+      })
+      .all();
 
     if (records.length === 0) throw new Error('Room not found');
 
@@ -596,13 +589,11 @@ class CollaborationService {
         role,
         permissions: this.getRolePermissions(role),
         joinedAt: new Date().toISOString(),
-        isActive: true
+        isActive: true,
       });
     } else {
       // Reactivate if inactive
-      room.participants = room.participants.map(p =>
-        p.userId === userId ? { ...p, isActive: true } : p
-      );
+      room.participants = room.participants.map(p => (p.userId === userId ? { ...p, isActive: true } : p));
     }
 
     if (!room.activeParticipants.includes(userId)) {
@@ -612,17 +603,19 @@ class CollaborationService {
     const updated = await this.base('CollaborationRooms').update(roomId, {
       participants: JSON.stringify(room.participants),
       activeParticipants: room.activeParticipants,
-      lastActivityAt: new Date().toISOString()
+      lastActivityAt: new Date().toISOString(),
     });
 
     return this.formatRoomRecord(updated);
   }
 
   async leaveRoom(roomId: string, userId: string): Promise<void> {
-    const records = await this.base('CollaborationRooms').select({
-      filterByFormula: `RECORD_ID() = '${roomId}'`,
-      maxRecords: 1
-    }).all();
+    const records = await this.base('CollaborationRooms')
+      .select({
+        filterByFormula: `RECORD_ID() = '${roomId}'`,
+        maxRecords: 1,
+      })
+      .all();
 
     if (records.length === 0) throw new Error('Room not found');
 
@@ -631,7 +624,7 @@ class CollaborationService {
 
     await this.base('CollaborationRooms').update(roomId, {
       activeParticipants: room.activeParticipants,
-      lastActivityAt: new Date().toISOString()
+      lastActivityAt: new Date().toISOString(),
     });
   }
 
@@ -644,7 +637,7 @@ class CollaborationService {
     const records = await this.base('CollaborationRooms')
       .select({
         filterByFormula,
-        sort: [{ field: 'lastActivityAt', direction: 'desc' }]
+        sort: [{ field: 'lastActivityAt', direction: 'desc' }],
       })
       .all();
 
@@ -652,9 +645,7 @@ class CollaborationService {
 
     // Filter by userId if specified
     if (params?.userId) {
-      rooms = rooms.filter(room =>
-        room.participants.some(p => p.userId === params.userId && p.isActive)
-      );
+      rooms = rooms.filter(room => room.participants.some(p => p.userId === params.userId && p.isActive));
     }
 
     return rooms;
@@ -680,7 +671,7 @@ class CollaborationService {
       position: params.position,
       selection: params.selection,
       color,
-      updatedAt: now
+      updatedAt: now,
     };
 
     // Store in cache (in production, use Redis)
@@ -704,7 +695,7 @@ class CollaborationService {
       userId: params.userId,
       action: params.action,
       metadata: JSON.stringify(params.metadata || {}),
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     return this.formatActivityRecord(record);
@@ -715,7 +706,7 @@ class CollaborationService {
       .select({
         filterByFormula: `{roomId} = '${roomId}'`,
         maxRecords: limit,
-        sort: [{ field: 'timestamp', direction: 'desc' }]
+        sort: [{ field: 'timestamp', direction: 'desc' }],
       })
       .all();
 
@@ -731,15 +722,23 @@ class CollaborationService {
       owner: ['all'],
       editor: ['read', 'write', 'comment', 'share'],
       viewer: ['read'],
-      commenter: ['read', 'comment']
+      commenter: ['read', 'comment'],
     };
     return permissions[role];
   }
 
   private generateUserColor(userId: string): string {
     const colors = [
-      '#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8',
-      '#F7DC6F', '#BB8FCE', '#85C1E2', '#F8B195', '#C06C84'
+      '#FF6B6B',
+      '#4ECDC4',
+      '#45B7D1',
+      '#FFA07A',
+      '#98D8C8',
+      '#F7DC6F',
+      '#BB8FCE',
+      '#85C1E2',
+      '#F8B195',
+      '#C06C84',
     ];
     const hash = userId.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     return colors[hash % colors.length];
@@ -757,7 +756,7 @@ class CollaborationService {
       isTyping: record.fields.isTyping || false,
       device: JSON.parse(record.fields.device || '{}'),
       location: record.fields.location ? JSON.parse(record.fields.location) : undefined,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -775,7 +774,7 @@ class CollaborationService {
       changeHistory: JSON.parse(record.fields.changeHistory || '[]'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      lastModifiedAt: record.fields.lastModifiedAt
+      lastModifiedAt: record.fields.lastModifiedAt,
     };
   }
 
@@ -790,7 +789,7 @@ class CollaborationService {
       settings: JSON.parse(record.fields.settings || '{}'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      lastActivityAt: record.fields.lastActivityAt
+      lastActivityAt: record.fields.lastActivityAt,
     };
   }
 
@@ -801,7 +800,7 @@ class CollaborationService {
       userId: record.fields.userId,
       action: record.fields.action,
       metadata: JSON.parse(record.fields.metadata || '{}'),
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 }

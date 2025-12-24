@@ -55,12 +55,12 @@ class EmbeddingService {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${openaiApiKey}`
+          Authorization: `Bearer ${openaiApiKey}`,
         },
         body: JSON.stringify({
           input: text,
-          model
-        })
+          model,
+        }),
       });
 
       if (!response.ok) {
@@ -69,8 +69,7 @@ class EmbeddingService {
 
       const data = await response.json();
       return data.data[0].embedding;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating embedding:', error);
       return null;
     }
@@ -134,11 +133,11 @@ class EmbeddingService {
               metadata: JSON.stringify({
                 documentType: document.documentType,
                 category: document.category,
-                tags: document.tags
+                tags: document.tags,
               }),
-              created_at: new Date().toISOString()
-            }
-          }
+              created_at: new Date().toISOString(),
+            },
+          },
         ]);
 
         createdCount++;
@@ -149,12 +148,11 @@ class EmbeddingService {
 
       console.log(`Created ${createdCount} embeddings for document ${documentId}`);
       return { success: true, count: createdCount };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating document embeddings:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create embeddings'
+        error: error instanceof Error ? error.message : 'Failed to create embeddings',
       };
     }
   }
@@ -172,7 +170,7 @@ class EmbeddingService {
       const records = await base('Knowledge_Embeddings')
         .select({
           filterByFormula: `{document_id} = '${documentId}'`,
-          sort: [{ field: 'chunk_index', direction: 'asc' }]
+          sort: [{ field: 'chunk_index', direction: 'asc' }],
         })
         .all();
 
@@ -184,13 +182,12 @@ class EmbeddingService {
         textChunk: record.get('text_chunk') as string,
         chunkIndex: record.get('chunk_index') as number,
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
-        createdAt: record.get('created_at') as string
+        createdAt: record.get('created_at') as string,
       }));
 
       this.embeddingsCache.set(documentId, { data: embeddings, timestamp: Date.now() });
       return embeddings;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching document embeddings:', error);
       return [];
     }
@@ -218,12 +215,11 @@ class EmbeddingService {
 
       console.log(`Deleted ${embeddingIds.length} embeddings for document ${documentId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting document embeddings:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete embeddings'
+        error: error instanceof Error ? error.message : 'Failed to delete embeddings',
       };
     }
   }
@@ -242,7 +238,7 @@ class EmbeddingService {
           limit: options.limit || 10,
           category: options.category,
           documentType: options.documentType,
-          includeContent: options.includeContent
+          includeContent: options.includeContent,
         });
       }
 
@@ -260,7 +256,7 @@ class EmbeddingService {
             documentId: embedding.documentId,
             textChunk: embedding.textChunk,
             score: similarity,
-            metadata: embedding.metadata
+            metadata: embedding.metadata,
           });
         }
       }
@@ -279,7 +275,7 @@ class EmbeddingService {
         } else {
           documentScores.set(sim.documentId, {
             score: sim.score,
-            chunks: [sim.textChunk]
+            chunks: [sim.textChunk],
           });
         }
       }
@@ -302,14 +298,13 @@ class EmbeddingService {
             documentType: document.documentType,
             score: Math.round(score * 100),
             highlights: chunks.slice(0, 3),
-            metadata: document.metadata
+            metadata: document.metadata,
           });
         }
       }
 
       return results;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error performing semantic search:', error);
       // Fallback to keyword search
       return await knowledgeService.searchDocuments({
@@ -317,7 +312,7 @@ class EmbeddingService {
         limit: options.limit || 10,
         category: options.category,
         documentType: options.documentType,
-        includeContent: options.includeContent
+        includeContent: options.includeContent,
       });
     }
   }
@@ -338,13 +333,12 @@ class EmbeddingService {
       const results = await this.semanticSearch({
         query,
         limit: limit + 1, // +1 to account for the source document
-        threshold: 0.6
+        threshold: 0.6,
       });
 
       // Filter out the source document
       return results.filter(r => r.documentId !== documentId).slice(0, limit);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error finding similar documents:', error);
       return [];
     }
@@ -377,12 +371,11 @@ class EmbeddingService {
 
       console.log(`Rebuilt ${totalCreated} embeddings for ${documents.length} documents`);
       return { success: true, count: totalCreated };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error rebuilding embeddings:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to rebuild embeddings'
+        error: error instanceof Error ? error.message : 'Failed to rebuild embeddings',
       };
     }
   }
@@ -425,7 +418,7 @@ class EmbeddingService {
       const records = await base('Knowledge_Embeddings')
         .select({
           maxRecords: 1000,
-          filterByFormula: filterFormula || undefined
+          filterByFormula: filterFormula || undefined,
         })
         .all();
 
@@ -437,10 +430,9 @@ class EmbeddingService {
         textChunk: record.get('text_chunk') as string,
         chunkIndex: record.get('chunk_index') as number,
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
-        createdAt: record.get('created_at') as string
+        createdAt: record.get('created_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching all embeddings:', error);
       return [];
     }

@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Configure Airtable
 const airtable = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 });
 
 // ---------------- Type definitions ----------------
@@ -27,11 +27,11 @@ export async function createRecord(
 ): Promise<AirtableRecord> {
   const base = airtable.base(baseId);
   const record = await base(tableName).create(fields);
-  
+
   return {
     id: record.id,
     fields: record.fields,
-    createdTime: record.get('createdTime') as string
+    createdTime: record.get('createdTime') as string,
   };
 }
 
@@ -45,31 +45,29 @@ export async function getTable(
   }
 ): Promise<AirtableRecord[]> {
   const base = airtable.base(baseId);
-  const records = await base(tableName).select({
-    view: options?.view,
-    filterByFormula: options?.formula,
-    maxRecords: options?.maxRecords
-  }).all();
-  
+  const records = await base(tableName)
+    .select({
+      view: options?.view,
+      filterByFormula: options?.formula,
+      maxRecords: options?.maxRecords,
+    })
+    .all();
+
   return records.map(record => ({
     id: record.id,
     fields: record.fields,
-    createdTime: record.get('createdTime') as string
+    createdTime: record.get('createdTime') as string,
   }));
 }
 
-export async function getRecord(
-  baseId: string,
-  tableName: string,
-  recordId: string
-): Promise<AirtableRecord> {
+export async function getRecord(baseId: string, tableName: string, recordId: string): Promise<AirtableRecord> {
   const base = airtable.base(baseId);
   const record = await base(tableName).find(recordId);
-  
+
   return {
     id: record.id,
     fields: record.fields,
-    createdTime: record.get('createdTime') as string
+    createdTime: record.get('createdTime') as string,
   };
 }
 
@@ -81,33 +79,25 @@ export async function updateRecord(
 ): Promise<AirtableRecord> {
   const base = airtable.base(baseId);
   const record = await base(tableName).update(recordId, fields);
-  
+
   return {
     id: record.id,
     fields: record.fields,
-    createdTime: record.get('createdTime') as string
+    createdTime: record.get('createdTime') as string,
   };
 }
 
-export async function deleteRecord(
-  baseId: string,
-  tableName: string,
-  recordId: string
-): Promise<void> {
+export async function deleteRecord(baseId: string, tableName: string, recordId: string): Promise<void> {
   const base = airtable.base(baseId);
   await base(tableName).destroy(recordId);
 }
 
-export function createApiResponse<T>(
-  success: boolean,
-  data?: T,
-  error?: string
-): ApiResponse<T> {
+export function createApiResponse<T>(success: boolean, data?: T, error?: string): ApiResponse<T> {
   return {
     success,
     data,
     error,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   };
 }
 

@@ -1,4 +1,4 @@
-// Field Service Module - Payment Service
+// TradeFlow Module - Payment Service
 // Handles Stripe payment processing, field payments, receipts, and refunds
 
 import {
@@ -23,14 +23,7 @@ import type {
   RefundPaymentRequest,
   ServiceResponse,
 } from '../types';
-import {
-  PaymentStatus,
-  PaymentMethod,
-  VALIDATION,
-  DEFAULTS,
-  ERROR_MESSAGES,
-  SUCCESS_MESSAGES,
-} from '../constants';
+import { PaymentStatus, PaymentMethod, VALIDATION, DEFAULTS, ERROR_MESSAGES, SUCCESS_MESSAGES } from '../constants';
 import type { PaymentStatusType, PaymentMethodType } from '../constants';
 
 // Stripe configuration
@@ -46,7 +39,7 @@ if (STRIPE_AVAILABLE) {
       apiVersion: '2023-10-16',
     });
     console.log('✅ Stripe initialized for Field Service payments');
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️  Stripe package not installed. Install with: npm install stripe');
   }
 }
@@ -59,16 +52,10 @@ class PaymentService {
   /**
    * Create a payment (Stripe or field-collected)
    */
-  async createPayment(
-    request: CreatePaymentRequest,
-    userId: string
-  ): Promise<ServiceResponse<Payment>> {
+  async createPayment(request: CreatePaymentRequest, userId: string): Promise<ServiceResponse<Payment>> {
     try {
       // Validate amount
-      if (
-        request.amount < VALIDATION.PAYMENT_AMOUNT_MIN ||
-        request.amount > VALIDATION.PAYMENT_AMOUNT_MAX
-      ) {
+      if (request.amount < VALIDATION.PAYMENT_AMOUNT_MIN || request.amount > VALIDATION.PAYMENT_AMOUNT_MAX) {
         return {
           success: false,
           error: `${ERROR_MESSAGES.PAYMENT_AMOUNT_INVALID}: Must be between $${VALIDATION.PAYMENT_AMOUNT_MIN} and $${VALIDATION.PAYMENT_AMOUNT_MAX}`,
@@ -86,23 +73,12 @@ class PaymentService {
 
       let paymentResult: any;
 
-      if (
-        request.paymentMethod === PaymentMethod.CREDIT_CARD &&
-        request.stripePaymentMethodId
-      ) {
+      if (request.paymentMethod === PaymentMethod.CREDIT_CARD && request.stripePaymentMethodId) {
         // Process Stripe payment
-        paymentResult = await this.processStripePayment(
-          request,
-          customer,
-          paymentNumber
-        );
+        paymentResult = await this.processStripePayment(request, customer, paymentNumber);
       } else {
         // Field-collected payment (cash, check, etc.)
-        paymentResult = await this.processFieldPayment(
-          request,
-          customer,
-          paymentNumber
-        );
+        paymentResult = await this.processFieldPayment(request, customer, paymentNumber);
       }
 
       if (!paymentResult.success) {
@@ -116,7 +92,7 @@ class PaymentService {
         const job = await findRecordById<Job>(Tables.JOBS, request.jobId);
         if (job && job['Status'] === 'invoiced') {
           await updateRecord(Tables.JOBS, request.jobId, {
-            'Status': 'paid',
+            Status: 'paid',
             'Paid At': new Date().toISOString(),
           });
           clearCache(`${Tables.JOBS}:${request.jobId}`);
@@ -172,8 +148,7 @@ class PaymentService {
       // Calculate processing fee
       const amountCents = Math.round(request.amount * 100);
       const feeAmount =
-        request.amount * (DEFAULTS.STRIPE_PROCESSING_FEE_PERCENT / 100) +
-        DEFAULTS.STRIPE_PROCESSING_FEE_FIXED;
+        request.amount * (DEFAULTS.STRIPE_PROCESSING_FEE_PERCENT / 100) + DEFAULTS.STRIPE_PROCESSING_FEE_FIXED;
       const netAmount = request.amount - feeAmount;
 
       // Create payment intent
@@ -203,17 +178,15 @@ class PaymentService {
       }
 
       // Get payment method details for card info
-      const paymentMethod = await stripe.paymentMethods.retrieve(
-        request.stripePaymentMethodId
-      );
+      const paymentMethod = await stripe.paymentMethods.retrieve(request.stripePaymentMethodId);
 
       // Create payment record in Airtable
       const paymentFields: Record<string, any> = {
         'Payment Number': paymentNumber,
-        'Customer': [request.customerId],
+        Customer: [request.customerId],
         'Payment Method': PaymentMethod.CREDIT_CARD,
-        'Status': PaymentStatus.COMPLETED,
-        'Amount': request.amount,
+        Status: PaymentStatus.COMPLETED,
+        Amount: request.amount,
         'Fee Amount': parseFloat(feeAmount.toFixed(2)),
         'Net Amount': parseFloat(netAmount.toFixed(2)),
         'Stripe Payment Intent ID': paymentIntent.id,
@@ -263,10 +236,10 @@ class PaymentService {
     try {
       const paymentFields: Record<string, any> = {
         'Payment Number': paymentNumber,
-        'Customer': [request.customerId],
+        Customer: [request.customerId],
         'Payment Method': request.paymentMethod,
-        'Status': PaymentStatus.COMPLETED,
-        'Amount': request.amount,
+        Status: PaymentStatus.COMPLETED,
+        Amount: request.amount,
         'Net Amount': request.amount, // No fees for field-collected payments
         'Payment Date': new Date().toISOString().split('T')[0],
       };
@@ -319,9 +292,7 @@ class PaymentService {
         payment['Customer']?.[0]
           ? findRecordById<Customer>(Tables.CUSTOMERS, payment['Customer'][0])
           : Promise.resolve(null),
-        payment['Job']?.[0]
-          ? findRecordById<Job>(Tables.JOBS, payment['Job'][0])
-          : Promise.resolve(null),
+        payment['Job']?.[0] ? findRecordById<Job>(Tables.JOBS, payment['Job'][0]) : Promise.resolve(null),
       ]);
 
       const enrichedPayment: Payment = {
@@ -394,10 +365,7 @@ class PaymentService {
   /**
    * Refund a payment
    */
-  async refundPayment(
-    request: RefundPaymentRequest,
-    userId: string
-  ): Promise<ServiceResponse<Payment>> {
+  async refundPayment(request: RefundPaymentRequest, userId: string): Promise<ServiceResponse<Payment>> {
     try {
       const payment = await findRecordById<Payment>(Tables.PAYMENTS, request.paymentId);
       if (!payment) {
@@ -426,7 +394,7 @@ class PaymentService {
       }
 
       const updateFields: Record<string, any> = {
-        'Status': status,
+        Status: status,
         'Refund Amount': totalRefunded,
         'Refund Date': new Date().toISOString().split('T')[0],
         'Refund Reason': request.reason,
@@ -467,11 +435,7 @@ class PaymentService {
         }
       }
 
-      const updatedPayment = await updateRecord<Payment>(
-        Tables.PAYMENTS,
-        request.paymentId,
-        updateFields
-      );
+      const updatedPayment = await updateRecord<Payment>(Tables.PAYMENTS, request.paymentId, updateFields);
 
       clearCache(`${Tables.PAYMENTS}:${request.paymentId}`);
       clearTableCache(Tables.PAYMENTS);
@@ -486,32 +450,34 @@ class PaymentService {
   /**
    * Get payment summary for a customer
    */
-  async getCustomerPaymentSummary(customerId: string): Promise<ServiceResponse<{
-    totalPaid: number;
-    totalRefunded: number;
-    paymentCount: number;
-    averagePayment: number;
-    lastPaymentDate?: string;
-  }>> {
+  async getCustomerPaymentSummary(customerId: string): Promise<
+    ServiceResponse<{
+      totalPaid: number;
+      totalRefunded: number;
+      paymentCount: number;
+      averagePayment: number;
+      lastPaymentDate?: string;
+    }>
+  > {
     try {
       const payments = await fetchAllRecords<Payment>(Tables.PAYMENTS, {
         filterFormula: buildLinkedRecordFilter('Customer', customerId),
       });
 
       const totalPaid = payments
-        .filter((p) => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED)
+        .filter(p => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED)
         .reduce((sum, p) => sum + (p['Amount'] || 0), 0);
 
       const totalRefunded = payments.reduce((sum, p) => sum + (p['Refund Amount'] || 0), 0);
 
       const paymentCount = payments.filter(
-        (p) => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED
+        p => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED
       ).length;
 
       const averagePayment = paymentCount > 0 ? totalPaid / paymentCount : 0;
 
       const lastPayment = payments
-        .filter((p) => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED)
+        .filter(p => p['Status'] === PaymentStatus.COMPLETED || p['Status'] === PaymentStatus.PARTIALLY_REFUNDED)
         .sort((a, b) => {
           const dateA = a['Payment Date'] || '';
           const dateB = b['Payment Date'] || '';

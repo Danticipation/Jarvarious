@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { gatewayService } from "./gatewayService.js";
+import { Router, Request, Response } from 'express';
+import { gatewayService } from './gatewayService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/api-keys', async (req: Request, res: Response) => {
     if (!name || !userId || !scopes || !Array.isArray(scopes)) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, userId, scopes (array)'
+        error: 'Missing required fields: name, userId, scopes (array)',
       });
     }
 
@@ -27,7 +27,7 @@ router.post('/api-keys', async (req: Request, res: Response) => {
       userId,
       scopes,
       rateLimit,
-      expiresAt
+      expiresAt,
     });
 
     res.status(201).json({ success: true, apiKey });
@@ -46,7 +46,7 @@ router.get('/api-keys', async (req: Request, res: Response) => {
 
     const apiKeys = await gatewayService.listApiKeys({
       userId: userId as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: apiKeys.length, apiKeys });
@@ -88,7 +88,7 @@ router.patch('/api-keys/:apiKeyId', async (req: Request, res: Response) => {
       scopes,
       rateLimit,
       isActive,
-      expiresAt
+      expiresAt,
     });
 
     res.json({ success: true, apiKey });
@@ -140,10 +140,7 @@ router.get('/rate-limit/:apiKeyId', async (req: Request, res: Response) => {
     const { apiKeyId } = req.params;
     const { period } = req.query;
 
-    const status = await gatewayService.checkRateLimit(
-      apiKeyId,
-      (period as any) || 'minute'
-    );
+    const status = await gatewayService.checkRateLimit(apiKeyId, (period as any) || 'minute');
 
     res.json({ success: true, status });
   } catch (error: any) {
@@ -189,13 +186,13 @@ router.post('/requests', async (req: Request, res: Response) => {
       userAgent,
       responseStatus,
       responseTime,
-      error
+      error,
     } = req.body;
 
     if (!method || !path || !ipAddress) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: method, path, ipAddress'
+        error: 'Missing required fields: method, path, ipAddress',
       });
     }
 
@@ -211,7 +208,7 @@ router.post('/requests', async (req: Request, res: Response) => {
       userAgent,
       responseStatus,
       responseTime,
-      error
+      error,
     });
 
     res.status(201).json({ success: true, request });
@@ -233,7 +230,7 @@ router.get('/requests', async (req: Request, res: Response) => {
       userId: userId as string,
       method: method as string,
       path: path as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: requests.length, requests });
@@ -252,20 +249,12 @@ router.get('/requests', async (req: Request, res: Response) => {
  */
 router.post('/routes', async (req: Request, res: Response) => {
   try {
-    const {
-      path,
-      method,
-      destination,
-      requiresAuth,
-      rateLimit,
-      transformRequest,
-      transformResponse
-    } = req.body;
+    const { path, method, destination, requiresAuth, rateLimit, transformRequest, transformResponse } = req.body;
 
     if (!path || !method || !destination) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: path, method, destination'
+        error: 'Missing required fields: path, method, destination',
       });
     }
 
@@ -276,7 +265,7 @@ router.post('/routes', async (req: Request, res: Response) => {
       requiresAuth,
       rateLimit,
       transformRequest,
-      transformResponse
+      transformResponse,
     });
 
     res.status(201).json({ success: true, route });
@@ -295,7 +284,7 @@ router.get('/routes', async (req: Request, res: Response) => {
 
     const routes = await gatewayService.listRoutes({
       method: method as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: routes.length, routes });
@@ -334,14 +323,14 @@ router.get('/metrics', async (req: Request, res: Response) => {
     if (!period) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: period (hour, day, week, month)'
+        error: 'Missing required parameter: period (hour, day, week, month)',
       });
     }
 
     const metrics = await gatewayService.getMetrics({
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, metrics });
@@ -365,14 +354,14 @@ router.post('/ip-whitelist', async (req: Request, res: Response) => {
     if (!apiKeyId || !ipAddress) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: apiKeyId, ipAddress'
+        error: 'Missing required fields: apiKeyId, ipAddress',
       });
     }
 
     const whitelist = await gatewayService.addIpToWhitelist({
       apiKeyId,
       ipAddress,
-      description
+      description,
     });
 
     res.status(201).json({ success: true, whitelist });
@@ -392,7 +381,7 @@ router.post('/ip-blacklist', async (req: Request, res: Response) => {
     if (!ipAddress || !reason || !blockedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: ipAddress, reason, blockedBy'
+        error: 'Missing required fields: ipAddress, reason, blockedBy',
       });
     }
 
@@ -400,7 +389,7 @@ router.post('/ip-blacklist', async (req: Request, res: Response) => {
       ipAddress,
       reason,
       blockedBy,
-      expiresAt
+      expiresAt,
     });
 
     res.status(201).json({ success: true, blacklist });
@@ -457,8 +446,8 @@ router.get('/health', (req: Request, res: Response) => {
       requestLogging: 'available',
       routeManagement: 'available',
       metrics: 'available',
-      ipManagement: 'available'
-    }
+      ipManagement: 'available',
+    },
   });
 });
 

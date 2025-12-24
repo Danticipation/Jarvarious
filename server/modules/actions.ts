@@ -10,15 +10,15 @@
 //  • Health endpoint for container probes
 // =============================================================================
 
-import express, { Request, Response } from "express";
-import axios, { AxiosError } from "axios";
-import { logInfo, logError } from "../utils/logger";
+import express, { Request, Response } from 'express';
+import axios, { AxiosError } from 'axios';
+import { logInfo, logError } from '../utils/logger';
 
 // -----------------------------------------------------------------------------
 //  Environment / Config
 // -----------------------------------------------------------------------------
-const YOBOT_API_BASE = process.env.YOBOT_API_BASE ?? "https://api.yobot.bot";
-const YOBOT_API_TOKEN = process.env.YOBOT_API_TOKEN ?? ""; // optional – set in Render
+const YOBOT_API_BASE = process.env.YOBOT_API_BASE ?? 'https://api.yobot.bot';
+const YOBOT_API_TOKEN = process.env.YOBOT_API_TOKEN ?? ''; // optional – set in Render
 const TIMEOUT_MS = Number(process.env.YOBOT_API_TIMEOUT ?? 5000);
 const MAX_RETRIES = 3;
 
@@ -39,29 +39,32 @@ async function postWithRetry(path: string, label: string): Promise<{ status: num
       throw new Error(`HTTP ${status}`);
     } catch (err) {
       const msg = (err as AxiosError).message;
-      logError("actions", `${label}: attempt ${attempt} failed → ${msg}`);
+      logError('actions', `${label}: attempt ${attempt} failed → ${msg}`);
       if (attempt === MAX_RETRIES) throw err;
       await new Promise(r => setTimeout(r, 300 * attempt)); // back‑off
     }
   }
-  throw new Error("Unreachable");
+  throw new Error('Unreachable');
 }
 
 // -----------------------------------------------------------------------------
 //  Endpoint registry – add new actions here only
 // -----------------------------------------------------------------------------
-interface ActionDef { path: string; label: string; }
+interface ActionDef {
+  path: string;
+  label: string;
+}
 const ACTIONS: Record<string, ActionDef> = {
-  "leads-follow-up": { path: "/leads/follow_up", label: "Lead follow‑up" },
-  "contacts-archive-old": { path: "/contacts/archive_old", label: "Archive old contacts" },
-  "cart-abandoned": { path: "/cart/log_abandoned", label: "Log abandoned cart" },
-  "deploy-version": { path: "/deploy/version", label: "Deploy new bot version" },
-  "feedback-request": { path: "/feedback/request", label: "Trigger feedback request" },
-  "contacts-flag-unresponsive": { path: "/contacts/flag_unresponsive", label: "Flag unresponsive contacts" },
-  "safety-onsite-review": { path: "/safety/onsite_review", label: "On‑site safety review" },
-  "system-cleanup-demo": { path: "/system/cleanup_demo", label: "Cleanup demo data" },
-  "email-training-invite": { path: "/email/training_invite", label: "Send training invite email" },
-  "security-lock-gateway": { path: "/security/lock_gateway", label: "Lock payment gateway" },
+  'leads-follow-up': { path: '/leads/follow_up', label: 'Lead follow‑up' },
+  'contacts-archive-old': { path: '/contacts/archive_old', label: 'Archive old contacts' },
+  'cart-abandoned': { path: '/cart/log_abandoned', label: 'Log abandoned cart' },
+  'deploy-version': { path: '/deploy/version', label: 'Deploy new bot version' },
+  'feedback-request': { path: '/feedback/request', label: 'Trigger feedback request' },
+  'contacts-flag-unresponsive': { path: '/contacts/flag_unresponsive', label: 'Flag unresponsive contacts' },
+  'safety-onsite-review': { path: '/safety/onsite_review', label: 'On‑site safety review' },
+  'system-cleanup-demo': { path: '/system/cleanup_demo', label: 'Cleanup demo data' },
+  'email-training-invite': { path: '/email/training_invite', label: 'Send training invite email' },
+  'security-lock-gateway': { path: '/security/lock_gateway', label: 'Lock payment gateway' },
 };
 
 // -----------------------------------------------------------------------------
@@ -74,19 +77,19 @@ Object.entries(ACTIONS).forEach(([slug, { path, label }]) => {
   router.post(`/v1/${slug}`, async (_req: Request, res: Response) => {
     try {
       const { status, data } = await postWithRetry(path, label);
-      logInfo("actions", `${label}: ✅`);
+      logInfo('actions', `${label}: ✅`);
       res.status(status).json({ success: true, data });
     } catch (err: unknown) {
       const msg = (err as Error).message;
-      logError("actions", `${label}: ❌ ${msg}`);
+      logError('actions', `${label}: ❌ ${msg}`);
       res.status(500).json({ success: false, error: msg });
     }
   });
 });
 
 // Health check – for Render / Docker probe
-router.get("/healthz", (_req: Request, res: Response<{ status: string }>) => {
-  res.json({ status: "ok" });
+router.get('/healthz', (_req: Request, res: Response<{ status: string }>) => {
+  res.json({ status: 'ok' });
 });
 
 export default router;

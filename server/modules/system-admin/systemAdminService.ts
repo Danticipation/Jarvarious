@@ -146,21 +146,20 @@ class SystemAdminService {
             ip_address: auditLog.ipAddress || '',
             user_agent: auditLog.userAgent || '',
             status: auditLog.status,
-            timestamp: now
-          }
-        }
+            timestamp: now,
+          },
+        },
       ]);
 
       const logId = record[0].id;
       console.log(`Audit log created: ${auditLog.action} on ${auditLog.resourceType}`);
 
       return { success: true, logId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating audit log:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create audit log'
+        error: error instanceof Error ? error.message : 'Failed to create audit log',
       };
     }
   }
@@ -168,15 +167,17 @@ class SystemAdminService {
   /**
    * Get audit logs with filters
    */
-  async getAuditLogs(filters: {
-    userId?: string;
-    action?: string;
-    resourceType?: string;
-    status?: string;
-    startDate?: string;
-    endDate?: string;
-    limit?: number;
-  } = {}): Promise<AuditLog[]> {
+  async getAuditLogs(
+    filters: {
+      userId?: string;
+      action?: string;
+      resourceType?: string;
+      status?: string;
+      startDate?: string;
+      endDate?: string;
+      limit?: number;
+    } = {}
+  ): Promise<AuditLog[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -208,7 +209,7 @@ class SystemAdminService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'timestamp', direction: 'desc' }]
+          sort: [{ field: 'timestamp', direction: 'desc' }],
         })
         .all();
 
@@ -222,10 +223,9 @@ class SystemAdminService {
         ipAddress: record.get('ip_address') as string,
         userAgent: record.get('user_agent') as string,
         status: record.get('status') as AuditLog['status'],
-        timestamp: record.get('timestamp') as string
+        timestamp: record.get('timestamp') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching audit logs:', error);
       return [];
     }
@@ -245,21 +245,20 @@ class SystemAdminService {
             event_type: event.eventType,
             trigger: event.trigger || '',
             data: JSON.stringify(event.data || {}),
-            timestamp: now
-          }
-        }
+            timestamp: now,
+          },
+        },
       ]);
 
       const eventId = record[0].id;
       console.log(`System event logged: ${event.module} - ${event.eventType}`);
 
       return { success: true, eventId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging system event:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to log system event'
+        error: error instanceof Error ? error.message : 'Failed to log system event',
       };
     }
   }
@@ -280,14 +279,14 @@ class SystemAdminService {
         active: 0,
         completed: 0,
         failed: 0,
-        successRate: '0%'
+        successRate: '0%',
       };
 
       // Fetch lead metrics from lead-scraper or analytics
       const leadMetrics = {
         total: 0,
         qualified: 0,
-        conversionRate: '0%'
+        conversionRate: '0%',
       };
 
       // Fetch revenue metrics from billing module
@@ -295,7 +294,7 @@ class SystemAdminService {
         totalRevenue: 0,
         monthlyRecurring: 0,
         annualRecurring: 0,
-        outstandingInvoices: 0
+        outstandingInvoices: 0,
       };
 
       // Fetch automation metrics
@@ -303,7 +302,7 @@ class SystemAdminService {
         total: 0,
         active: 0,
         executions: 0,
-        successRate: '0%'
+        successRate: '0%',
       };
 
       // Fetch communication metrics
@@ -311,14 +310,14 @@ class SystemAdminService {
         emailsSent: 0,
         smsSent: 0,
         emailDeliveryRate: '0%',
-        smsDeliveryRate: '0%'
+        smsDeliveryRate: '0%',
       };
 
       // System metrics
       const systemMetrics = {
         uptime: this.formatUptime(process.uptime()),
         responseTime: '0ms',
-        errorRate: '0%'
+        errorRate: '0%',
       };
 
       const metrics: DashboardMetrics = {
@@ -327,15 +326,14 @@ class SystemAdminService {
         revenue: revenueMetrics,
         automations: automationMetrics,
         communications: commMetrics,
-        system: systemMetrics
+        system: systemMetrics,
       };
 
       // Cache the result
       this.dashboardCache = { data: metrics, timestamp: Date.now() };
 
       return metrics;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching dashboard metrics:', error);
       return {
         calls: { total: 0, active: 0, completed: 0, failed: 0, successRate: '0%' },
@@ -343,7 +341,7 @@ class SystemAdminService {
         revenue: { totalRevenue: 0, monthlyRecurring: 0, annualRecurring: 0, outstandingInvoices: 0 },
         automations: { total: 0, active: 0, executions: 0, successRate: '0%' },
         communications: { emailsSent: 0, smsSent: 0, emailDeliveryRate: '0%', smsDeliveryRate: '0%' },
-        system: { uptime: this.formatUptime(process.uptime()), responseTime: '0ms', errorRate: '0%' }
+        system: { uptime: this.formatUptime(process.uptime()), responseTime: '0ms', errorRate: '0%' },
       };
     }
   }
@@ -361,17 +359,16 @@ class SystemAdminService {
         recentLeads: [],
         recentTasks: [],
         systemEvents,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching live activity:', error);
       return {
         activeCalls: [],
         recentLeads: [],
         recentTasks: [],
         systemEvents: [],
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
     }
   }
@@ -407,21 +404,20 @@ class SystemAdminService {
         components: {
           database: dbHealth,
           apis: apiHealth,
-          services: servicesHealth
+          services: servicesHealth,
         },
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking system health:', error);
       return {
         status: 'unhealthy',
         components: {
           database: { status: 'unhealthy', message: 'Error checking database' },
           apis: { status: 'unhealthy', message: 'Error checking APIs' },
-          services: { status: 'unhealthy', message: 'Error checking services' }
+          services: { status: 'unhealthy', message: 'Error checking services' },
         },
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
     }
   }
@@ -441,10 +437,9 @@ class SystemAdminService {
         successRate: '0%',
         avgExecutionTime: '0ms',
         topAutomations: [],
-        recentExecutions: []
+        recentExecutions: [],
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching automation performance:', error);
       return {
         totalExecutions: 0,
@@ -453,7 +448,7 @@ class SystemAdminService {
         successRate: '0%',
         avgExecutionTime: '0ms',
         topAutomations: [],
-        recentExecutions: []
+        recentExecutions: [],
       };
     }
   }
@@ -469,11 +464,11 @@ class SystemAdminService {
         heapUsed: Math.round(memUsage.heapUsed / 1024 / 1024), // MB
         heapTotal: Math.round(memUsage.heapTotal / 1024 / 1024), // MB
         external: Math.round(memUsage.external / 1024 / 1024), // MB
-        arrayBuffers: Math.round(memUsage.arrayBuffers / 1024 / 1024) // MB
+        arrayBuffers: Math.round(memUsage.arrayBuffers / 1024 / 1024), // MB
       },
       uptime: Math.round(process.uptime()),
       activeConnections: 0, // Would need to track this separately
-      recentActivity: []
+      recentActivity: [],
     };
   }
 
@@ -493,21 +488,20 @@ class SystemAdminService {
         return {
           status: 'healthy',
           responseTime,
-          message: 'Database connected'
+          message: 'Database connected',
         };
       } else {
         return {
           status: 'degraded',
           responseTime,
-          message: 'Slow database response'
+          message: 'Slow database response',
         };
       }
-
-    } catch (error) {
+    } catch (error: any) {
       return {
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
-        message: error instanceof Error ? error.message : 'Database unavailable'
+        message: error instanceof Error ? error.message : 'Database unavailable',
       };
     }
   }
@@ -521,19 +515,19 @@ class SystemAdminService {
     if (missingConfigs.length === 0) {
       return {
         status: 'healthy',
-        message: 'All APIs configured'
+        message: 'All APIs configured',
       };
     } else if (missingConfigs.length <= 2) {
       return {
         status: 'degraded',
         message: `Missing configurations: ${missingConfigs.join(', ')}`,
-        details: { missingConfigs }
+        details: { missingConfigs },
       };
     } else {
       return {
         status: 'unhealthy',
         message: `Critical configurations missing: ${missingConfigs.join(', ')}`,
-        details: { missingConfigs }
+        details: { missingConfigs },
       };
     }
   }
@@ -548,8 +542,8 @@ class SystemAdminService {
         message: 'Services running normally',
         details: {
           memoryUsageMB: Math.round(heapUsedMB),
-          uptimeSeconds: Math.round(process.uptime())
-        }
+          uptimeSeconds: Math.round(process.uptime()),
+        },
       };
     } else if (heapUsedMB < 1000) {
       return {
@@ -557,8 +551,8 @@ class SystemAdminService {
         message: 'High memory usage',
         details: {
           memoryUsageMB: Math.round(heapUsedMB),
-          uptimeSeconds: Math.round(process.uptime())
-        }
+          uptimeSeconds: Math.round(process.uptime()),
+        },
       };
     } else {
       return {
@@ -566,8 +560,8 @@ class SystemAdminService {
         message: 'Critical memory usage',
         details: {
           memoryUsageMB: Math.round(heapUsedMB),
-          uptimeSeconds: Math.round(process.uptime())
-        }
+          uptimeSeconds: Math.round(process.uptime()),
+        },
       };
     }
   }
@@ -577,7 +571,7 @@ class SystemAdminService {
       const records = await base('System_Events')
         .select({
           maxRecords: limit,
-          sort: [{ field: 'timestamp', direction: 'desc' }]
+          sort: [{ field: 'timestamp', direction: 'desc' }],
         })
         .all();
 
@@ -587,10 +581,9 @@ class SystemAdminService {
         eventType: record.get('event_type') as string,
         trigger: record.get('trigger') as string,
         data: record.get('data') ? JSON.parse(record.get('data') as string) : {},
-        timestamp: record.get('timestamp') as string
+        timestamp: record.get('timestamp') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching recent events:', error);
       return [];
     }

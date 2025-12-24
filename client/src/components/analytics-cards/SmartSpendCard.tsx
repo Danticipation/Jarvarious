@@ -7,7 +7,9 @@ export function SmartSpendCard() {
       <CardHeader>
         <CardTitle className="text-white flex items-center space-x-2">
           <DollarSign className="w-5 h-5 text-[#0d82da]" />
-          <span className="bg-gradient-to-r from-[#ffffff] via-[#c3c3c3] to-[#666666] text-transparent bg-clip-text">📈 SmartSpend™ Analytics</span>
+          <span className="bg-gradient-to-r from-[#ffffff] via-[#c3c3c3] to-[#666666] text-transparent bg-clip-text">
+            📈 SmartSpend™ Analytics
+          </span>
         </CardTitle>
       </CardHeader>
       <CardContent>

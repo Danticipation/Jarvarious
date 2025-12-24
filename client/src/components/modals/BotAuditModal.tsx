@@ -1,1 +1,3 @@
-export default function BotAuditModal() { return null; }
+export default function BotAuditModal() {
+  return null;
+}

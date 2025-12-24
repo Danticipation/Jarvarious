@@ -1,9 +1,7 @@
 import Airtable from 'airtable';
 
 // Initialize Airtable
-const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-  process.env.AIRTABLE_BASE_ID || ''
-);
+const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID || '');
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -207,7 +205,7 @@ class ProjectsService {
       teamIds: JSON.stringify(params.teamIds || []),
       tags: JSON.stringify(params.tags || []),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatProjectRecord(record);
@@ -217,7 +215,7 @@ class ProjectsService {
     try {
       const record = await this.base('Projects').find(projectId);
       return this.formatProjectRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -235,7 +233,7 @@ class ProjectsService {
       .select({
         filterByFormula: formula,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -247,7 +245,7 @@ class ProjectsService {
       ...updates,
       teamIds: updates.teamIds ? JSON.stringify(updates.teamIds) : undefined,
       tags: updates.tags ? JSON.stringify(updates.tags) : undefined,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatProjectRecord(record);
@@ -289,7 +287,7 @@ class ProjectsService {
       dependencies: JSON.stringify(params.dependencies || []),
       deliverables: JSON.stringify(params.deliverables || []),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatMilestoneRecord(record);
@@ -299,7 +297,7 @@ class ProjectsService {
     const records = await this.base('Milestones')
       .select({
         filterByFormula: `{projectId} = '${projectId}'`,
-        sort: [{ field: 'dueDate', direction: 'asc' }]
+        sort: [{ field: 'dueDate', direction: 'asc' }],
       })
       .all();
 
@@ -311,7 +309,7 @@ class ProjectsService {
       ...updates,
       dependencies: updates.dependencies ? JSON.stringify(updates.dependencies) : undefined,
       deliverables: updates.deliverables ? JSON.stringify(updates.deliverables) : undefined,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatMilestoneRecord(record);
@@ -321,7 +319,7 @@ class ProjectsService {
     return this.updateMilestone(milestoneId, {
       status: 'completed',
       progress: 100,
-      completedDate: new Date().toISOString()
+      completedDate: new Date().toISOString(),
     });
   }
 
@@ -349,7 +347,7 @@ class ProjectsService {
       capacity: params.capacity,
       taskIds: JSON.stringify([]),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSprintRecord(record);
@@ -363,7 +361,7 @@ class ProjectsService {
     const records = await this.base('Sprints')
       .select({
         filterByFormula: formula,
-        sort: [{ field: 'startDate', direction: 'desc' }]
+        sort: [{ field: 'startDate', direction: 'desc' }],
       })
       .all();
 
@@ -374,7 +372,7 @@ class ProjectsService {
     const record = await this.base('Sprints').update(sprintId, {
       ...updates,
       taskIds: updates.taskIds ? JSON.stringify(updates.taskIds) : undefined,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatSprintRecord(record);
@@ -389,9 +387,7 @@ class ProjectsService {
 
     // Calculate velocity
     const tasks = await this.listProjectTasks(sprint.projectId, { sprintId });
-    const completedPoints = tasks
-      .filter(t => t.status === 'done')
-      .reduce((sum, t) => sum + (t.storyPoints || 0), 0);
+    const completedPoints = tasks.filter(t => t.status === 'done').reduce((sum, t) => sum + (t.storyPoints || 0), 0);
 
     return this.updateSprint(sprintId, { velocity: completedPoints });
   }
@@ -432,23 +428,26 @@ class ProjectsService {
       tags: JSON.stringify(params.tags || []),
       attachments: JSON.stringify([]),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatProjectTaskRecord(record);
   }
 
-  async listProjectTasks(projectId: string, filters?: {
-    sprintId?: string;
-    milestoneId?: string;
-    status?: TaskStatus;
-    assigneeId?: string;
-  }): Promise<ProjectTask[]> {
+  async listProjectTasks(
+    projectId: string,
+    filters?: {
+      sprintId?: string;
+      milestoneId?: string;
+      status?: TaskStatus;
+      assigneeId?: string;
+    }
+  ): Promise<ProjectTask[]> {
     const formula = this.buildTaskFilterFormula(projectId, filters);
     const records = await this.base('ProjectTasks')
       .select({
         filterByFormula: formula,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -495,7 +494,7 @@ class ProjectsService {
       hourlyRate: params.hourlyRate,
       totalHours: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatResourceAllocationRecord(record);
@@ -504,17 +503,20 @@ class ProjectsService {
   async listResourceAllocations(projectId: string): Promise<ResourceAllocation[]> {
     const records = await this.base('ResourceAllocations')
       .select({
-        filterByFormula: `{projectId} = '${projectId}'`
+        filterByFormula: `{projectId} = '${projectId}'`,
       })
       .all();
 
     return records.map(r => this.formatResourceAllocationRecord(r));
   }
 
-  async updateResourceAllocation(allocationId: string, updates: Partial<ResourceAllocation>): Promise<ResourceAllocation> {
+  async updateResourceAllocation(
+    allocationId: string,
+    updates: Partial<ResourceAllocation>
+  ): Promise<ResourceAllocation> {
     const record = await this.base('ResourceAllocations').update(allocationId, {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatResourceAllocationRecord(record);
@@ -547,7 +549,7 @@ class ProjectsService {
       createdBy: params.createdBy,
       usageCount: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatTemplateRecord(record);
@@ -566,18 +568,21 @@ class ProjectsService {
     const records = await this.base('ProjectTemplates')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'usageCount', direction: 'desc' }]
+        sort: [{ field: 'usageCount', direction: 'desc' }],
       })
       .all();
 
     return records.map(r => this.formatTemplateRecord(r));
   }
 
-  async applyTemplate(templateId: string, projectParams: {
-    name: string;
-    ownerId: string;
-    startDate: string;
-  }): Promise<Project> {
+  async applyTemplate(
+    templateId: string,
+    projectParams: {
+      name: string;
+      ownerId: string;
+      startDate: string;
+    }
+  ): Promise<Project> {
     const template = await this.base('ProjectTemplates').find(templateId);
     const templateData = this.formatTemplateRecord(template);
 
@@ -585,7 +590,7 @@ class ProjectsService {
     const project = await this.createProject({
       name: projectParams.name,
       ownerId: projectParams.ownerId,
-      startDate: projectParams.startDate
+      startDate: projectParams.startDate,
     });
 
     // Create milestones
@@ -596,7 +601,7 @@ class ProjectsService {
         projectId: project.id,
         name: m.name,
         description: m.description,
-        dueDate: this.addDays(projectParams.startDate, i * 14) // 2 weeks apart
+        dueDate: this.addDays(projectParams.startDate, i * 14), // 2 weeks apart
       });
       milestoneMap.set(i, milestone.id);
     }
@@ -609,13 +614,13 @@ class ProjectsService {
         description: t.description,
         priority: t.priority,
         estimatedHours: t.estimatedHours,
-        storyPoints: t.storyPoints
+        storyPoints: t.storyPoints,
       });
     }
 
     // Increment usage count
     await this.base('ProjectTemplates').update(templateId, {
-      usageCount: templateData.usageCount + 1
+      usageCount: templateData.usageCount + 1,
     });
 
     return project;
@@ -645,7 +650,7 @@ class ProjectsService {
       description: params.description,
       billable: params.billable !== false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Update task actual hours if taskId provided
@@ -653,19 +658,22 @@ class ProjectsService {
       const task = await this.base('ProjectTasks').find(params.taskId);
       const currentHours = (task.fields.actualHours as number) || 0;
       await this.base('ProjectTasks').update(params.taskId, {
-        actualHours: currentHours + params.hours
+        actualHours: currentHours + params.hours,
       });
     }
 
     return this.formatTimeEntryRecord(record);
   }
 
-  async listTimeEntries(projectId: string, filters?: {
-    taskId?: string;
-    userId?: string;
-    startDate?: string;
-    endDate?: string;
-  }): Promise<TimeEntry[]> {
+  async listTimeEntries(
+    projectId: string,
+    filters?: {
+      taskId?: string;
+      userId?: string;
+      startDate?: string;
+      endDate?: string;
+    }
+  ): Promise<TimeEntry[]> {
     let formula = `{projectId} = '${projectId}'`;
 
     if (filters?.taskId) formula += ` AND({taskId} = '${filters.taskId}')`;
@@ -676,7 +684,7 @@ class ProjectsService {
     const records = await this.base('TimeEntries')
       .select({
         filterByFormula: formula,
-        sort: [{ field: 'date', direction: 'desc' }]
+        sort: [{ field: 'date', direction: 'desc' }],
       })
       .all();
 
@@ -711,7 +719,7 @@ class ProjectsService {
       owner: params.owner,
       identifiedDate: now,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatRiskRecord(record);
@@ -725,7 +733,7 @@ class ProjectsService {
     const records = await this.base('Risks')
       .select({
         filterByFormula: formula,
-        sort: [{ field: 'level', direction: 'desc' }]
+        sort: [{ field: 'level', direction: 'desc' }],
       })
       .all();
 
@@ -735,7 +743,7 @@ class ProjectsService {
   async updateRisk(riskId: string, updates: Partial<Risk>): Promise<Risk> {
     const record = await this.base('Risks').update(riskId, {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatRiskRecord(record);
@@ -758,7 +766,7 @@ class ProjectsService {
       toTaskId: params.toTaskId,
       type: params.type,
       lag: params.lag || 0,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.formatDependencyRecord(record);
@@ -767,7 +775,7 @@ class ProjectsService {
   async listDependencies(projectId: string): Promise<Dependency[]> {
     const records = await this.base('Dependencies')
       .select({
-        filterByFormula: `{projectId} = '${projectId}'`
+        filterByFormula: `{projectId} = '${projectId}'`,
       })
       .all();
 
@@ -797,7 +805,7 @@ class ProjectsService {
       tags: JSON.parse(record.fields.tags || '[]'),
       customFields: record.fields.customFields ? JSON.parse(record.fields.customFields) : undefined,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -814,7 +822,7 @@ class ProjectsService {
       dependencies: JSON.parse(record.fields.dependencies || '[]'),
       deliverables: JSON.parse(record.fields.deliverables || '[]'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -831,7 +839,7 @@ class ProjectsService {
       velocity: record.fields.velocity,
       taskIds: JSON.parse(record.fields.taskIds || '[]'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -856,7 +864,7 @@ class ProjectsService {
       tags: JSON.parse(record.fields.tags || '[]'),
       attachments: JSON.parse(record.fields.attachments || '[]'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -872,7 +880,7 @@ class ProjectsService {
       hourlyRate: record.fields.hourlyRate,
       totalHours: record.fields.totalHours,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -889,7 +897,7 @@ class ProjectsService {
       createdBy: record.fields.createdBy,
       usageCount: record.fields.usageCount,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -904,7 +912,7 @@ class ProjectsService {
       description: record.fields.description,
       billable: record.fields.billable,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -923,7 +931,7 @@ class ProjectsService {
       identifiedDate: record.fields.identifiedDate,
       resolvedDate: record.fields.resolvedDate,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -935,7 +943,7 @@ class ProjectsService {
       toTaskId: record.fields.toTaskId,
       type: record.fields.type,
       lag: record.fields.lag,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 

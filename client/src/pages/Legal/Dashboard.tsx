@@ -1,35 +1,50 @@
 /**
- * LegalBot.ai - Dashboard Page
- * Main landing page with metrics and quick actions
+ * LegalFlow - Dashboard Page
+ * Main landing page with metrics, AI insights, and quick actions
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Scale,
-  Users,
-  DollarSign,
-  Clock,
-  AlertCircle,
-  Plus,
-} from 'lucide-react';
+import { Scale, Users, DollarSign, Clock, AlertCircle, Plus, Sparkles, TrendingUp, FileText, Calendar, Landmark } from 'lucide-react';
+import { LegalButton } from '@/components/legal/ui/LegalButton';
+import { LegalCard } from '@/components/legal/ui/LegalCard';
+import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
+import { LegalChart } from '@/components/legal/widgets/LegalChart';
+import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
 import '@/styles/legal.css';
+
+// Mock data for charts
+const revenueData = [
+  { name: 'Oct', value: 42000 },
+  { name: 'Nov', value: 48000 },
+  { name: 'Dec', value: 55000 },
+];
+
+const matterStatusData = [
+  { name: 'Active', value: 24 },
+  { name: 'Pending', value: 8 },
+  { name: 'Closed', value: 16 },
+];
 
 // ============================================================================
 // COMPONENT
 // ============================================================================
 
 export const Dashboard: React.FC = () => {
+  const today = new Date();
+  const userName = 'Attorney'; // Could be fetched from user context
+
   return (
     <div className="space-y-6">
       {/* Welcome Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">
-            Welcome to LegalBot.ai
+            Good {today.getHours() < 12 ? 'Morning' : today.getHours() < 18 ? 'Afternoon' : 'Evening'}, {userName}
           </h1>
           <p className="text-legal-text-secondary mt-1">
-            {new Date().toLocaleDateString('en-US', {
+            {today.toLocaleDateString('en-US', {
               weekday: 'long',
               year: 'numeric',
               month: 'long',
@@ -38,36 +53,58 @@ export const Dashboard: React.FC = () => {
           </p>
         </div>
 
-        {/* Quick Actions */}
+        {/* Quick Actions - Per prompt: New Matter, Log Time, New Client */}
         <div className="flex gap-3">
-          <Link
-            to="/legal/matters/new"
-            className="legal-btn legal-btn-primary flex items-center gap-2"
-          >
-            <Plus className="w-4 h-4" />
+          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => window.location.href = '/legal/matters'}>
             New Matter
-          </Link>
-          <Link
-            to="/legal/billing"
-            className="legal-btn legal-btn-premium flex items-center gap-2"
-          >
-            <Clock className="w-4 h-4" />
+          </LegalButton>
+          <LegalButton variant="premium" leftIcon={<Clock className="w-4 h-4" />} onClick={() => window.location.href = '/legal/billing'}>
             Log Time
-          </Link>
+          </LegalButton>
+          <LegalButton variant="secondary" leftIcon={<Users className="w-4 h-4" />} onClick={() => window.location.href = '/legal/clients'}>
+            New Client
+          </LegalButton>
         </div>
       </div>
+
+      {/* AI Insights Banner */}
+      <LegalCard variant="premium" padding="md" className="border-legal-gold">
+        <div className="flex items-start gap-4">
+          <div className="p-3 bg-legal-gold/20 rounded-lg">
+            <Sparkles className="w-8 h-8 text-legal-gold" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-2 flex items-center gap-2">
+              AI Practice Insights
+            </h3>
+            <p className="text-legal-text-secondary text-sm mb-3">
+              Your practice is performing 15% above target this month. Review time is trending down, and client satisfaction scores are at an all-time high.
+            </p>
+            <div className="flex gap-3">
+              <LegalBadge variant="success" size="sm">
+                <TrendingUp className="w-3 h-3" />
+                Revenue +15%
+              </LegalBadge>
+              <LegalBadge variant="primary" size="sm">
+                <Users className="w-3 h-3" />
+                Client NPS: 92
+              </LegalBadge>
+              <LegalBadge variant="gold" size="sm">
+                <Clock className="w-3 h-3" />
+                Efficiency +8%
+              </LegalBadge>
+            </div>
+          </div>
+        </div>
+      </LegalCard>
 
       {/* Critical Deadlines Alert */}
       <div className="legal-card legal-card-danger p-6">
         <div className="flex items-start gap-4">
           <AlertCircle className="w-6 h-6 text-legal-status-urgent flex-shrink-0 mt-1" />
           <div className="flex-1">
-            <h2 className="text-lg font-semibold text-legal-text-primary mb-2">
-              Critical Deadlines
-            </h2>
-            <p className="text-legal-text-secondary text-sm mb-3">
-              You have 3 deadlines due in the next 7 days
-            </p>
+            <h2 className="text-lg font-semibold text-legal-text-primary mb-2">Critical Deadlines</h2>
+            <p className="text-legal-text-secondary text-sm mb-3">You have 3 deadlines due in the next 7 days</p>
             <div className="space-y-2">
               <div className="legal-deadline legal-deadline-critical">
                 <span className="font-medium">Motion to Dismiss - Smith v. Jones</span>
@@ -78,97 +115,75 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* Quick Stats Grid */}
+      {/* Quick Stats Grid - Per prompt: Active Matters, Unbilled Time, Trust Balance, Upcoming Deadlines */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {/* Active Matters */}
-        <div className="legal-card p-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-legal-primary/20">
-              <Scale className="w-6 h-6 text-legal-primary" />
-            </div>
-            <div>
-              <p className="text-legal-text-muted text-sm">Active Matters</p>
-              <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                24
-              </p>
-            </div>
-          </div>
-        </div>
+        <LegalMetricsCard
+          title="Active Matters"
+          value="24"
+          icon={Scale}
+          variant="default"
+          trend={{
+            direction: 'up',
+            value: '+3',
+            label: 'this month',
+          }}
+        />
 
-        {/* Total Clients */}
-        <div className="legal-card p-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-legal-status-active/20">
-              <Users className="w-6 h-6 text-legal-status-active" />
-            </div>
-            <div>
-              <p className="text-legal-text-muted text-sm">Total Clients</p>
-              <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                48
-              </p>
-            </div>
-          </div>
-        </div>
+        <LegalMetricsCard
+          title="Unbilled Time"
+          value={formatCurrency(12450)}
+          icon={DollarSign}
+          variant="premium"
+          subtitle="Ready to invoice"
+        />
 
-        {/* Unbilled Amount */}
-        <div className="legal-card legal-card-premium p-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-legal-gold/20">
-              <DollarSign className="w-6 h-6 text-legal-gold" />
-            </div>
-            <div>
-              <p className="text-legal-text-muted text-sm">Unbilled</p>
-              <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                $12,450
-              </p>
-            </div>
-          </div>
-        </div>
+        <LegalMetricsCard
+          title="Trust Balance"
+          value={formatCurrency(45280)}
+          icon={Landmark}
+          variant="success"
+          subtitle="IOLTA Account"
+        />
 
-        {/* Upcoming Deadlines */}
-        <div className="legal-card p-6">
-          <div className="flex items-center gap-4">
-            <div className="p-3 rounded-lg bg-legal-status-urgent/20">
-              <Clock className="w-6 h-6 text-legal-status-urgent" />
-            </div>
-            <div>
-              <p className="text-legal-text-muted text-sm">Upcoming</p>
-              <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                8 Deadlines
-              </p>
-            </div>
-          </div>
-        </div>
+        <LegalMetricsCard
+          title="Upcoming Deadlines"
+          value="8"
+          icon={Clock}
+          variant="danger"
+          subtitle="Next 7 days"
+        />
+      </div>
+
+      {/* Charts Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <LegalCard padding="md">
+          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Monthly Revenue Trend</h3>
+          <LegalChart type="area" data={revenueData} height={250} />
+        </LegalCard>
+
+        <LegalCard padding="md">
+          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Matter Status Distribution</h3>
+          <LegalChart type="donut" data={matterStatusData} height={250} showLegend />
+        </LegalCard>
       </div>
 
       {/* Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Time Entries */}
         <div className="legal-card p-6">
-          <h2 className="text-xl font-semibold text-legal-text-primary mb-4">
-            Recent Time Entries
-          </h2>
+          <h2 className="text-xl font-semibold text-legal-text-primary mb-4">Recent Time Entries</h2>
           <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"
-              >
+            {[1, 2, 3].map(i => (
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light">
                 <div>
                   <p className="text-sm font-medium text-legal-text-primary">
                     Client consultation - Matter #{2024 + i}-0001
                   </p>
-                  <p className="text-xs text-legal-text-muted mt-1">
-                    Today at {10 + i}:00 AM
-                  </p>
+                  <p className="text-xs text-legal-text-muted mt-1">Today at {10 + i}:00 AM</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-bold text-legal-gold">
-                    {i * 0.5} hrs
-                  </p>
-                  <p className="text-xs text-legal-text-muted">
-                    ${i * 0.5 * 350}
-                  </p>
+                  <p className="text-sm font-bold text-legal-gold">{i * 0.5} hrs</p>
+                  <p className="text-xs text-legal-text-muted">${i * 0.5 * 350}</p>
                 </div>
               </div>
             ))}
@@ -177,26 +192,17 @@ export const Dashboard: React.FC = () => {
 
         {/* Recent Communications */}
         <div className="legal-card p-6">
-          <h2 className="text-xl font-semibold text-legal-text-primary mb-4">
-            Recent Communications
-          </h2>
+          <h2 className="text-xl font-semibold text-legal-text-primary mb-4">Recent Communications</h2>
           <div className="space-y-3">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"
-              >
+            {[1, 2, 3].map(i => (
+              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light">
                 <div>
-                  <p className="text-sm font-medium text-legal-text-primary">
-                    Call with client - John Smith
-                  </p>
+                  <p className="text-sm font-medium text-legal-text-primary">Call with client - John Smith</p>
                   <p className="text-xs text-legal-text-muted mt-1">
                     {i} hour{i > 1 ? 's' : ''} ago · {5 + i} min
                   </p>
                 </div>
-                <div className="legal-badge legal-badge-active text-xs">
-                  Transcribed
-                </div>
+                <div className="legal-badge legal-badge-active text-xs">Transcribed</div>
               </div>
             ))}
           </div>

@@ -20,7 +20,7 @@ export const CopilotModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/activate-copilot', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ session: 'yobot-live' })
+        body: JSON.stringify({ session: 'yobot-live' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const CopilotModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Starts the YoBot® Copilot to assist with task execution, dynamic suggestions, and smart system routing.</p>
+            <p className="text-sm text-gray-300">
+              Starts the YoBot® Copilot to assist with task execution, dynamic suggestions, and smart system routing.
+            </p>
             <Button onClick={handleActivateCopilot} disabled={loading} className="w-full">
               {loading ? 'Launching...' : 'Start Copilot AI'}
             </Button>

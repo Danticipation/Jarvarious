@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -20,13 +20,7 @@ export interface SystemSetting {
   updatedAt: string;
 }
 
-export type SettingType =
-  | 'string'
-  | 'number'
-  | 'boolean'
-  | 'json'
-  | 'array'
-  | 'secret';
+export type SettingType = 'string' | 'number' | 'boolean' | 'json' | 'array' | 'secret';
 
 export type SettingCategory =
   | 'system'
@@ -120,13 +114,7 @@ export interface NotificationPreference {
   updatedAt: string;
 }
 
-export type NotificationChannel =
-  | 'email'
-  | 'sms'
-  | 'push'
-  | 'slack'
-  | 'teams'
-  | 'in_app';
+export type NotificationChannel = 'email' | 'sms' | 'push' | 'slack' | 'teams' | 'in_app';
 
 export interface QuietHours {
   enabled: boolean;
@@ -178,11 +166,9 @@ class SettingsService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -202,7 +188,7 @@ class SettingsService {
     updatedBy?: string;
   }): Promise<SystemSetting> {
     const now = new Date().toISOString();
-    const record = await this.base("SystemSettings").create({
+    const record = await this.base('SystemSettings').create({
       key: data.key,
       value: JSON.stringify(data.value),
       type: data.type,
@@ -214,7 +200,7 @@ class SettingsService {
       metadata: JSON.stringify(data.metadata || {}),
       updatedBy: data.updatedBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('settings');
@@ -222,20 +208,17 @@ class SettingsService {
   }
 
   async getSystemSetting(key: string): Promise<SystemSetting | null> {
-    const records = await this.base("SystemSettings")
+    const records = await this.base('SystemSettings')
       .select({
         filterByFormula: `{key} = '${key}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     return records.length > 0 ? this.mapRecordToSystemSetting(records[0]) : null;
   }
 
-  async listSystemSettings(filters?: {
-    category?: SettingCategory;
-    isPublic?: boolean;
-  }): Promise<SystemSetting[]> {
+  async listSystemSettings(filters?: { category?: SettingCategory; isPublic?: boolean }): Promise<SystemSetting[]> {
     const cacheKey = `settings-${JSON.stringify(filters)}`;
     const cached = this.settingsCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
@@ -248,10 +231,10 @@ class SettingsService {
       filterFormulas.push(`{isPublic} = ${filters.isPublic ? 'TRUE()' : 'FALSE()'}`);
     }
 
-    const records = await this.base("SystemSettings")
+    const records = await this.base('SystemSettings')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "key", direction: "asc" }]
+        sort: [{ field: 'key', direction: 'asc' }],
       })
       .all();
 
@@ -260,11 +243,7 @@ class SettingsService {
     return settings;
   }
 
-  async updateSystemSetting(
-    key: string,
-    value: any,
-    updatedBy?: string
-  ): Promise<SystemSetting> {
+  async updateSystemSetting(key: string, value: any, updatedBy?: string): Promise<SystemSetting> {
     const setting = await this.getSystemSetting(key);
     if (!setting) throw new Error('Setting not found');
     if (!setting.isEditable) throw new Error('Setting is not editable');
@@ -276,13 +255,13 @@ class SettingsService {
       key,
       oldValue: setting.value,
       newValue: value,
-      changedBy: updatedBy || 'system'
+      changedBy: updatedBy || 'system',
     });
 
-    const record = await this.base("SystemSettings").update(setting.id, {
+    const record = await this.base('SystemSettings').update(setting.id, {
       value: JSON.stringify(value),
       updatedBy,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     this.invalidateCache('settings');
@@ -293,7 +272,7 @@ class SettingsService {
     const setting = await this.getSystemSetting(key);
     if (!setting) throw new Error('Setting not found');
 
-    await this.base("SystemSettings").destroy(setting.id);
+    await this.base('SystemSettings').destroy(setting.id);
     this.invalidateCache('settings');
   }
 
@@ -313,25 +292,25 @@ class SettingsService {
 
     if (existing) {
       // Update existing
-      const record = await this.base("UserPreferences").update(existing.id, {
+      const record = await this.base('UserPreferences').update(existing.id, {
         value: JSON.stringify(data.value),
         category: data.category || existing.category,
         metadata: JSON.stringify(data.metadata || existing.metadata),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
       this.invalidateCache('preferences');
       return this.mapRecordToUserPreference(record);
     } else {
       // Create new
       const now = new Date().toISOString();
-      const record = await this.base("UserPreferences").create({
+      const record = await this.base('UserPreferences').create({
         userId: data.userId,
         key: data.key,
         value: JSON.stringify(data.value),
         category: data.category || 'general',
         metadata: JSON.stringify(data.metadata || {}),
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       });
       this.invalidateCache('preferences');
       return this.mapRecordToUserPreference(record);
@@ -339,10 +318,10 @@ class SettingsService {
   }
 
   async getUserPreference(userId: string, key: string): Promise<UserPreference | null> {
-    const records = await this.base("UserPreferences")
+    const records = await this.base('UserPreferences')
       .select({
         filterByFormula: `AND({userId} = '${userId}', {key} = '${key}')`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -359,10 +338,10 @@ class SettingsService {
     const filterFormulas = [`{userId} = '${userId}'`];
     if (category) filterFormulas.push(`{category} = '${category}'`);
 
-    const records = await this.base("UserPreferences")
+    const records = await this.base('UserPreferences')
       .select({
         filterByFormula: `AND(${filterFormulas.join(', ')})`,
-        sort: [{ field: "key", direction: "asc" }]
+        sort: [{ field: 'key', direction: 'asc' }],
       })
       .all();
 
@@ -375,7 +354,7 @@ class SettingsService {
     const preference = await this.getUserPreference(userId, key);
     if (!preference) throw new Error('Preference not found');
 
-    await this.base("UserPreferences").destroy(preference.id);
+    await this.base('UserPreferences').destroy(preference.id);
     this.invalidateCache('preferences');
   }
 
@@ -396,7 +375,7 @@ class SettingsService {
     createdBy: string;
   }): Promise<FeatureFlag> {
     const now = new Date().toISOString();
-    const record = await this.base("FeatureFlags").create({
+    const record = await this.base('FeatureFlags').create({
       key: data.key,
       enabled: data.enabled,
       description: data.description,
@@ -408,7 +387,7 @@ class SettingsService {
       metadata: JSON.stringify(data.metadata || {}),
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('featureFlags');
@@ -416,10 +395,10 @@ class SettingsService {
   }
 
   async getFeatureFlag(key: string): Promise<FeatureFlag | null> {
-    const records = await this.base("FeatureFlags")
+    const records = await this.base('FeatureFlags')
       .select({
         filterByFormula: `{key} = '${key}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -460,9 +439,9 @@ class SettingsService {
       return cached.data;
     }
 
-    const records = await this.base("FeatureFlags")
+    const records = await this.base('FeatureFlags')
       .select({
-        sort: [{ field: "key", direction: "asc" }]
+        sort: [{ field: 'key', direction: 'asc' }],
       })
       .all();
 
@@ -476,7 +455,7 @@ class SettingsService {
     if (!flag) throw new Error('Feature flag not found');
 
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.enabled !== undefined) updateData.enabled = updates.enabled;
@@ -488,7 +467,7 @@ class SettingsService {
     if (updates.endDate !== undefined) updateData.endDate = updates.endDate;
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("FeatureFlags").update(flag.id, updateData);
+    const record = await this.base('FeatureFlags').update(flag.id, updateData);
     this.invalidateCache('featureFlags');
     return this.mapRecordToFeatureFlag(record);
   }
@@ -497,7 +476,7 @@ class SettingsService {
     const flag = await this.getFeatureFlag(key);
     if (!flag) throw new Error('Feature flag not found');
 
-    await this.base("FeatureFlags").destroy(flag.id);
+    await this.base('FeatureFlags').destroy(flag.id);
     this.invalidateCache('featureFlags');
   }
 
@@ -514,7 +493,7 @@ class SettingsService {
     changedBy: string;
     changeReason?: string;
   }): Promise<ConfigurationHistory> {
-    const record = await this.base("ConfigurationHistory").create({
+    const record = await this.base('ConfigurationHistory').create({
       entityType: data.entityType,
       entityId: data.entityId,
       key: data.key,
@@ -522,22 +501,18 @@ class SettingsService {
       newValue: JSON.stringify(data.newValue),
       changedBy: data.changedBy,
       changeReason: data.changeReason,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     return this.mapRecordToConfigurationHistory(record);
   }
 
-  async getConfigurationHistory(
-    entityType: string,
-    entityId: string,
-    limit = 50
-  ): Promise<ConfigurationHistory[]> {
-    const records = await this.base("ConfigurationHistory")
+  async getConfigurationHistory(entityType: string, entityId: string, limit = 50): Promise<ConfigurationHistory[]> {
+    const records = await this.base('ConfigurationHistory')
       .select({
         filterByFormula: `AND({entityType} = '${entityType}', {entityId} = '${entityId}')`,
-        sort: [{ field: "timestamp", direction: "desc" }],
-        maxRecords: limit
+        sort: [{ field: 'timestamp', direction: 'desc' }],
+        maxRecords: limit,
       })
       .all();
 
@@ -569,7 +544,7 @@ class SettingsService {
   private hashUserId(userId: string): number {
     let hash = 0;
     for (let i = 0; i < userId.length; i++) {
-      hash = ((hash << 5) - hash) + userId.charCodeAt(i);
+      hash = (hash << 5) - hash + userId.charCodeAt(i);
       hash = hash & hash;
     }
     return Math.abs(hash % 100);
@@ -589,7 +564,7 @@ class SettingsService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       updatedBy: record.fields.updatedBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -602,7 +577,7 @@ class SettingsService {
       category: record.fields.category,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -620,7 +595,7 @@ class SettingsService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -634,7 +609,7 @@ class SettingsService {
       newValue: record.fields.newValue ? JSON.parse(record.fields.newValue) : null,
       changedBy: record.fields.changedBy,
       changeReason: record.fields.changeReason,
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 }

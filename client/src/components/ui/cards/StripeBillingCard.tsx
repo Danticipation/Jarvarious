@@ -64,23 +64,35 @@ const StripeBillingCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">💰 Total Revenue: <span className="text-[#00FFAA] font-bold text-lg">${metrics.totalRevenue}</span></p>
-            <Progress value={Math.min(metrics.totalRevenue / 1000 * 100, 100)} className="mt-1" />
+            <p className="text-sm">
+              💰 Total Revenue: <span className="text-[#00FFAA] font-bold text-lg">${metrics.totalRevenue}</span>
+            </p>
+            <Progress value={Math.min((metrics.totalRevenue / 1000) * 100, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📅 Active Subscriptions: <span className="text-[#FF3366] font-bold text-lg">{metrics.activeSubscriptions}</span></p>
+            <p className="text-sm">
+              📅 Active Subscriptions:{' '}
+              <span className="text-[#FF3366] font-bold text-lg">{metrics.activeSubscriptions}</span>
+            </p>
             <Progress value={Math.min(metrics.activeSubscriptions, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">❌ Failed Payments: <span className="text-[#FF00FF] font-bold text-lg">{metrics.failedPayments}</span></p>
+            <p className="text-sm">
+              ❌ Failed Payments: <span className="text-[#FF00FF] font-bold text-lg">{metrics.failedPayments}</span>
+            </p>
             <Progress value={Math.min(metrics.failedPayments, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">💵 Avg Subscription Value: <span className="text-[#00FFFF] font-bold text-lg">${metrics.avgSubscription}</span></p>
-            <Progress value={Math.min(metrics.avgSubscription / 100 * 100, 100)} className="mt-1" />
+            <p className="text-sm">
+              💵 Avg Subscription Value:{' '}
+              <span className="text-[#00FFFF] font-bold text-lg">${metrics.avgSubscription}</span>
+            </p>
+            <Progress value={Math.min((metrics.avgSubscription / 100) * 100, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🔁 Churned Clients: <span className="text-[#FFFF00] font-bold text-lg">{metrics.churnedClients}</span></p>
+            <p className="text-sm">
+              🔁 Churned Clients: <span className="text-[#FFFF00] font-bold text-lg">{metrics.churnedClients}</span>
+            </p>
             <Progress value={Math.min(metrics.churnedClients, 100)} className="mt-1" />
           </div>
         </div>

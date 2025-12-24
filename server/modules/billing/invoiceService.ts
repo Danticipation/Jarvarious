@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 import quoteService, { QuoteData, QuoteLineItem } from './quoteService.js';
 
 export interface InvoiceData {
@@ -90,7 +85,9 @@ class InvoiceService {
   /**
    * Create a new invoice from scratch
    */
-  async createInvoice(request: CreateInvoiceRequest): Promise<{ success: boolean; invoiceId?: string; invoiceNumber?: string; error?: string }> {
+  async createInvoice(
+    request: CreateInvoiceRequest
+  ): Promise<{ success: boolean; invoiceId?: string; invoiceNumber?: string; error?: string }> {
     try {
       const apiKey = getAirtableApiKey();
       if (!apiKey) {
@@ -103,7 +100,7 @@ class InvoiceService {
 
       // Calculate totals
       const subtotal = request.lineItems.reduce((sum, item) => sum + item.total, 0);
-      const discountAmount = request.discountPercent ? (subtotal * request.discountPercent / 100) : 0;
+      const discountAmount = request.discountPercent ? (subtotal * request.discountPercent) / 100 : 0;
       const subtotalAfterDiscount = subtotal - discountAmount;
       const taxRate = request.taxRate || 0;
       const taxAmount = subtotalAfterDiscount * (taxRate / 100);
@@ -120,38 +117,40 @@ class InvoiceService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Invoice Number': invoiceNumber,
-              'Invoice ID': invoiceId,
-              'Company Name': request.companyName,
-              'Contact Name': request.contactName,
-              'Email': request.email,
-              'Phone': request.phone || '',
-              'Billing Address': request.billingAddress || '',
-              'Status': 'draft',
-              'Subtotal': subtotal,
-              'Discount %': request.discountPercent || 0,
-              'Discount Amount': discountAmount,
-              'Tax Rate %': taxRate,
-              'Tax Amount': taxAmount,
-              'Total Amount': totalAmount,
-              'Amount Paid': 0,
-              'Amount Due': totalAmount,
-              'Line Items': JSON.stringify(request.lineItems),
-              'Payment Terms': request.paymentTerms || 'Net 30',
-              'Due Date': dueDate.toISOString(),
-              'Issued Date': timestamp,
-              'Notes': request.notes || '',
-              'Created By': request.createdBy || 'YoBot System',
-              'Created Date': timestamp
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Invoice Number': invoiceNumber,
+                'Invoice ID': invoiceId,
+                'Company Name': request.companyName,
+                'Contact Name': request.contactName,
+                Email: request.email,
+                Phone: request.phone || '',
+                'Billing Address': request.billingAddress || '',
+                Status: 'draft',
+                Subtotal: subtotal,
+                'Discount %': request.discountPercent || 0,
+                'Discount Amount': discountAmount,
+                'Tax Rate %': taxRate,
+                'Tax Amount': taxAmount,
+                'Total Amount': totalAmount,
+                'Amount Paid': 0,
+                'Amount Due': totalAmount,
+                'Line Items': JSON.stringify(request.lineItems),
+                'Payment Terms': request.paymentTerms || 'Net 30',
+                'Due Date': dueDate.toISOString(),
+                'Issued Date': timestamp,
+                Notes: request.notes || '',
+                'Created By': request.createdBy || 'YoBot System',
+                'Created Date': timestamp,
+              },
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
@@ -168,14 +167,13 @@ class InvoiceService {
       return {
         success: true,
         invoiceId: airtableRecordId,
-        invoiceNumber
+        invoiceNumber,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating invoice:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error creating invoice'
+        error: error instanceof Error ? error.message : 'Unknown error creating invoice',
       };
     }
   }
@@ -183,7 +181,9 @@ class InvoiceService {
   /**
    * Create invoice from an accepted quote
    */
-  async createInvoiceFromQuote(request: CreateInvoiceFromQuoteRequest): Promise<{ success: boolean; invoiceId?: string; invoiceNumber?: string; error?: string }> {
+  async createInvoiceFromQuote(
+    request: CreateInvoiceFromQuoteRequest
+  ): Promise<{ success: boolean; invoiceId?: string; invoiceNumber?: string; error?: string }> {
     try {
       // Fetch the quote
       const quote = await quoteService.getQuote(request.quoteId);
@@ -196,10 +196,7 @@ class InvoiceService {
       }
 
       // Combine quote line items with any additional items
-      const lineItems: InvoiceLineItem[] = [
-        ...(quote.lineItems || []),
-        ...(request.additionalLineItems || [])
-      ];
+      const lineItems: InvoiceLineItem[] = [...(quote.lineItems || []), ...(request.additionalLineItems || [])];
 
       // Create invoice
       const result = await this.createInvoice({
@@ -211,7 +208,7 @@ class InvoiceService {
         discountPercent: quote.discountPercent,
         taxRate: quote.taxRate,
         dueInDays: request.dueInDays,
-        notes: request.notes
+        notes: request.notes,
       });
 
       if (result.success && result.invoiceId) {
@@ -223,12 +220,11 @@ class InvoiceService {
       }
 
       return result;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating invoice from quote:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error creating invoice from quote'
+        error: error instanceof Error ? error.message : 'Unknown error creating invoice from quote',
       };
     }
   }
@@ -246,8 +242,8 @@ class InvoiceService {
 
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${invoiceId}`, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -257,8 +253,7 @@ class InvoiceService {
 
       const result = await response.json();
       return this.transformAirtableToInvoice(result);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching invoice:', error);
       return null;
     }
@@ -291,8 +286,8 @@ class InvoiceService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -302,8 +297,7 @@ class InvoiceService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToInvoice(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing invoices:', error);
       return [];
     }
@@ -320,8 +314,8 @@ class InvoiceService {
       }
 
       const fields: any = {
-        'Status': status,
-        'Updated Date': new Date().toISOString()
+        Status: status,
+        'Updated Date': new Date().toISOString(),
       };
 
       if (status === 'sent') {
@@ -335,10 +329,10 @@ class InvoiceService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${invoiceId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ fields })
+        body: JSON.stringify({ fields }),
       });
 
       if (!response.ok) {
@@ -347,12 +341,11 @@ class InvoiceService {
       }
 
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating invoice status:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error updating invoice'
+        error: error instanceof Error ? error.message : 'Unknown error updating invoice',
       };
     }
   }
@@ -389,23 +382,26 @@ class InvoiceService {
       const updateFields: any = {
         'Amount Paid': amountPaid,
         'Amount Due': amountDue,
-        'Status': newStatus,
+        Status: newStatus,
         'Payment Method': request.paymentMethod,
-        'Updated Date': new Date().toISOString()
+        'Updated Date': new Date().toISOString(),
       };
 
       if (newStatus === 'paid') {
         updateFields['Paid Date'] = request.paymentDate || new Date().toISOString();
       }
 
-      const invoiceResponse = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${request.invoiceId}`, {
-        method: 'PATCH',
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ fields: updateFields })
-      });
+      const invoiceResponse = await fetch(
+        `${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${request.invoiceId}`,
+        {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ fields: updateFields }),
+        }
+      );
 
       if (!invoiceResponse.ok) {
         const errorText = await invoiceResponse.text();
@@ -417,24 +413,26 @@ class InvoiceService {
       const paymentResponse = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.PAYMENTS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Invoice Number': invoice.invoiceNumber,
-              'Invoice ID': request.invoiceId,
-              'Company Name': invoice.companyName,
-              'Payment Amount': request.amount,
-              'Payment Method': request.paymentMethod,
-              'Payment Date': paymentDate,
-              'Transaction ID': request.transactionId || '',
-              'Notes': request.notes || '',
-              'Recorded Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Invoice Number': invoice.invoiceNumber,
+                'Invoice ID': request.invoiceId,
+                'Company Name': invoice.companyName,
+                'Payment Amount': request.amount,
+                'Payment Method': request.paymentMethod,
+                'Payment Date': paymentDate,
+                'Transaction ID': request.transactionId || '',
+                Notes: request.notes || '',
+                'Recorded Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (!paymentResponse.ok) {
@@ -444,12 +442,11 @@ class InvoiceService {
       console.log(`Payment recorded: $${request.amount} for invoice ${invoice.invoiceNumber}`);
 
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error recording payment:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error recording payment'
+        error: error instanceof Error ? error.message : 'Unknown error recording payment',
       };
     }
   }
@@ -491,8 +488,7 @@ class InvoiceService {
       }
 
       return { overdueCount };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error marking overdue invoices:', error);
       return { overdueCount: 0 };
     }
@@ -501,7 +497,9 @@ class InvoiceService {
   /**
    * Create Stripe payment intent for invoice
    */
-  async createStripePaymentIntent(invoiceId: string): Promise<{ success: boolean; clientSecret?: string; error?: string }> {
+  async createStripePaymentIntent(
+    invoiceId: string
+  ): Promise<{ success: boolean; clientSecret?: string; error?: string }> {
     try {
       if (!process.env.STRIPE_SECRET_KEY) {
         return { success: false, error: 'Stripe not configured' };
@@ -518,16 +516,16 @@ class InvoiceService {
       const response = await fetch('https://api.stripe.com/v1/payment_intents', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${process.env.STRIPE_SECRET_KEY}`,
-          'Content-Type': 'application/x-www-form-urlencoded'
+          Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+          'Content-Type': 'application/x-www-form-urlencoded',
         },
         body: new URLSearchParams({
           amount: amountInCents.toString(),
           currency: 'usd',
           'metadata[invoice_number]': invoice.invoiceNumber || '',
           'metadata[company_name]': invoice.companyName,
-          description: `Invoice ${invoice.invoiceNumber} - ${invoice.companyName}`
-        })
+          description: `Invoice ${invoice.invoiceNumber} - ${invoice.companyName}`,
+        }),
       });
 
       if (!response.ok) {
@@ -543,14 +541,13 @@ class InvoiceService {
 
       return {
         success: true,
-        clientSecret: paymentIntent.client_secret
+        clientSecret: paymentIntent.client_secret,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating Stripe payment intent:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: error instanceof Error ? error.message : 'Unknown error',
       };
     }
   }
@@ -577,8 +574,8 @@ class InvoiceService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${invoiceId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -587,12 +584,11 @@ class InvoiceService {
       }
 
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting invoice:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error deleting invoice'
+        error: error instanceof Error ? error.message : 'Unknown error deleting invoice',
       };
     }
   }
@@ -608,17 +604,17 @@ class InvoiceService {
       await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${invoiceId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           fields: {
             'Quote ID': quoteId,
-            'Quote Number': quoteNumber || ''
-          }
-        })
+            'Quote Number': quoteNumber || '',
+          },
+        }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error linking invoice to quote:', error);
     }
   }
@@ -634,16 +630,16 @@ class InvoiceService {
       await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INVOICES_TABLE)}/${invoiceId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           fields: {
-            'Stripe Payment Intent ID': paymentIntentId
-          }
-        })
+            'Stripe Payment Intent ID': paymentIntentId,
+          },
+        }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating invoice Stripe info:', error);
     }
   }
@@ -686,7 +682,7 @@ class InvoiceService {
       createdBy: fields['Created By'],
       createdAt: fields['Created Date'],
       updatedAt: fields['Updated Date'],
-      pdfUrl: fields['PDF URL']
+      pdfUrl: fields['PDF URL'],
     };
   }
 

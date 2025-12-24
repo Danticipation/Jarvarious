@@ -2,8 +2,8 @@ export const AIRTABLE_BASES = {
   SMARTSPEND_TRACKER_MAIN: {
     baseId: 'appGtcRZU6QJngkQS',
     tables: {
-      SMARTSPEND_MASTER_TABLE: 'tbl185XqDi71n76II'
-    }
+      SMARTSPEND_MASTER_TABLE: 'tbl185XqDi71n76II',
+    },
   },
   SMARTSPEND_TRACKER_ARCHIVED_Z: {
     baseId: 'appsViuNPQnXGT82W',
@@ -11,8 +11,8 @@ export const AIRTABLE_BASES = {
       DASHBOARD_INTAKE_SUBMISSIONS: 'tblWFJVCJIo4yRqVF',
       PHASE_1_LAUNCH_TASKS: 'tblvRrFeKO2gqRBT6',
       YOBOT_INTEGRATION_AND_ROADMAP_TRACKER: 'tblOgmxKHcSDFHX7M',
-      SMARTSPEND_MASTER_TABLE_DUPLICATE: 'tbl185XqDi71n76II'
-    }
+      SMARTSPEND_MASTER_TABLE_DUPLICATE: 'tbl185XqDi71n76II',
+    },
   },
   COMMAND_CENTER_LIVE_OPS: {
     baseId: 'appRt8V3tH4g5Z5if',
@@ -27,8 +27,8 @@ export const AIRTABLE_BASES = {
       TASK_TEMPLATE_TABLE: 'tblakvT7m2dQOjlPC',
       MISSED_CALL_LOG: 'tblFPwk95IFCXX1Ao',
       VOICE_CALL_LOG: 'tblun0fG9zWbsUwC8',
-      SLACK_ALERTS_LOG: 'tblXVTyWGrRWnf31H'
-    }
+      SLACK_ALERTS_LOG: 'tblXVTyWGrRWnf31H',
+    },
   },
   CLIENT_CRM: {
     baseId: 'appMbVQJ0n3nWRl1N',
@@ -40,8 +40,8 @@ export const AIRTABLE_BASES = {
       CRM_CONTACTS: 'tblFr3oS4IUFld0d1',
       CLIENT_BOOKINGS: 'tblGu1ieJO1mtYSkb',
       TEAM_MEMBERS: 'tbli9KOJdtoLtrfoX',
-      INVOICE_TRACKING: 'tblbOh8Fy1tBKEb5k'
-    }
+      INVOICE_TRACKING: 'tblbOh8Fy1tBKEb5k',
+    },
   },
   SALES_AND_AUTOMATION: {
     baseId: 'appe0OSJtB1In1kn5',
@@ -93,8 +93,8 @@ export const AIRTABLE_BASES = {
       FULL_AUTOMATION_TASK_TEMPLATE: 'tblX2mB0us8P3uZJN',
       PROJECT_ROADMAP_TRACKER: 'tbl0ZH8s0UoHBvSj2',
       YOBOT_PROMO_CRM_TRACKER: 'tblf0mYX7FYJgwtPe',
-      VOICEBOT_SCRIPT_TRACKER: 'tblvDs4fk8r6TTlyL'
-    }
+      VOICEBOT_SCRIPT_TRACKER: 'tblvDs4fk8r6TTlyL',
+    },
   },
   ROI_CALCULATOR: {
     baseId: 'appbFDTqB2WtRNV1H',
@@ -102,8 +102,8 @@ export const AIRTABLE_BASES = {
       CLIENT_ROI_RESULTS: 'tbl62cLytAMj6rIX6',
       INTEGRATION_TEST_LOG: 'tbl7K5RthCtD69BE1',
       BOTALYTICS_ROI_TRACKER: 'tblt0WJwiw9q9NJoo',
-      LOGGER_INTEGRITY_TRACKER: 'tbl4RG0C69J9Mke9s'
-    }
+      LOGGER_INTEGRITY_TRACKER: 'tbl4RG0C69J9Mke9s',
+    },
   },
   LEAD_ENGINE: {
     baseId: 'appb2f3D77Tc4DWAr',
@@ -111,8 +111,8 @@ export const AIRTABLE_BASES = {
       CALL_QUEUE: 'tblC9FltlnmzLrSOO',
       SCRAPED_LEADS_UNIVERSAL: 'tbluqrDSomu5UVhDw',
       SCRAPING_CAMPAIGNS: 'tbltGOKyDCoi7JDHb',
-      LEAD_SCRAPING_DEMO_LEADS: 'tblmX8bSeeuENtron'
-    }
+      LEAD_SCRAPING_DEMO_LEADS: 'tblmX8bSeeuENtron',
+    },
   },
   OPS_AND_ALERTS_LOG: {
     baseId: 'appCoAtCZdARb4AM2',
@@ -121,7 +121,7 @@ export const AIRTABLE_BASES = {
       SLACK_LOGS: 'tblcFr2l6r9Hgpooz',
       ERROR_AND_FALLBACK_LOG: 'tblo1ESkt9ybkvaJH',
       EVENT_SYNC_LOG: 'tblRfeIho29IKqqCQ',
-      INTEGRATION_TEST_LOG_2: 'tblRNjNnaGL5ICIf9'
-    }
-  }
+      INTEGRATION_TEST_LOG_2: 'tblRNjNnaGL5ICIf9',
+    },
+  },
 };

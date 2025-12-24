@@ -5,14 +5,7 @@
  * Handles time entries, invoicing, and payments
  */
 
-import {
-  fetchRecords,
-  fetchRecord,
-  createRecord,
-  updateRecord,
-  deleteRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, fetchRecord, createRecord, updateRecord, deleteRecord, LEGAL_TABLES } from './legalAirtable';
 
 import {
   LegalTimeEntryFields,
@@ -23,7 +16,7 @@ import {
   ServiceResponse,
   AirtableRecord,
   InvoiceStatus,
-  PaymentMethod
+  PaymentMethod,
 } from './types';
 
 // ============================================================================
@@ -61,15 +54,12 @@ export async function createTimeEntry(
 ): Promise<ServiceResponse<AirtableRecord<LegalTimeEntryFields>>> {
   try {
     // Validate matter exists
-    const matterExists = await fetchRecord(
-      LEGAL_TABLES.MATTERS,
-      request.matterId
-    ).catch(() => null);
+    const matterExists = await fetchRecord(LEGAL_TABLES.MATTERS, request.matterId).catch(() => null);
 
     if (!matterExists) {
       return {
         success: false,
-        error: `Matter ${request.matterId} not found`
+        error: `Matter ${request.matterId} not found`,
       };
     }
 
@@ -88,25 +78,22 @@ export async function createTimeEntry(
       '💵 Amount': amount,
       '📋 Description': request.description,
       '🏷️ Task Code': request.taskCode,
-      '💳 Billable': request.billable !== undefined ? request.billable : true
+      '💳 Billable': request.billable !== undefined ? request.billable : true,
     };
 
-    const record = await createRecord<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      fields
-    );
+    const record = await createRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, fields);
 
     console.log(`✅ Created time entry: ${hours}h @ $${rate} = $${amount} (${record.id})`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to create time entry:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -122,20 +109,17 @@ export async function getTimeEntryById(
   entryId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalTimeEntryFields>>> {
   try {
-    const record = await fetchRecord<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      entryId
-    );
+    const record = await fetchRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get time entry ${entryId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -154,23 +138,20 @@ export async function getTimeEntriesByMatter(
       filterFormula = `AND(${filterFormula}, {🧾 Invoice} = BLANK())`;
     }
 
-    const result = await fetchRecords<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get time entries for matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -194,27 +175,22 @@ export async function getTimeEntriesByAttorney(
       filterParts.push(`{📅 Date} <= '${toDate}'`);
     }
 
-    const filterFormula = filterParts.length === 1
-      ? filterParts[0]
-      : `AND(${filterParts.join(', ')})`;
+    const filterFormula = filterParts.length === 1 ? filterParts[0] : `AND(${filterParts.join(', ')})`;
 
-    const result = await fetchRecords<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get time entries for attorney ${attorneyId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -232,16 +208,13 @@ export async function updateTimeEntry(
 ): Promise<ServiceResponse<AirtableRecord<LegalTimeEntryFields>>> {
   try {
     // Get current entry
-    const current = await fetchRecord<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      entryId
-    );
+    const current = await fetchRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId);
 
     // Check if already invoiced
     if (current.fields['🧾 Invoice'] && current.fields['🧾 Invoice'].length > 0) {
       return {
         success: false,
-        error: 'Cannot update time entry that has already been invoiced'
+        error: 'Cannot update time entry that has already been invoiced',
       };
     }
 
@@ -262,23 +235,19 @@ export async function updateTimeEntry(
       fields['💵 Amount'] = (newHours || 0) * (newRate || 0);
     }
 
-    const record = await updateRecord<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      entryId,
-      fields
-    );
+    const record = await updateRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId, fields);
 
     console.log(`✅ Updated time entry: ${entryId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update time entry ${entryId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -286,20 +255,15 @@ export async function updateTimeEntry(
 /**
  * Delete a time entry (only if not invoiced)
  */
-export async function deleteTimeEntry(
-  entryId: string
-): Promise<ServiceResponse<{ deleted: boolean }>> {
+export async function deleteTimeEntry(entryId: string): Promise<ServiceResponse<{ deleted: boolean }>> {
   try {
     // Check if already invoiced
-    const entry = await fetchRecord<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      entryId
-    );
+    const entry = await fetchRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId);
 
     if (entry.fields['🧾 Invoice'] && entry.fields['🧾 Invoice'].length > 0) {
       return {
         success: false,
-        error: 'Cannot delete time entry that has already been invoiced'
+        error: 'Cannot delete time entry that has already been invoiced',
       };
     }
 
@@ -309,13 +273,13 @@ export async function deleteTimeEntry(
 
     return {
       success: true,
-      data: { deleted: result.deleted }
+      data: { deleted: result.deleted },
     };
   } catch (error: any) {
     console.error(`❌ Failed to delete time entry ${entryId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -330,11 +294,13 @@ export async function deleteTimeEntry(
 export async function getUnbilledTime(
   matterId?: string,
   clientId?: string
-): Promise<ServiceResponse<{
-  entries: AirtableRecord<LegalTimeEntryFields>[];
-  totalHours: number;
-  totalAmount: number;
-}>> {
+): Promise<
+  ServiceResponse<{
+    entries: AirtableRecord<LegalTimeEntryFields>[];
+    totalHours: number;
+    totalAmount: number;
+  }>
+> {
   try {
     let filterFormula = '{🧾 Invoice} = BLANK()';
 
@@ -342,18 +308,15 @@ export async function getUnbilledTime(
       filterFormula = `AND(${filterFormula}, FIND("${matterId}", ARRAYJOIN({🔗 Matter})))`;
     } else if (clientId) {
       // Get all matters for client first
-      const mattersResult = await fetchRecords(
-        LEGAL_TABLES.MATTERS,
-        {
-          filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`
-        }
-      );
+      const mattersResult = await fetchRecords(LEGAL_TABLES.MATTERS, {
+        filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
+      });
 
       const matterIds = mattersResult.records.map(m => m.id);
       if (matterIds.length === 0) {
         return {
           success: true,
-          data: { entries: [], totalHours: 0, totalAmount: 0 }
+          data: { entries: [], totalHours: 0, totalAmount: 0 },
         };
       }
 
@@ -361,37 +324,28 @@ export async function getUnbilledTime(
       filterFormula = `AND(${filterFormula}, OR(${matterFilters.join(', ')}))`;
     }
 
-    const result = await fetchRecords<LegalTimeEntryFields>(
-      LEGAL_TABLES.TIME_ENTRIES,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+    });
 
-    const totalHours = result.records.reduce(
-      (sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0),
-      0
-    );
+    const totalHours = result.records.reduce((sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0), 0);
 
-    const totalAmount = result.records.reduce(
-      (sum, entry) => sum + (entry.fields['💵 Amount'] || 0),
-      0
-    );
+    const totalAmount = result.records.reduce((sum, entry) => sum + (entry.fields['💵 Amount'] || 0), 0);
 
     return {
       success: true,
       data: {
         entries: result.records,
         totalHours,
-        totalAmount
-      }
+        totalAmount,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get unbilled time:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -409,23 +363,17 @@ export async function generateInvoice(
   try {
     // Generate invoice number
     const year = new Date().getFullYear();
-    const invoicesThisYear = await fetchRecords(
-      LEGAL_TABLES.INVOICES,
-      {
-        filterByFormula: `YEAR({📅 Invoice Date}) = ${year}`,
-        maxRecords: 1000
-      }
-    );
+    const invoicesThisYear = await fetchRecords(LEGAL_TABLES.INVOICES, {
+      filterByFormula: `YEAR({📅 Invoice Date}) = ${year}`,
+      maxRecords: 1000,
+    });
     const invoiceNumber = `INV-${year}-${String(invoicesThisYear.records.length + 1).padStart(4, '0')}`;
 
     // Get time entries if provided
     let subtotal = 0;
     if (request.timeEntryIds && request.timeEntryIds.length > 0) {
       for (const entryId of request.timeEntryIds) {
-        const entry = await fetchRecord<LegalTimeEntryFields>(
-          LEGAL_TABLES.TIME_ENTRIES,
-          entryId
-        );
+        const entry = await fetchRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId);
         subtotal += entry.fields['💵 Amount'] || 0;
       }
     }
@@ -447,25 +395,22 @@ export async function generateInvoice(
       '💳 Amount Paid': 0,
       '📊 Status': InvoiceStatus.DRAFT,
       '🔗 Time Entries': request.timeEntryIds,
-      '📝 Notes': request.notes
+      '📝 Notes': request.notes,
     };
 
-    const invoice = await createRecord<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      fields
-    );
+    const invoice = await createRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, fields);
 
     console.log(`✅ Generated invoice: ${invoiceNumber} ($${total})`);
 
     return {
       success: true,
-      data: invoice
+      data: invoice,
     };
   } catch (error: any) {
     console.error('❌ Failed to generate invoice:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -477,24 +422,19 @@ export async function generateInvoice(
 /**
  * Get invoice by ID
  */
-export async function getInvoiceById(
-  invoiceId: string
-): Promise<ServiceResponse<AirtableRecord<LegalInvoiceFields>>> {
+export async function getInvoiceById(invoiceId: string): Promise<ServiceResponse<AirtableRecord<LegalInvoiceFields>>> {
   try {
-    const record = await fetchRecord<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      invoiceId
-    );
+    const record = await fetchRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, invoiceId);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get invoice ${invoiceId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -513,23 +453,20 @@ export async function getInvoicesByClient(
       filterFormula = `AND(${filterFormula}, {📊 Status} = '${status}')`;
     }
 
-    const result = await fetchRecords<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Invoice Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Invoice Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get invoices for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -547,26 +484,22 @@ export async function updateInvoiceStatus(
 ): Promise<ServiceResponse<AirtableRecord<LegalInvoiceFields>>> {
   try {
     const fields: Partial<LegalInvoiceFields> = {
-      '📊 Status': status
+      '📊 Status': status,
     };
 
-    const record = await updateRecord<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      invoiceId,
-      fields
-    );
+    const record = await updateRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, invoiceId, fields);
 
     console.log(`✅ Updated invoice ${invoiceId} status to: ${status}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update invoice status ${invoiceId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -590,20 +523,14 @@ export async function recordPayment(
       '💵 Amount': request.amount,
       '💳 Payment Method': request.paymentMethod,
       '📋 Reference': request.reference,
-      '📝 Notes': request.notes
+      '📝 Notes': request.notes,
     };
 
-    const payment = await createRecord<LegalPaymentFields>(
-      LEGAL_TABLES.PAYMENTS,
-      paymentFields
-    );
+    const payment = await createRecord<LegalPaymentFields>(LEGAL_TABLES.PAYMENTS, paymentFields);
 
     // Update invoice if provided
     if (request.invoiceId) {
-      const invoice = await fetchRecord<LegalInvoiceFields>(
-        LEGAL_TABLES.INVOICES,
-        request.invoiceId
-      );
+      const invoice = await fetchRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, request.invoiceId);
 
       const currentPaid = invoice.fields['💳 Amount Paid'] || 0;
       const newPaid = currentPaid + request.amount;
@@ -618,27 +545,23 @@ export async function recordPayment(
         newStatus = invoice.fields['📊 Status'] || InvoiceStatus.SENT;
       }
 
-      await updateRecord<LegalInvoiceFields>(
-        LEGAL_TABLES.INVOICES,
-        request.invoiceId,
-        {
-          '💳 Amount Paid': newPaid,
-          '📊 Status': newStatus
-        }
-      );
+      await updateRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, request.invoiceId, {
+        '💳 Amount Paid': newPaid,
+        '📊 Status': newStatus,
+      });
     }
 
     console.log(`✅ Recorded payment: $${request.amount} on ${request.paymentDate}`);
 
     return {
       success: true,
-      data: payment
+      data: payment,
     };
   } catch (error: any) {
     console.error('❌ Failed to record payment:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -654,10 +577,7 @@ export async function getOutstandingAR(
   clientId?: string
 ): Promise<ServiceResponse<{ total: number; invoices: AirtableRecord<LegalInvoiceFields>[] }>> {
   try {
-    let filterParts = [
-      `NOT({📊 Status} = 'Paid')`,
-      `NOT({📊 Status} = 'Void')`
-    ];
+    let filterParts = [`NOT({📊 Status} = 'Paid')`, `NOT({📊 Status} = 'Void')`];
 
     if (clientId) {
       filterParts.push(`FIND("${clientId}", ARRAYJOIN({🔗 Client}))`);
@@ -665,13 +585,10 @@ export async function getOutstandingAR(
 
     const filterFormula = `AND(${filterParts.join(', ')})`;
 
-    const result = await fetchRecords<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Due Date', direction: 'asc' }]
-      }
-    );
+    const result = await fetchRecords<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Due Date', direction: 'asc' }],
+    });
 
     const total = result.records.reduce((sum, inv) => {
       const invoiceTotal = inv.fields['💵 Total'] || 0;
@@ -683,14 +600,14 @@ export async function getOutstandingAR(
       success: true,
       data: {
         total,
-        invoices: result.records
-      }
+        invoices: result.records,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get outstanding AR:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -709,10 +626,7 @@ export async function exportToLEDES(
 ): Promise<ServiceResponse<{ ledesData: string; filename: string }>> {
   try {
     // Get invoice
-    const invoice = await fetchRecord<LegalInvoiceFields>(
-      LEGAL_TABLES.INVOICES,
-      invoiceId
-    );
+    const invoice = await fetchRecord<LegalInvoiceFields>(LEGAL_TABLES.INVOICES, invoiceId);
 
     const invoiceNumber = invoice.fields['📋 Invoice Number'];
     const invoiceDate = invoice.fields['📅 Invoice Date'];
@@ -722,7 +636,7 @@ export async function exportToLEDES(
     if (!clientId) {
       return {
         success: false,
-        error: 'Invoice must have a client'
+        error: 'Invoice must have a client',
       };
     }
 
@@ -742,10 +656,7 @@ export async function exportToLEDES(
     const timeEntries: AirtableRecord<LegalTimeEntryFields>[] = [];
 
     for (const entryId of timeEntryIds) {
-      const entry = await fetchRecord<LegalTimeEntryFields>(
-        LEGAL_TABLES.TIME_ENTRIES,
-        entryId
-      );
+      const entry = await fetchRecord<LegalTimeEntryFields>(LEGAL_TABLES.TIME_ENTRIES, entryId);
       timeEntries.push(entry);
     }
 
@@ -783,26 +694,26 @@ export async function exportToLEDES(
       const taskCode = entry.fields['🏷️ Task Code'] || 'L100';
 
       const ledesLine = [
-        invoiceDate,              // INVOICE_DATE
-        invoiceNumber,            // INVOICE_NUMBER
-        clientName,               // CLIENT_ID
-        matterName || 'General',  // LAW_FIRM_MATTER_ID
-        lineNumber.toString(),    // LINE_ITEM_NUMBER
-        'F',                      // EXP_FEE_INV_ADJ_TYPE (F=Fee)
-        hours.toFixed(2),         // LINE_ITEM_NUMBER_OF_UNITS
-        '0.00',                   // LINE_ITEM_ADJUSTMENT_AMOUNT
-        amount.toFixed(2),        // LINE_ITEM_TOTAL
-        date,                     // LINE_ITEM_DATE
-        taskCode,                 // LINE_ITEM_TASK_CODE
-        '',                       // LINE_ITEM_EXPENSE_CODE (blank for time)
-        '',                       // LINE_ITEM_ACTIVITY_CODE
-        attorneyId || 'UNKNOWN',  // TIMEKEEPER_ID
-        description,              // LINE_ITEM_DESCRIPTION
-        'YOBOT',                  // LAW_FIRM_ID
-        rate.toFixed(2),          // LINE_ITEM_UNIT_COST
-        '',                       // UTBMS_CODE
-        timekeeperName,           // TIMEKEEPER_NAME
-        timekeeperClass           // TIMEKEEPER_CLASSIFICATION
+        invoiceDate, // INVOICE_DATE
+        invoiceNumber, // INVOICE_NUMBER
+        clientName, // CLIENT_ID
+        matterName || 'General', // LAW_FIRM_MATTER_ID
+        lineNumber.toString(), // LINE_ITEM_NUMBER
+        'F', // EXP_FEE_INV_ADJ_TYPE (F=Fee)
+        hours.toFixed(2), // LINE_ITEM_NUMBER_OF_UNITS
+        '0.00', // LINE_ITEM_ADJUSTMENT_AMOUNT
+        amount.toFixed(2), // LINE_ITEM_TOTAL
+        date, // LINE_ITEM_DATE
+        taskCode, // LINE_ITEM_TASK_CODE
+        '', // LINE_ITEM_EXPENSE_CODE (blank for time)
+        '', // LINE_ITEM_ACTIVITY_CODE
+        attorneyId || 'UNKNOWN', // TIMEKEEPER_ID
+        description, // LINE_ITEM_DESCRIPTION
+        'YOBOT', // LAW_FIRM_ID
+        rate.toFixed(2), // LINE_ITEM_UNIT_COST
+        '', // UTBMS_CODE
+        timekeeperName, // TIMEKEEPER_NAME
+        timekeeperClass, // TIMEKEEPER_CLASSIFICATION
       ].join('|');
 
       ledesLines.push(ledesLine);
@@ -818,14 +729,14 @@ export async function exportToLEDES(
       success: true,
       data: {
         ledesData,
-        filename
-      }
+        filename,
+      },
     };
   } catch (error: any) {
     console.error(`❌ Failed to export invoice to LEDES:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

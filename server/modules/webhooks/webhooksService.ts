@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import crypto from "crypto";
+import Airtable from 'airtable';
+import crypto from 'crypto';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -152,11 +152,9 @@ class WebhooksService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -184,10 +182,10 @@ class WebhooksService {
       maxAttempts: 3,
       initialDelay: 1000,
       maxDelay: 60000,
-      backoffMultiplier: 2
+      backoffMultiplier: 2,
     };
 
-    const record = await this.base("Webhooks").create({
+    const record = await this.base('Webhooks').create({
       name: data.name,
       url: data.url,
       description: data.description,
@@ -202,7 +200,7 @@ class WebhooksService {
       metadata: JSON.stringify({}),
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.webhooksCache.clear();
@@ -211,18 +209,14 @@ class WebhooksService {
 
   async getWebhook(webhookId: string): Promise<Webhook | null> {
     try {
-      const record = await this.base("Webhooks").find(webhookId);
+      const record = await this.base('Webhooks').find(webhookId);
       return this.mapRecordToWebhook(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listWebhooks(filters?: {
-    isActive?: boolean;
-    eventType?: EventType;
-    createdBy?: string;
-  }): Promise<Webhook[]> {
+  async listWebhooks(filters?: { isActive?: boolean; eventType?: EventType; createdBy?: string }): Promise<Webhook[]> {
     const cacheKey = JSON.stringify(filters || {});
     const cached = this.webhooksCache.get(cacheKey);
 
@@ -242,12 +236,12 @@ class WebhooksService {
     }
 
     const query = formula
-      ? this.base("Webhooks").select({
+      ? this.base('Webhooks').select({
           filterByFormula: formula,
-          sort: [{ field: 'createdAt', direction: 'desc' }]
+          sort: [{ field: 'createdAt', direction: 'desc' }],
         })
-      : this.base("Webhooks").select({
-          sort: [{ field: 'createdAt', direction: 'desc' }]
+      : this.base('Webhooks').select({
+          sort: [{ field: 'createdAt', direction: 'desc' }],
         });
 
     const records = await query.all();
@@ -262,18 +256,21 @@ class WebhooksService {
     return webhooks;
   }
 
-  async updateWebhook(webhookId: string, updates: {
-    name?: string;
-    url?: string;
-    description?: string;
-    events?: EventType[];
-    isActive?: boolean;
-    filters?: WebhookFilter[];
-    headers?: Record<string, string>;
-    retryPolicy?: RetryPolicy;
-  }): Promise<Webhook> {
+  async updateWebhook(
+    webhookId: string,
+    updates: {
+      name?: string;
+      url?: string;
+      description?: string;
+      events?: EventType[];
+      isActive?: boolean;
+      filters?: WebhookFilter[];
+      headers?: Record<string, string>;
+      retryPolicy?: RetryPolicy;
+    }
+  ): Promise<Webhook> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name) updateData.name = updates.name;
@@ -285,22 +282,22 @@ class WebhooksService {
     if (updates.headers) updateData.headers = JSON.stringify(updates.headers);
     if (updates.retryPolicy) updateData.retryPolicy = JSON.stringify(updates.retryPolicy);
 
-    const record = await this.base("Webhooks").update(webhookId, updateData);
+    const record = await this.base('Webhooks').update(webhookId, updateData);
     this.webhooksCache.clear();
     return this.mapRecordToWebhook(record);
   }
 
   async deleteWebhook(webhookId: string): Promise<void> {
-    await this.base("Webhooks").destroy(webhookId);
+    await this.base('Webhooks').destroy(webhookId);
     this.webhooksCache.clear();
   }
 
   async regenerateSecret(webhookId: string): Promise<{ secret: string }> {
     const secret = this.generateSecret();
 
-    await this.base("Webhooks").update(webhookId, {
+    await this.base('Webhooks').update(webhookId, {
       secret,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     this.webhooksCache.clear();
@@ -319,12 +316,12 @@ class WebhooksService {
   }): Promise<Event> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Events").create({
+    const record = await this.base('Events').create({
       type: data.type,
       source: data.source,
       data: JSON.stringify(data.data),
       metadata: data.metadata ? JSON.stringify(data.metadata) : undefined,
-      timestamp: now
+      timestamp: now,
     });
 
     const event = this.mapRecordToEvent(record);
@@ -354,18 +351,14 @@ class WebhooksService {
 
   async getEvent(eventId: string): Promise<Event | null> {
     try {
-      const record = await this.base("Events").find(eventId);
+      const record = await this.base('Events').find(eventId);
       return this.mapRecordToEvent(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listEvents(filters?: {
-    type?: EventType;
-    source?: string;
-    limit?: number;
-  }): Promise<Event[]> {
+  async listEvents(filters?: { type?: EventType; source?: string; limit?: number }): Promise<Event[]> {
     let formula = '';
 
     if (filters?.type) {
@@ -377,10 +370,10 @@ class WebhooksService {
       formula = formula ? `AND(${formula}, ${sourceFilter})` : sourceFilter;
     }
 
-    const query = this.base("Events").select({
+    const query = this.base('Events').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'timestamp', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -391,31 +384,27 @@ class WebhooksService {
   // Webhook Delivery
   // ============================================================================
 
-  private async createDelivery(
-    webhookId: string,
-    eventId: string,
-    payload: any
-  ): Promise<WebhookDelivery> {
+  private async createDelivery(webhookId: string, eventId: string, payload: any): Promise<WebhookDelivery> {
     const webhook = await this.getWebhook(webhookId);
     if (!webhook) {
       throw new Error('Webhook not found');
     }
 
-    const record = await this.base("WebhookDeliveries").create({
+    const record = await this.base('WebhookDeliveries').create({
       webhookId,
       eventId,
       status: 'pending',
       attempt: 0,
       maxAttempts: webhook.retryPolicy.maxAttempts,
       requestPayload: JSON.stringify(payload),
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.mapRecordToDelivery(record);
   }
 
   private async deliverWebhook(deliveryId: string): Promise<void> {
-    const record = await this.base("WebhookDeliveries").find(deliveryId);
+    const record = await this.base('WebhookDeliveries').find(deliveryId);
     const delivery = this.mapRecordToDelivery(record);
 
     const webhook = await this.getWebhook(delivery.webhookId);
@@ -434,7 +423,7 @@ class WebhooksService {
       'X-Webhook-Signature': signature,
       'X-Webhook-Delivery-Id': deliveryId,
       'User-Agent': 'YoBot-Webhooks/1.0',
-      ...webhook.headers
+      ...webhook.headers,
     };
 
     try {
@@ -442,18 +431,18 @@ class WebhooksService {
       const response = await this.simulateHttpRequest(webhook.url, payload, headers);
 
       // Update delivery status
-      await this.base("WebhookDeliveries").update(deliveryId, {
+      await this.base('WebhookDeliveries').update(deliveryId, {
         status: 'success',
         attempt: delivery.attempt + 1,
         responseStatus: response.status,
         responseBody: response.body,
-        deliveredAt: new Date().toISOString()
+        deliveredAt: new Date().toISOString(),
       });
 
       // Update webhook stats
-      await this.base("Webhooks").update(webhook.id, {
+      await this.base('Webhooks').update(webhook.id, {
         deliveryCount: webhook.deliveryCount + 1,
-        lastDeliveredAt: new Date().toISOString()
+        lastDeliveredAt: new Date().toISOString(),
       });
 
       this.webhooksCache.clear();
@@ -462,26 +451,26 @@ class WebhooksService {
 
       if (newAttempt >= delivery.maxAttempts) {
         // Final failure
-        await this.base("WebhookDeliveries").update(deliveryId, {
+        await this.base('WebhookDeliveries').update(deliveryId, {
           status: 'failed',
           attempt: newAttempt,
-          errorMessage: error.message
+          errorMessage: error.message,
         });
 
-        await this.base("Webhooks").update(webhook.id, {
+        await this.base('Webhooks').update(webhook.id, {
           failureCount: webhook.failureCount + 1,
-          lastFailedAt: new Date().toISOString()
+          lastFailedAt: new Date().toISOString(),
         });
       } else {
         // Schedule retry
         const delay = this.calculateRetryDelay(newAttempt, webhook.retryPolicy);
         const nextRetryAt = new Date(Date.now() + delay).toISOString();
 
-        await this.base("WebhookDeliveries").update(deliveryId, {
+        await this.base('WebhookDeliveries').update(deliveryId, {
           status: 'retrying',
           attempt: newAttempt,
           errorMessage: error.message,
-          nextRetryAt
+          nextRetryAt,
         });
 
         // Schedule retry (in production, use job queue)
@@ -496,7 +485,7 @@ class WebhooksService {
 
   async getDelivery(deliveryId: string): Promise<WebhookDelivery | null> {
     try {
-      const record = await this.base("WebhookDeliveries").find(deliveryId);
+      const record = await this.base('WebhookDeliveries').find(deliveryId);
       const delivery = this.mapRecordToDelivery(record);
 
       // Populate webhook and event details
@@ -504,7 +493,7 @@ class WebhooksService {
       delivery.event = await this.getEvent(delivery.eventId);
 
       return delivery;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -531,10 +520,10 @@ class WebhooksService {
       formula = formula ? `AND(${formula}, ${statusFilter})` : statusFilter;
     }
 
-    const query = this.base("WebhookDeliveries").select({
+    const query = this.base('WebhookDeliveries').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'createdAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -542,15 +531,15 @@ class WebhooksService {
   }
 
   async retryDelivery(deliveryId: string): Promise<WebhookDelivery> {
-    await this.base("WebhookDeliveries").update(deliveryId, {
+    await this.base('WebhookDeliveries').update(deliveryId, {
       status: 'pending',
-      errorMessage: undefined
+      errorMessage: undefined,
     });
 
     // Trigger delivery
     this.deliverWebhook(deliveryId).catch(console.error);
 
-    const record = await this.base("WebhookDeliveries").find(deliveryId);
+    const record = await this.base('WebhookDeliveries').find(deliveryId);
     return this.mapRecordToDelivery(record);
   }
 
@@ -567,24 +556,24 @@ class WebhooksService {
   }): Promise<EventSubscription> {
     const now = new Date().toISOString();
 
-    const record = await this.base("EventSubscriptions").create({
+    const record = await this.base('EventSubscriptions').create({
       userId: data.userId,
       eventTypes: JSON.stringify(data.eventTypes),
       filters: data.filters ? JSON.stringify(data.filters) : undefined,
       endpoint: data.endpoint,
       isActive: data.isActive ?? true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToSubscription(record);
   }
 
   async listSubscriptions(userId: string): Promise<EventSubscription[]> {
-    const records = await this.base("EventSubscriptions")
+    const records = await this.base('EventSubscriptions')
       .select({
         filterByFormula: `{userId} = '${userId}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -592,7 +581,7 @@ class WebhooksService {
   }
 
   async deleteSubscription(subscriptionId: string): Promise<void> {
-    await this.base("EventSubscriptions").destroy(subscriptionId);
+    await this.base('EventSubscriptions').destroy(subscriptionId);
   }
 
   // ============================================================================
@@ -654,11 +643,11 @@ class WebhooksService {
         failedDeliveries: failed,
         successRate: deliveries.length > 0 ? successful / deliveries.length : 0,
         avgResponseTime: 150 + Math.random() * 200,
-        retryRate: deliveries.length > 0 ? retrying / deliveries.length : 0
+        retryRate: deliveries.length > 0 ? retrying / deliveries.length : 0,
       },
       topEvents,
       errorCodes,
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
   }
 
@@ -683,7 +672,7 @@ class WebhooksService {
     if (success) {
       return {
         status: 200,
-        body: JSON.stringify({ received: true })
+        body: JSON.stringify({ received: true }),
       };
     } else {
       throw new Error('Connection timeout');
@@ -723,7 +712,7 @@ class WebhooksService {
   }
 
   private async logEvent(event: Event, webhooksTriggered: number): Promise<void> {
-    await this.base("EventLogs").create({
+    await this.base('EventLogs').create({
       eventId: event.id,
       eventType: event.type,
       source: event.source,
@@ -731,7 +720,7 @@ class WebhooksService {
       webhooksTriggered,
       deliveriesSucceeded: 0,
       deliveriesFailed: 0,
-      timestamp: event.timestamp
+      timestamp: event.timestamp,
     });
   }
 
@@ -746,12 +735,14 @@ class WebhooksService {
       isActive: record.fields.isActive ?? true,
       filters: record.fields.filters ? JSON.parse(record.fields.filters) : undefined,
       headers: record.fields.headers ? JSON.parse(record.fields.headers) : undefined,
-      retryPolicy: record.fields.retryPolicy ? JSON.parse(record.fields.retryPolicy) : {
-        maxAttempts: 3,
-        initialDelay: 1000,
-        maxDelay: 60000,
-        backoffMultiplier: 2
-      },
+      retryPolicy: record.fields.retryPolicy
+        ? JSON.parse(record.fields.retryPolicy)
+        : {
+            maxAttempts: 3,
+            initialDelay: 1000,
+            maxDelay: 60000,
+            backoffMultiplier: 2,
+          },
       deliveryCount: record.fields.deliveryCount ?? 0,
       failureCount: record.fields.failureCount ?? 0,
       lastDeliveredAt: record.fields.lastDeliveredAt,
@@ -759,7 +750,7 @@ class WebhooksService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -770,7 +761,7 @@ class WebhooksService {
       source: record.fields.source,
       data: record.fields.data ? JSON.parse(record.fields.data) : {},
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 
@@ -788,7 +779,7 @@ class WebhooksService {
       errorMessage: record.fields.errorMessage,
       deliveredAt: record.fields.deliveredAt,
       nextRetryAt: record.fields.nextRetryAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -801,7 +792,7 @@ class WebhooksService {
       endpoint: record.fields.endpoint,
       isActive: record.fields.isActive ?? true,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 

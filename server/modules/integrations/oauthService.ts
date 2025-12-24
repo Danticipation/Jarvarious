@@ -1,6 +1,6 @@
-import crypto from "crypto";
-import Airtable from "airtable";
-import { IntegrationProvider, OAuthState } from "./integrationsService.js";
+import crypto from 'crypto';
+import Airtable from 'airtable';
+import { IntegrationProvider, OAuthState } from './integrationsService.js';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -60,61 +60,45 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
       'https://www.googleapis.com/auth/userinfo.email',
       'https://www.googleapis.com/auth/userinfo.profile',
       'https://www.googleapis.com/auth/calendar',
-      'https://www.googleapis.com/auth/gmail.readonly'
+      'https://www.googleapis.com/auth/gmail.readonly',
     ],
     scopeSeparator: ' ',
     usePKCE: false,
     supportsRefresh: true,
     additionalAuthParams: {
       access_type: 'offline',
-      prompt: 'consent'
-    }
+      prompt: 'consent',
+    },
   },
   microsoft: {
     provider: 'microsoft',
     name: 'Microsoft',
     authorizationUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize',
     tokenUrl: 'https://login.microsoftonline.com/common/oauth2/v2.0/token',
-    scopes: [
-      'openid',
-      'profile',
-      'email',
-      'offline_access',
-      'Calendars.ReadWrite',
-      'Mail.Read'
-    ],
+    scopes: ['openid', 'profile', 'email', 'offline_access', 'Calendars.ReadWrite', 'Mail.Read'],
     scopeSeparator: ' ',
     usePKCE: true,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   slack: {
     provider: 'slack',
     name: 'Slack',
     authorizationUrl: 'https://slack.com/oauth/v2/authorize',
     tokenUrl: 'https://slack.com/api/oauth.v2.access',
-    scopes: [
-      'chat:write',
-      'channels:read',
-      'users:read',
-      'files:write'
-    ],
+    scopes: ['chat:write', 'channels:read', 'users:read', 'files:write'],
     scopeSeparator: ',',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   zoom: {
     provider: 'zoom',
     name: 'Zoom',
     authorizationUrl: 'https://zoom.us/oauth/authorize',
     tokenUrl: 'https://zoom.us/oauth/token',
-    scopes: [
-      'meeting:write',
-      'meeting:read',
-      'recording:read'
-    ],
+    scopes: ['meeting:write', 'meeting:read', 'recording:read'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   salesforce: {
     provider: 'salesforce',
@@ -125,21 +109,17 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['api', 'refresh_token', 'offline_access'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   hubspot: {
     provider: 'hubspot',
     name: 'HubSpot',
     authorizationUrl: 'https://app.hubspot.com/oauth/authorize',
     tokenUrl: 'https://api.hubapi.com/oauth/v1/token',
-    scopes: [
-      'crm.objects.contacts.read',
-      'crm.objects.deals.read',
-      'crm.objects.companies.read'
-    ],
+    scopes: ['crm.objects.contacts.read', 'crm.objects.deals.read', 'crm.objects.companies.read'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   github: {
     provider: 'github',
@@ -149,7 +129,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['repo', 'read:user', 'read:org'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   zapier: {
     provider: 'zapier',
@@ -159,7 +139,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   jira: {
     provider: 'jira',
@@ -169,7 +149,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['read:jira-work', 'write:jira-work'],
     scopeSeparator: ' ',
     usePKCE: true,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   asana: {
     provider: 'asana',
@@ -179,7 +159,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['default'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   trello: {
     provider: 'trello',
@@ -189,7 +169,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['read', 'write'],
     scopeSeparator: ',',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   notion: {
     provider: 'notion',
@@ -199,7 +179,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: true,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   dropbox: {
     provider: 'dropbox',
@@ -210,7 +190,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: true,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   box: {
     provider: 'box',
@@ -221,7 +201,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   stripe: {
     provider: 'stripe',
@@ -231,7 +211,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   quickbooks: {
     provider: 'quickbooks',
@@ -242,7 +222,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: ['com.intuit.quickbooks.accounting'],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   mailchimp: {
     provider: 'mailchimp',
@@ -252,7 +232,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   sendgrid: {
     provider: 'sendgrid',
@@ -262,7 +242,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   twilio: {
     provider: 'twilio',
@@ -272,7 +252,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
+    supportsRefresh: false,
   },
   calendly: {
     provider: 'calendly',
@@ -282,7 +262,7 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: true
+    supportsRefresh: true,
   },
   custom: {
     provider: 'custom',
@@ -292,8 +272,8 @@ const OAUTH_PROVIDERS: Record<IntegrationProvider, Partial<OAuthProviderConfig>>
     scopes: [],
     scopeSeparator: ' ',
     usePKCE: false,
-    supportsRefresh: false
-  }
+    supportsRefresh: false,
+  },
 };
 
 // ============================================================================
@@ -306,11 +286,9 @@ class OAuthService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -351,7 +329,7 @@ class OAuthService {
       redirectUri: params.redirectUri,
       scopes: params.scopes || providerConfig.scopes || [],
       expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // 10 minutes
-      metadata: params.metadata
+      metadata: params.metadata,
     });
 
     // Build authorization URL
@@ -366,9 +344,9 @@ class OAuthService {
       ...(scopeString && { scope: scopeString }),
       ...(codeChallenge && {
         code_challenge: codeChallenge,
-        code_challenge_method: 'S256'
+        code_challenge_method: 'S256',
       }),
-      ...(providerConfig.additionalAuthParams || {})
+      ...(providerConfig.additionalAuthParams || {}),
     });
 
     const url = `${providerConfig.authorizationUrl}?${authParams.toString()}`;
@@ -376,7 +354,7 @@ class OAuthService {
     return {
       url,
       state,
-      codeVerifier
+      codeVerifier,
     };
   }
 
@@ -409,7 +387,7 @@ class OAuthService {
       code: params.code,
       redirect_uri: params.redirectUri,
       client_id: params.clientId,
-      client_secret: params.clientSecret
+      client_secret: params.clientSecret,
     };
 
     // Add PKCE code verifier if applicable
@@ -430,7 +408,7 @@ class OAuthService {
       refreshToken: providerConfig.supportsRefresh ? `refresh_token_${this.generateSecureToken(32)}` : undefined,
       expiresIn: 3600,
       tokenType: 'Bearer',
-      scope: stateRecord.scopes.join(' ')
+      scope: stateRecord.scopes.join(' '),
     };
 
     // Clean up OAuth state
@@ -459,7 +437,7 @@ class OAuthService {
       grant_type: 'refresh_token',
       refresh_token: params.refreshToken,
       client_id: params.clientId,
-      client_secret: params.clientSecret
+      client_secret: params.clientSecret,
     };
 
     // Refresh token (simulated - in production, call actual API)
@@ -474,7 +452,7 @@ class OAuthService {
       accessToken: `access_token_${this.generateSecureToken(32)}`,
       refreshToken: params.refreshToken, // Some providers return new refresh token
       expiresIn: 3600,
-      tokenType: 'Bearer'
+      tokenType: 'Bearer',
     };
 
     return tokenResponse;
@@ -519,7 +497,7 @@ class OAuthService {
     expiresAt: string;
     metadata?: Record<string, any>;
   }): Promise<OAuthState> {
-    const record = await this.base("OAuthStates").create({
+    const record = await this.base('OAuthStates').create({
       userId: data.userId,
       provider: data.provider,
       state: data.state,
@@ -527,7 +505,7 @@ class OAuthService {
       redirectUri: data.redirectUri,
       scopes: JSON.stringify(data.scopes),
       expiresAt: data.expiresAt,
-      metadata: JSON.stringify(data.metadata || {})
+      metadata: JSON.stringify(data.metadata || {}),
     });
 
     const oauthState = this.mapRecordToOAuthState(record);
@@ -547,10 +525,10 @@ class OAuthService {
     }
 
     // Query database
-    const records = await this.base("OAuthStates")
+    const records = await this.base('OAuthStates')
       .select({
         filterByFormula: `{state} = '${state}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -571,7 +549,7 @@ class OAuthService {
   }
 
   private async deleteOAuthState(stateId: string): Promise<void> {
-    await this.base("OAuthStates").destroy(stateId);
+    await this.base('OAuthStates').destroy(stateId);
     // Clear from cache
     for (const [key, value] of this.stateCache.entries()) {
       if (value.id === stateId) {
@@ -583,14 +561,14 @@ class OAuthService {
 
   async cleanupExpiredStates(): Promise<number> {
     const now = new Date().toISOString();
-    const records = await this.base("OAuthStates")
+    const records = await this.base('OAuthStates')
       .select({
-        filterByFormula: `{expiresAt} < '${now}'`
+        filterByFormula: `{expiresAt} < '${now}'`,
       })
       .all();
 
     for (const record of records) {
-      await this.base("OAuthStates").destroy(record.id);
+      await this.base('OAuthStates').destroy(record.id);
     }
 
     // Clear cache
@@ -625,10 +603,7 @@ class OAuthService {
   }
 
   private generateCodeChallenge(codeVerifier: string): string {
-    return crypto
-      .createHash('sha256')
-      .update(codeVerifier)
-      .digest('base64url');
+    return crypto.createHash('sha256').update(codeVerifier).digest('base64url');
   }
 
   private mapRecordToOAuthState(record: any): OAuthState {
@@ -641,7 +616,7 @@ class OAuthService {
       redirectUri: record.fields.redirectUri,
       scopes: record.fields.scopes ? JSON.parse(record.fields.scopes) : [],
       expiresAt: record.fields.expiresAt,
-      metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {}
+      metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
     };
   }
 }

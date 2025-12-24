@@ -6,11 +6,41 @@ const router = Router();
 // POST /api/support/tickets
 router.post('/tickets', async (req: Request, res: Response) => {
   try {
-    const { subject, description, customerEmail, customerName, customerId, priority, category, channel, tags, assignedTo, assignedTeam, customFields, createdBy } = req.body;
+    const {
+      subject,
+      description,
+      customerEmail,
+      customerName,
+      customerId,
+      priority,
+      category,
+      channel,
+      tags,
+      assignedTo,
+      assignedTeam,
+      customFields,
+      createdBy,
+    } = req.body;
     if (!subject || !description || !customerEmail || !createdBy) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: subject, description, customerEmail, createdBy' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: subject, description, customerEmail, createdBy' });
     }
-    const ticket = await supportService.createTicket({ subject, description, customerEmail, customerName, customerId, priority, category, channel, tags, assignedTo, assignedTeam, customFields, createdBy });
+    const ticket = await supportService.createTicket({
+      subject,
+      description,
+      customerEmail,
+      customerName,
+      customerId,
+      priority,
+      category,
+      channel,
+      tags,
+      assignedTo,
+      assignedTeam,
+      customFields,
+      createdBy,
+    });
     res.status(201).json({ success: true, ticket });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -20,7 +50,8 @@ router.post('/tickets', async (req: Request, res: Response) => {
 // GET /api/support/tickets
 router.get('/tickets', async (req: Request, res: Response) => {
   try {
-    const { status, priority, category, assignedTo, assignedTeam, customerId, slaStatus, createdAfter, limit } = req.query;
+    const { status, priority, category, assignedTo, assignedTeam, customerId, slaStatus, createdAfter, limit } =
+      req.query;
     const tickets = await supportService.listTickets({
       status: status as any,
       priority: priority as any,
@@ -30,7 +61,7 @@ router.get('/tickets', async (req: Request, res: Response) => {
       customerId: customerId as string,
       slaStatus: slaStatus as any,
       createdAfter: createdAfter as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
     res.json({ success: true, count: tickets.length, tickets });
   } catch (error: any) {
@@ -103,7 +134,7 @@ router.post('/tickets/:ticketId/responses', async (req: Request, res: Response) 
       isInternal,
       agentId,
       agentName,
-      attachments
+      attachments,
     });
     res.status(201).json({ success: true, response });
   } catch (error: any) {
@@ -127,9 +158,19 @@ router.post('/slas', async (req: Request, res: Response) => {
   try {
     const { name, description, severity, firstResponseTime, resolutionTime, businessHoursOnly, conditions } = req.body;
     if (!name || !severity || firstResponseTime === undefined || resolutionTime === undefined) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: name, severity, firstResponseTime, resolutionTime' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: name, severity, firstResponseTime, resolutionTime' });
     }
-    const sla = await supportService.createSLA({ name, description, severity, firstResponseTime, resolutionTime, businessHoursOnly, conditions });
+    const sla = await supportService.createSLA({
+      name,
+      description,
+      severity,
+      firstResponseTime,
+      resolutionTime,
+      businessHoursOnly,
+      conditions,
+    });
     res.status(201).json({ success: true, sla });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -162,7 +203,9 @@ router.post('/auto-assignment-rules', async (req: Request, res: Response) => {
   try {
     const { name, priority, conditions, action } = req.body;
     if (!name || priority === undefined || !conditions || !action) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: name, priority, conditions, action' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: name, priority, conditions, action' });
     }
     const rule = await supportService.createAutoAssignmentRule({ name, priority, conditions, action });
     res.status(201).json({ success: true, rule });
@@ -230,9 +273,20 @@ router.post('/templates', async (req: Request, res: Response) => {
   try {
     const { name, category, subject, description, priority, tags, assignToTeam, isPublic } = req.body;
     if (!name || !category || !subject || !description) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: name, category, subject, description' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: name, category, subject, description' });
     }
-    const template = await supportService.createTemplate({ name, category, subject, description, priority, tags, assignToTeam, isPublic });
+    const template = await supportService.createTemplate({
+      name,
+      category,
+      subject,
+      description,
+      priority,
+      tags,
+      assignToTeam,
+      isPublic,
+    });
     res.status(201).json({ success: true, template });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -245,7 +299,7 @@ router.get('/templates', async (req: Request, res: Response) => {
     const { category, isPublic } = req.query;
     const templates = await supportService.listTemplates({
       category: category as any,
-      isPublic: isPublic === 'true'
+      isPublic: isPublic === 'true',
     });
     res.json({ success: true, count: templates.length, templates });
   } catch (error: any) {
@@ -260,7 +314,13 @@ router.post('/templates/:templateId/apply', async (req: Request, res: Response) 
     if (!customerEmail || !createdBy) {
       return res.status(400).json({ success: false, error: 'Missing required fields: customerEmail, createdBy' });
     }
-    const ticket = await supportService.applyTemplate(req.params.templateId, { customerEmail, customerName, customerId, channel, createdBy });
+    const ticket = await supportService.applyTemplate(req.params.templateId, {
+      customerEmail,
+      customerName,
+      customerId,
+      channel,
+      createdBy,
+    });
     res.status(201).json({ success: true, ticket });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -272,9 +332,19 @@ router.post('/satisfaction-surveys', async (req: Request, res: Response) => {
   try {
     const { ticketId, customerId, score, comment, helpful, wouldRecommend } = req.body;
     if (!ticketId || !customerId || score === undefined || helpful === undefined || wouldRecommend === undefined) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: ticketId, customerId, score, helpful, wouldRecommend' });
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: ticketId, customerId, score, helpful, wouldRecommend',
+      });
     }
-    const survey = await supportService.createSatisfactionSurvey({ ticketId, customerId, score, comment, helpful, wouldRecommend });
+    const survey = await supportService.createSatisfactionSurvey({
+      ticketId,
+      customerId,
+      score,
+      comment,
+      helpful,
+      wouldRecommend,
+    });
     res.status(201).json({ success: true, survey });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -299,7 +369,7 @@ router.get('/stats', async (req: Request, res: Response) => {
       startDate: startDate as string,
       endDate: endDate as string,
       assignedTo: assignedTo as string,
-      assignedTeam: assignedTeam as string
+      assignedTeam: assignedTeam as string,
     });
     res.json({ success: true, stats });
   } catch (error: any) {

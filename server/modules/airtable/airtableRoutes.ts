@@ -7,7 +7,7 @@ export function registerAirtableRoutes(app: Express): void {
     try {
       const lead = await airtableService.createLead(req.body);
       res.json({ success: true, data: lead });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Create lead error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -18,7 +18,7 @@ export function registerAirtableRoutes(app: Express): void {
       const status = req.query.status as string;
       const leads = await airtableService.getLeads(status);
       res.json({ success: true, data: leads });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get leads error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -30,7 +30,7 @@ export function registerAirtableRoutes(app: Express): void {
       const { status } = req.body;
       const lead = await airtableService.updateLeadStatus(id, status);
       res.json({ success: true, data: lead });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Update lead status error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -41,7 +41,7 @@ export function registerAirtableRoutes(app: Express): void {
     try {
       const booking = await airtableService.createBooking(req.body);
       res.json({ success: true, data: booking });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Create booking error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -52,7 +52,7 @@ export function registerAirtableRoutes(app: Express): void {
     try {
       const ticket = await airtableService.createSupportTicket(req.body);
       res.json({ success: true, data: ticket });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Create support ticket error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -63,7 +63,7 @@ export function registerAirtableRoutes(app: Express): void {
     try {
       const leads = await airtableService.getQualifiedLeads();
       res.json({ success: true, data: leads });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Get qualified leads error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -74,7 +74,7 @@ export function registerAirtableRoutes(app: Express): void {
       const { leadIds } = req.body;
       const result = await airtableService.startPipelineCalls(leadIds);
       res.json({ success: true, data: result });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Start pipeline error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -84,7 +84,7 @@ export function registerAirtableRoutes(app: Express): void {
   app.post('/api/airtable/scrape-leads', async (req: Request, res: Response) => {
     try {
       const { source, leads } = req.body;
-      
+
       const formattedLeads = leads.map((leadData: any) => ({
         firstName: leadData.firstName || '',
         lastName: leadData.lastName || '',
@@ -95,19 +95,19 @@ export function registerAirtableRoutes(app: Express): void {
         source: source || 'Lead Scraper Tool',
         notes: `Title: ${leadData.title || ''}, Location: ${leadData.location || ''}`,
         title: leadData.title || '',
-        location: leadData.location || ''
+        location: leadData.location || '',
       }));
 
       const result = await airtableService.createLeadsBulk(formattedLeads);
-      
-      res.json({ 
-        success: result.success, 
-        data: { 
+
+      res.json({
+        success: result.success,
+        data: {
           leadsCreated: result.leadsCreated,
-          errors: result.errors
-        } 
+          errors: result.errors,
+        },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Scrape leads error:', error);
       res.status(500).json({ success: false, error: error.message });
     }
@@ -117,20 +117,20 @@ export function registerAirtableRoutes(app: Express): void {
   app.post('/api/airtable/follow-ups', async (req: Request, res: Response) => {
     try {
       const { leadId, type, scheduledDate, notes } = req.body;
-      
+
       // Update lead with follow-up information
       await airtableService.updateLeadStatus(leadId, 'Follow-up Scheduled');
-      
-      res.json({ 
-        success: true, 
-        data: { 
+
+      res.json({
+        success: true,
+        data: {
           message: 'Follow-up scheduled successfully',
           leadId,
           type,
-          scheduledDate
-        } 
+          scheduledDate,
+        },
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Schedule follow-up error:', error);
       res.status(500).json({ success: false, error: error.message });
     }

@@ -3,7 +3,7 @@ import * as crypto from 'crypto';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -75,12 +75,7 @@ export interface SecurityPolicy {
   updatedAt: string;
 }
 
-export type PolicyType =
-  | 'password'
-  | 'session'
-  | 'access'
-  | 'rate-limit'
-  | 'ip-restriction';
+export type PolicyType = 'password' | 'session' | 'access' | 'rate-limit' | 'ip-restriction';
 
 export interface PolicyRule {
   condition: string;
@@ -175,7 +170,7 @@ class SecurityService {
     const records = await this.base('SecurityUsers')
       .select({
         filterByFormula: `{email} = '${email}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -185,7 +180,7 @@ class SecurityService {
         success: false,
         ipAddress,
         userAgent,
-        failureReason: 'User not found'
+        failureReason: 'User not found',
       });
       return { success: false, error: 'Invalid credentials' };
     }
@@ -201,7 +196,7 @@ class SecurityService {
         success: false,
         ipAddress,
         userAgent,
-        failureReason: 'Account locked'
+        failureReason: 'Account locked',
       });
       return { success: false, error: 'Account is locked' };
     }
@@ -214,7 +209,7 @@ class SecurityService {
         success: false,
         ipAddress,
         userAgent,
-        failureReason: 'Account inactive'
+        failureReason: 'Account inactive',
       });
       return { success: false, error: 'Account is inactive' };
     }
@@ -225,7 +220,7 @@ class SecurityService {
       // Increment failed attempts
       const failedAttempts = user.failedLoginAttempts + 1;
       const updateData: any = {
-        failedLoginAttempts: failedAttempts
+        failedLoginAttempts: failedAttempts,
       };
 
       // Lock account after 5 failed attempts
@@ -243,7 +238,7 @@ class SecurityService {
         success: false,
         ipAddress,
         userAgent,
-        failureReason: 'Invalid password'
+        failureReason: 'Invalid password',
       });
 
       return { success: false, error: 'Invalid credentials' };
@@ -253,7 +248,7 @@ class SecurityService {
     await this.base('SecurityUsers').update(user.id, {
       failedLoginAttempts: 0,
       lastLoginAt: new Date().toISOString(),
-      lastLoginIp: ipAddress
+      lastLoginIp: ipAddress,
     });
 
     await this.logAccessAttempt({
@@ -261,7 +256,7 @@ class SecurityService {
       email,
       success: true,
       ipAddress,
-      userAgent
+      userAgent,
     });
 
     // Check if MFA is required
@@ -303,7 +298,7 @@ class SecurityService {
       isMfaEnabled: false,
       failedLoginAttempts: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatUserRecord(record);
@@ -320,11 +315,7 @@ class SecurityService {
     }
 
     // Verify current password
-    const passwordValid = await this.verifyPassword(
-      params.currentPassword,
-      user.passwordHash,
-      user.salt
-    );
+    const passwordValid = await this.verifyPassword(params.currentPassword, user.passwordHash, user.salt);
 
     if (!passwordValid) {
       return { success: false, error: 'Current password is incorrect' };
@@ -336,7 +327,7 @@ class SecurityService {
     await this.base('SecurityUsers').update(params.userId, {
       passwordHash: hash,
       salt,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return { success: true };
@@ -352,14 +343,14 @@ class SecurityService {
     const backupCodes = this.generateBackupCodes();
 
     await this.base('SecurityUsers').update(userId, {
-      mfaSecret: secret
+      mfaSecret: secret,
     });
 
     return {
       userId,
       secret,
       qrCode,
-      backupCodes
+      backupCodes,
     };
   }
 
@@ -375,7 +366,7 @@ class SecurityService {
     }
 
     await this.base('SecurityUsers').update(userId, {
-      isMfaEnabled: true
+      isMfaEnabled: true,
     });
 
     return { success: true };
@@ -431,7 +422,7 @@ class SecurityService {
       permissions: JSON.stringify(params.permissions),
       isSystemRole: false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatRoleRecord(record);
@@ -440,7 +431,7 @@ class SecurityService {
   async listRoles(): Promise<SecurityRole[]> {
     const records = await this.base('SecurityRoles')
       .select({
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -458,7 +449,7 @@ class SecurityService {
       roleId: params.roleId,
       assignedBy: params.assignedBy,
       assignedAt: new Date().toISOString(),
-      expiresAt: params.expiresAt
+      expiresAt: params.expiresAt,
     });
 
     return this.formatUserRoleRecord(record);
@@ -467,7 +458,7 @@ class SecurityService {
   async getUserRoles(userId: string): Promise<SecurityRole[]> {
     const userRoleRecords = await this.base('UserRoles')
       .select({
-        filterByFormula: `{userId} = '${userId}'`
+        filterByFormula: `{userId} = '${userId}'`,
       })
       .all();
 
@@ -508,7 +499,7 @@ class SecurityService {
       rateLimit: params.rateLimit || 1000,
       isActive: true,
       expiresAt: params.expiresAt,
-      createdAt: now
+      createdAt: now,
     });
 
     const apiKey = this.formatApiKeyRecord(record);
@@ -521,7 +512,7 @@ class SecurityService {
     const records = await this.base('ApiKeys')
       .select({
         filterByFormula: `{keyHash} = '${keyHash}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -539,7 +530,7 @@ class SecurityService {
 
     // Update last used timestamp
     await this.base('ApiKeys').update(apiKey.id, {
-      lastUsedAt: new Date().toISOString()
+      lastUsedAt: new Date().toISOString(),
     });
 
     return apiKey;
@@ -547,7 +538,7 @@ class SecurityService {
 
   async revokeApiKey(keyId: string): Promise<void> {
     await this.base('ApiKeys').update(keyId, {
-      isActive: false
+      isActive: false,
     });
   }
 
@@ -555,7 +546,7 @@ class SecurityService {
     const records = await this.base('ApiKeys')
       .select({
         filterByFormula: `{userId} = '${userId}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -587,7 +578,7 @@ class SecurityService {
       priority: params.priority,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPolicyRecord(record);
@@ -599,19 +590,22 @@ class SecurityService {
     const records = await this.base('SecurityPolicies')
       .select({
         filterByFormula,
-        sort: [{ field: 'priority', direction: 'asc' }]
+        sort: [{ field: 'priority', direction: 'asc' }],
       })
       .all();
 
     return records.map(record => this.formatPolicyRecord(record));
   }
 
-  async updatePolicy(policyId: string, params: {
-    rules?: PolicyRule[];
-    isEnabled?: boolean;
-  }): Promise<SecurityPolicy> {
+  async updatePolicy(
+    policyId: string,
+    params: {
+      rules?: PolicyRule[];
+      isEnabled?: boolean;
+    }
+  ): Promise<SecurityPolicy> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.rules) updateData.rules = JSON.stringify(params.rules);
@@ -641,7 +635,7 @@ class SecurityService {
       metadata: JSON.stringify(params.metadata),
       ipAddress: params.ipAddress,
       status: 'open',
-      detectedAt: new Date().toISOString()
+      detectedAt: new Date().toISOString(),
     });
 
     return this.formatIncidentRecord(record);
@@ -664,7 +658,7 @@ class SecurityService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'detectedAt', direction: 'desc' }]
+        sort: [{ field: 'detectedAt', direction: 'desc' }],
       })
       .all();
 
@@ -690,7 +684,7 @@ class SecurityService {
       ipAddress: params.ipAddress,
       userAgent: params.userAgent,
       failureReason: params.failureReason,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     return this.formatAccessAttemptRecord(record);
@@ -717,7 +711,7 @@ class SecurityService {
       .select({
         filterByFormula,
         maxRecords: params.limit || 100,
-        sort: [{ field: 'timestamp', direction: 'desc' }]
+        sort: [{ field: 'timestamp', direction: 'desc' }],
       })
       .all();
 
@@ -732,7 +726,7 @@ class SecurityService {
     try {
       const record = await this.base('SecurityUsers').find(userId);
       return this.formatUserRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -754,7 +748,7 @@ class SecurityService {
       failedLoginAttempts: record.fields.failedLoginAttempts || 0,
       lockedUntil: record.fields.lockedUntil,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -766,7 +760,7 @@ class SecurityService {
       permissions: JSON.parse(record.fields.permissions || '[]'),
       isSystemRole: record.fields.isSystemRole || false,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -777,7 +771,7 @@ class SecurityService {
       roleId: record.fields.roleId,
       assignedBy: record.fields.assignedBy,
       assignedAt: record.fields.assignedAt,
-      expiresAt: record.fields.expiresAt
+      expiresAt: record.fields.expiresAt,
     };
   }
 
@@ -794,7 +788,7 @@ class SecurityService {
       isActive: record.fields.isActive,
       expiresAt: record.fields.expiresAt,
       lastUsedAt: record.fields.lastUsedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -808,7 +802,7 @@ class SecurityService {
       priority: record.fields.priority,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -824,7 +818,7 @@ class SecurityService {
       status: record.fields.status,
       detectedAt: record.fields.detectedAt,
       resolvedAt: record.fields.resolvedAt,
-      resolvedBy: record.fields.resolvedBy
+      resolvedBy: record.fields.resolvedBy,
     };
   }
 
@@ -837,7 +831,7 @@ class SecurityService {
       ipAddress: record.fields.ipAddress,
       userAgent: record.fields.userAgent,
       timestamp: record.fields.timestamp,
-      failureReason: record.fields.failureReason
+      failureReason: record.fields.failureReason,
     };
   }
 }

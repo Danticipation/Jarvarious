@@ -12,13 +12,7 @@ import {
   clearCache,
   clearTableCache,
 } from './fieldServiceAirtable';
-import type {
-  Communication,
-  Customer,
-  Job,
-  Technician,
-  ServiceResponse,
-} from '../types';
+import type { Communication, Customer, Job, Technician, ServiceResponse } from '../types';
 import { CommunicationType } from '../constants';
 import type { CommunicationTypeType } from '../constants';
 
@@ -30,10 +24,7 @@ class CommunicationService {
   /**
    * Log a communication (call, SMS, email, voicemail)
    */
-  async logCommunication(
-    data: Partial<Communication>,
-    userId?: string
-  ): Promise<ServiceResponse<Communication>> {
+  async logCommunication(data: Partial<Communication>, userId?: string): Promise<ServiceResponse<Communication>> {
     try {
       // Validate required fields
       if (!data['Customer'] || data['Customer'].length === 0) {
@@ -49,30 +40,27 @@ class CommunicationService {
       }
 
       // Validate customer exists
-      const customer = await findRecordById<Customer>(
-        Tables.CUSTOMERS,
-        data['Customer'][0]
-      );
+      const customer = await findRecordById<Customer>(Tables.CUSTOMERS, data['Customer'][0]);
       if (!customer) {
         return { success: false, error: 'Customer not found' };
       }
 
       const commFields: Record<string, any> = {
-        'Customer': data['Customer'],
+        Customer: data['Customer'],
         'Communication Type': data['Communication Type'],
-        'Direction': data['Direction'],
+        Direction: data['Direction'],
         'From Number': data['From Number'],
         'To Number': data['To Number'],
         'From Email': data['From Email'],
         'To Email': data['To Email'],
-        'Subject': data['Subject'],
-        'Body': data['Body'],
-        'Transcript': data['Transcript'],
+        Subject: data['Subject'],
+        Body: data['Body'],
+        Transcript: data['Transcript'],
         'Duration Seconds': data['Duration Seconds'],
         'Recording URL': data['Recording URL'],
-        'Status': data['Status'] || 'completed',
+        Status: data['Status'] || 'completed',
         'Twilio SID': data['Twilio SID'],
-        'Sentiment': data['Sentiment'],
+        Sentiment: data['Sentiment'],
         'AI Summary': data['AI Summary'],
         'Occurred At': data['Occurred At'] || new Date().toISOString(),
       };
@@ -85,10 +73,7 @@ class CommunicationService {
         commFields['Technician'] = data['Technician'];
       }
 
-      const communication = await createRecord<Communication>(
-        Tables.COMMUNICATIONS,
-        commFields
-      );
+      const communication = await createRecord<Communication>(Tables.COMMUNICATIONS, commFields);
 
       return { success: true, data: communication };
     } catch (error: any) {
@@ -100,14 +85,9 @@ class CommunicationService {
   /**
    * Get communication by ID
    */
-  async getCommunicationById(
-    communicationId: string
-  ): Promise<ServiceResponse<Communication>> {
+  async getCommunicationById(communicationId: string): Promise<ServiceResponse<Communication>> {
     try {
-      const communication = await findRecordById<Communication>(
-        Tables.COMMUNICATIONS,
-        communicationId
-      );
+      const communication = await findRecordById<Communication>(Tables.COMMUNICATIONS, communicationId);
       if (!communication) {
         return { success: false, error: 'Communication not found' };
       }
@@ -117,9 +97,7 @@ class CommunicationService {
         communication['Customer']?.[0]
           ? findRecordById<Customer>(Tables.CUSTOMERS, communication['Customer'][0])
           : Promise.resolve(null),
-        communication['Job']?.[0]
-          ? findRecordById<Job>(Tables.JOBS, communication['Job'][0])
-          : Promise.resolve(null),
+        communication['Job']?.[0] ? findRecordById<Job>(Tables.JOBS, communication['Job'][0]) : Promise.resolve(null),
       ]);
 
       const enrichedCommunication: Communication = {
@@ -181,14 +159,11 @@ class CommunicationService {
 
       const filterFormula = combineFilters(filterParts);
 
-      const communications = await fetchAllRecords<Communication>(
-        Tables.COMMUNICATIONS,
-        {
-          filterFormula,
-          sort: [{ field: 'Occurred At', direction: 'desc' }],
-          maxRecords: filters?.limit || 100,
-        }
-      );
+      const communications = await fetchAllRecords<Communication>(Tables.COMMUNICATIONS, {
+        filterFormula,
+        sort: [{ field: 'Occurred At', direction: 'desc' }],
+        maxRecords: filters?.limit || 100,
+      });
 
       return { success: true, data: communications };
     } catch (error: any) {
@@ -200,10 +175,7 @@ class CommunicationService {
   /**
    * Get communication history for a customer
    */
-  async getCustomerHistory(
-    customerId: string,
-    limit?: number
-  ): Promise<ServiceResponse<Communication[]>> {
+  async getCustomerHistory(customerId: string, limit?: number): Promise<ServiceResponse<Communication[]>> {
     return this.getCommunications({
       customerId,
       limit: limit || 50,
@@ -213,10 +185,7 @@ class CommunicationService {
   /**
    * Get recent calls for a customer
    */
-  async getRecentCalls(
-    customerId: string,
-    limit?: number
-  ): Promise<ServiceResponse<Communication[]>> {
+  async getRecentCalls(customerId: string, limit?: number): Promise<ServiceResponse<Communication[]>> {
     return this.getCommunications({
       customerId,
       communicationType: CommunicationType.CALL,
@@ -235,10 +204,7 @@ class CommunicationService {
     }
   ): Promise<ServiceResponse<Communication>> {
     try {
-      const communication = await findRecordById<Communication>(
-        Tables.COMMUNICATIONS,
-        communicationId
-      );
+      const communication = await findRecordById<Communication>(Tables.COMMUNICATIONS, communicationId);
       if (!communication) {
         return { success: false, error: 'Communication not found' };
       }
@@ -272,55 +238,44 @@ class CommunicationService {
   /**
    * Get communication statistics for a customer
    */
-  async getCustomerCommunicationStats(customerId: string): Promise<ServiceResponse<{
-    totalCalls: number;
-    totalSMS: number;
-    totalEmails: number;
-    totalVoicemails: number;
-    averageCallDuration: number;
-    lastContactDate?: string;
-    sentimentBreakdown: {
-      positive: number;
-      neutral: number;
-      negative: number;
-    };
-  }>> {
+  async getCustomerCommunicationStats(customerId: string): Promise<
+    ServiceResponse<{
+      totalCalls: number;
+      totalSMS: number;
+      totalEmails: number;
+      totalVoicemails: number;
+      averageCallDuration: number;
+      lastContactDate?: string;
+      sentimentBreakdown: {
+        positive: number;
+        neutral: number;
+        negative: number;
+      };
+    }>
+  > {
     try {
-      const communications = await fetchAllRecords<Communication>(
-        Tables.COMMUNICATIONS,
-        {
-          filterFormula: buildLinkedRecordFilter('Customer', customerId),
-        }
-      );
+      const communications = await fetchAllRecords<Communication>(Tables.COMMUNICATIONS, {
+        filterFormula: buildLinkedRecordFilter('Customer', customerId),
+      });
 
-      const totalCalls = communications.filter(
-        (c) => c['Communication Type'] === CommunicationType.CALL
-      ).length;
+      const totalCalls = communications.filter(c => c['Communication Type'] === CommunicationType.CALL).length;
 
-      const totalSMS = communications.filter(
-        (c) => c['Communication Type'] === CommunicationType.SMS
-      ).length;
+      const totalSMS = communications.filter(c => c['Communication Type'] === CommunicationType.SMS).length;
 
-      const totalEmails = communications.filter(
-        (c) => c['Communication Type'] === CommunicationType.EMAIL
-      ).length;
+      const totalEmails = communications.filter(c => c['Communication Type'] === CommunicationType.EMAIL).length;
 
       const totalVoicemails = communications.filter(
-        (c) => c['Communication Type'] === CommunicationType.VOICEMAIL
+        c => c['Communication Type'] === CommunicationType.VOICEMAIL
       ).length;
 
       const calls = communications.filter(
-        (c) =>
-          c['Communication Type'] === CommunicationType.CALL &&
-          c['Duration Seconds'] !== undefined
+        c => c['Communication Type'] === CommunicationType.CALL && c['Duration Seconds'] !== undefined
       );
       const averageCallDuration =
-        calls.length > 0
-          ? calls.reduce((sum, c) => sum + (c['Duration Seconds'] || 0), 0) / calls.length
-          : 0;
+        calls.length > 0 ? calls.reduce((sum, c) => sum + (c['Duration Seconds'] || 0), 0) / calls.length : 0;
 
       const sortedByDate = communications
-        .filter((c) => c['Occurred At'])
+        .filter(c => c['Occurred At'])
         .sort((a, b) => {
           const dateA = a['Occurred At'] || '';
           const dateB = b['Occurred At'] || '';
@@ -330,9 +285,9 @@ class CommunicationService {
       const lastContactDate = sortedByDate[0]?.['Occurred At'];
 
       const sentimentBreakdown = {
-        positive: communications.filter((c) => c['Sentiment'] === 'positive').length,
-        neutral: communications.filter((c) => c['Sentiment'] === 'neutral').length,
-        negative: communications.filter((c) => c['Sentiment'] === 'negative').length,
+        positive: communications.filter(c => c['Sentiment'] === 'positive').length,
+        neutral: communications.filter(c => c['Sentiment'] === 'neutral').length,
+        negative: communications.filter(c => c['Sentiment'] === 'negative').length,
       };
 
       return {
@@ -368,10 +323,10 @@ class CommunicationService {
 
       const commData: Partial<Communication> = {
         'Communication Type': CommunicationType.SMS,
-        'Direction': 'outbound',
+        Direction: 'outbound',
         'To Number': to,
-        'Body': message,
-        'Status': 'sent',
+        Body: message,
+        Status: 'sent',
         'Occurred At': new Date().toISOString(),
       };
 
@@ -406,11 +361,11 @@ class CommunicationService {
 
       const commData: Partial<Communication> = {
         'Communication Type': CommunicationType.EMAIL,
-        'Direction': 'outbound',
+        Direction: 'outbound',
         'To Email': to,
-        'Subject': subject,
-        'Body': body,
-        'Status': 'sent',
+        Subject: subject,
+        Body: body,
+        Status: 'sent',
         'Occurred At': new Date().toISOString(),
       };
 
@@ -432,12 +387,7 @@ class CommunicationService {
   /**
    * Get unread communications count
    */
-  async getUnreadCount(
-    filters?: {
-      customerId?: string;
-      technicianId?: string;
-    }
-  ): Promise<ServiceResponse<number>> {
+  async getUnreadCount(filters?: { customerId?: string; technicianId?: string }): Promise<ServiceResponse<number>> {
     try {
       const filterParts: string[] = [
         `{Direction} = 'inbound'`,
@@ -454,12 +404,9 @@ class CommunicationService {
 
       const filterFormula = combineFilters(filterParts);
 
-      const communications = await fetchAllRecords<Communication>(
-        Tables.COMMUNICATIONS,
-        {
-          filterFormula,
-        }
-      );
+      const communications = await fetchAllRecords<Communication>(Tables.COMMUNICATIONS, {
+        filterFormula,
+      });
 
       return { success: true, data: communications.length };
     } catch (error: any) {

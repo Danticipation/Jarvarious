@@ -20,7 +20,7 @@ export const RevenueChartsModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/render-revenue-charts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ view: 'monthly-breakdown' })
+        body: JSON.stringify({ view: 'monthly-breakdown' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const RevenueChartsModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Generates updated revenue charts and projections for the current YoBot monthly and annual dashboard views.</p>
+            <p className="text-sm text-gray-300">
+              Generates updated revenue charts and projections for the current YoBot monthly and annual dashboard views.
+            </p>
             <Button onClick={handleRenderCharts} disabled={loading} className="w-full">
               {loading ? 'Generating...' : 'Refresh Revenue Charts'}
             </Button>

@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 
 export interface MessageTemplate {
   templateId?: string;
@@ -60,25 +55,27 @@ class TemplateService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.TEMPLATES_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Template Name': template.name,
-              'Template Type': template.type,
-              'Subject': template.subject || '',
-              'Body': template.body,
-              'Variables': uniqueVariables.join(', '),
-              'Category': template.category || '',
-              'Tags': template.tags?.join(', ') || '',
-              'Is Active': template.isActive !== false,
-              'Metadata': template.metadata ? JSON.stringify(template.metadata) : '',
-              'Created Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Template Name': template.name,
+                'Template Type': template.type,
+                Subject: template.subject || '',
+                Body: template.body,
+                Variables: uniqueVariables.join(', '),
+                Category: template.category || '',
+                Tags: template.tags?.join(', ') || '',
+                'Is Active': template.isActive !== false,
+                Metadata: template.metadata ? JSON.stringify(template.metadata) : '',
+                'Created Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
@@ -94,12 +91,11 @@ class TemplateService {
 
       console.log(`Template created successfully: ${templateId}`);
       return { success: true, templateId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating template:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create template'
+        error: error instanceof Error ? error.message : 'Failed to create template',
       };
     }
   }
@@ -123,8 +119,8 @@ class TemplateService {
     try {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.TEMPLATES_TABLE)}/${templateId}`, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -140,8 +136,7 @@ class TemplateService {
       this.lastCacheUpdate = Date.now();
 
       return template;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching template:', error);
       return null;
     }
@@ -164,8 +159,8 @@ class TemplateService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -185,8 +180,7 @@ class TemplateService {
       this.lastCacheUpdate = Date.now();
 
       return template;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching template by name:', error);
       return null;
     }
@@ -199,7 +193,7 @@ class TemplateService {
     type?: TemplateType;
     category?: string;
     isActive?: boolean;
-    limit?: number
+    limit?: number;
   }): Promise<MessageTemplate[]> {
     const apiKey = getAirtableApiKey();
     if (!apiKey) {
@@ -237,8 +231,8 @@ class TemplateService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -248,8 +242,7 @@ class TemplateService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToTemplate(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching templates:', error);
       return [];
     }
@@ -294,12 +287,12 @@ class TemplateService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.TEMPLATES_TABLE)}/${templateId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       if (!response.ok) {
@@ -312,12 +305,11 @@ class TemplateService {
 
       console.log(`Template updated successfully: ${templateId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating template:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update template'
+        error: error instanceof Error ? error.message : 'Failed to update template',
       };
     }
   }
@@ -335,8 +327,8 @@ class TemplateService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.TEMPLATES_TABLE)}/${templateId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -348,12 +340,11 @@ class TemplateService {
 
       console.log(`Template deleted successfully: ${templateId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting template:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete template'
+        error: error instanceof Error ? error.message : 'Failed to delete template',
       };
     }
   }
@@ -373,12 +364,11 @@ class TemplateService {
 
       const rendered = this.renderTemplateString(template, variables);
       return { success: true, rendered };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error rendering template:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to render template'
+        error: error instanceof Error ? error.message : 'Failed to render template',
       };
     }
   }
@@ -398,12 +388,11 @@ class TemplateService {
 
       const rendered = this.renderTemplateString(template, variables);
       return { success: true, rendered };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error rendering template by name:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to render template'
+        error: error instanceof Error ? error.message : 'Failed to render template',
       };
     }
   }
@@ -438,7 +427,7 @@ class TemplateService {
     return {
       subject: subject || undefined,
       body,
-      missingVariables: missingVariables.length > 0 ? missingVariables : undefined
+      missingVariables: missingVariables.length > 0 ? missingVariables : undefined,
     };
   }
 
@@ -485,7 +474,7 @@ class TemplateService {
       isActive: fields['Is Active'] !== false,
       createdAt: fields['Created Date'],
       updatedAt: fields['Updated Date'],
-      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined
+      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
     };
   }
 
@@ -511,7 +500,7 @@ Best regards,
 The YoBot Team`,
         variables: ['firstName'],
         category: 'onboarding',
-        isActive: true
+        isActive: true,
       },
       {
         templateId: 'tpl-quote-sent',
@@ -523,7 +512,7 @@ The YoBot Team`,
 Thank you for your interest in YoBot! We've prepared a customized quote for {{companyName}}.
 
 Quote Number: {{quoteNumber}}
-Total Amount: ${{totalAmount}}
+Total Amount: ${{ totalAmount }}
 
 You can view and accept your quote here: {{quoteUrl}}
 
@@ -533,7 +522,7 @@ Best regards,
 The YoBot Team`,
         variables: ['contactName', 'companyName', 'quoteNumber', 'totalAmount', 'quoteUrl', 'validUntil'],
         category: 'billing',
-        isActive: true
+        isActive: true,
       },
       {
         templateId: 'tpl-invoice-sent',
@@ -545,7 +534,7 @@ The YoBot Team`,
 Your invoice is ready for payment.
 
 Invoice Number: {{invoiceNumber}}
-Amount Due: ${{amountDue}}
+Amount Due: ${{ amountDue }}
 Due Date: {{dueDate}}
 
 Pay online: {{paymentUrl}}
@@ -556,7 +545,7 @@ Best regards,
 The YoBot Team`,
         variables: ['contactName', 'invoiceNumber', 'amountDue', 'dueDate', 'paymentUrl'],
         category: 'billing',
-        isActive: true
+        isActive: true,
       },
       {
         templateId: 'tpl-appointment-reminder',
@@ -565,8 +554,8 @@ The YoBot Team`,
         body: 'Hi {{firstName}}! Reminder: You have an appointment with {{companyName}} on {{appointmentDate}} at {{appointmentTime}}. Reply CONFIRM to confirm or CANCEL to cancel.',
         variables: ['firstName', 'companyName', 'appointmentDate', 'appointmentTime'],
         category: 'reminders',
-        isActive: true
-      }
+        isActive: true,
+      },
     ];
   }
 }

@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import os from "os";
+import Airtable from 'airtable';
+import os from 'os';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -186,11 +186,9 @@ class MonitoringService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -218,13 +216,13 @@ class MonitoringService {
     const responseTime = Date.now() - startTime;
     const now = new Date().toISOString();
 
-    const record = await this.base("HealthChecks").create({
+    const record = await this.base('HealthChecks').create({
       service,
       status,
       responseTime,
       message,
       metadata: JSON.stringify({}),
-      checkedAt: now
+      checkedAt: now,
     });
 
     return this.mapRecordToHealthCheck(record);
@@ -237,11 +235,11 @@ class MonitoringService {
       return cached.data;
     }
 
-    const records = await this.base("HealthChecks")
+    const records = await this.base('HealthChecks')
       .select({
         filterByFormula: `{service} = '${service}'`,
         sort: [{ field: 'checkedAt', direction: 'desc' }],
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -256,11 +254,32 @@ class MonitoringService {
 
   async getAllServicesHealth(): Promise<HealthCheck[]> {
     const services = [
-      'voice', 'lead-scraper', 'billing', 'communications', 'automation',
-      'analytics', 'knowledge', 'qa', 'tasks', 'customers', 'users',
-      'notifications', 'system-admin', 'calendar', 'integrations',
-      'reporting', 'files', 'workflows', 'settings', 'ai',
-      'search', 'tags', 'templates', 'webhooks', 'audit', 'gateway'
+      'voice',
+      'lead-scraper',
+      'billing',
+      'communications',
+      'automation',
+      'analytics',
+      'knowledge',
+      'qa',
+      'tasks',
+      'customers',
+      'users',
+      'notifications',
+      'system-admin',
+      'calendar',
+      'integrations',
+      'reporting',
+      'files',
+      'workflows',
+      'settings',
+      'ai',
+      'search',
+      'tags',
+      'templates',
+      'webhooks',
+      'audit',
+      'gateway',
     ];
 
     const healthChecks: HealthCheck[] = [];
@@ -291,28 +310,28 @@ class MonitoringService {
       cpu: {
         usage: Math.random() * 100, // Simulated (in production, calculate actual CPU usage)
         load: os.loadavg(),
-        cores: os.cpus().length
+        cores: os.cpus().length,
       },
       memory: {
         total: totalMemory,
         used: usedMemory,
         free: freeMemory,
-        usagePercentage: (usedMemory / totalMemory) * 100
+        usagePercentage: (usedMemory / totalMemory) * 100,
       },
       disk: {
         total: 1000000000000, // Simulated 1TB
         used: 500000000000, // Simulated 500GB
         free: 500000000000,
-        usagePercentage: 50
-      }
+        usagePercentage: 50,
+      },
     };
 
     // Store metrics
-    await this.base("SystemMetrics").create({
+    await this.base('SystemMetrics').create({
       timestamp: now,
       cpu: JSON.stringify(metrics.cpu),
       memory: JSON.stringify(metrics.memory),
-      disk: JSON.stringify(metrics.disk)
+      disk: JSON.stringify(metrics.disk),
     });
 
     return metrics;
@@ -323,10 +342,10 @@ class MonitoringService {
     endDate: string;
     limit?: number;
   }): Promise<SystemMetrics[]> {
-    const records = await this.base("SystemMetrics")
+    const records = await this.base('SystemMetrics')
       .select({
         sort: [{ field: 'timestamp', direction: 'desc' }],
-        maxRecords: params.limit || 100
+        maxRecords: params.limit || 100,
       })
       .all();
 
@@ -348,17 +367,17 @@ class MonitoringService {
       errorRate: Math.random() * 0.05,
       activeConnections: Math.floor(Math.random() * 1000),
       queueSize: Math.floor(Math.random() * 100),
-      cacheHitRate: 0.7 + Math.random() * 0.25
+      cacheHitRate: 0.7 + Math.random() * 0.25,
     };
 
-    await this.base("ApplicationMetrics").create({
+    await this.base('ApplicationMetrics').create({
       timestamp: now,
       requestsPerSecond: metrics.requestsPerSecond,
       avgResponseTime: metrics.avgResponseTime,
       errorRate: metrics.errorRate,
       activeConnections: metrics.activeConnections,
       queueSize: metrics.queueSize,
-      cacheHitRate: metrics.cacheHitRate
+      cacheHitRate: metrics.cacheHitRate,
     });
 
     return metrics;
@@ -378,7 +397,7 @@ class MonitoringService {
   }): Promise<AlertRule> {
     const now = new Date().toISOString();
 
-    const record = await this.base("AlertRules").create({
+    const record = await this.base('AlertRules').create({
       name: data.name,
       description: data.description,
       condition: JSON.stringify(data.condition),
@@ -387,7 +406,7 @@ class MonitoringService {
       notificationChannels: JSON.stringify(data.notificationChannels),
       cooldownPeriod: data.cooldownPeriod || 300,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToAlertRule(record);
@@ -405,9 +424,9 @@ class MonitoringService {
       formula = formula ? `AND(${formula}, ${severityFilter})` : severityFilter;
     }
 
-    const query = this.base("AlertRules").select({
+    const query = this.base('AlertRules').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'severity', direction: 'asc' }]
+      sort: [{ field: 'severity', direction: 'asc' }],
     });
 
     const records = await query.all();
@@ -423,7 +442,7 @@ class MonitoringService {
   }): Promise<Alert> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Alerts").create({
+    const record = await this.base('Alerts').create({
       name: data.name,
       severity: data.severity,
       condition: JSON.stringify(data.condition),
@@ -431,26 +450,26 @@ class MonitoringService {
       message: data.message,
       affectedServices: JSON.stringify(data.affectedServices),
       triggeredAt: now,
-      metadata: JSON.stringify({})
+      metadata: JSON.stringify({}),
     });
 
     return this.mapRecordToAlert(record);
   }
 
   async acknowledgeAlert(alertId: string, acknowledgedBy: string): Promise<Alert> {
-    const record = await this.base("Alerts").update(alertId, {
+    const record = await this.base('Alerts').update(alertId, {
       status: 'acknowledged',
       acknowledgedBy,
-      acknowledgedAt: new Date().toISOString()
+      acknowledgedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToAlert(record);
   }
 
   async resolveAlert(alertId: string): Promise<Alert> {
-    const record = await this.base("Alerts").update(alertId, {
+    const record = await this.base('Alerts').update(alertId, {
       status: 'resolved',
-      resolvedAt: new Date().toISOString()
+      resolvedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToAlert(record);
@@ -468,10 +487,10 @@ class MonitoringService {
       formula = formula ? `AND(${formula}, ${severityFilter})` : severityFilter;
     }
 
-    const query = this.base("Alerts").select({
+    const query = this.base('Alerts').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'triggeredAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -492,7 +511,7 @@ class MonitoringService {
   }): Promise<Trace> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Traces").create({
+    const record = await this.base('Traces').create({
       traceId: data.traceId,
       spanId: data.spanId,
       parentSpanId: data.parentSpanId,
@@ -500,17 +519,17 @@ class MonitoringService {
       operation: data.operation,
       startTime: now,
       status: 'ok',
-      tags: data.tags ? JSON.stringify(data.tags) : undefined
+      tags: data.tags ? JSON.stringify(data.tags) : undefined,
     });
 
     return this.mapRecordToTrace(record);
   }
 
   async endTrace(spanId: string, status: 'ok' | 'error'): Promise<Trace> {
-    const records = await this.base("Traces")
+    const records = await this.base('Traces')
       .select({
         filterByFormula: `{spanId} = '${spanId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -522,10 +541,10 @@ class MonitoringService {
     const endTime = new Date().toISOString();
     const duration = new Date(endTime).getTime() - new Date(trace.startTime).getTime();
 
-    const record = await this.base("Traces").update(records[0].id, {
+    const record = await this.base('Traces').update(records[0].id, {
       endTime,
       duration,
-      status
+      status,
     });
 
     return this.mapRecordToTrace(record);
@@ -543,10 +562,10 @@ class MonitoringService {
       formula = formula ? `AND(${formula}, ${serviceFilter})` : serviceFilter;
     }
 
-    const query = this.base("Traces").select({
+    const query = this.base('Traces').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'startTime', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -559,11 +578,11 @@ class MonitoringService {
 
   async recordUptime(service: string): Promise<UptimeRecord> {
     // Get last 24 hours of health checks
-    const healthChecks = await this.base("HealthChecks")
+    const healthChecks = await this.base('HealthChecks')
       .select({
         filterByFormula: `{service} = '${service}'`,
         sort: [{ field: 'checkedAt', direction: 'desc' }],
-        maxRecords: 288 // 24 hours with 5-minute intervals
+        maxRecords: 288, // 24 hours with 5-minute intervals
       })
       .all();
 
@@ -571,14 +590,14 @@ class MonitoringService {
     const healthyChecks = healthChecks.filter(r => r.fields.status === 'healthy').length;
     const availability = totalChecks > 0 ? (healthyChecks / totalChecks) * 100 : 100;
 
-    const record = await this.base("UptimeRecords").create({
+    const record = await this.base('UptimeRecords').create({
       service,
       startTime: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
       endTime: new Date().toISOString(),
       uptime: healthyChecks * 300, // 5 minutes per check
       downtime: (totalChecks - healthyChecks) * 300,
       availability,
-      incidents: totalChecks - healthyChecks
+      incidents: totalChecks - healthyChecks,
     });
 
     return this.mapRecordToUptimeRecord(record);
@@ -594,7 +613,7 @@ class MonitoringService {
   }): Promise<SLA> {
     const now = new Date().toISOString();
 
-    const record = await this.base("SLAs").create({
+    const record = await this.base('SLAs').create({
       name: data.name,
       service: data.service,
       target: data.target,
@@ -603,7 +622,7 @@ class MonitoringService {
       status: 'meeting',
       startDate: data.startDate,
       endDate: data.endDate,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapRecordToSLA(record);
@@ -611,9 +630,9 @@ class MonitoringService {
 
   async getSLA(slaId: string): Promise<SLA | null> {
     try {
-      const record = await this.base("SLAs").find(slaId);
+      const record = await this.base('SLAs').find(slaId);
       return this.mapRecordToSLA(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -630,9 +649,9 @@ class MonitoringService {
       formula = formula ? `AND(${formula}, ${statusFilter})` : statusFilter;
     }
 
-    const query = this.base("SLAs").select({
+    const query = this.base('SLAs').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
+      sort: [{ field: 'createdAt', direction: 'desc' }],
     });
 
     const records = await query.all();
@@ -643,13 +662,18 @@ class MonitoringService {
   // Performance Reports
   // ============================================================================
 
-  async generatePerformanceReport(params: {
-    startDate: string;
-    endDate: string;
-  }): Promise<PerformanceReport> {
+  async generatePerformanceReport(params: { startDate: string; endDate: string }): Promise<PerformanceReport> {
     const services = [
-      'voice', 'billing', 'tasks', 'customers', 'analytics',
-      'gateway', 'webhooks', 'audit', 'search', 'ai'
+      'voice',
+      'billing',
+      'tasks',
+      'customers',
+      'analytics',
+      'gateway',
+      'webhooks',
+      'audit',
+      'search',
+      'ai',
     ];
 
     const servicePerformance: ServicePerformance[] = [];
@@ -660,7 +684,7 @@ class MonitoringService {
         requests: Math.floor(Math.random() * 10000),
         avgResponseTime: 50 + Math.random() * 200,
         errorRate: Math.random() * 0.05,
-        availability: 99 + Math.random()
+        availability: 99 + Math.random(),
       });
     }
 
@@ -671,7 +695,7 @@ class MonitoringService {
       id: `perf_report_${Date.now()}`,
       period: {
         start: params.startDate,
-        end: params.endDate
+        end: params.endDate,
       },
       services: servicePerformance,
       summary: {
@@ -680,9 +704,9 @@ class MonitoringService {
         p95ResponseTime: avgResponseTime * 1.8,
         p99ResponseTime: avgResponseTime * 2.5,
         errorRate: Math.random() * 0.02,
-        uptime: 99.5 + Math.random() * 0.5
+        uptime: 99.5 + Math.random() * 0.5,
       },
-      generatedAt: new Date().toISOString()
+      generatedAt: new Date().toISOString(),
     };
   }
 
@@ -698,7 +722,7 @@ class MonitoringService {
       responseTime: record.fields.responseTime ?? 0,
       message: record.fields.message,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
-      checkedAt: record.fields.checkedAt
+      checkedAt: record.fields.checkedAt,
     };
   }
 
@@ -707,8 +731,10 @@ class MonitoringService {
       id: record.id,
       timestamp: record.fields.timestamp,
       cpu: record.fields.cpu ? JSON.parse(record.fields.cpu) : { usage: 0, load: [], cores: 0 },
-      memory: record.fields.memory ? JSON.parse(record.fields.memory) : { total: 0, used: 0, free: 0, usagePercentage: 0 },
-      disk: record.fields.disk ? JSON.parse(record.fields.disk) : { total: 0, used: 0, free: 0, usagePercentage: 0 }
+      memory: record.fields.memory
+        ? JSON.parse(record.fields.memory)
+        : { total: 0, used: 0, free: 0, usagePercentage: 0 },
+      disk: record.fields.disk ? JSON.parse(record.fields.disk) : { total: 0, used: 0, free: 0, usagePercentage: 0 },
     };
   }
 
@@ -717,14 +743,16 @@ class MonitoringService {
       id: record.id,
       name: record.fields.name,
       description: record.fields.description,
-      condition: record.fields.condition ? JSON.parse(record.fields.condition) : { metric: '', operator: 'gt', threshold: 0 },
+      condition: record.fields.condition
+        ? JSON.parse(record.fields.condition)
+        : { metric: '', operator: 'gt', threshold: 0 },
       severity: record.fields.severity,
       isActive: record.fields.isActive ?? true,
       notificationChannels: record.fields.notificationChannels ? JSON.parse(record.fields.notificationChannels) : [],
       cooldownPeriod: record.fields.cooldownPeriod ?? 300,
       lastTriggeredAt: record.fields.lastTriggeredAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -733,7 +761,9 @@ class MonitoringService {
       id: record.id,
       name: record.fields.name,
       severity: record.fields.severity,
-      condition: record.fields.condition ? JSON.parse(record.fields.condition) : { metric: '', operator: 'gt', threshold: 0 },
+      condition: record.fields.condition
+        ? JSON.parse(record.fields.condition)
+        : { metric: '', operator: 'gt', threshold: 0 },
       status: record.fields.status,
       message: record.fields.message,
       affectedServices: record.fields.affectedServices ? JSON.parse(record.fields.affectedServices) : [],
@@ -741,7 +771,7 @@ class MonitoringService {
       resolvedAt: record.fields.resolvedAt,
       acknowledgedBy: record.fields.acknowledgedBy,
       acknowledgedAt: record.fields.acknowledgedAt,
-      metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {}
+      metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
     };
   }
 
@@ -758,7 +788,7 @@ class MonitoringService {
       duration: record.fields.duration ?? 0,
       status: record.fields.status || 'ok',
       tags: record.fields.tags ? JSON.parse(record.fields.tags) : {},
-      logs: record.fields.logs ? JSON.parse(record.fields.logs) : []
+      logs: record.fields.logs ? JSON.parse(record.fields.logs) : [],
     };
   }
 
@@ -771,7 +801,7 @@ class MonitoringService {
       uptime: record.fields.uptime ?? 0,
       downtime: record.fields.downtime ?? 0,
       availability: record.fields.availability ?? 100,
-      incidents: record.fields.incidents ?? 0
+      incidents: record.fields.incidents ?? 0,
     };
   }
 
@@ -786,7 +816,7 @@ class MonitoringService {
       status: record.fields.status,
       startDate: record.fields.startDate,
       endDate: record.fields.endDate,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 

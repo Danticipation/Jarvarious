@@ -13,17 +13,8 @@ import {
   clearTableCache,
   generateNextNumber,
 } from './fieldServiceAirtable';
-import type {
-  ServiceAgreement,
-  Customer,
-  ServiceLocation,
-  ServiceResponse,
-} from '../types';
-import {
-  ServiceAgreementStatus,
-  VALIDATION,
-  ERROR_MESSAGES,
-} from '../constants';
+import type { ServiceAgreement, Customer, ServiceLocation, ServiceResponse } from '../types';
+import { ServiceAgreementStatus, VALIDATION, ERROR_MESSAGES } from '../constants';
 import type { ServiceAgreementStatusType } from '../constants';
 
 // Stripe configuration
@@ -38,7 +29,7 @@ if (STRIPE_AVAILABLE) {
     stripe = new Stripe(STRIPE_SECRET_KEY, {
       apiVersion: '2023-10-16',
     });
-  } catch (error) {
+  } catch (error: any) {
     console.warn('⚠️  Stripe package not installed for service agreements');
   }
 }
@@ -74,19 +65,13 @@ class ServiceAgreementService {
       }
 
       // Validate customer exists
-      const customer = await findRecordById<Customer>(
-        Tables.CUSTOMERS,
-        data['Customer'][0]
-      );
+      const customer = await findRecordById<Customer>(Tables.CUSTOMERS, data['Customer'][0]);
       if (!customer) {
         return { success: false, error: ERROR_MESSAGES.CUSTOMER_NOT_FOUND };
       }
 
       // Validate location exists
-      const location = await findRecordById<ServiceLocation>(
-        Tables.SERVICE_LOCATIONS,
-        data['Location'][0]
-      );
+      const location = await findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, data['Location'][0]);
       if (!location) {
         return { success: false, error: 'Service location not found' };
       }
@@ -111,21 +96,13 @@ class ServiceAgreementService {
       }
 
       // Generate agreement number
-      const agreementNumber = await generateNextNumber(
-        Tables.SERVICE_AGREEMENTS,
-        'Agreement Number',
-        'SA'
-      );
+      const agreementNumber = await generateNextNumber(Tables.SERVICE_AGREEMENTS, 'Agreement Number', 'SA');
 
       let stripeSubscriptionId: string | undefined;
 
       // Create Stripe subscription if requested
       if (createStripeSubscription) {
-        const stripeResult = await this.createStripeSubscription(
-          customer,
-          data['Monthly Price'],
-          data['Plan Name']
-        );
+        const stripeResult = await this.createStripeSubscription(customer, data['Monthly Price'], data['Plan Name']);
 
         if (!stripeResult.success) {
           return stripeResult;
@@ -136,11 +113,11 @@ class ServiceAgreementService {
 
       const agreementFields: Record<string, any> = {
         'Agreement Number': agreementNumber,
-        'Customer': data['Customer'],
-        'Location': data['Location'],
-        'Status': ServiceAgreementStatus.ACTIVE,
+        Customer: data['Customer'],
+        Location: data['Location'],
+        Status: ServiceAgreementStatus.ACTIVE,
         'Plan Name': data['Plan Name'],
-        'Description': data['Description'],
+        Description: data['Description'],
         'Monthly Price': data['Monthly Price'],
         'Annual Price': data['Annual Price'],
         'Start Date': data['Start Date'],
@@ -151,24 +128,19 @@ class ServiceAgreementService {
         'Discount Percent': data['Discount Percent'],
         'Priority Service': data['Priority Service'] || false,
         'Extended Hours': data['Extended Hours'] || false,
-        'Notes': data['Notes'],
+        Notes: data['Notes'],
       };
 
       if (data['Benefits JSON']) {
         agreementFields['Benefits JSON'] =
-          typeof data['Benefits JSON'] === 'string'
-            ? data['Benefits JSON']
-            : JSON.stringify(data['Benefits JSON']);
+          typeof data['Benefits JSON'] === 'string' ? data['Benefits JSON'] : JSON.stringify(data['Benefits JSON']);
       }
 
       if (stripeSubscriptionId) {
         agreementFields['Stripe Subscription ID'] = stripeSubscriptionId;
       }
 
-      const agreement = await createRecord<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementFields
-      );
+      const agreement = await createRecord<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementFields);
 
       return { success: true, data: agreement };
     } catch (error: any) {
@@ -247,14 +219,9 @@ class ServiceAgreementService {
   /**
    * Get service agreement by ID
    */
-  async getServiceAgreementById(
-    agreementId: string
-  ): Promise<ServiceResponse<ServiceAgreement>> {
+  async getServiceAgreementById(agreementId: string): Promise<ServiceResponse<ServiceAgreement>> {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
@@ -265,10 +232,7 @@ class ServiceAgreementService {
           ? findRecordById<Customer>(Tables.CUSTOMERS, agreement['Customer'][0])
           : Promise.resolve(null),
         agreement['Location']?.[0]
-          ? findRecordById<ServiceLocation>(
-              Tables.SERVICE_LOCATIONS,
-              agreement['Location'][0]
-            )
+          ? findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, agreement['Location'][0])
           : Promise.resolve(null),
       ]);
 
@@ -315,14 +279,11 @@ class ServiceAgreementService {
 
       const filterFormula = combineFilters(filterParts);
 
-      const agreements = await fetchAllRecords<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        {
-          filterFormula,
-          sort: [{ field: 'Start Date', direction: 'desc' }],
-          maxRecords: filters?.limit || 100,
-        }
-      );
+      const agreements = await fetchAllRecords<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, {
+        filterFormula,
+        sort: [{ field: 'Start Date', direction: 'desc' }],
+        maxRecords: filters?.limit || 100,
+      });
 
       return { success: true, data: agreements };
     } catch (error: any) {
@@ -339,10 +300,7 @@ class ServiceAgreementService {
     updates: Partial<ServiceAgreement>
   ): Promise<ServiceResponse<ServiceAgreement>> {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
@@ -395,10 +353,7 @@ class ServiceAgreementService {
    */
   async incrementVisitsUsed(agreementId: string): Promise<ServiceResponse<ServiceAgreement>> {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
@@ -413,11 +368,9 @@ class ServiceAgreementService {
       const visitsUsed = (agreement['Visits Used'] || 0) + 1;
       const visitsPerYear = agreement['Visits Per Year'] || 0;
 
-      const updatedAgreement = await updateRecord<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId,
-        { 'Visits Used': visitsUsed }
-      );
+      const updatedAgreement = await updateRecord<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId, {
+        'Visits Used': visitsUsed,
+      });
 
       clearCache(`${Tables.SERVICE_AGREEMENTS}:${agreementId}`);
       clearTableCache(Tables.SERVICE_AGREEMENTS);
@@ -438,10 +391,7 @@ class ServiceAgreementService {
     cancelStripeSubscription: boolean = false
   ): Promise<ServiceResponse<ServiceAgreement>> {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
@@ -466,15 +416,11 @@ class ServiceAgreementService {
         }
       }
 
-      const updatedAgreement = await updateRecord<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId,
-        {
-          'Status': ServiceAgreementStatus.CANCELLED,
-          'Cancellation Date': new Date().toISOString().split('T')[0],
-          'Cancellation Reason': reason,
-        }
-      );
+      const updatedAgreement = await updateRecord<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId, {
+        Status: ServiceAgreementStatus.CANCELLED,
+        'Cancellation Date': new Date().toISOString().split('T')[0],
+        'Cancellation Reason': reason,
+      });
 
       clearCache(`${Tables.SERVICE_AGREEMENTS}:${agreementId}`);
       clearTableCache(Tables.SERVICE_AGREEMENTS);
@@ -489,28 +435,18 @@ class ServiceAgreementService {
   /**
    * Renew service agreement
    */
-  async renewServiceAgreement(
-    agreementId: string,
-    newEndDate: string
-  ): Promise<ServiceResponse<ServiceAgreement>> {
+  async renewServiceAgreement(agreementId: string, newEndDate: string): Promise<ServiceResponse<ServiceAgreement>> {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
 
-      const updatedAgreement = await updateRecord<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId,
-        {
-          'Status': ServiceAgreementStatus.ACTIVE,
-          'End Date': newEndDate,
-          'Visits Used': 0, // Reset visits for new term
-        }
-      );
+      const updatedAgreement = await updateRecord<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId, {
+        Status: ServiceAgreementStatus.ACTIVE,
+        'End Date': newEndDate,
+        'Visits Used': 0, // Reset visits for new term
+      });
 
       clearCache(`${Tables.SERVICE_AGREEMENTS}:${agreementId}`);
       clearTableCache(Tables.SERVICE_AGREEMENTS);
@@ -525,17 +461,16 @@ class ServiceAgreementService {
   /**
    * Check if service agreement has visits remaining
    */
-  async hasVisitsRemaining(agreementId: string): Promise<ServiceResponse<{
-    hasVisits: boolean;
-    visitsUsed: number;
-    visitsPerYear: number;
-    visitsRemaining: number;
-  }>> {
+  async hasVisitsRemaining(agreementId: string): Promise<
+    ServiceResponse<{
+      hasVisits: boolean;
+      visitsUsed: number;
+      visitsPerYear: number;
+      visitsRemaining: number;
+    }>
+  > {
     try {
-      const agreement = await findRecordById<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        agreementId
-      );
+      const agreement = await findRecordById<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, agreementId);
       if (!agreement) {
         return { success: false, error: 'Service agreement not found' };
       }
@@ -562,21 +497,16 @@ class ServiceAgreementService {
   /**
    * Get expiring service agreements (for reminders)
    */
-  async getExpiringServiceAgreements(
-    daysBeforeExpiration: number = 30
-  ): Promise<ServiceResponse<ServiceAgreement[]>> {
+  async getExpiringServiceAgreements(daysBeforeExpiration: number = 30): Promise<ServiceResponse<ServiceAgreement[]>> {
     try {
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + daysBeforeExpiration);
       const futureDateStr = futureDate.toISOString().split('T')[0];
 
-      const agreements = await fetchAllRecords<ServiceAgreement>(
-        Tables.SERVICE_AGREEMENTS,
-        {
-          filterFormula: `AND({Status} = '${ServiceAgreementStatus.ACTIVE}', {End Date} <= '${futureDateStr}', {Auto Renew} = FALSE())`,
-          sort: [{ field: 'End Date', direction: 'asc' }],
-        }
-      );
+      const agreements = await fetchAllRecords<ServiceAgreement>(Tables.SERVICE_AGREEMENTS, {
+        filterFormula: `AND({Status} = '${ServiceAgreementStatus.ACTIVE}', {End Date} <= '${futureDateStr}', {Auto Renew} = FALSE())`,
+        sort: [{ field: 'End Date', direction: 'asc' }],
+      });
 
       return { success: true, data: agreements };
     } catch (error: any) {

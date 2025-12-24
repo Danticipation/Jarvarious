@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { socialMediaService } from "./socialMediaService.js";
+import { Router, Request, Response } from 'express';
+import { socialMediaService } from './socialMediaService.js';
 
 const router = Router();
 
@@ -25,13 +25,13 @@ router.post('/accounts', async (req: Request, res: Response) => {
       tokenExpiresAt,
       followers,
       following,
-      organizationId
+      organizationId,
     } = req.body;
 
     if (!platform || !accountName || !accountId || !username || !profileUrl || !accessToken || !organizationId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -47,7 +47,7 @@ router.post('/accounts', async (req: Request, res: Response) => {
       tokenExpiresAt,
       followers: followers || 0,
       following: following || 0,
-      organizationId
+      organizationId,
     });
 
     res.status(201).json({ success: true, account });
@@ -67,7 +67,7 @@ router.get('/accounts', async (req: Request, res: Response) => {
     const accounts = await socialMediaService.listAccounts({
       platform: platform as any,
       status: status as any,
-      organizationId: organizationId as string
+      organizationId: organizationId as string,
     });
 
     res.json({ success: true, count: accounts.length, accounts });
@@ -107,14 +107,14 @@ router.post('/accounts/:accountId/refresh', async (req: Request, res: Response) 
     if (!accessToken) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: accessToken'
+        error: 'Missing required field: accessToken',
       });
     }
 
     const account = await socialMediaService.refreshAccountToken(accountId, {
       accessToken,
       refreshToken,
-      tokenExpiresAt
+      tokenExpiresAt,
     });
 
     res.json({ success: true, account });
@@ -135,13 +135,13 @@ router.post('/accounts/:accountId/sync', async (req: Request, res: Response) => 
     if (followers === undefined || following === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: followers, following'
+        error: 'Missing required fields: followers, following',
       });
     }
 
     const account = await socialMediaService.syncAccountMetrics(accountId, {
       followers,
-      following
+      following,
     });
 
     res.json({ success: true, account });
@@ -175,24 +175,13 @@ router.delete('/accounts/:accountId', async (req: Request, res: Response) => {
  */
 router.post('/posts', async (req: Request, res: Response) => {
   try {
-    const {
-      content,
-      type,
-      platforms,
-      accounts,
-      media,
-      scheduledAt,
-      hashtags,
-      mentions,
-      location,
-      settings,
-      author
-    } = req.body;
+    const { content, type, platforms, accounts, media, scheduledAt, hashtags, mentions, location, settings, author } =
+      req.body;
 
     if (!content || !type || !platforms || !accounts || !author) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -207,7 +196,7 @@ router.post('/posts', async (req: Request, res: Response) => {
       mentions,
       location,
       settings,
-      author
+      author,
     });
 
     res.status(201).json({ success: true, post });
@@ -231,7 +220,7 @@ router.get('/posts', async (req: Request, res: Response) => {
       search: search as string,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: posts.length, posts });
@@ -275,7 +264,7 @@ router.patch('/posts/:postId', async (req: Request, res: Response) => {
       hashtags,
       mentions,
       location,
-      settings
+      settings,
     });
 
     res.json({ success: true, post });
@@ -326,7 +315,7 @@ router.post('/posts/:postId/schedule', async (req: Request, res: Response) => {
     if (!scheduledAt) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: scheduledAt'
+        error: 'Missing required field: scheduledAt',
       });
     }
 
@@ -370,7 +359,7 @@ router.get('/comments', async (req: Request, res: Response) => {
       platform: platform as any,
       sentiment: sentiment as any,
       includeReplies: includeReplies === 'true',
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: comments.length, comments });
@@ -391,7 +380,7 @@ router.post('/comments/:commentId/reply', async (req: Request, res: Response) =>
     if (!postId || !platform || !content) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: postId, platform, content'
+        error: 'Missing required fields: postId, platform, content',
       });
     }
 
@@ -399,7 +388,7 @@ router.post('/comments/:commentId/reply', async (req: Request, res: Response) =>
       commentId,
       postId,
       platform,
-      content
+      content,
     });
 
     res.status(201).json({ success: true, comment });
@@ -438,7 +427,7 @@ router.post('/calendars', async (req: Request, res: Response) => {
     if (!name || !startDate || !endDate || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, startDate, endDate, createdBy'
+        error: 'Missing required fields: name, startDate, endDate, createdBy',
       });
     }
 
@@ -449,7 +438,7 @@ router.post('/calendars', async (req: Request, res: Response) => {
       endDate,
       tags,
       color,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, calendar });
@@ -483,7 +472,7 @@ router.post('/calendars/:calendarId/posts', async (req: Request, res: Response) 
     if (!postId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: postId'
+        error: 'Missing required field: postId',
       });
     }
 
@@ -509,7 +498,7 @@ router.post('/reports', async (req: Request, res: Response) => {
     if (!name || !type || !startDate || !endDate || !platforms || !accounts || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -520,7 +509,7 @@ router.post('/reports', async (req: Request, res: Response) => {
       endDate,
       platforms,
       accounts,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, report });
@@ -539,7 +528,7 @@ router.get('/reports', async (req: Request, res: Response) => {
 
     const reports = await socialMediaService.listReports({
       type: type as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: reports.length, reports });
@@ -574,7 +563,7 @@ router.post('/competitors', async (req: Request, res: Response) => {
     if (!competitorName || !platform || !username || !profileUrl) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: competitorName, platform, username, profileUrl'
+        error: 'Missing required fields: competitorName, platform, username, profileUrl',
       });
     }
 
@@ -582,7 +571,7 @@ router.post('/competitors', async (req: Request, res: Response) => {
       competitorName,
       platform,
       username,
-      profileUrl
+      profileUrl,
     });
 
     res.status(201).json({ success: true, competitor });
@@ -626,8 +615,8 @@ router.get('/health', (req: Request, res: Response) => {
       comments: 'available',
       calendars: 'available',
       analytics: 'available',
-      competitors: 'available'
-    }
+      competitors: 'available',
+    },
   });
 });
 

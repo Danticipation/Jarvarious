@@ -27,7 +27,7 @@ export const PipelineDashboardModal = ({ isOpen, onClose }: PipelineDashboardMod
     >
       <div className="tabs-container">
         <div className="tabs-header">
-          {tabs.map((tab) => (
+          {tabs.map(tab => (
             <button
               key={tab.id}
               className={`tab-button ${activeTab === tab.id ? 'active' : ''}`}
@@ -37,12 +37,12 @@ export const PipelineDashboardModal = ({ isOpen, onClose }: PipelineDashboardMod
             </button>
           ))}
         </div>
-        
+
         <div className="tab-content">
           <PipelineDashboard activeTab={activeTab} />
         </div>
       </div>
-      
+
       <div className="modal-footer">
         <button className="btn-blue" onClick={onClose}>
           Close

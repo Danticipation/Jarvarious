@@ -41,7 +41,7 @@ const AiSupportModal = () => {
       }
       speak(reply);
       setMessage(prev => prev + ' ' + text);
-    }
+    },
   });
 
   const handleSubmit = async () => {
@@ -54,17 +54,19 @@ const AiSupportModal = () => {
         subject,
         message,
         phone,
-        source: 'AI Support Modal'
+        source: 'AI Support Modal',
       });
       if (response.status === 200) {
         setSubmitted(true);
-        speak("Thanks, I’ve logged your issue and will notify support. Our agents typically respond within 1 business day. You’ll receive an email confirmation shortly. If you'd like help while waiting, just ask!");
+        speak(
+          "Thanks, I’ve logged your issue and will notify support. Our agents typically respond within 1 business day. You’ll receive an email confirmation shortly. If you'd like help while waiting, just ask!"
+        );
       } else {
-        speak("There was an error submitting your request. Please try again.");
+        speak('There was an error submitting your request. Please try again.');
       }
     } catch (err) {
       console.error('Ticket submission error', err);
-      speak("There was an error submitting your request. Please try again.");
+      speak('There was an error submitting your request. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -87,7 +89,12 @@ const AiSupportModal = () => {
               <Input placeholder="Email" value={email} onChange={e => setEmail(e.target.value)} />
               <Input placeholder="Phone (optional)" value={phone} onChange={e => setPhone(e.target.value)} />
               <Input placeholder="Subject" value={subject} onChange={e => setSubject(e.target.value)} />
-              <Textarea rows={4} placeholder="Describe your issue..." value={message} onChange={e => setMessage(e.target.value)} />
+              <Textarea
+                rows={4}
+                placeholder="Describe your issue..."
+                value={message}
+                onChange={e => setMessage(e.target.value)}
+              />
               <div className="flex gap-4 items-center">
                 <Button variant="secondary" onClick={recording ? stopRecording : startRecording}>
                   <Mic className="w-4 h-4 mr-2" /> {recording ? 'Stop' : 'Speak'}

@@ -93,9 +93,9 @@ class QAService {
             severity: rule.severity,
             is_active: rule.isActive !== false,
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const ruleId = record[0].id;
@@ -105,12 +105,11 @@ class QAService {
       this.rulesCache.clear();
 
       return { success: true, ruleId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating validation rule:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create rule'
+        error: error instanceof Error ? error.message : 'Failed to create rule',
       };
     }
   }
@@ -134,10 +133,9 @@ class QAService {
         severity: record.get('severity') as ValidationRule['severity'],
         isActive: record.get('is_active') as boolean,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching validation rule:', error);
       return null;
     }
@@ -146,12 +144,14 @@ class QAService {
   /**
    * List validation rules
    */
-  async listRules(filters: {
-    targetTable?: string;
-    ruleType?: string;
-    isActive?: boolean;
-    limit?: number;
-  } = {}): Promise<ValidationRule[]> {
+  async listRules(
+    filters: {
+      targetTable?: string;
+      ruleType?: string;
+      isActive?: boolean;
+      limit?: number;
+    } = {}
+  ): Promise<ValidationRule[]> {
     const cacheKey = JSON.stringify(filters);
     const cached = this.rulesCache.get(cacheKey);
 
@@ -178,7 +178,7 @@ class QAService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -194,13 +194,12 @@ class QAService {
         severity: record.get('severity') as ValidationRule['severity'],
         isActive: record.get('is_active') as boolean,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
 
       this.rulesCache.set(cacheKey, { data: rules, timestamp: Date.now() });
       return rules;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing validation rules:', error);
       return [];
     }
@@ -212,7 +211,7 @@ class QAService {
   async updateRule(ruleId: string, updates: Partial<ValidationRule>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.name) fields.name = updates.name;
@@ -232,12 +231,11 @@ class QAService {
 
       console.log(`Validation rule updated: ${ruleId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating validation rule:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update rule'
+        error: error instanceof Error ? error.message : 'Failed to update rule',
       };
     }
   }
@@ -254,12 +252,11 @@ class QAService {
 
       console.log(`Validation rule deleted: ${ruleId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting validation rule:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete rule'
+        error: error instanceof Error ? error.message : 'Failed to delete rule',
       };
     }
   }
@@ -292,13 +289,12 @@ class QAService {
 
       console.log(`Validated record ${recordId} in ${tableName}: ${results.length} rules applied`);
       return { success: true, results };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error validating record:', error);
       return {
         success: false,
         results: [],
-        error: error instanceof Error ? error.message : 'Validation failed'
+        error: error instanceof Error ? error.message : 'Validation failed',
       };
     }
   }
@@ -321,7 +317,7 @@ class QAService {
           warningCount: 0,
           infoCount: 0,
           validationResults: [],
-          generatedAt: new Date().toISOString()
+          generatedAt: new Date().toISOString(),
         };
       }
 
@@ -356,10 +352,9 @@ class QAService {
         warningCount,
         infoCount,
         validationResults: results.slice(0, 100), // Include top 100 results
-        generatedAt: new Date().toISOString()
+        generatedAt: new Date().toISOString(),
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating quality report:', error);
       return {
         tableName,
@@ -371,7 +366,7 @@ class QAService {
         warningCount: 0,
         infoCount: 0,
         validationResults: [],
-        generatedAt: new Date().toISOString()
+        generatedAt: new Date().toISOString(),
       };
     }
   }
@@ -398,13 +393,15 @@ class QAService {
   /**
    * Get validation results
    */
-  async getValidationResults(filters: {
-    tableName?: string;
-    recordId?: string;
-    severity?: string;
-    status?: string;
-    limit?: number;
-  } = {}): Promise<ValidationResult[]> {
+  async getValidationResults(
+    filters: {
+      tableName?: string;
+      recordId?: string;
+      severity?: string;
+      status?: string;
+      limit?: number;
+    } = {}
+  ): Promise<ValidationResult[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -428,7 +425,7 @@ class QAService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'validated_at', direction: 'desc' }]
+          sort: [{ field: 'validated_at', direction: 'desc' }],
         })
         .all();
 
@@ -445,10 +442,9 @@ class QAService {
         actualValue: record.get('actual_value'),
         expectedValue: record.get('expected_value'),
         validatedAt: record.get('validated_at') as string,
-        metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {}
+        metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching validation results:', error);
       return [];
     }
@@ -538,7 +534,7 @@ class QAService {
       message,
       actualValue: fieldValue,
       expectedValue,
-      validatedAt: timestamp
+      validatedAt: timestamp,
     };
   }
 
@@ -558,11 +554,11 @@ class QAService {
             actual_value: String(result.actualValue || ''),
             expected_value: String(result.expectedValue || ''),
             validated_at: result.validatedAt,
-            metadata: JSON.stringify(result.metadata || {})
-          }
-        }
+            metadata: JSON.stringify(result.metadata || {}),
+          },
+        },
       ]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error storing validation result:', error);
     }
   }
@@ -582,16 +578,16 @@ class QAService {
         status: responseTime < 1000 ? 'healthy' : 'degraded',
         responseTime,
         message: `Database responding in ${responseTime}ms`,
-        checkedAt: timestamp
+        checkedAt: timestamp,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         checkType: 'database',
         name: 'Airtable Database Connection',
         status: 'unhealthy',
         responseTime: Date.now() - startTime,
         message: error instanceof Error ? error.message : 'Database connection failed',
-        checkedAt: timestamp
+        checkedAt: timestamp,
       };
     }
   }
@@ -606,7 +602,7 @@ class QAService {
           name: 'Airtable API Configuration',
           status: 'unhealthy',
           message: 'Airtable API key not configured',
-          checkedAt: timestamp
+          checkedAt: timestamp,
         };
       }
 
@@ -618,15 +614,15 @@ class QAService {
         status: 'healthy',
         responseTime,
         message: 'Airtable API configured and accessible',
-        checkedAt: timestamp
+        checkedAt: timestamp,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         checkType: 'api',
         name: 'Airtable API Configuration',
         status: 'unhealthy',
         message: error instanceof Error ? error.message : 'API check failed',
-        checkedAt: timestamp
+        checkedAt: timestamp,
       };
     }
   }
@@ -646,9 +642,9 @@ class QAService {
       details: {
         heapUsed: memoryMB,
         heapTotal: Math.round(memUsage.heapTotal / 1024 / 1024),
-        external: Math.round(memUsage.external / 1024 / 1024)
+        external: Math.round(memUsage.external / 1024 / 1024),
       },
-      checkedAt: timestamp
+      checkedAt: timestamp,
     };
   }
 }

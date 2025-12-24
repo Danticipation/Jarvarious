@@ -1,7 +1,17 @@
-import { db } from "./db";
-import { knowledgeItems, callLogs, universalLeads, type KnowledgeItem, type InsertKnowledgeItem, type CallLog, type InsertCallLog, type UniversalLead, type InsertUniversalLead } from "@shared/schema";
-import { LEAD_ENGINE_BASE_ID, TABLE_NAMES } from "@shared/airtableConfig";
-import { eq, desc, and } from "drizzle-orm";
+import { db } from './db';
+import {
+  knowledgeItems,
+  callLogs,
+  universalLeads,
+  type KnowledgeItem,
+  type InsertKnowledgeItem,
+  type CallLog,
+  type InsertCallLog,
+  type UniversalLead,
+  type InsertUniversalLead,
+} from '@shared/schema';
+import { LEAD_ENGINE_BASE_ID, TABLE_NAMES } from '@shared/airtableConfig';
+import { eq, desc, and } from 'drizzle-orm';
 
 export interface IKnowledgeStorage {
   getKnowledgeItems(): Promise<KnowledgeItem[]>;
@@ -30,19 +40,27 @@ export interface ILeadsStorage {
 
 export class DatabaseKnowledgeStorage implements IKnowledgeStorage {
   async getKnowledgeItems(): Promise<KnowledgeItem[]> {
-    return await db.select().from(knowledgeItems).where(eq(knowledgeItems.isActive, true)).orderBy(desc(knowledgeItems.createdAt));
+    return await db
+      .select()
+      .from(knowledgeItems)
+      .where(eq(knowledgeItems.isActive, true))
+      .orderBy(desc(knowledgeItems.createdAt));
   }
 
   async createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem> {
-    const [created] = await db.insert(knowledgeItems).values({
-      ...item,
-      updatedAt: new Date()
-    }).returning();
+    const [created] = await db
+      .insert(knowledgeItems)
+      .values({
+        ...item,
+        updatedAt: new Date(),
+      })
+      .returning();
     return created;
   }
 
   async updateKnowledgeItem(id: number, updates: Partial<InsertKnowledgeItem>): Promise<KnowledgeItem | undefined> {
-    const [updated] = await db.update(knowledgeItems)
+    const [updated] = await db
+      .update(knowledgeItems)
       .set({ ...updates, updatedAt: new Date() })
       .where(eq(knowledgeItems.id, id))
       .returning();
@@ -50,7 +68,8 @@ export class DatabaseKnowledgeStorage implements IKnowledgeStorage {
   }
 
   async deleteKnowledgeItem(id: number): Promise<boolean> {
-    const result = await db.update(knowledgeItems)
+    const result = await db
+      .update(knowledgeItems)
       .set({ isActive: false, updatedAt: new Date() })
       .where(eq(knowledgeItems.id, id));
     return result.rowCount > 0;
@@ -61,11 +80,11 @@ export class DatabaseKnowledgeStorage implements IKnowledgeStorage {
     const documents = items.filter(item => item.type === 'document').length;
     const memories = items.filter(item => item.type === 'memory').length;
     const categories = [...new Set(items.map(item => item.category))];
-    
+
     return {
       totalDocuments: documents,
       totalMemories: memories,
-      categories
+      categories,
     };
   }
 }
@@ -87,22 +106,22 @@ export class DatabaseCallLogStorage implements ICallLogStorage {
   async getCallLogStats(): Promise<{ totalCalls: number; activeCalls: number; avgDuration: string }> {
     const allLogs = await this.getCallLogs();
     const activeLogs = await this.getCallLogsByStatus('active');
-    
+
     // Calculate average duration from completed calls
     const completedLogs = allLogs.filter(log => log.duration && log.status === 'completed');
     const totalMinutes = completedLogs.reduce((sum, log) => {
       if (!log.duration) return sum;
       const [minutes, seconds] = log.duration.split(':').map(Number);
-      return sum + minutes + (seconds / 60);
+      return sum + minutes + seconds / 60;
     }, 0);
-    
+
     const avgMinutes = completedLogs.length > 0 ? Math.round(totalMinutes / completedLogs.length) : 0;
     const avgDuration = `${avgMinutes}m ${Math.round((totalMinutes / completedLogs.length - avgMinutes) * 60)}s`;
-    
+
     return {
       totalCalls: allLogs.length,
       activeCalls: activeLogs.length,
-      avgDuration: completedLogs.length > 0 ? avgDuration : '0m 0s'
+      avgDuration: completedLogs.length > 0 ? avgDuration : '0m 0s',
     };
   }
 }
@@ -123,10 +142,13 @@ export class AirtableLeadsStorage implements ILeadsStorage {
   }
 
   async createUniversalLead(lead: InsertUniversalLead): Promise<UniversalLead> {
-    const [created] = await db.insert(universalLeads).values({
-      ...lead,
-      updatedAt: new Date()
-    }).returning();
+    const [created] = await db
+      .insert(universalLeads)
+      .values({
+        ...lead,
+        updatedAt: new Date(),
+      })
+      .returning();
     return created;
   }
 
@@ -135,29 +157,25 @@ export class AirtableLeadsStorage implements ILeadsStorage {
   }
 
   async getCallableLeads(): Promise<UniversalLead[]> {
-    return await db.select().from(universalLeads).where(
-      and(
-        eq(universalLeads.isCallable, true),
-        eq(universalLeads.status, 'New')
-      )
-    ).limit(50);
+    return await db
+      .select()
+      .from(universalLeads)
+      .where(and(eq(universalLeads.isCallable, true), eq(universalLeads.status, 'New')))
+      .limit(50);
   }
 
   async updateLeadCallStatus(id: number, status: string, attempts?: number): Promise<UniversalLead | undefined> {
     const updateData: any = {
       callStatus: status,
-      updatedAt: new Date()
+      updatedAt: new Date(),
     };
-    
+
     if (attempts !== undefined) {
       updateData.callAttempts = attempts;
       updateData.lastCallAttempt = new Date();
     }
 
-    const [updated] = await db.update(universalLeads)
-      .set(updateData)
-      .where(eq(universalLeads.id, id))
-      .returning();
+    const [updated] = await db.update(universalLeads).set(updateData).where(eq(universalLeads.id, id)).returning();
     return updated;
   }
 
@@ -166,13 +184,13 @@ export class AirtableLeadsStorage implements ILeadsStorage {
       return {
         success: true,
         count: 0,
-        message: 'Airtable sync ready - API key required for live data'
+        message: 'Airtable sync ready - API key required for live data',
       };
     } catch (error) {
       return {
         success: false,
         count: 0,
-        message: 'Airtable sync failed - check API configuration'
+        message: 'Airtable sync failed - check API configuration',
       };
     }
   }
@@ -181,11 +199,11 @@ export class AirtableLeadsStorage implements ILeadsStorage {
     const allLeads = await this.getUniversalLeads();
     const callableLeads = await this.getCallableLeads();
     const sources = [...new Set(allLeads.map(lead => lead.source))];
-    
+
     return {
       totalLeads: allLeads.length,
       callableLeads: callableLeads.length,
-      sources
+      sources,
     };
   }
 }

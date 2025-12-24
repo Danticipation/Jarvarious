@@ -20,7 +20,7 @@ export const SalesOrderModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/generate-sales-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trigger: 'manual' })
+        body: JSON.stringify({ trigger: 'manual' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const SalesOrderModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Creates a new sales order record in Airtable and triggers downstream automations including PDF quote, invoice, and HubSpot sync.</p>
+            <p className="text-sm text-gray-300">
+              Creates a new sales order record in Airtable and triggers downstream automations including PDF quote,
+              invoice, and HubSpot sync.
+            </p>
             <Button onClick={handleGenerateSalesOrder} disabled={loading} className="w-full">
               {loading ? 'Generating...' : 'Create Sales Order'}
             </Button>
@@ -55,4 +58,4 @@ export const SalesOrderModal = ({ isOpen, onClose }: ModalProps) => {
     </Dialog>
   );
 };
-export default SalesOrderModal; 
+export default SalesOrderModal;

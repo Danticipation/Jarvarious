@@ -20,7 +20,7 @@ export const SubmitTicketModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/submit-support-ticket', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: 'command-center', priority: 'normal' })
+        body: JSON.stringify({ source: 'command-center', priority: 'normal' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const SubmitTicketModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Sends a ticket to the support team with context from the Command Center. Used for internal ops, bug reports, or manual overrides.</p>
+            <p className="text-sm text-gray-300">
+              Sends a ticket to the support team with context from the Command Center. Used for internal ops, bug
+              reports, or manual overrides.
+            </p>
             <Button onClick={handleSubmitTicket} disabled={loading} className="w-full">
               {loading ? 'Submitting...' : 'Submit Ticket'}
             </Button>

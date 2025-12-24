@@ -249,7 +249,7 @@ class HRService {
       skills: params.skills || [],
       certifications: params.certifications || [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatEmployeeRecord(record);
@@ -259,7 +259,7 @@ class HRService {
     try {
       const record = await this.base('Employees').find(employeeId);
       return this.formatEmployeeRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -289,7 +289,7 @@ class HRService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters.limit || 100,
-        sort: [{ field: 'hireDate', direction: 'desc' }]
+        sort: [{ field: 'hireDate', direction: 'desc' }],
       })
       .all();
 
@@ -299,7 +299,7 @@ class HRService {
   async updateEmployee(employeeId: string, updates: Partial<Employee>): Promise<Employee> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('Employees').update(employeeId, updateData);
@@ -330,7 +330,7 @@ class HRService {
       status: 'pending',
       reason: params.reason,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatLeaveRequestRecord(record);
@@ -359,7 +359,7 @@ class HRService {
     const records = await this.base('LeaveRequests')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -373,7 +373,7 @@ class HRService {
       status: 'approved',
       approvedBy,
       approvedAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatLeaveRequestRecord(record);
@@ -383,7 +383,7 @@ class HRService {
     const record = await this.base('LeaveRequests').update(requestId, {
       status: 'rejected',
       rejectionReason,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatLeaveRequestRecord(record);
@@ -400,9 +400,10 @@ class HRService {
     location?: string;
   }): Promise<Attendance> {
     const now = new Date().toISOString();
-    const hoursWorked = params.checkInTime && params.checkOutTime
-      ? this.calculateHoursBetween(params.checkInTime, params.checkOutTime)
-      : undefined;
+    const hoursWorked =
+      params.checkInTime && params.checkOutTime
+        ? this.calculateHoursBetween(params.checkInTime, params.checkOutTime)
+        : undefined;
 
     const record = await this.base('Attendance').create({
       employeeId: params.employeeId,
@@ -413,7 +414,7 @@ class HRService {
       hoursWorked,
       notes: params.notes,
       location: params.location,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatAttendanceRecord(record);
@@ -440,7 +441,7 @@ class HRService {
     const records = await this.base('Attendance')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'date', direction: 'desc' }]
+        sort: [{ field: 'date', direction: 'desc' }],
       })
       .all();
 
@@ -471,7 +472,7 @@ class HRService {
       feedback: '',
       actionItems: [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPerformanceReviewRecord(record);
@@ -480,22 +481,25 @@ class HRService {
   async updatePerformanceReview(reviewId: string, updates: Partial<PerformanceReview>): Promise<PerformanceReview> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('PerformanceReviews').update(reviewId, updateData);
     return this.formatPerformanceReviewRecord(record);
   }
 
-  async completePerformanceReview(reviewId: string, data: {
-    overallRating: number;
-    competencies: PerformanceReview['competencies'];
-    goals: PerformanceReview['goals'];
-    strengths: string[];
-    areasForImprovement: string[];
-    feedback: string;
-    actionItems: string[];
-  }): Promise<PerformanceReview> {
+  async completePerformanceReview(
+    reviewId: string,
+    data: {
+      overallRating: number;
+      competencies: PerformanceReview['competencies'];
+      goals: PerformanceReview['goals'];
+      strengths: string[];
+      areasForImprovement: string[];
+      feedback: string;
+      actionItems: string[];
+    }
+  ): Promise<PerformanceReview> {
     const now = new Date().toISOString();
 
     const record = await this.base('PerformanceReviews').update(reviewId, {
@@ -508,7 +512,7 @@ class HRService {
       areasForImprovement: data.areasForImprovement,
       feedback: data.feedback,
       actionItems: data.actionItems,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPerformanceReviewRecord(record);
@@ -535,7 +539,7 @@ class HRService {
     const records = await this.base('PerformanceReviews')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -574,7 +578,7 @@ class HRService {
       cost: params.cost,
       currency: params.currency || 'USD',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatTrainingRecord(record);
@@ -594,7 +598,7 @@ class HRService {
 
     const record = await this.base('Trainings').update(trainingId, {
       enrolledEmployees: [...training.enrolledEmployees, employeeId],
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatTrainingRecord(record);
@@ -614,7 +618,7 @@ class HRService {
 
     const record = await this.base('Trainings').update(trainingId, {
       completedEmployees: [...training.completedEmployees, employeeId],
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatTrainingRecord(record);
@@ -643,7 +647,7 @@ class HRService {
     const records = await this.base('Trainings')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'startDate', direction: 'asc' }]
+        sort: [{ field: 'startDate', direction: 'asc' }],
       })
       .all();
 
@@ -654,7 +658,7 @@ class HRService {
     try {
       const record = await this.base('Trainings').find(trainingId);
       return this.formatTrainingRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -690,7 +694,7 @@ class HRService {
       status: 'pending',
       breakdown: params.breakdown || [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPayrollRecord(record);
@@ -701,7 +705,7 @@ class HRService {
       status: 'processed',
       paymentDate,
       paymentMethod,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatPayrollRecord(record);
@@ -728,7 +732,7 @@ class HRService {
     const records = await this.base('Payrolls')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'periodStart', direction: 'desc' }]
+        sort: [{ field: 'periodStart', direction: 'desc' }],
       })
       .all();
 
@@ -761,7 +765,7 @@ class HRService {
       eligibleEmployees: [],
       enrolledEmployees: [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatBenefitRecord(record);
@@ -777,7 +781,7 @@ class HRService {
 
     const record = await this.base('Benefits').update(benefitId, {
       enrolledEmployees: [...benefit.enrolledEmployees, employeeId],
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatBenefitRecord(record);
@@ -799,7 +803,7 @@ class HRService {
     const records = await this.base('Benefits')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -810,7 +814,7 @@ class HRService {
     try {
       const record = await this.base('Benefits').find(benefitId);
       return this.formatBenefitRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -836,7 +840,7 @@ class HRService {
       trainingCompleted: [],
       status: 'in-progress',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatOnboardingRecord(record);
@@ -845,7 +849,7 @@ class HRService {
   async updateOnboarding(onboardingId: string, updates: Partial<Onboarding>): Promise<Onboarding> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('Onboardings').update(onboardingId, updateData);
@@ -870,7 +874,7 @@ class HRService {
       tasks,
       status,
       completedDate,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatOnboardingRecord(record);
@@ -890,7 +894,7 @@ class HRService {
     const records = await this.base('Onboardings')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'startDate', direction: 'desc' }]
+        sort: [{ field: 'startDate', direction: 'desc' }],
       })
       .all();
 
@@ -901,7 +905,7 @@ class HRService {
     try {
       const record = await this.base('Onboardings').find(onboardingId);
       return this.formatOnboardingRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -950,7 +954,7 @@ class HRService {
       skills: record.fields.skills || [],
       certifications: record.fields.certifications || [],
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -968,7 +972,7 @@ class HRService {
       approvedAt: record.fields.approvedAt,
       rejectionReason: record.fields.rejectionReason,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -983,7 +987,7 @@ class HRService {
       hoursWorked: record.fields.hoursWorked,
       notes: record.fields.notes,
       location: record.fields.location,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -1006,7 +1010,7 @@ class HRService {
       employeeComments: record.fields.employeeComments,
       actionItems: record.fields.actionItems || [],
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -1028,7 +1032,7 @@ class HRService {
       cost: record.fields.cost,
       currency: record.fields.currency || 'USD',
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -1049,7 +1053,7 @@ class HRService {
       status: record.fields.status,
       breakdown: record.fields.breakdown || [],
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -1068,7 +1072,7 @@ class HRService {
       eligibleEmployees: record.fields.eligibleEmployees || [],
       enrolledEmployees: record.fields.enrolledEmployees || [],
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -1085,7 +1089,7 @@ class HRService {
       status: record.fields.status,
       completedDate: record.fields.completedDate,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 }

@@ -1,12 +1,10 @@
-import { useState } from "react";
-import Header from "./Header";
-import QuickActionLaunchpad from "./QuickActionLaunchpad";
-import InteractiveActionCenter from "./InteractiveActionCenter";
-import SmartCalendarCard from "../../components/ui/cards/SmartCalendarCard";
-import VoiceStudioModal from "../../components/modals/VoiceStudioModal";
-import { Button } from "../../components/ui/button";
-
-
+import { useState } from 'react';
+import Header from './Header';
+import QuickActionLaunchpad from './QuickActionLaunchpad';
+import InteractiveActionCenter from './InteractiveActionCenter';
+import SmartCalendarCard from '../../components/ui/cards/SmartCalendarCard';
+import VoiceStudioModal from '../../components/modals/VoiceStudioModal';
+import { Button } from '../../components/ui/button';
 
 export default function Dashboard() {
   const [isVoiceStudioOpen, setIsVoiceStudioOpen] = useState(false);
@@ -19,7 +17,7 @@ export default function Dashboard() {
   return (
     <div className="bg-black text-white min-h-screen">
       <Header />
-      
+
       <div className="w-full px-2 py-8">
         <QuickActionLaunchpad />
         <InteractiveActionCenter />
@@ -33,7 +31,7 @@ export default function Dashboard() {
               </h2>
               <p className="text-gray-400 text-base">Manage your knowledge base and document indexing</p>
             </div>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               {/* Document Upload Section - Full Width */}
               <div className="lg:col-span-3 mb-2">
@@ -87,21 +85,22 @@ export default function Dashboard() {
               <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
                 <h3 className="text-white text-lg font-semibold mb-4">Index Management</h3>
                 <p className="text-gray-300 mb-6 text-sm leading-relaxed">
-                  Rebuilds the RAG index using all available uploaded PDFs and markdown files to ensure latest knowledge coverage.
+                  Rebuilds the RAG index using all available uploaded PDFs and markdown files to ensure latest knowledge
+                  coverage.
                 </p>
-                <Button 
+                <Button
                   onClick={async () => {
                     const button = document.querySelector('[data-rag-button]') as HTMLButtonElement;
                     if (button) {
                       button.textContent = 'Indexing...';
                       button.disabled = true;
                     }
-                    
+
                     try {
                       const response = await fetch('/api/run-rag-indexer', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ refresh_all: true })
+                        body: JSON.stringify({ refresh_all: true }),
                       });
 
                       const data = await response.json();
@@ -154,7 +153,7 @@ export default function Dashboard() {
               {/* Quick Actions & Recent Documents */}
               <div className="bg-slate-800 border border-slate-700 rounded-lg p-6">
                 <h3 className="text-white text-lg font-semibold mb-4">Quick Actions</h3>
-                
+
                 {/* Quick Action Buttons */}
                 <div className="space-y-3 mb-6">
                   <button className="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white text-sm py-2 px-3 rounded-lg transition-all duration-200 flex items-center justify-center gap-2">
@@ -212,7 +211,7 @@ export default function Dashboard() {
             </div>
           </div>
         </section>
-        
+
         {/* Voice Studio Section */}
         <section className="mb-8">
           <div className="bg-gradient-to-br from-gray-900 to-black border-2 border-[#0d82da] rounded-2xl p-6 shadow-lg shadow-[#0d82da]/20">
@@ -221,10 +220,7 @@ export default function Dashboard() {
             </h2>
             <div className="text-center">
               <p className="text-gray-300 mb-4">Professional voice recording and ElevenLabs integration</p>
-              <Button 
-                className="btn-blue px-6 py-3 rounded-lg text-white"
-                onClick={() => setIsVoiceStudioOpen(true)}
-              >
+              <Button className="btn-blue px-6 py-3 rounded-lg text-white" onClick={() => setIsVoiceStudioOpen(true)}>
                 <i className="fas fa-microphone-alt mr-2"></i>Open Voice Studio
               </Button>
             </div>
@@ -233,10 +229,8 @@ export default function Dashboard() {
 
         <SmartCalendarCard />
       </div>
-      
-      {isVoiceStudioOpen && (
-        <VoiceStudioModal onClose={() => setIsVoiceStudioOpen(false)} />
-      )}
+
+      {isVoiceStudioOpen && <VoiceStudioModal onClose={() => setIsVoiceStudioOpen(false)} />}
     </div>
   );
 }

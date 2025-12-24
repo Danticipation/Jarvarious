@@ -42,7 +42,7 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
     scheduled: 0,
     avgDuration: 0,
     successRate: 0,
-    recentCalls: []
+    recentCalls: [],
   });
   interface ValueDistribution {
     segments?: { [key: string]: any };
@@ -59,7 +59,7 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
   const [analyticsData, setAnalyticsData] = useState<AnalyticsData>({
     conversionRates: {},
     valueDistribution: {},
-    metrics: {}
+    metrics: {},
   });
 
   useEffect(() => {
@@ -72,13 +72,13 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
           const data = await response.json();
           setPipelineData(data);
         }
-        
+
         if (activeTab === 'calls') {
           const response = await fetch('/api/calls/metrics');
           const data = await response.json();
           setCallMetrics(data);
         }
-        
+
         if (activeTab === 'analytics') {
           const response = await fetch('/api/pipeline/analytics');
           const data = await response.json();
@@ -106,13 +106,15 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
             </div>
             <div className="summary-item">
               <span className="summary-label">Pipeline Value:</span>
-              <span className="summary-value">${pipelineData.reduce((sum, stage) => sum + stage.value, 0).toLocaleString()}</span>
+              <span className="summary-value">
+                ${pipelineData.reduce((sum, stage) => sum + stage.value, 0).toLocaleString()}
+              </span>
             </div>
           </div>
         </div>
-        
+
         <div className="pipeline-stages">
-          {pipelineData.map((stage) => (
+          {pipelineData.map(stage => (
             <div key={stage.id} className="pipeline-stage">
               <div className="stage-header">
                 <h4>{stage.name}</h4>
@@ -122,7 +124,7 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
                 </div>
               </div>
               <div className="stage-leads">
-                {stage.leads.slice(0, 5).map((lead) => (
+                {stage.leads.slice(0, 5).map(lead => (
                   <div key={lead.id} className="lead-card">
                     <div className="lead-header">
                       <span className="lead-name">{lead.name}</span>
@@ -131,20 +133,13 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
                     <div className="lead-company">{lead.company}</div>
                     <div className="lead-probability">
                       <div className="probability-bar">
-                        <div 
-                          className="probability-fill" 
-                          style={{ width: `${lead.probability}%` }}
-                        ></div>
+                        <div className="probability-fill" style={{ width: `${lead.probability}%` }}></div>
                       </div>
                       <span>{lead.probability}%</span>
                     </div>
                   </div>
                 ))}
-                {stage.leads.length > 5 && (
-                  <div className="more-leads">
-                    +{stage.leads.length - 5} more leads
-                  </div>
-                )}
+                {stage.leads.length > 5 && <div className="more-leads">+{stage.leads.length - 5} more leads</div>}
               </div>
             </div>
           ))}
@@ -156,11 +151,11 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
   const renderLeadsView = () => {
     // Flatten all leads from all stages
     const allLeads = pipelineData.flatMap(stage => stage.leads);
-    
+
     return (
       <div className="leads-view">
         <h3>Lead Status Overview</h3>
-        
+
         <div className="leads-table-container">
           <table className="leads-table">
             <thead>
@@ -175,7 +170,7 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
               </tr>
             </thead>
             <tbody>
-              {allLeads.map((lead) => (
+              {allLeads.map(lead => (
                 <tr key={lead.id}>
                   <td>{lead.name}</td>
                   <td>{lead.company}</td>
@@ -188,10 +183,7 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
                   <td>
                     <div className="table-probability">
                       <div className="table-probability-bar">
-                        <div 
-                          className="table-probability-fill" 
-                          style={{ width: `${lead.probability}%` }}
-                        ></div>
+                        <div className="table-probability-fill" style={{ width: `${lead.probability}%` }}></div>
                       </div>
                       <span>{lead.probability}%</span>
                     </div>
@@ -211,54 +203,53 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
     return (
       <div className="call-metrics-view">
         <h3>Call Performance Metrics</h3>
-        
+
         <div className="metrics-cards">
           <div className="metric-card">
             <div className="metric-icon">📞</div>
             <div className="metric-value">{callMetrics.total}</div>
             <div className="metric-label">Total Calls</div>
           </div>
-          
+
           <div className="metric-card">
             <div className="metric-icon">✅</div>
             <div className="metric-value">{callMetrics.completed}</div>
             <div className="metric-label">Completed</div>
           </div>
-          
+
           <div className="metric-card">
             <div className="metric-icon">🗓️</div>
             <div className="metric-value">{callMetrics.scheduled}</div>
             <div className="metric-label">Scheduled</div>
           </div>
-          
+
           <div className="metric-card">
             <div className="metric-icon">⏱️</div>
             <div className="metric-value">{callMetrics.avgDuration}m</div>
             <div className="metric-label">Avg Duration</div>
           </div>
-          
+
           <div className="metric-card">
             <div className="metric-icon">📈</div>
             <div className="metric-value">{callMetrics.successRate}%</div>
             <div className="metric-label">Success Rate</div>
           </div>
         </div>
-        
+
         <div className="call-history">
           <h4>Recent Call Activity</h4>
           <div className="call-timeline">
-            {callMetrics.recentCalls && callMetrics.recentCalls.map((call, index) => (
-              <div key={index} className="call-entry">
-                <div className="call-time">{call.time}</div>
-                <div className="call-details">
-                  <div className="call-title">{call.title}</div>
-                  <div className="call-duration">Duration: {call.duration}</div>
-                  <div className={`call-outcome ${call.outcome.toLowerCase()}`}>
-                    Outcome: {call.outcome}
+            {callMetrics.recentCalls &&
+              callMetrics.recentCalls.map((call, index) => (
+                <div key={index} className="call-entry">
+                  <div className="call-time">{call.time}</div>
+                  <div className="call-details">
+                    <div className="call-title">{call.title}</div>
+                    <div className="call-duration">Duration: {call.duration}</div>
+                    <div className={`call-outcome ${call.outcome.toLowerCase()}`}>Outcome: {call.outcome}</div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
             {(!callMetrics.recentCalls || callMetrics.recentCalls.length === 0) && (
               <div className="no-data">No recent call data available</div>
             )}
@@ -270,11 +261,11 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
 
   const renderAnalyticsView = () => {
     const { conversionRates, valueDistribution, metrics } = analyticsData;
-    
+
     return (
       <div className="analytics-view">
         <h3>Pipeline Analytics</h3>
-        
+
         <div className="analytics-cards">
           {conversionRates && Object.keys(conversionRates).length > 0 ? (
             <div className="analytics-card">
@@ -296,18 +287,22 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
               <div className="no-data">No conversion rate data available</div>
             </div>
           )}
-          
+
           {valueDistribution && Object.keys(valueDistribution).length > 0 ? (
             <div className="analytics-card">
               <h4>Pipeline Value Distribution</h4>
               <div className="analytics-chart pie-chart">
                 <div className="chart-placeholder">
                   {Object.entries(valueDistribution.segments || {}).map(([key, segment]: [string, any]) => (
-                    <div key={key} className="pie-segment" style={{ 
-                      transform: `rotate(${segment.rotation}deg)`,
-                      backgroundColor: segment.color,
-                      clipPath: segment.clipPath
-                    }}></div>
+                    <div
+                      key={key}
+                      className="pie-segment"
+                      style={{
+                        transform: `rotate(${segment.rotation}deg)`,
+                        backgroundColor: segment.color,
+                        clipPath: segment.clipPath,
+                      }}
+                    ></div>
                   ))}
                   <div className="pie-center">${valueDistribution.totalValue}</div>
                 </div>
@@ -315,7 +310,9 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
                   {Object.entries(valueDistribution.segments || {}).map(([key, segment]: [string, any]) => (
                     <div key={key} className="legend-item">
                       <span className="legend-color" style={{ backgroundColor: segment.color }}></span>
-                      <span className="legend-label">{segment.label} ({segment.percentage}%)</span>
+                      <span className="legend-label">
+                        {segment.label} ({segment.percentage}%)
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -328,20 +325,19 @@ export const PipelineDashboard = ({ activeTab }: PipelineDashboardProps) => {
             </div>
           )}
         </div>
-        
+
         <div className="analytics-metrics">
-          {metrics && Object.entries(metrics).map(([key, metric]: [string, any]) => (
-            <div key={key} className="metric-box">
-              <div className="metric-title">{metric.title}</div>
-              <div className="metric-number">{metric.value}</div>
-              <div className={`metric-trend ${metric.trend.direction}`}>
-                {metric.trend.arrow} {metric.trend.text}
+          {metrics &&
+            Object.entries(metrics).map(([key, metric]: [string, any]) => (
+              <div key={key} className="metric-box">
+                <div className="metric-title">{metric.title}</div>
+                <div className="metric-number">{metric.value}</div>
+                <div className={`metric-trend ${metric.trend.direction}`}>
+                  {metric.trend.arrow} {metric.trend.text}
+                </div>
               </div>
-            </div>
-          ))}
-          {(!metrics || Object.keys(metrics).length === 0) && (
-            <div className="no-data">No metrics data available</div>
-          )}
+            ))}
+          {(!metrics || Object.keys(metrics).length === 0) && <div className="no-data">No metrics data available</div>}
         </div>
       </div>
     );

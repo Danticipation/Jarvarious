@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { cacheService } from "./cacheService.js";
+import { Router, Request, Response } from 'express';
+import { cacheService } from './cacheService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!key || value === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, value'
+        error: 'Missing required fields: key, value',
       });
     }
 
@@ -27,7 +27,7 @@ router.post('/', async (req: Request, res: Response) => {
       value,
       namespace,
       ttl,
-      tags
+      tags,
     });
 
     res.status(201).json({ success: true, entry });
@@ -136,14 +136,14 @@ router.post('/invalidate/pattern', async (req: Request, res: Response) => {
     if (!pattern || !invalidatedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: pattern, invalidatedBy'
+        error: 'Missing required fields: pattern, invalidatedBy',
       });
     }
 
     const invalidation = await cacheService.invalidateByPattern({
       pattern,
       namespace,
-      invalidatedBy
+      invalidatedBy,
     });
 
     res.json({ success: true, invalidation });
@@ -163,7 +163,7 @@ router.post('/invalidate/tags', async (req: Request, res: Response) => {
     if (!tags || !Array.isArray(tags)) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: tags (array)'
+        error: 'Missing required field: tags (array)',
       });
     }
 
@@ -206,7 +206,7 @@ router.post('/sessions', async (req: Request, res: Response) => {
       data,
       ipAddress,
       userAgent,
-      ttl
+      ttl,
     });
 
     res.status(201).json({ success: true, session });
@@ -246,7 +246,7 @@ router.patch('/sessions/:sessionId', async (req: Request, res: Response) => {
     if (!data) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: data'
+        error: 'Missing required field: data',
       });
     }
 
@@ -325,7 +325,7 @@ router.post('/policies', async (req: Request, res: Response) => {
     if (!name || !namespace || !strategy || !ttl || !evictionPolicy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, namespace, strategy, ttl, evictionPolicy'
+        error: 'Missing required fields: name, namespace, strategy, ttl, evictionPolicy',
       });
     }
 
@@ -335,7 +335,7 @@ router.post('/policies', async (req: Request, res: Response) => {
       strategy,
       ttl,
       maxSize,
-      evictionPolicy
+      evictionPolicy,
     });
 
     res.status(201).json({ success: true, policy });
@@ -372,20 +372,20 @@ router.post('/locks/acquire', async (req: Request, res: Response) => {
     if (!resource || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: resource, ownerId'
+        error: 'Missing required fields: resource, ownerId',
       });
     }
 
     const lock = await cacheService.acquireLock({
       resource,
       ownerId,
-      ttl
+      ttl,
     });
 
     if (!lock) {
       return res.status(409).json({
         success: false,
-        error: 'Lock already held by another owner'
+        error: 'Lock already held by another owner',
       });
     }
 
@@ -406,7 +406,7 @@ router.post('/locks/release', async (req: Request, res: Response) => {
     if (!resource || !lockId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: resource, lockId'
+        error: 'Missing required fields: resource, lockId',
       });
     }
 
@@ -415,7 +415,7 @@ router.post('/locks/release', async (req: Request, res: Response) => {
     if (!released) {
       return res.status(404).json({
         success: false,
-        error: 'Lock not found or not owned'
+        error: 'Lock not found or not owned',
       });
     }
 
@@ -436,7 +436,7 @@ router.post('/locks/extend', async (req: Request, res: Response) => {
     if (!resource || !lockId || !ttl) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: resource, lockId, ttl'
+        error: 'Missing required fields: resource, lockId, ttl',
       });
     }
 
@@ -445,7 +445,7 @@ router.post('/locks/extend', async (req: Request, res: Response) => {
     if (!extended) {
       return res.status(404).json({
         success: false,
-        error: 'Lock not found or not owned'
+        error: 'Lock not found or not owned',
       });
     }
 
@@ -475,8 +475,8 @@ router.get('/health', (req: Request, res: Response) => {
       invalidation: 'available',
       statistics: 'available',
       policies: 'available',
-      distributedLocking: 'available'
-    }
+      distributedLocking: 'available',
+    },
   });
 });
 

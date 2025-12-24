@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 import crypto from 'crypto';
 
 export interface Webhook {
@@ -86,30 +81,32 @@ class WebhookService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.WEBHOOKS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Webhook Name': webhook.name,
-              'URL': webhook.url,
-              'Method': webhook.method,
-              'Headers': webhook.headers ? JSON.stringify(webhook.headers) : '',
-              'Authentication': webhook.authentication ? JSON.stringify(webhook.authentication) : '',
-              'Events': webhook.events?.join(', ') || '',
-              'Is Active': webhook.isActive !== false,
-              'Retry Attempts': webhook.retryAttempts || 3,
-              'Retry Delay': webhook.retryDelay || 5000,
-              'Timeout': webhook.timeout || 30000,
-              'Total Calls': 0,
-              'Successful Calls': 0,
-              'Failed Calls': 0,
-              'Metadata': webhook.metadata ? JSON.stringify(webhook.metadata) : '',
-              'Created Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Webhook Name': webhook.name,
+                URL: webhook.url,
+                Method: webhook.method,
+                Headers: webhook.headers ? JSON.stringify(webhook.headers) : '',
+                Authentication: webhook.authentication ? JSON.stringify(webhook.authentication) : '',
+                Events: webhook.events?.join(', ') || '',
+                'Is Active': webhook.isActive !== false,
+                'Retry Attempts': webhook.retryAttempts || 3,
+                'Retry Delay': webhook.retryDelay || 5000,
+                Timeout: webhook.timeout || 30000,
+                'Total Calls': 0,
+                'Successful Calls': 0,
+                'Failed Calls': 0,
+                Metadata: webhook.metadata ? JSON.stringify(webhook.metadata) : '',
+                'Created Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
@@ -122,12 +119,11 @@ class WebhookService {
 
       console.log(`Webhook created successfully: ${webhookId}`);
       return { success: true, webhookId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating webhook:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create webhook'
+        error: error instanceof Error ? error.message : 'Failed to create webhook',
       };
     }
   }
@@ -158,7 +154,7 @@ class WebhookService {
         payload,
         status: 'pending',
         attempts: 0,
-        sentAt: new Date().toISOString()
+        sentAt: new Date().toISOString(),
       };
 
       const deliveryId = await this.logDelivery(delivery);
@@ -175,7 +171,7 @@ class WebhookService {
           errorMessage: result.error,
           respondedAt: new Date().toISOString(),
           duration: result.duration,
-          attempts: result.attempts
+          attempts: result.attempts,
         });
       }
 
@@ -189,12 +185,11 @@ class WebhookService {
         console.error(`Webhook failed: ${webhookId} - ${result.error}`);
         return { success: false, error: result.error, deliveryId: deliveryId || undefined };
       }
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error sending webhook:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to send webhook'
+        error: error instanceof Error ? error.message : 'Failed to send webhook',
       };
     }
   }
@@ -212,7 +207,7 @@ class WebhookService {
     response?: string;
     error?: string;
     duration?: number;
-    attempts: number
+    attempts: number;
   }> {
     const startTime = Date.now();
     const maxAttempts = webhook.retryAttempts || 3;
@@ -222,7 +217,7 @@ class WebhookService {
       const headers: Record<string, string> = {
         'Content-Type': 'application/json',
         'User-Agent': 'YoBot-Webhook/1.0',
-        ...webhook.headers
+        ...webhook.headers,
       };
 
       // Add authentication
@@ -238,7 +233,7 @@ class WebhookService {
         method: webhook.method,
         headers,
         body: webhook.method !== 'GET' ? JSON.stringify(payload) : undefined,
-        signal: controller.signal
+        signal: controller.signal,
       });
 
       clearTimeout(timeout);
@@ -252,7 +247,7 @@ class WebhookService {
           statusCode: response.status,
           response: responseBody,
           duration,
-          attempts: attemptNumber + 1
+          attempts: attemptNumber + 1,
         };
       } else {
         // Retry on failure if attempts remain
@@ -267,11 +262,10 @@ class WebhookService {
           response: responseBody,
           error: `HTTP ${response.status}: ${response.statusText}`,
           duration,
-          attempts: attemptNumber + 1
+          attempts: attemptNumber + 1,
         };
       }
-
-    } catch (error) {
+    } catch (error: any) {
       const duration = Date.now() - startTime;
       const errorMessage = error instanceof Error ? error.message : 'Request failed';
 
@@ -285,7 +279,7 @@ class WebhookService {
         success: false,
         error: errorMessage,
         duration,
-        attempts: attemptNumber + 1
+        attempts: attemptNumber + 1,
       };
     }
   }
@@ -336,7 +330,7 @@ class WebhookService {
         headers,
         signature,
         isVerified,
-        receivedAt: new Date().toISOString()
+        receivedAt: new Date().toISOString(),
       };
 
       const incomingId = await this.logIncomingWebhook(incoming);
@@ -348,7 +342,7 @@ class WebhookService {
       if (incomingId) {
         await this.updateIncomingWebhook(incomingId, {
           processedAt: new Date().toISOString(),
-          automationTriggered: automationsTriggered
+          automationTriggered: automationsTriggered,
         });
       }
 
@@ -356,14 +350,13 @@ class WebhookService {
       return {
         success: true,
         incomingId: incomingId || undefined,
-        automationsTriggered
+        automationsTriggered,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error processing incoming webhook:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to process webhook'
+        error: error instanceof Error ? error.message : 'Failed to process webhook',
       };
     }
   }
@@ -387,7 +380,7 @@ class WebhookService {
           // Generic HMAC verification
           return this.verifyHMACSignature(payload, signature);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signature verification failed:', error);
       return false;
     }
@@ -445,8 +438,8 @@ class WebhookService {
     try {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.WEBHOOKS_TABLE)}/${webhookId}`, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -456,8 +449,7 @@ class WebhookService {
 
       const result = await response.json();
       return this.transformAirtableToWebhook(result);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching webhook:', error);
       return null;
     }
@@ -498,8 +490,8 @@ class WebhookService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -509,8 +501,7 @@ class WebhookService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToWebhook(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching webhooks:', error);
       return [];
     }
@@ -530,19 +521,19 @@ class WebhookService {
       await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.WEBHOOKS_TABLE)}/${webhookId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           fields: {
             'Total Calls': (webhook.totalCalls || 0) + 1,
             'Successful Calls': (webhook.successfulCalls || 0) + (success ? 1 : 0),
             'Failed Calls': (webhook.failedCalls || 0) + (success ? 0 : 1),
-            'Last Triggered At': new Date().toISOString()
-          }
-        })
+            'Last Triggered At': new Date().toISOString(),
+          },
+        }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating webhook stats:', error);
     }
   }
@@ -561,25 +552,27 @@ class WebhookService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.DELIVERIES_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Webhook ID': delivery.webhookId,
-              'Webhook Name': delivery.webhookName || '',
-              'Event': delivery.event,
-              'Payload': JSON.stringify(delivery.payload),
-              'Status': delivery.status,
-              'HTTP Status Code': delivery.httpStatusCode || 0,
-              'Attempts': delivery.attempts || 0,
-              'Response Body': delivery.responseBody || '',
-              'Error Message': delivery.errorMessage || '',
-              'Sent At': delivery.sentAt || new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Webhook ID': delivery.webhookId,
+                'Webhook Name': delivery.webhookName || '',
+                Event: delivery.event,
+                Payload: JSON.stringify(delivery.payload),
+                Status: delivery.status,
+                'HTTP Status Code': delivery.httpStatusCode || 0,
+                Attempts: delivery.attempts || 0,
+                'Response Body': delivery.responseBody || '',
+                'Error Message': delivery.errorMessage || '',
+                'Sent At': delivery.sentAt || new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (response.ok) {
@@ -587,8 +580,7 @@ class WebhookService {
         return result.records[0].id;
       }
       return null;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging delivery:', error);
       return null;
     }
@@ -615,17 +607,16 @@ class WebhookService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.DELIVERIES_TABLE)}/${deliveryId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       return response.ok;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating delivery:', error);
       return false;
     }
@@ -645,22 +636,24 @@ class WebhookService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.INCOMING_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Source': incoming.source,
-              'Event': incoming.event,
-              'Payload': JSON.stringify(incoming.payload),
-              'Headers': incoming.headers ? JSON.stringify(incoming.headers) : '',
-              'Signature': incoming.signature || '',
-              'Is Verified': incoming.isVerified !== false,
-              'Received At': incoming.receivedAt || new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                Source: incoming.source,
+                Event: incoming.event,
+                Payload: JSON.stringify(incoming.payload),
+                Headers: incoming.headers ? JSON.stringify(incoming.headers) : '',
+                Signature: incoming.signature || '',
+                'Is Verified': incoming.isVerified !== false,
+                'Received At': incoming.receivedAt || new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (response.ok) {
@@ -668,8 +661,7 @@ class WebhookService {
         return result.records[0].id;
       }
       return null;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging incoming webhook:', error);
       return null;
     }
@@ -691,17 +683,16 @@ class WebhookService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.INCOMING_TABLE)}/${incomingId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       return response.ok;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating incoming webhook:', error);
       return false;
     }
@@ -729,7 +720,7 @@ class WebhookService {
       totalCalls: fields['Total Calls'] || 0,
       successfulCalls: fields['Successful Calls'] || 0,
       failedCalls: fields['Failed Calls'] || 0,
-      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined
+      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
     };
   }
 }

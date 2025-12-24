@@ -11,16 +11,13 @@ export default function VoicePerformanceCard() {
 
   const fetchVoicePerformanceData = async () => {
     try {
-      const response = await axios.get(
-        'https://api.airtable.com/v0/appRt8V3tH4g5Z5if/tblhux5RjOYMaQ3R1',
-        {
-          headers: {
-            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
-          },
-        }
-      );
+      const response = await axios.get('https://api.airtable.com/v0/appRt8V3tH4g5Z5if/tblhux5RjOYMaQ3R1', {
+        headers: {
+          Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+        },
+      });
 
-    const records: any[] = response.data.records;
+      const records: any[] = response.data.records;
 
       const totalCalls = records.length;
 
@@ -41,7 +38,9 @@ export default function VoicePerformanceCard() {
       const sentimentScore = totalCalls > 0 ? Math.round(totalSentiment / totalCalls) : 0;
 
       document.getElementById('totalCalls')?.style.setProperty('--progress', `${totalCalls}`);
-      document.getElementById('avgCallDuration')?.style.setProperty('--percent', `${Math.min((avgCallDuration / 10) * 100, 100)}`);
+      document
+        .getElementById('avgCallDuration')
+        ?.style.setProperty('--percent', `${Math.min((avgCallDuration / 10) * 100, 100)}`);
       document.getElementById('conversionRate')?.style.setProperty('--progress', `${conversionRate}`);
       document.getElementById('sentimentScore')?.style.setProperty('--percent', `${sentimentScore}`);
       document.getElementById('missedCalls')!.textContent = `${missedCount}`;
@@ -79,7 +78,9 @@ export default function VoicePerformanceCard() {
           <div className="text-neon-red text-lg font-semibold">❌ Missed Calls</div>
           <div className="flex items-center gap-2">
             <AlertCircle size={28} className="text-red-500 animate-pulse" />
-            <span id="missedCalls" className="text-white font-bold text-xl">...</span>
+            <span id="missedCalls" className="text-white font-bold text-xl">
+              ...
+            </span>
           </div>
         </div>
       </div>

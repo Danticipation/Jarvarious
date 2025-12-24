@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { collaborationService } from "./collaborationService.js";
+import { Router, Request, Response } from 'express';
+import { collaborationService } from './collaborationService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/presence', async (req: Request, res: Response) => {
     if (!userId || !status || !device) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, status, device'
+        error: 'Missing required fields: userId, status, device',
       });
     }
 
@@ -30,7 +30,7 @@ router.post('/presence', async (req: Request, res: Response) => {
       currentView,
       isTyping,
       device,
-      location
+      location,
     });
 
     res.json({ success: true, presence });
@@ -68,7 +68,7 @@ router.get('/presence', async (req: Request, res: Response) => {
 
     const presences = await collaborationService.listPresence({
       status: status as any,
-      document: document as string
+      document: document as string,
     });
 
     res.json({ success: true, count: presences.length, presences });
@@ -92,7 +92,7 @@ router.post('/documents', async (req: Request, res: Response) => {
     if (!documentId || !type || !title || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: documentId, type, title, createdBy'
+        error: 'Missing required fields: documentId, type, title, createdBy',
       });
     }
 
@@ -101,7 +101,7 @@ router.post('/documents', async (req: Request, res: Response) => {
       type,
       title,
       content,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, document });
@@ -141,14 +141,14 @@ router.patch('/documents/:documentId', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
     const document = await collaborationService.updateDocument({
       documentId,
       content,
-      userId
+      userId,
     });
 
     res.json({ success: true, document });
@@ -169,7 +169,7 @@ router.post('/documents/:documentId/join', async (req: Request, res: Response) =
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -192,7 +192,7 @@ router.post('/documents/:documentId/leave', async (req: Request, res: Response) 
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -219,7 +219,7 @@ router.post('/documents/:documentId/locks', async (req: Request, res: Response) 
     if (!section || !userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: section, userId'
+        error: 'Missing required fields: section, userId',
       });
     }
 
@@ -227,7 +227,7 @@ router.post('/documents/:documentId/locks', async (req: Request, res: Response) 
       documentId,
       section,
       userId,
-      duration
+      duration,
     });
 
     res.status(201).json({ success: true, lock });
@@ -267,7 +267,7 @@ router.post('/documents/:documentId/comments', async (req: Request, res: Respons
     if (!userId || !content) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, content'
+        error: 'Missing required fields: userId, content',
       });
     }
 
@@ -277,7 +277,7 @@ router.post('/documents/:documentId/comments', async (req: Request, res: Respons
       content,
       position,
       parentId,
-      mentions
+      mentions,
     });
 
     res.status(201).json({ success: true, comment });
@@ -298,7 +298,7 @@ router.post('/documents/:documentId/comments/:commentId/resolve', async (req: Re
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -321,7 +321,7 @@ router.post('/documents/:documentId/comments/:commentId/reactions', async (req: 
     if (!userId || !emoji) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, emoji'
+        error: 'Missing required fields: userId, emoji',
       });
     }
 
@@ -329,7 +329,7 @@ router.post('/documents/:documentId/comments/:commentId/reactions', async (req: 
       documentId,
       commentId,
       userId,
-      emoji
+      emoji,
     });
 
     res.json({ success: true, comment });
@@ -353,7 +353,7 @@ router.post('/rooms', async (req: Request, res: Response) => {
     if (!name || !type || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, createdBy'
+        error: 'Missing required fields: name, type, createdBy',
       });
     }
 
@@ -362,7 +362,7 @@ router.post('/rooms', async (req: Request, res: Response) => {
       type,
       documentId,
       createdBy,
-      settings
+      settings,
     });
 
     res.status(201).json({ success: true, room });
@@ -383,7 +383,7 @@ router.post('/rooms/:roomId/join', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -406,7 +406,7 @@ router.post('/rooms/:roomId/leave', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -427,7 +427,7 @@ router.get('/rooms', async (req: Request, res: Response) => {
 
     const rooms = await collaborationService.listRooms({
       type: type as any,
-      userId: userId as string
+      userId: userId as string,
     });
 
     res.json({ success: true, count: rooms.length, rooms });
@@ -451,7 +451,7 @@ router.post('/cursors', async (req: Request, res: Response) => {
     if (!userId || !documentId || !position) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, documentId, position'
+        error: 'Missing required fields: userId, documentId, position',
       });
     }
 
@@ -459,7 +459,7 @@ router.post('/cursors', async (req: Request, res: Response) => {
       userId,
       documentId,
       position,
-      selection
+      selection,
     });
 
     res.json({ success: true, cursor });
@@ -484,7 +484,7 @@ router.post('/rooms/:roomId/activities', async (req: Request, res: Response) => 
     if (!userId || !action) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, action'
+        error: 'Missing required fields: userId, action',
       });
     }
 
@@ -492,7 +492,7 @@ router.post('/rooms/:roomId/activities', async (req: Request, res: Response) => 
       roomId,
       userId,
       action,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, activity });
@@ -510,10 +510,7 @@ router.get('/rooms/:roomId/activities', async (req: Request, res: Response) => {
     const { roomId } = req.params;
     const { limit } = req.query;
 
-    const activities = await collaborationService.getActivities(
-      roomId,
-      limit ? parseInt(limit as string) : undefined
-    );
+    const activities = await collaborationService.getActivities(roomId, limit ? parseInt(limit as string) : undefined);
 
     res.json({ success: true, count: activities.length, activities });
   } catch (error: any) {
@@ -542,8 +539,8 @@ router.get('/health', (req: Request, res: Response) => {
       comments: 'available',
       rooms: 'available',
       cursors: 'available',
-      activities: 'available'
-    }
+      activities: 'available',
+    },
   });
 });
 

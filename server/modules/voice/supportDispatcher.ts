@@ -23,7 +23,7 @@ export async function dispatchSupportResponse(data: SupportResponseData): Promis
     ticketId: data.ticketId,
     clientName: data.clientName,
     escalationFlag: data.escalationFlag,
-    sentiment: data.sentiment
+    sentiment: data.sentiment,
   });
 
   // TODO: Implement actual support response dispatch

@@ -29,7 +29,7 @@ const router = express.Router();
  * Wrap async route handlers so that re‑thrown errors always reach the global
  * Express error‑handler instead of crashing the process.
  */
-const asyncHandler = (fn) => (req, res, next) => {
+const asyncHandler = fn => (req, res, next) => {
   Promise.resolve(fn(req, res, next)).catch(next);
 };
 
@@ -38,8 +38,7 @@ const asyncHandler = (fn) => (req, res, next) => {
  * VITE_API_URL in `build` and the plain `API_URL` at runtime in their Docker
  * container). Falls back to localhost for local development.
  */
-const API_BASE =
-  process.env.API_URL || process.env.VITE_API_URL || 'http://localhost:8787';
+const API_BASE = process.env.API_URL || process.env.VITE_API_URL || 'http://localhost:8787';
 
 // -----------------------------------------------------------------------------
 // Schemas (zod) – defensive runtime validation for incoming bodies
@@ -117,55 +116,85 @@ router.get(
 
 // === /api/actions/automation -------------------------------------------------
 // These thin wrappers expose the Python automation functions to the UI.
-router.post('/automation/lead-follow-up', asyncHandler(async (_req, res) => {
-  const ok = await function_initiate_lead_follow_up();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/lead-follow-up',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_initiate_lead_follow_up();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/archive-old-contacts', asyncHandler(async (_req, res) => {
-  const ok = await function_archive_old_contacts();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/archive-old-contacts',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_archive_old_contacts();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/abandoned-cart', asyncHandler(async (_req, res) => {
-  const ok = await function_log_abandoned_cart();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/abandoned-cart',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_log_abandoned_cart();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/deploy-bot', asyncHandler(async (_req, res) => {
-  const ok = await function_deploy_new_bot_version();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/deploy-bot',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_deploy_new_bot_version();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/feedback-request', asyncHandler(async (_req, res) => {
-  const ok = await function_trigger_feedback_request();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/feedback-request',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_trigger_feedback_request();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/flag-unresponsive', asyncHandler(async (_req, res) => {
-  const ok = await function_flag_unresponsive_contacts();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/flag-unresponsive',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_flag_unresponsive_contacts();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/safety-review', asyncHandler(async (_req, res) => {
-  const ok = await function_initiate_onsite_safety_review();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/safety-review',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_initiate_onsite_safety_review();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/cleanup-demo', asyncHandler(async (_req, res) => {
-  const ok = await function_cleanup_demo_data();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/cleanup-demo',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_cleanup_demo_data();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/training-email', asyncHandler(async (_req, res) => {
-  const ok = await function_trigger_user_training_email();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/training-email',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_trigger_user_training_email();
+    res.json({ ok });
+  })
+);
 
-router.post('/automation/lock-gateway', asyncHandler(async (_req, res) => {
-  const ok = await function_lock_payment_gateway();
-  res.json({ ok });
-}));
+router.post(
+  '/automation/lock-gateway',
+  asyncHandler(async (_req, res) => {
+    const ok = await function_lock_payment_gateway();
+    res.json({ ok });
+  })
+);
 
 // -----------------------------------------------------------------------------
 export default router;

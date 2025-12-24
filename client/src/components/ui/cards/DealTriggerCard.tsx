@@ -23,7 +23,7 @@ const DealTriggerCard = () => {
       await fetch(SLACK_WEBHOOK, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: `🔴 Deal Trigger fetch failed: ${error.message}` })
+        body: JSON.stringify({ text: `🔴 Deal Trigger fetch failed: ${error.message}` }),
       });
     }
   };
@@ -37,10 +37,7 @@ const DealTriggerCard = () => {
       <CardContent>
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-semibold text-white">⚡ Deal Trigger Monitor {freshness}</h3>
-          <button
-            className="text-blue-300 hover:text-white"
-            onClick={fetchDeals}
-          >
+          <button className="text-blue-300 hover:text-white" onClick={fetchDeals}>
             <RefreshCcw size={18} />
           </button>
         </div>

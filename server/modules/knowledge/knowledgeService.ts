@@ -59,7 +59,9 @@ class KnowledgeService {
   /**
    * Create a new knowledge document
    */
-  async createDocument(document: KnowledgeDocument): Promise<{ success: boolean; documentId?: string; error?: string }> {
+  async createDocument(
+    document: KnowledgeDocument
+  ): Promise<{ success: boolean; documentId?: string; error?: string }> {
     try {
       const now = new Date().toISOString();
 
@@ -78,21 +80,20 @@ class KnowledgeService {
             metadata: JSON.stringify(document.metadata || {}),
             created_at: now,
             updated_at: now,
-            published_at: document.status === 'published' ? now : ''
-          }
-        }
+            published_at: document.status === 'published' ? now : '',
+          },
+        },
       ]);
 
       const documentId = record[0].id;
       console.log(`Knowledge document created: ${document.title}`);
 
       return { success: true, documentId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating knowledge document:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create document'
+        error: error instanceof Error ? error.message : 'Failed to create document',
       };
     }
   }
@@ -123,13 +124,12 @@ class KnowledgeService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        publishedAt: record.get('published_at') as string
+        publishedAt: record.get('published_at') as string,
       };
 
       this.documentsCache.set(documentId, { data: document, timestamp: Date.now() });
       return document;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching knowledge document:', error);
       return null;
     }
@@ -138,13 +138,15 @@ class KnowledgeService {
   /**
    * List documents with optional filters
    */
-  async listDocuments(filters: {
-    category?: string;
-    documentType?: string;
-    status?: string;
-    tags?: string[];
-    limit?: number;
-  } = {}): Promise<KnowledgeDocument[]> {
+  async listDocuments(
+    filters: {
+      category?: string;
+      documentType?: string;
+      status?: string;
+      tags?: string[];
+      limit?: number;
+    } = {}
+  ): Promise<KnowledgeDocument[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -164,7 +166,7 @@ class KnowledgeService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'updated_at', direction: 'desc' }]
+          sort: [{ field: 'updated_at', direction: 'desc' }],
         })
         .all();
 
@@ -182,19 +184,16 @@ class KnowledgeService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        publishedAt: record.get('published_at') as string
+        publishedAt: record.get('published_at') as string,
       }));
 
       // Filter by tags if provided
       if (filters.tags && filters.tags.length > 0) {
-        documents = documents.filter(doc =>
-          filters.tags!.some(tag => doc.tags?.includes(tag))
-        );
+        documents = documents.filter(doc => filters.tags!.some(tag => doc.tags?.includes(tag)));
       }
 
       return documents;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing knowledge documents:', error);
       return [];
     }
@@ -203,10 +202,13 @@ class KnowledgeService {
   /**
    * Update document
    */
-  async updateDocument(documentId: string, updates: Partial<KnowledgeDocument>): Promise<{ success: boolean; error?: string }> {
+  async updateDocument(
+    documentId: string,
+    updates: Partial<KnowledgeDocument>
+  ): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.title) fields.title = updates.title;
@@ -234,8 +236,8 @@ class KnowledgeService {
           await base('Knowledge_Documents').update([
             {
               id: documentId,
-              fields: { version: (currentDoc.version || 1) + 1 }
-            }
+              fields: { version: (currentDoc.version || 1) + 1 },
+            },
           ]);
         }
       }
@@ -245,12 +247,11 @@ class KnowledgeService {
 
       console.log(`Knowledge document updated: ${documentId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating knowledge document:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update document'
+        error: error instanceof Error ? error.message : 'Failed to update document',
       };
     }
   }
@@ -265,12 +266,11 @@ class KnowledgeService {
 
       console.log(`Knowledge document deleted: ${documentId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting knowledge document:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete document'
+        error: error instanceof Error ? error.message : 'Failed to delete document',
       };
     }
   }
@@ -282,7 +282,7 @@ class KnowledgeService {
     try {
       const filters: any = {
         status: options.status || 'published',
-        limit: options.limit || 20
+        limit: options.limit || 20,
       };
 
       if (options.category) {
@@ -320,7 +320,7 @@ class KnowledgeService {
             documentType: doc.documentType,
             score,
             highlights,
-            metadata: doc.metadata
+            metadata: doc.metadata,
           });
         }
       }
@@ -329,8 +329,7 @@ class KnowledgeService {
       results.sort((a, b) => (b.score || 0) - (a.score || 0));
 
       return results.slice(0, options.limit || 20);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching knowledge documents:', error);
       return [];
     }
@@ -372,17 +371,16 @@ class KnowledgeService {
         byType,
         byCategory,
         byStatus,
-        recentlyUpdated
+        recentlyUpdated,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching knowledge statistics:', error);
       return {
         totalDocuments: 0,
         byType: {},
         byCategory: {},
         byStatus: {},
-        recentlyUpdated: []
+        recentlyUpdated: [],
       };
     }
   }
@@ -390,7 +388,9 @@ class KnowledgeService {
   /**
    * Bulk create documents
    */
-  async bulkCreateDocuments(documents: KnowledgeDocument[]): Promise<{ success: boolean; count?: number; error?: string }> {
+  async bulkCreateDocuments(
+    documents: KnowledgeDocument[]
+  ): Promise<{ success: boolean; count?: number; error?: string }> {
     try {
       const now = new Date().toISOString();
 
@@ -408,8 +408,8 @@ class KnowledgeService {
           metadata: JSON.stringify(doc.metadata || {}),
           created_at: now,
           updated_at: now,
-          published_at: doc.status === 'published' ? now : ''
-        }
+          published_at: doc.status === 'published' ? now : '',
+        },
       }));
 
       // Airtable batch limit is 10 records
@@ -430,12 +430,11 @@ class KnowledgeService {
 
       console.log(`Bulk created ${totalCreated} knowledge documents`);
       return { success: true, count: totalCreated };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error bulk creating knowledge documents:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to bulk create documents'
+        error: error instanceof Error ? error.message : 'Failed to bulk create documents',
       };
     }
   }

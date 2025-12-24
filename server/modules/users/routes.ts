@@ -19,7 +19,7 @@ router.post('/auth/login', async (req: Request, res: Response) => {
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        error: 'Email and password are required'
+        error: 'Email and password are required',
       });
     }
 
@@ -30,18 +30,18 @@ router.post('/auth/login', async (req: Request, res: Response) => {
         success: true,
         user: result.user,
         token: result.token,
-        refreshToken: result.refreshToken
+        refreshToken: result.refreshToken,
       });
     } else {
       res.status(401).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Authentication failed'
+      error: error instanceof Error ? error.message : 'Authentication failed',
     });
   }
 });
@@ -57,7 +57,7 @@ router.post('/auth/verify', (req: Request, res: Response) => {
     if (!token) {
       return res.status(400).json({
         success: false,
-        error: 'Token is required'
+        error: 'Token is required',
       });
     }
 
@@ -66,18 +66,18 @@ router.post('/auth/verify', (req: Request, res: Response) => {
     if (decoded) {
       res.json({
         success: true,
-        decoded
+        decoded,
       });
     } else {
       res.status(401).json({
         success: false,
-        error: 'Invalid or expired token'
+        error: 'Invalid or expired token',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Token verification failed'
+      error: error instanceof Error ? error.message : 'Token verification failed',
     });
   }
 });
@@ -97,7 +97,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!user.email || !user.password || !user.firstName || !user.lastName || !user.role) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, password, firstName, lastName, role'
+        error: 'Missing required fields: email, password, firstName, lastName, role',
       });
     }
 
@@ -107,18 +107,18 @@ router.post('/', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         userId: result.userId,
-        message: 'User created successfully'
+        message: 'User created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create user'
+      error: error instanceof Error ? error.message : 'Failed to create user',
     });
   }
 });
@@ -135,18 +135,18 @@ router.get('/:userId', async (req: Request, res: Response) => {
     if (user) {
       res.json({
         success: true,
-        user
+        user,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'User not found'
+        error: 'User not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch user'
+      error: error instanceof Error ? error.message : 'Failed to fetch user',
     });
   }
 });
@@ -163,18 +163,18 @@ router.get('/email/:email', async (req: Request, res: Response) => {
     if (user) {
       res.json({
         success: true,
-        user
+        user,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'User not found'
+        error: 'User not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch user'
+      error: error instanceof Error ? error.message : 'Failed to fetch user',
     });
   }
 });
@@ -205,12 +205,12 @@ router.get('/', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: users.length,
-      users
+      users,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list users'
+      error: error instanceof Error ? error.message : 'Failed to list users',
     });
   }
 });
@@ -229,18 +229,18 @@ router.patch('/:userId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'User updated successfully'
+        message: 'User updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update user'
+      error: error instanceof Error ? error.message : 'Failed to update user',
     });
   }
 });
@@ -257,18 +257,18 @@ router.delete('/:userId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'User deleted successfully'
+        message: 'User deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete user'
+      error: error instanceof Error ? error.message : 'Failed to delete user',
     });
   }
 });
@@ -285,7 +285,7 @@ router.post('/:userId/change-password', async (req: Request, res: Response) => {
     if (!currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
-        error: 'Current password and new password are required'
+        error: 'Current password and new password are required',
       });
     }
 
@@ -294,18 +294,18 @@ router.post('/:userId/change-password', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Password changed successfully'
+        message: 'Password changed successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to change password'
+      error: error instanceof Error ? error.message : 'Failed to change password',
     });
   }
 });
@@ -322,7 +322,7 @@ router.post('/:userId/reset-password', async (req: Request, res: Response) => {
     if (!newPassword) {
       return res.status(400).json({
         success: false,
-        error: 'New password is required'
+        error: 'New password is required',
       });
     }
 
@@ -331,18 +331,18 @@ router.post('/:userId/reset-password', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Password reset successfully'
+        message: 'Password reset successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to reset password'
+      error: error instanceof Error ? error.message : 'Failed to reset password',
     });
   }
 });
@@ -370,12 +370,12 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -395,7 +395,7 @@ router.post('/teams', async (req: Request, res: Response) => {
     if (!team.name || !team.teamType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, teamType'
+        error: 'Missing required fields: name, teamType',
       });
     }
 
@@ -405,18 +405,18 @@ router.post('/teams', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         teamId: result.teamId,
-        message: 'Team created successfully'
+        message: 'Team created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create team'
+      error: error instanceof Error ? error.message : 'Failed to create team',
     });
   }
 });
@@ -433,18 +433,18 @@ router.get('/teams/:teamId', async (req: Request, res: Response) => {
     if (team) {
       res.json({
         success: true,
-        team
+        team,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Team not found'
+        error: 'Team not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch team'
+      error: error instanceof Error ? error.message : 'Failed to fetch team',
     });
   }
 });
@@ -475,12 +475,12 @@ router.get('/teams', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: teams.length,
-      teams
+      teams,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list teams'
+      error: error instanceof Error ? error.message : 'Failed to list teams',
     });
   }
 });
@@ -499,18 +499,18 @@ router.patch('/teams/:teamId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Team updated successfully'
+        message: 'Team updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update team'
+      error: error instanceof Error ? error.message : 'Failed to update team',
     });
   }
 });
@@ -527,18 +527,18 @@ router.delete('/teams/:teamId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Team deleted successfully'
+        message: 'Team deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete team'
+      error: error instanceof Error ? error.message : 'Failed to delete team',
     });
   }
 });
@@ -559,7 +559,7 @@ router.post('/teams/:teamId/members', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'userId is required'
+        error: 'userId is required',
       });
     }
 
@@ -569,18 +569,18 @@ router.post('/teams/:teamId/members', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         memberId: result.memberId,
-        message: 'Member added successfully'
+        message: 'Member added successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to add member'
+      error: error instanceof Error ? error.message : 'Failed to add member',
     });
   }
 });
@@ -597,18 +597,18 @@ router.delete('/teams/:teamId/members/:userId', async (req: Request, res: Respon
     if (result.success) {
       res.json({
         success: true,
-        message: 'Member removed successfully'
+        message: 'Member removed successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to remove member'
+      error: error instanceof Error ? error.message : 'Failed to remove member',
     });
   }
 });
@@ -625,12 +625,12 @@ router.get('/teams/:teamId/members', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: members.length,
-      members
+      members,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch members'
+      error: error instanceof Error ? error.message : 'Failed to fetch members',
     });
   }
 });
@@ -647,7 +647,7 @@ router.patch('/teams/:teamId/members/:userId/role', async (req: Request, res: Re
     if (!role) {
       return res.status(400).json({
         success: false,
-        error: 'role is required'
+        error: 'role is required',
       });
     }
 
@@ -656,18 +656,18 @@ router.patch('/teams/:teamId/members/:userId/role', async (req: Request, res: Re
     if (result.success) {
       res.json({
         success: true,
-        message: 'Member role updated successfully'
+        message: 'Member role updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update member role'
+      error: error instanceof Error ? error.message : 'Failed to update member role',
     });
   }
 });
@@ -684,12 +684,12 @@ router.get('/:userId/teams', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: teams.length,
-      teams
+      teams,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch user teams'
+      error: error instanceof Error ? error.message : 'Failed to fetch user teams',
     });
   }
 });
@@ -708,12 +708,12 @@ router.get('/teams/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch team statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch team statistics',
     });
   }
 });
@@ -731,12 +731,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     userService.clearCache();
     res.json({
       success: true,
-      message: 'Users cache cleared successfully'
+      message: 'Users cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -750,12 +750,12 @@ router.post('/teams/clear-cache', (req: Request, res: Response) => {
     teamService.clearCache();
     res.json({
       success: true,
-      message: 'Teams cache cleared successfully'
+      message: 'Teams cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -773,8 +773,8 @@ router.get('/health', (req: Request, res: Response) => {
       userManagement: 'available',
       teamManagement: 'available',
       authentication: 'available',
-      statistics: 'available'
-    }
+      statistics: 'available',
+    },
   });
 });
 

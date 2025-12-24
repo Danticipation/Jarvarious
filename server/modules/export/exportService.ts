@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -156,11 +156,9 @@ class ExportService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -178,7 +176,7 @@ class ExportService {
   }): Promise<ExportJob> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ExportJobs").create({
+    const record = await this.base('ExportJobs').create({
       name: data.name,
       type: data.type,
       format: data.format,
@@ -190,7 +188,7 @@ class ExportService {
       totalRecords: 0,
       exportedRecords: 0,
       createdBy: data.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     const job = this.mapRecordToExportJob(record);
@@ -210,11 +208,11 @@ class ExportService {
     }
 
     try {
-      const record = await this.base("ExportJobs").find(jobId);
+      const record = await this.base('ExportJobs').find(jobId);
       const job = this.mapRecordToExportJob(record);
       this.jobsCache.set(jobId, { data: job, timestamp: Date.now() });
       return job;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -241,10 +239,10 @@ class ExportService {
       formula = formula ? `AND(${formula}, ${creatorFilter})` : creatorFilter;
     }
 
-    const query = this.base("ExportJobs").select({
+    const query = this.base('ExportJobs').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'createdAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -252,8 +250,8 @@ class ExportService {
   }
 
   async cancelExportJob(jobId: string): Promise<ExportJob> {
-    const record = await this.base("ExportJobs").update(jobId, {
-      status: 'cancelled'
+    const record = await this.base('ExportJobs').update(jobId, {
+      status: 'cancelled',
     });
 
     this.jobsCache.delete(jobId);
@@ -262,9 +260,9 @@ class ExportService {
 
   private async processExport(jobId: string): Promise<void> {
     // Simulate export processing
-    await this.base("ExportJobs").update(jobId, {
+    await this.base('ExportJobs').update(jobId, {
       status: 'processing',
-      progress: 10
+      progress: 10,
     });
 
     // Simulate data export
@@ -272,9 +270,9 @@ class ExportService {
 
     for (let i = 0; i <= 100; i += 20) {
       await new Promise(resolve => setTimeout(resolve, 500));
-      await this.base("ExportJobs").update(jobId, {
+      await this.base('ExportJobs').update(jobId, {
         progress: i,
-        exportedRecords: Math.floor((i / 100) * totalRecords)
+        exportedRecords: Math.floor((i / 100) * totalRecords),
       });
     }
 
@@ -282,14 +280,14 @@ class ExportService {
     const fileUrl = `https://exports.yobot.com/${jobId}.csv`;
     const fileSize = totalRecords * 150; // Simulated file size
 
-    await this.base("ExportJobs").update(jobId, {
+    await this.base('ExportJobs').update(jobId, {
       status: 'completed',
       progress: 100,
       totalRecords,
       exportedRecords: totalRecords,
       fileUrl,
       fileSize,
-      completedAt: new Date().toISOString()
+      completedAt: new Date().toISOString(),
     });
 
     this.jobsCache.delete(jobId);
@@ -310,7 +308,7 @@ class ExportService {
   }): Promise<ImportJob> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ImportJobs").create({
+    const record = await this.base('ImportJobs').create({
       name: data.name,
       format: data.format,
       destination: JSON.stringify(data.destination),
@@ -324,7 +322,7 @@ class ExportService {
       errors: JSON.stringify([]),
       fileUrl: data.fileUrl,
       createdBy: data.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     const job = this.mapRecordToImportJob(record);
@@ -339,18 +337,14 @@ class ExportService {
 
   async getImportJob(jobId: string): Promise<ImportJob | null> {
     try {
-      const record = await this.base("ImportJobs").find(jobId);
+      const record = await this.base('ImportJobs').find(jobId);
       return this.mapRecordToImportJob(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listImportJobs(filters?: {
-    status?: JobStatus;
-    createdBy?: string;
-    limit?: number;
-  }): Promise<ImportJob[]> {
+  async listImportJobs(filters?: { status?: JobStatus; createdBy?: string; limit?: number }): Promise<ImportJob[]> {
     let formula = '';
 
     if (filters?.status) {
@@ -362,10 +356,10 @@ class ExportService {
       formula = formula ? `AND(${formula}, ${creatorFilter})` : creatorFilter;
     }
 
-    const query = this.base("ImportJobs").select({
+    const query = this.base('ImportJobs').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'createdAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -373,9 +367,9 @@ class ExportService {
   }
 
   private async processImport(jobId: string): Promise<void> {
-    await this.base("ImportJobs").update(jobId, {
+    await this.base('ImportJobs').update(jobId, {
       status: 'processing',
-      progress: 10
+      progress: 10,
     });
 
     // Simulate import processing
@@ -387,26 +381,26 @@ class ExportService {
       errors.push({
         row: Math.floor(Math.random() * totalRecords),
         field: 'email',
-        error: 'Invalid email format'
+        error: 'Invalid email format',
       });
     }
 
     for (let i = 0; i <= 100; i += 25) {
       await new Promise(resolve => setTimeout(resolve, 500));
-      await this.base("ImportJobs").update(jobId, {
+      await this.base('ImportJobs').update(jobId, {
         progress: i,
-        importedRecords: Math.floor((i / 100) * (totalRecords - failedRecords))
+        importedRecords: Math.floor((i / 100) * (totalRecords - failedRecords)),
       });
     }
 
-    await this.base("ImportJobs").update(jobId, {
+    await this.base('ImportJobs').update(jobId, {
       status: 'completed',
       progress: 100,
       totalRecords,
       importedRecords: totalRecords - failedRecords,
       failedRecords,
       errors: JSON.stringify(errors),
-      completedAt: new Date().toISOString()
+      completedAt: new Date().toISOString(),
     });
   }
 
@@ -427,7 +421,7 @@ class ExportService {
   }): Promise<ExportTemplate> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ExportTemplates").create({
+    const record = await this.base('ExportTemplates').create({
       name: data.name,
       description: data.description,
       source: JSON.stringify(data.source),
@@ -439,7 +433,7 @@ class ExportService {
       usageCount: 0,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToTemplate(record);
@@ -457,9 +451,9 @@ class ExportService {
       formula = formula ? `AND(${formula}, ${creatorFilter})` : creatorFilter;
     }
 
-    const query = this.base("ExportTemplates").select({
+    const query = this.base('ExportTemplates').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'usageCount', direction: 'desc' }]
+      sort: [{ field: 'usageCount', direction: 'desc' }],
     });
 
     const records = await query.all();
@@ -467,16 +461,16 @@ class ExportService {
   }
 
   async deleteTemplate(templateId: string): Promise<void> {
-    await this.base("ExportTemplates").destroy(templateId);
+    await this.base('ExportTemplates').destroy(templateId);
   }
 
   async exportFromTemplate(templateId: string, createdBy: string): Promise<ExportJob> {
-    const templateRecord = await this.base("ExportTemplates").find(templateId);
+    const templateRecord = await this.base('ExportTemplates').find(templateId);
     const template = this.mapRecordToTemplate(templateRecord);
 
     // Increment usage count
-    await this.base("ExportTemplates").update(templateId, {
-      usageCount: template.usageCount + 1
+    await this.base('ExportTemplates').update(templateId, {
+      usageCount: template.usageCount + 1,
     });
 
     return this.createExportJob({
@@ -486,7 +480,7 @@ class ExportService {
       source: template.source,
       filters: template.filters,
       columns: template.columns,
-      createdBy
+      createdBy,
     });
   }
 
@@ -506,7 +500,7 @@ class ExportService {
     const now = new Date().toISOString();
     const nextRunAt = this.calculateNextRun(data.schedule);
 
-    const record = await this.base("ScheduledExports").create({
+    const record = await this.base('ScheduledExports').create({
       name: data.name,
       templateId: data.templateId,
       source: JSON.stringify(data.source),
@@ -517,7 +511,7 @@ class ExportService {
       nextRunAt,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToScheduledExport(record);
@@ -530,9 +524,9 @@ class ExportService {
       formula = `{isActive} = ${filters.isActive ? 'TRUE()' : 'FALSE()'}`;
     }
 
-    const query = this.base("ScheduledExports").select({
+    const query = this.base('ScheduledExports').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'nextRunAt', direction: 'asc' }]
+      sort: [{ field: 'nextRunAt', direction: 'asc' }],
     });
 
     const records = await query.all();
@@ -540,7 +534,7 @@ class ExportService {
   }
 
   async deleteScheduledExport(scheduledExportId: string): Promise<void> {
-    await this.base("ScheduledExports").destroy(scheduledExportId);
+    await this.base('ScheduledExports').destroy(scheduledExportId);
   }
 
   // ============================================================================
@@ -559,7 +553,7 @@ class ExportService {
   }): Promise<ImportMapping> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ImportMappings").create({
+    const record = await this.base('ImportMappings').create({
       name: data.name,
       description: data.description,
       sourceFormat: data.sourceFormat,
@@ -569,7 +563,7 @@ class ExportService {
       isPublic: data.isPublic ?? false,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToImportMapping(record);
@@ -582,9 +576,9 @@ class ExportService {
       formula = `{isPublic} = ${filters.isPublic ? 'TRUE()' : 'FALSE()'}`;
     }
 
-    const query = this.base("ImportMappings").select({
+    const query = this.base('ImportMappings').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'name', direction: 'asc' }]
+      sort: [{ field: 'name', direction: 'asc' }],
     });
 
     const records = await query.all();
@@ -610,10 +604,10 @@ class ExportService {
         `Sample Record ${i + 1}`,
         `sample${i + 1}@example.com`,
         Math.random() > 0.5 ? 'active' : 'inactive',
-        new Date().toISOString()
+        new Date().toISOString(),
       ]),
       totalRows: 1000 + Math.floor(Math.random() * 9000),
-      sampleSize
+      sampleSize,
     };
   }
 
@@ -646,7 +640,7 @@ class ExportService {
       error: record.fields.error,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      completedAt: record.fields.completedAt
+      completedAt: record.fields.completedAt,
     };
   }
 
@@ -667,7 +661,7 @@ class ExportService {
       fileUrl: record.fields.fileUrl,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      completedAt: record.fields.completedAt
+      completedAt: record.fields.completedAt,
     };
   }
 
@@ -685,7 +679,7 @@ class ExportService {
       usageCount: record.fields.usageCount ?? 0,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -703,7 +697,7 @@ class ExportService {
       nextRunAt: record.fields.nextRunAt,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -719,7 +713,7 @@ class ExportService {
       isPublic: record.fields.isPublic ?? false,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 

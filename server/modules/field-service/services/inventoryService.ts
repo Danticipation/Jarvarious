@@ -1,4 +1,4 @@
-// Field Service Module - Inventory Service
+// TradeFlow Module - Inventory Service
 // Stock tracking (warehouse + truck), transactions, reorder alerts, and job usage
 
 import {
@@ -21,13 +21,8 @@ import type {
   InventoryTransferRequest,
   ServiceResponse,
 } from '../types';
-import {
-  InventoryTransactionType,
-  VALIDATION,
-  DEFAULTS,
-  ERROR_MESSAGES,
-} from '../constants';
-import type { InventoryTransactionTypeType } from '../constants';
+import { TransactionType, VALIDATION, DEFAULTS, ERROR_MESSAGES } from '../constants';
+import type { TransactionTypeType } from '../constants';
 
 // ============================================================================
 // INVENTORY SERVICE CLASS
@@ -58,13 +53,13 @@ class InventoryService {
 
       const itemFields: Record<string, any> = {
         'Item Code': data['Item Code'],
-        'Name': data['Name'],
-        'Description': data['Description'],
-        'Category': data['Category'],
-        'Trade': data['Trade'],
-        'SKU': data['SKU'],
-        'UPC': data['UPC'],
-        'Manufacturer': data['Manufacturer'],
+        Name: data['Name'],
+        Description: data['Description'],
+        Category: data['Category'],
+        Trade: data['Trade'],
+        SKU: data['SKU'],
+        UPC: data['UPC'],
+        Manufacturer: data['Manufacturer'],
         'Model Number': data['Model Number'],
         'Warehouse Quantity': data['Warehouse Quantity'] || 0,
         'Reorder Level': data['Reorder Level'] || 10,
@@ -170,10 +165,7 @@ class InventoryService {
   /**
    * Update inventory item
    */
-  async updateInventoryItem(
-    itemId: string,
-    updates: Partial<InventoryItem>
-  ): Promise<ServiceResponse<InventoryItem>> {
+  async updateInventoryItem(itemId: string, updates: Partial<InventoryItem>): Promise<ServiceResponse<InventoryItem>> {
     try {
       const item = await findRecordById<InventoryItem>(Tables.INVENTORY, itemId);
       if (!item) {
@@ -209,11 +201,7 @@ class InventoryService {
         }
       }
 
-      const updatedItem = await updateRecord<InventoryItem>(
-        Tables.INVENTORY,
-        itemId,
-        updateFields
-      );
+      const updatedItem = await updateRecord<InventoryItem>(Tables.INVENTORY, itemId, updateFields);
 
       clearCache(`${Tables.INVENTORY}:${itemId}`);
       clearTableCache(Tables.INVENTORY);
@@ -240,10 +228,7 @@ class InventoryService {
       }
 
       // Validate technician exists
-      const technician = await findRecordById<Technician>(
-        Tables.TECHNICIANS,
-        request.technicianId
-      );
+      const technician = await findRecordById<Technician>(Tables.TECHNICIANS, request.technicianId);
       if (!technician) {
         return { success: false, error: 'Technician not found' };
       }
@@ -252,10 +237,7 @@ class InventoryService {
       const transactions: InventoryTransaction[] = [];
 
       for (const usageItem of request.items) {
-        const item = await findRecordById<InventoryItem>(
-          Tables.INVENTORY,
-          usageItem.inventoryItemId
-        );
+        const item = await findRecordById<InventoryItem>(Tables.INVENTORY, usageItem.inventoryItemId);
         if (!item) {
           continue; // Skip invalid items
         }
@@ -265,9 +247,7 @@ class InventoryService {
         let fromLocation = truckLocation;
 
         // Parse truck quantities
-        const truckQuantities = item['Truck Quantities JSON']
-          ? JSON.parse(item['Truck Quantities JSON'])
-          : {};
+        const truckQuantities = item['Truck Quantities JSON'] ? JSON.parse(item['Truck Quantities JSON']) : {};
 
         const truckQty = truckQuantities[truckLocation] || 0;
 
@@ -286,7 +266,7 @@ class InventoryService {
           if (warehouseQty < quantityRemaining) {
             return {
               success: false,
-              error: `${ERROR_MESSAGES.INSUFFICIENT_STOCK}: ${item['Name']} (need ${quantityRemaining}, have ${warehouseQty})`,
+              error: `${ERROR_MESSAGES.INSUFFICIENT_INVENTORY}: ${item['Name']} (need ${quantityRemaining}, have ${warehouseQty})`,
             };
           }
 
@@ -305,21 +285,18 @@ class InventoryService {
         // Create transaction record
         const transactionFields: Record<string, any> = {
           'Inventory Item': [usageItem.inventoryItemId],
-          'Transaction Type': InventoryTransactionType.USAGE,
-          'Job': [request.jobId],
-          'Technician': [request.technicianId],
+          'Transaction Type': TransactionType.USAGE,
+          Job: [request.jobId],
+          Technician: [request.technicianId],
           'From Location': fromLocation,
-          'Quantity': usageItem.quantity,
+          Quantity: usageItem.quantity,
           'Unit Cost': item['Unit Cost'],
           'Total Cost': (item['Unit Cost'] || 0) * usageItem.quantity,
           'Transaction Date': new Date().toISOString().split('T')[0],
           'Created By': userId,
         };
 
-        const transaction = await createRecord<InventoryTransaction>(
-          Tables.INVENTORY_TRANSACTIONS,
-          transactionFields
-        );
+        const transaction = await createRecord<InventoryTransaction>(Tables.INVENTORY_TRANSACTIONS, transactionFields);
 
         transactions.push(transaction);
 
@@ -344,21 +321,16 @@ class InventoryService {
     userId: string
   ): Promise<ServiceResponse<InventoryTransaction>> {
     try {
-      const item = await findRecordById<InventoryItem>(
-        Tables.INVENTORY,
-        request.inventoryItemId
-      );
+      const item = await findRecordById<InventoryItem>(Tables.INVENTORY, request.inventoryItemId);
       if (!item) {
         return { success: false, error: 'Inventory item not found' };
       }
 
       if (request.quantity <= 0) {
-        return { success: false, error: ERROR_MESSAGES.INVALID_QUANTITY };
+        return { success: false, error: 'Invalid quantity' };
       }
 
-      const truckQuantities = item['Truck Quantities JSON']
-        ? JSON.parse(item['Truck Quantities JSON'])
-        : {};
+      const truckQuantities = item['Truck Quantities JSON'] ? JSON.parse(item['Truck Quantities JSON']) : {};
 
       // Handle transfer from warehouse to truck
       if (request.fromLocation === 'Warehouse') {
@@ -366,7 +338,7 @@ class InventoryService {
         if (warehouseQty < request.quantity) {
           return {
             success: false,
-            error: `${ERROR_MESSAGES.INSUFFICIENT_STOCK}: Only ${warehouseQty} available in warehouse`,
+            error: `${ERROR_MESSAGES.INSUFFICIENT_INVENTORY}: Only ${warehouseQty} available in warehouse`,
           };
         }
 
@@ -389,7 +361,7 @@ class InventoryService {
         if (truckQty < request.quantity) {
           return {
             success: false,
-            error: `${ERROR_MESSAGES.INSUFFICIENT_STOCK}: Only ${truckQty} available in ${request.fromLocation}`,
+            error: `${ERROR_MESSAGES.INSUFFICIENT_INVENTORY}: Only ${truckQty} available in ${request.fromLocation}`,
           };
         }
 
@@ -410,14 +382,14 @@ class InventoryService {
       // Create transaction record
       const transactionFields: Record<string, any> = {
         'Inventory Item': [request.inventoryItemId],
-        'Transaction Type': InventoryTransactionType.TRANSFER,
+        'Transaction Type': TransactionType.TRANSFER,
         'From Location': request.fromLocation,
         'To Location': request.toLocation,
-        'Quantity': request.quantity,
+        Quantity: request.quantity,
         'Unit Cost': item['Unit Cost'],
         'Total Cost': (item['Unit Cost'] || 0) * request.quantity,
         'Transaction Date': new Date().toISOString().split('T')[0],
-        'Notes': request.notes,
+        Notes: request.notes,
         'Created By': userId,
       };
 
@@ -425,10 +397,7 @@ class InventoryService {
         transactionFields['Technician'] = [request.technicianId];
       }
 
-      const transaction = await createRecord<InventoryTransaction>(
-        Tables.INVENTORY_TRANSACTIONS,
-        transactionFields
-      );
+      const transaction = await createRecord<InventoryTransaction>(Tables.INVENTORY_TRANSACTIONS, transactionFields);
 
       clearCache(`${Tables.INVENTORY}:${request.inventoryItemId}`);
       clearTableCache(Tables.INVENTORY);
@@ -459,7 +428,7 @@ class InventoryService {
       }
 
       if (quantity <= 0) {
-        return { success: false, error: ERROR_MESSAGES.INVALID_QUANTITY };
+        return { success: false, error: 'Invalid quantity' };
       }
 
       // Update warehouse quantity
@@ -481,21 +450,18 @@ class InventoryService {
       // Create transaction record
       const transactionFields: Record<string, any> = {
         'Inventory Item': [inventoryItemId],
-        'Transaction Type': InventoryTransactionType.RESTOCK,
+        'Transaction Type': TransactionType.RESTOCK,
         'To Location': 'Warehouse',
-        'Quantity': quantity,
+        Quantity: quantity,
         'Unit Cost': unitCost || item['Unit Cost'],
         'Total Cost': (unitCost || item['Unit Cost'] || 0) * quantity,
         'Transaction Date': new Date().toISOString().split('T')[0],
         'Reference Number': referenceNumber,
-        'Notes': notes,
+        Notes: notes,
         'Created By': userId,
       };
 
-      const transaction = await createRecord<InventoryTransaction>(
-        Tables.INVENTORY_TRANSACTIONS,
-        transactionFields
-      );
+      const transaction = await createRecord<InventoryTransaction>(Tables.INVENTORY_TRANSACTIONS, transactionFields);
 
       clearCache(`${Tables.INVENTORY}:${inventoryItemId}`);
       clearTableCache(Tables.INVENTORY);
@@ -525,7 +491,7 @@ class InventoryService {
       }
 
       if (newQuantity < 0) {
-        return { success: false, error: ERROR_MESSAGES.INVALID_QUANTITY };
+        return { success: false, error: 'Invalid quantity' };
       }
 
       let oldQuantity = 0;
@@ -536,9 +502,7 @@ class InventoryService {
           'Warehouse Quantity': newQuantity,
         });
       } else {
-        const truckQuantities = item['Truck Quantities JSON']
-          ? JSON.parse(item['Truck Quantities JSON'])
-          : {};
+        const truckQuantities = item['Truck Quantities JSON'] ? JSON.parse(item['Truck Quantities JSON']) : {};
         oldQuantity = truckQuantities[location] || 0;
         truckQuantities[location] = newQuantity;
         await updateRecord(Tables.INVENTORY, inventoryItemId, {
@@ -551,18 +515,15 @@ class InventoryService {
       // Create transaction record
       const transactionFields: Record<string, any> = {
         'Inventory Item': [inventoryItemId],
-        'Transaction Type': InventoryTransactionType.ADJUSTMENT,
+        'Transaction Type': TransactionType.ADJUSTMENT,
         'To Location': location,
-        'Quantity': Math.abs(quantityDiff),
+        Quantity: Math.abs(quantityDiff),
         'Transaction Date': new Date().toISOString().split('T')[0],
-        'Notes': `Adjustment: ${oldQuantity} → ${newQuantity}. Reason: ${reason}`,
+        Notes: `Adjustment: ${oldQuantity} → ${newQuantity}. Reason: ${reason}`,
         'Created By': userId,
       };
 
-      const transaction = await createRecord<InventoryTransaction>(
-        Tables.INVENTORY_TRANSACTIONS,
-        transactionFields
-      );
+      const transaction = await createRecord<InventoryTransaction>(Tables.INVENTORY_TRANSACTIONS, transactionFields);
 
       clearCache(`${Tables.INVENTORY}:${inventoryItemId}`);
       clearTableCache(Tables.INVENTORY);
@@ -578,16 +539,22 @@ class InventoryService {
   /**
    * Get low stock items (for reorder alerts)
    */
-  async getLowStockItems(): Promise<ServiceResponse<Array<InventoryItem & {
-    quantityNeeded: number;
-  }>>> {
+  async getLowStockItems(): Promise<
+    ServiceResponse<
+      Array<
+        InventoryItem & {
+          quantityNeeded: number;
+        }
+      >
+    >
+  > {
     try {
       const items = await fetchAllRecords<InventoryItem>(Tables.INVENTORY, {
         filterFormula: 'AND({Is Active} = TRUE(), {Warehouse Quantity} <= {Reorder Level})',
         sort: [{ field: 'Warehouse Quantity', direction: 'asc' }],
       });
 
-      const lowStockItems = items.map((item) => ({
+      const lowStockItems = items.map(item => ({
         ...item,
         quantityNeeded: (item['Reorder Quantity'] || 0) - (item['Warehouse Quantity'] || 0),
       }));
@@ -606,7 +573,7 @@ class InventoryService {
     inventoryItemId?: string;
     jobId?: string;
     technicianId?: string;
-    transactionType?: InventoryTransactionTypeType;
+    transactionType?: TransactionTypeType;
     startDate?: string;
     endDate?: string;
     limit?: number;
@@ -640,14 +607,11 @@ class InventoryService {
 
       const filterFormula = combineFilters(filterParts);
 
-      const transactions = await fetchAllRecords<InventoryTransaction>(
-        Tables.INVENTORY_TRANSACTIONS,
-        {
-          filterFormula,
-          sort: [{ field: 'Transaction Date', direction: 'desc' }],
-          maxRecords: filters?.limit || 200,
-        }
-      );
+      const transactions = await fetchAllRecords<InventoryTransaction>(Tables.INVENTORY_TRANSACTIONS, {
+        filterFormula,
+        sort: [{ field: 'Transaction Date', direction: 'desc' }],
+        maxRecords: filters?.limit || 200,
+      });
 
       return { success: true, data: transactions };
     } catch (error: any) {

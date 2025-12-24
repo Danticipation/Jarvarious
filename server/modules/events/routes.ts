@@ -31,13 +31,13 @@ router.post('/', async (req: Request, res: Response) => {
       allowWaitlist,
       sendReminders,
       currency,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !eventType || !format || !startDate || !endDate || !timezone) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, eventType, format, startDate, endDate, timezone'
+        error: 'Missing required fields: name, eventType, format, startDate, endDate, timezone',
       });
     }
 
@@ -66,7 +66,7 @@ router.post('/', async (req: Request, res: Response) => {
       allowWaitlist,
       sendReminders,
       currency,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, event });
@@ -88,7 +88,7 @@ router.get('/', async (req: Request, res: Response) => {
       startDate: startDate as string,
       endDate: endDate as string,
       isPublic: isPublic === 'true',
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: events.length, events });
@@ -138,7 +138,7 @@ router.post('/:eventId/cancel', async (req: Request, res: Response) => {
     if (!reason) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: reason'
+        error: 'Missing required field: reason',
       });
     }
 
@@ -169,13 +169,13 @@ router.post('/venues', async (req: Request, res: Response) => {
       websiteUrl,
       virtualPlatform,
       virtualMeetingUrl,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !venueType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, venueType'
+        error: 'Missing required fields: name, venueType',
       });
     }
 
@@ -196,7 +196,7 @@ router.post('/venues', async (req: Request, res: Response) => {
       websiteUrl,
       virtualPlatform,
       virtualMeetingUrl,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, venue });
@@ -213,7 +213,7 @@ router.get('/venues/list', async (req: Request, res: Response) => {
     const venues = await eventsService.listVenues({
       venueType: venueType as any,
       isActive: isActive === 'true',
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: venues.length, venues });
@@ -254,13 +254,13 @@ router.post('/:eventId/registrations', async (req: Request, res: Response) => {
       registeredBy,
       registrationSource,
       notes,
-      metadata
+      metadata,
     } = req.body;
 
     if (!attendeeName || !attendeeEmail || !ticketType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: attendeeName, attendeeEmail, ticketType'
+        error: 'Missing required fields: attendeeName, attendeeEmail, ticketType',
       });
     }
 
@@ -284,7 +284,7 @@ router.post('/:eventId/registrations', async (req: Request, res: Response) => {
       registeredBy,
       registrationSource,
       notes,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, registration });
@@ -304,7 +304,7 @@ router.get('/registrations/list', async (req: Request, res: Response) => {
       ticketType: ticketType as any,
       attendeeEmail: attendeeEmail as string,
       checkInStatus: checkInStatus as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: registrations.length, registrations });
@@ -331,7 +331,7 @@ router.post('/registrations/:registrationId/cancel', async (req: Request, res: R
     if (!reason) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: reason'
+        error: 'Missing required field: reason',
       });
     }
 
@@ -365,13 +365,13 @@ router.post('/:eventId/sessions', async (req: Request, res: Response) => {
       materials,
       isRecorded,
       requiresRegistration,
-      metadata
+      metadata,
     } = req.body;
 
     if (!title || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, startTime, endTime'
+        error: 'Missing required fields: title, startTime, endTime',
       });
     }
 
@@ -396,7 +396,7 @@ router.post('/:eventId/sessions', async (req: Request, res: Response) => {
       materials,
       isRecorded,
       requiresRegistration,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, session });
@@ -417,7 +417,7 @@ router.get('/sessions/list', async (req: Request, res: Response) => {
       speakerId: speakerId as string,
       track: track as string,
       level: level as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: sessions.length, sessions });
@@ -458,13 +458,13 @@ router.post('/speakers', async (req: Request, res: Response) => {
       currency,
       availabilityNotes,
       notes,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !email) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, email'
+        error: 'Missing required fields: name, email',
       });
     }
 
@@ -487,7 +487,7 @@ router.post('/speakers', async (req: Request, res: Response) => {
       currency,
       availabilityNotes,
       notes,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, speaker });
@@ -504,7 +504,7 @@ router.get('/speakers/list', async (req: Request, res: Response) => {
     const speakers = await eventsService.listSpeakers({
       eventId: eventId as string,
       expertise: expertise as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: speakers.length, speakers });
@@ -539,13 +539,13 @@ router.post('/:eventId/tickets', async (req: Request, res: Response) => {
       minPurchase,
       maxPurchase,
       includesBenefits,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !ticketType || price === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ticketType, price'
+        error: 'Missing required fields: name, ticketType, price',
       });
     }
 
@@ -563,7 +563,7 @@ router.post('/:eventId/tickets', async (req: Request, res: Response) => {
       minPurchase,
       maxPurchase,
       includesBenefits,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, ticket });
@@ -581,7 +581,7 @@ router.get('/tickets/list', async (req: Request, res: Response) => {
       eventId: eventId as string,
       ticketType: ticketType as any,
       isActive: isActive === 'true',
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: tickets.length, tickets });
@@ -605,13 +605,13 @@ router.post('/:eventId/check-in', async (req: Request, res: Response) => {
       checkInBy,
       materialsDistributed,
       notes,
-      metadata
+      metadata,
     } = req.body;
 
     if (!registrationId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: registrationId'
+        error: 'Missing required field: registrationId',
       });
     }
 
@@ -628,7 +628,7 @@ router.post('/:eventId/check-in', async (req: Request, res: Response) => {
       checkInBy,
       materialsDistributed,
       notes,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, checkIn });
@@ -646,7 +646,7 @@ router.get('/check-ins/list', async (req: Request, res: Response) => {
       eventId: eventId as string,
       registrationId: registrationId as string,
       checkInMethod: checkInMethod as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: checkIns.length, checkIns });
@@ -675,7 +675,7 @@ router.post('/:eventId/feedback', async (req: Request, res: Response) => {
       wouldRecommend,
       wouldAttendAgain,
       customResponses,
-      metadata
+      metadata,
     } = req.body;
 
     const feedback = await eventsService.createFeedback({
@@ -696,7 +696,7 @@ router.post('/:eventId/feedback', async (req: Request, res: Response) => {
       wouldRecommend,
       wouldAttendAgain,
       customResponses,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, feedback });
@@ -713,8 +713,8 @@ router.get('/feedback/list', async (req: Request, res: Response) => {
     const feedback = await eventsService.listFeedback({
       eventId: eventId as string,
       sessionId: sessionId as string,
-      minRating: minRating ? parseInt(minRating as string) as any : undefined,
-      limit: limit ? parseInt(limit as string) : undefined
+      minRating: minRating ? (parseInt(minRating as string) as any) : undefined,
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: feedback.length, feedback });
@@ -731,7 +731,7 @@ router.post('/:eventId/schedules', async (req: Request, res: Response) => {
     if (!date || !timeSlots) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: date, timeSlots'
+        error: 'Missing required fields: date, timeSlots',
       });
     }
 
@@ -741,7 +741,7 @@ router.post('/:eventId/schedules', async (req: Request, res: Response) => {
       date,
       timeSlots,
       notes,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, schedule });
@@ -758,7 +758,7 @@ router.get('/schedules/list', async (req: Request, res: Response) => {
     const schedules = await eventsService.listSchedules({
       eventId: eventId as string,
       date: date as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: schedules.length, schedules });
@@ -783,7 +783,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'events',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

@@ -123,9 +123,9 @@ class ReportingService {
             config: JSON.stringify(report.config || {}),
             is_active: report.isActive !== false,
             created_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          }
-        }
+            updated_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       const reportId = record[0].id;
@@ -137,12 +137,11 @@ class ReportingService {
       }
 
       return { success: true, reportId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating report:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create report'
+        error: error instanceof Error ? error.message : 'Failed to create report',
       };
     }
   }
@@ -172,13 +171,12 @@ class ReportingService {
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
         lastRunAt: record.get('last_run_at') as string,
-        nextRunAt: record.get('next_run_at') as string
+        nextRunAt: record.get('next_run_at') as string,
       };
 
       this.reportsCache.set(reportId, { data: report, timestamp: Date.now() });
       return report;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching report:', error);
       return null;
     }
@@ -187,11 +185,13 @@ class ReportingService {
   /**
    * List reports with optional filters
    */
-  async listReports(filters: {
-    reportType?: string;
-    isActive?: boolean;
-    limit?: number;
-  } = {}): Promise<Report[]> {
+  async listReports(
+    filters: {
+      reportType?: string;
+      isActive?: boolean;
+      limit?: number;
+    } = {}
+  ): Promise<Report[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -207,7 +207,7 @@ class ReportingService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -224,10 +224,9 @@ class ReportingService {
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
         lastRunAt: record.get('last_run_at') as string,
-        nextRunAt: record.get('next_run_at') as string
+        nextRunAt: record.get('next_run_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing reports:', error);
       return [];
     }
@@ -239,7 +238,7 @@ class ReportingService {
   async updateReport(reportId: string, updates: Partial<Report>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.name) fields.name = updates.name;
@@ -263,12 +262,11 @@ class ReportingService {
 
       console.log(`Report updated: ${reportId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating report:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update report'
+        error: error instanceof Error ? error.message : 'Failed to update report',
       };
     }
   }
@@ -283,12 +281,11 @@ class ReportingService {
 
       console.log(`Report deleted: ${reportId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting report:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete report'
+        error: error instanceof Error ? error.message : 'Failed to delete report',
       };
     }
   }
@@ -342,8 +339,8 @@ class ReportingService {
         data,
         metadata: {
           generationTime,
-          recordCount: this.countRecords(data)
-        }
+          recordCount: this.countRecords(data),
+        },
       };
 
       // Update last run time
@@ -357,12 +354,11 @@ class ReportingService {
       console.log(`Report generated: ${reportConfig.name} (${generationTime}ms)`);
 
       return { success: true, report: generatedReport };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating report:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to generate report'
+        error: error instanceof Error ? error.message : 'Failed to generate report',
       };
     }
   }
@@ -370,7 +366,10 @@ class ReportingService {
   /**
    * Export report in specified format
    */
-  async exportReport(reportId: string, format: 'json' | 'csv' | 'pdf' | 'html'): Promise<{ success: boolean; data?: string; error?: string }> {
+  async exportReport(
+    reportId: string,
+    format: 'json' | 'csv' | 'pdf' | 'html'
+  ): Promise<{ success: boolean; data?: string; error?: string }> {
     try {
       const result = await this.generateReport(reportId);
       if (!result.success || !result.report) {
@@ -396,12 +395,11 @@ class ReportingService {
       }
 
       return { success: true, data: exportedData };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error exporting report:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to export report'
+        error: error instanceof Error ? error.message : 'Failed to export report',
       };
     }
   }
@@ -427,17 +425,17 @@ class ReportingService {
       const records = await base('Voice_Call_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const totalCalls = records.length;
       const completedCalls = records.filter(r => r.get('call_status') === 'completed').length;
-      const failedCalls = records.filter(r => ['failed', 'busy', 'no-answer', 'canceled'].includes(r.get('call_status') as string)).length;
+      const failedCalls = records.filter(r =>
+        ['failed', 'busy', 'no-answer', 'canceled'].includes(r.get('call_status') as string)
+      ).length;
 
-      const durations = records
-        .filter(r => r.get('duration'))
-        .map(r => parseInt(r.get('duration') as string) || 0);
+      const durations = records.filter(r => r.get('duration')).map(r => parseInt(r.get('duration') as string) || 0);
       const avgDurationSec = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
       const avgDuration = this.formatDuration(avgDurationSec);
 
@@ -468,13 +466,12 @@ class ReportingService {
           completedCalls,
           failedCalls,
           avgDuration,
-          successRate
+          successRate,
         },
         byStatus,
-        topCallers
+        topCallers,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating calls report:', error);
       return {
         summary: {
@@ -482,9 +479,9 @@ class ReportingService {
           completedCalls: 0,
           failedCalls: 0,
           avgDuration: '0m 0s',
-          successRate: 0
+          successRate: 0,
         },
-        byStatus: {}
+        byStatus: {},
       };
     }
   }
@@ -494,7 +491,7 @@ class ReportingService {
       const records = await base('Leads')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -536,24 +533,23 @@ class ReportingService {
           totalLeads,
           qualifiedLeads,
           conversionRate,
-          leadsThisPeriod
+          leadsThisPeriod,
         },
         bySource,
         byStatus,
-        topSources
+        topSources,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating leads report:', error);
       return {
         summary: {
           totalLeads: 0,
           qualifiedLeads: 0,
           conversionRate: 0,
-          leadsThisPeriod: 0
+          leadsThisPeriod: 0,
         },
         bySource: {},
-        byStatus: {}
+        byStatus: {},
       };
     }
   }
@@ -563,7 +559,7 @@ class ReportingService {
       const invoices = await base('Billing_Invoices')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -596,11 +592,10 @@ class ReportingService {
           revenueThisPeriod: Math.round(revenueThisPeriod * 100) / 100,
           mrr: Math.round(mrr * 100) / 100,
           arr: Math.round(arr * 100) / 100,
-          outstandingInvoices: Math.round(outstandingInvoices * 100) / 100
-        }
+          outstandingInvoices: Math.round(outstandingInvoices * 100) / 100,
+        },
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating revenue report:', error);
       return {
         summary: {
@@ -608,8 +603,8 @@ class ReportingService {
           revenueThisPeriod: 0,
           mrr: 0,
           arr: 0,
-          outstandingInvoices: 0
-        }
+          outstandingInvoices: 0,
+        },
       };
     }
   }
@@ -619,14 +614,14 @@ class ReportingService {
       const automations = await base('Automation_Automations')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const executions = await base('Automation_Executions')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -642,9 +637,8 @@ class ReportingService {
       const executionTimes = executions
         .filter(e => e.get('execution_time'))
         .map(e => parseInt(e.get('execution_time') as string) || 0);
-      const avgExecutionTime = executionTimes.length > 0
-        ? Math.round(executionTimes.reduce((a, b) => a + b, 0) / executionTimes.length)
-        : 0;
+      const avgExecutionTime =
+        executionTimes.length > 0 ? Math.round(executionTimes.reduce((a, b) => a + b, 0) / executionTimes.length) : 0;
 
       return {
         summary: {
@@ -654,11 +648,10 @@ class ReportingService {
           completedExecutions,
           failedExecutions,
           successRate,
-          avgExecutionTime
-        }
+          avgExecutionTime,
+        },
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating automations report:', error);
       return {
         summary: {
@@ -668,8 +661,8 @@ class ReportingService {
           completedExecutions: 0,
           failedExecutions: 0,
           successRate: 0,
-          avgExecutionTime: 0
-        }
+          avgExecutionTime: 0,
+        },
       };
     }
   }
@@ -679,14 +672,14 @@ class ReportingService {
       const emails = await base('Communications_Email_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const sms = await base('Communications_SMS_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -705,11 +698,10 @@ class ReportingService {
           emailDeliveryRate,
           totalSMS,
           deliveredSMS,
-          smsDeliveryRate
-        }
+          smsDeliveryRate,
+        },
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating communications report:', error);
       return {
         summary: {
@@ -718,8 +710,8 @@ class ReportingService {
           emailDeliveryRate: 0,
           totalSMS: 0,
           deliveredSMS: 0,
-          smsDeliveryRate: 0
-        }
+          smsDeliveryRate: 0,
+        },
       };
     }
   }
@@ -740,11 +732,11 @@ class ReportingService {
         {
           id: reportId,
           fields: {
-            last_run_at: new Date().toISOString()
-          }
-        }
+            last_run_at: new Date().toISOString(),
+          },
+        },
       ]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating last run time:', error);
     }
   }
@@ -756,11 +748,11 @@ class ReportingService {
         {
           id: reportId,
           fields: {
-            next_run_at: nextRun.toISOString()
-          }
-        }
+            next_run_at: nextRun.toISOString(),
+          },
+        },
       ]);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating next run time:', error);
     }
   }
@@ -824,9 +816,7 @@ class ReportingService {
   private convertToCSV(data: any): string {
     if (Array.isArray(data) && data.length > 0) {
       const headers = Object.keys(data[0]);
-      const rows = data.map(item =>
-        headers.map(header => JSON.stringify(item[header] || '')).join(',')
-      );
+      const rows = data.map(item => headers.map(header => JSON.stringify(item[header] || '')).join(','));
       return [headers.join(','), ...rows].join('\n');
     }
     return '';

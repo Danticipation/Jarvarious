@@ -20,7 +20,7 @@ export const AuditLogModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/fetch-audit-log', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scope: 'full' })
+        body: JSON.stringify({ scope: 'full' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const AuditLogModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">This will retrieve and log the full audit trail from the YoBot backend, including admin overrides, automation triggers, and flagged actions.</p>
+            <p className="text-sm text-gray-300">
+              This will retrieve and log the full audit trail from the YoBot backend, including admin overrides,
+              automation triggers, and flagged actions.
+            </p>
             <Button onClick={handleFetchAuditLog} disabled={loading} className="w-full">
               {loading ? 'Loading...' : 'Retrieve Audit Log'}
             </Button>

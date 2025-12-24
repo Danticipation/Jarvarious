@@ -14,7 +14,8 @@ if (!SLACK_WEBHOOK_URL) {
 
 export async function postSlackAlert(text: string): Promise<void> {
   try {
-    await axios.post(SLACK_WEBHOOK_URL!,
+    await axios.post(
+      SLACK_WEBHOOK_URL!,
       { text },
       {
         headers: { 'Content-Type': 'application/json' },
@@ -29,10 +30,6 @@ export async function postSlackAlert(text: string): Promise<void> {
       console.warn('⚠️ Slack rate-limited; alert skipped');
       return;
     }
-    console.error(
-      `❌ Slack alert failed [${ae.response?.status || 'no-status'}]: ${
-        ae.response?.data || ae.message
-      }`
-    );
+    console.error(`❌ Slack alert failed [${ae.response?.status || 'no-status'}]: ${ae.response?.data || ae.message}`);
   }
 }

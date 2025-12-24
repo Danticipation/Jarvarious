@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { webhooksService } from "./webhooksService.js";
+import { Router, Request, Response } from 'express';
+import { webhooksService } from './webhooksService.js';
 
 const router = Router();
 
@@ -13,23 +13,12 @@ const router = Router();
  */
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      url,
-      description,
-      events,
-      secret,
-      isActive,
-      filters,
-      headers,
-      retryPolicy,
-      createdBy
-    } = req.body;
+    const { name, url, description, events, secret, isActive, filters, headers, retryPolicy, createdBy } = req.body;
 
     if (!name || !url || !events || !Array.isArray(events) || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, url, events (array), createdBy'
+        error: 'Missing required fields: name, url, events (array), createdBy',
       });
     }
 
@@ -43,7 +32,7 @@ router.post('/', async (req: Request, res: Response) => {
       filters,
       headers,
       retryPolicy,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, webhook });
@@ -63,7 +52,7 @@ router.get('/', async (req: Request, res: Response) => {
     const webhooks = await webhooksService.listWebhooks({
       isActive: isActive === 'true',
       eventType: eventType as any,
-      createdBy: createdBy as string
+      createdBy: createdBy as string,
     });
 
     res.json({ success: true, count: webhooks.length, webhooks });
@@ -98,16 +87,7 @@ router.get('/:webhookId', async (req: Request, res: Response) => {
 router.patch('/:webhookId', async (req: Request, res: Response) => {
   try {
     const { webhookId } = req.params;
-    const {
-      name,
-      url,
-      description,
-      events,
-      isActive,
-      filters,
-      headers,
-      retryPolicy
-    } = req.body;
+    const { name, url, description, events, isActive, filters, headers, retryPolicy } = req.body;
 
     const webhook = await webhooksService.updateWebhook(webhookId, {
       name,
@@ -117,7 +97,7 @@ router.patch('/:webhookId', async (req: Request, res: Response) => {
       isActive,
       filters,
       headers,
-      retryPolicy
+      retryPolicy,
     });
 
     res.json({ success: true, webhook });
@@ -171,7 +151,7 @@ router.post('/events', async (req: Request, res: Response) => {
     if (!type || !source || !data) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: type, source, data'
+        error: 'Missing required fields: type, source, data',
       });
     }
 
@@ -179,7 +159,7 @@ router.post('/events', async (req: Request, res: Response) => {
       type,
       source,
       data,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, event });
@@ -199,7 +179,7 @@ router.get('/events', async (req: Request, res: Response) => {
     const events = await webhooksService.listEvents({
       type: type as any,
       source: source as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: events.length, events });
@@ -243,7 +223,7 @@ router.get('/deliveries', async (req: Request, res: Response) => {
       webhookId: webhookId as string,
       eventId: eventId as string,
       status: status as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: deliveries.length, deliveries });
@@ -301,7 +281,7 @@ router.post('/subscriptions', async (req: Request, res: Response) => {
     if (!userId || !eventTypes || !Array.isArray(eventTypes)) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, eventTypes (array)'
+        error: 'Missing required fields: userId, eventTypes (array)',
       });
     }
 
@@ -310,7 +290,7 @@ router.post('/subscriptions', async (req: Request, res: Response) => {
       eventTypes,
       filters,
       endpoint,
-      isActive
+      isActive,
     });
 
     res.status(201).json({ success: true, subscription });
@@ -364,7 +344,7 @@ router.get('/analytics', async (req: Request, res: Response) => {
     if (!period) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: period (hour, day, week, month)'
+        error: 'Missing required parameter: period (hour, day, week, month)',
       });
     }
 
@@ -372,7 +352,7 @@ router.get('/analytics', async (req: Request, res: Response) => {
       webhookId: webhookId as string,
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, analytics });
@@ -413,8 +393,8 @@ router.get('/health', (req: Request, res: Response) => {
       eventPublishing: 'available',
       deliverySystem: 'available',
       subscriptions: 'available',
-      analytics: 'available'
-    }
+      analytics: 'available',
+    },
   });
 });
 

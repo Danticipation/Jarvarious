@@ -27,30 +27,30 @@ router.post('/trigger', async (req, res) => {
     if (MAKE_WEBHOOK_URL && !MAKE_WEBHOOK_URL.includes('example.com')) {
       const makeRes = await axios.post(MAKE_WEBHOOK_URL, payload);
       console.log('🎤 VoiceBot Command Sent to Make:', command);
-      
-      res.json({ 
-        status: '✅ Command sent to VoiceBot', 
+
+      res.json({
+        status: '✅ Command sent to VoiceBot',
         command,
         user,
         priority,
-        data: makeRes.data 
+        data: makeRes.data,
       });
     } else {
       console.log('🎤 Voice Command Ready (no webhook URL configured):', payload);
-      
-      res.json({ 
-        status: '✅ Voice command processed (demo mode)', 
+
+      res.json({
+        status: '✅ Voice command processed (demo mode)',
         command,
         user,
         priority,
-        payload 
+        payload,
       });
     }
   } catch (err: any) {
     console.error('Voice Control Error:', err.response?.data || err.message);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'VoiceBot command failed',
-      details: err.response?.data || err.message 
+      details: err.response?.data || err.message,
     });
   }
 });
@@ -58,10 +58,10 @@ router.post('/trigger', async (req, res) => {
 // Test endpoint for voice command testing
 router.get('/test', async (_req, res) => {
   const testCommand = {
-    command: 'Generate executive summary for today\'s performance',
+    command: "Generate executive summary for today's performance",
     user: 'Command Center',
     context: 'Daily Report',
-    priority: 'high'
+    priority: 'high',
   };
 
   try {
@@ -75,16 +75,16 @@ router.get('/test', async (_req, res) => {
       await axios.post(MAKE_WEBHOOK_URL, payload);
     }
 
-    res.json({ 
+    res.json({
       status: 'test completed',
       message: 'Voice control test successful',
-      payload
+      payload,
     });
   } catch (err: any) {
     console.error('Voice Test Error:', err);
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Voice test failed',
-      details: err.message 
+      details: err.message,
     });
   }
 });
@@ -96,12 +96,12 @@ router.get('/status', (_req, res) => {
     webhook_configured: MAKE_WEBHOOK_URL && !MAKE_WEBHOOK_URL.includes('example.com'),
     capabilities: [
       'Executive report generation',
-      'CRM data summaries', 
+      'CRM data summaries',
       'Performance analytics',
       'Alert notifications',
-      'System status updates'
+      'System status updates',
     ],
-    last_updated: new Date().toISOString()
+    last_updated: new Date().toISOString(),
   });
 });
 

@@ -18,7 +18,10 @@ class ScrapingService {
   /**
    * Process scraped leads and upload to Scraped Leads (Universal) table
    */
-  async processScrapeResults(platform: string, leads: ScrapedLeadData[]): Promise<{
+  async processScrapeResults(
+    platform: string,
+    leads: ScrapedLeadData[]
+  ): Promise<{
     success: boolean;
     savedCount: number;
     totalLeads: number;
@@ -28,7 +31,7 @@ class ScrapingService {
   }> {
     try {
       const scrapeSessionId = `${platform}-${Date.now()}`;
-      
+
       console.log(`📥 Processing ${leads.length} leads from ${platform} for Scraped Leads (Universal)`);
 
       // Transform leads to match AirtableLeadsService format
@@ -43,7 +46,7 @@ class ScrapingService {
         leadSource: `${platform.charAt(0).toUpperCase() + platform.slice(1)}`,
         platform: platform.toLowerCase(),
         sourceCampaignId: scrapeSessionId,
-        leadOwner: 'YoBot System'
+        leadOwner: 'YoBot System',
       }));
 
       // Upload to Scraped Leads (Universal) table
@@ -59,9 +62,8 @@ class ScrapingService {
         savedCount: recordIds.length,
         totalLeads: leads.length,
         scrapeSessionId,
-        recordIds
+        recordIds,
       };
-
     } catch (error: any) {
       console.error(`❌ Failed to process ${platform} scrape results:`, error);
       return {
@@ -69,7 +71,7 @@ class ScrapingService {
         savedCount: 0,
         totalLeads: leads.length,
         scrapeSessionId: `${platform}-error-${Date.now()}`,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -90,16 +92,16 @@ class ScrapingService {
         per_page: Math.min(count, 25),
         person_locations: [filters.location || 'United States'],
         person_titles: ['CEO', 'Director', 'VP', 'Manager'],
-        organization_locations: [filters.location || 'United States']
+        organization_locations: [filters.location || 'United States'],
       };
 
       const response = await fetch(`https://api.apollo.io/v1/mixed_people/search?api_key=${apolloApiKey}`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Cache-Control': 'no-cache'
+          'Cache-Control': 'no-cache',
         },
-        body: JSON.stringify(searchParams)
+        body: JSON.stringify(searchParams),
       });
 
       if (!response.ok) {
@@ -107,18 +109,20 @@ class ScrapingService {
       }
 
       const data = await response.json();
-      
-      return data.people?.map((person: any) => ({
-        fullName: `${person.first_name || ''} ${person.last_name || ''}`.trim(),
-        email: person.email,
-        phone: person.phone_numbers?.[0]?.sanitized_number,
-        company: person.organization?.name,
-        title: person.title,
-        location: `${person.city || ''}, ${person.state || ''}`.replace(/^,\s*/, ''),
-        linkedin: person.linkedin_url,
-        industry: person.organization?.industry,
-        source: 'apollo'
-      })) || [];
+
+      return (
+        data.people?.map((person: any) => ({
+          fullName: `${person.first_name || ''} ${person.last_name || ''}`.trim(),
+          email: person.email,
+          phone: person.phone_numbers?.[0]?.sanitized_number,
+          company: person.organization?.name,
+          title: person.title,
+          location: `${person.city || ''}, ${person.state || ''}`.replace(/^,\s*/, ''),
+          linkedin: person.linkedin_url,
+          industry: person.organization?.industry,
+          source: 'apollo',
+        })) || []
+      );
     } catch (error: any) {
       console.error('Apollo API error:', error.message);
       throw new Error(`Apollo scraping failed: ${error.message}`);
@@ -127,13 +131,13 @@ class ScrapingService {
 
   private getApolloIndustryId(industry?: string): string[] {
     const industryMap: { [key: string]: string[] } = {
-      'technology': ['5567cd4973696439b10b0000'],
-      'finance': ['5567cd4e73696439b10b0001'],
-      'healthcare': ['5567cd5273696439b10b0002'],
+      technology: ['5567cd4973696439b10b0000'],
+      finance: ['5567cd4e73696439b10b0001'],
+      healthcare: ['5567cd5273696439b10b0002'],
       'real estate': ['5567cd5673696439b10b0003'],
-      'manufacturing': ['5567cd5a73696439b10b0004']
+      manufacturing: ['5567cd5a73696439b10b0004'],
     };
-    
+
     return industryMap[industry?.toLowerCase() || 'technology'] || industryMap['technology'];
   }
 
@@ -149,7 +153,7 @@ class ScrapingService {
     try {
       const actorId = 'compass/google-maps-scraper'; // Popular Google Maps scraper
       const searchQuery = `${filters.searchTerms || 'restaurants'} ${filters.location || 'New York'}`;
-      
+
       const runInput = {
         searchStringsArray: [searchQuery],
         maxCrawledPlacesPerSearch: Math.min(count, 20),
@@ -160,14 +164,14 @@ class ScrapingService {
         additionalInfo: false,
         scrapeReviewsPersonalData: false,
         scrapeDirections: false,
-        scrapeOpeningHours: false
+        scrapeOpeningHours: false,
       };
 
       // Start the actor run
       const runResponse = await fetch(`https://api.apify.com/v2/acts/${actorId}/runs?token=${apifyApiKey}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(runInput)
+        body: JSON.stringify(runInput),
       });
 
       if (!runResponse.ok) {
@@ -180,21 +184,24 @@ class ScrapingService {
       // Poll for completion (simplified - in production, use webhooks)
       let attempts = 0;
       let results = null;
-      
-      while (attempts < 30 && !results) { // 30 second timeout
+
+      while (attempts < 30 && !results) {
+        // 30 second timeout
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
+
         const statusResponse = await fetch(`https://api.apify.com/v2/actor-runs/${runId}?token=${apifyApiKey}`);
         const statusData = await statusResponse.json();
-        
+
         if (statusData.data.status === 'SUCCEEDED') {
-          const datasetResponse = await fetch(`https://api.apify.com/v2/datasets/${statusData.data.defaultDatasetId}/items?token=${apifyApiKey}`);
+          const datasetResponse = await fetch(
+            `https://api.apify.com/v2/datasets/${statusData.data.defaultDatasetId}/items?token=${apifyApiKey}`
+          );
           results = await datasetResponse.json();
           break;
         } else if (statusData.data.status === 'FAILED') {
           throw new Error('Apify scraping job failed');
         }
-        
+
         attempts++;
       }
 
@@ -211,7 +218,7 @@ class ScrapingService {
         location: place.address,
         website: place.website,
         industry: filters.industry || 'Local Business',
-        source: 'apify'
+        source: 'apify',
       }));
     } catch (error: any) {
       console.error('Apify API error:', error.message);
@@ -225,12 +232,14 @@ class ScrapingService {
   async scrapePhantomBusterLeads(count: number = 10, filters: any = {}): Promise<ScrapedLeadData[]> {
     const phantomApiKey = process.env.PHANTOMBUSTER_API_KEY;
     if (!phantomApiKey) {
-      throw new Error('PhantomBuster API key not configured. Please provide PHANTOMBUSTER_API_KEY in environment variables.');
+      throw new Error(
+        'PhantomBuster API key not configured. Please provide PHANTOMBUSTER_API_KEY in environment variables.'
+      );
     }
 
     try {
       const phantomId = 'phantom_linkedin_network_scraper'; // Popular LinkedIn scraper
-      
+
       const launchData = {
         id: phantomId,
         argument: {
@@ -239,8 +248,8 @@ class ScrapingService {
           networkLevel: filters.connectionLevel || '2nd',
           companySize: filters.companySize || '11-50',
           industry: filters.industry || 'technology',
-          numberOfProfiles: Math.min(count, 50)
-        }
+          numberOfProfiles: Math.min(count, 50),
+        },
       };
 
       // Launch phantom
@@ -248,9 +257,9 @@ class ScrapingService {
         method: 'POST',
         headers: {
           'X-Phantombuster-Key': phantomApiKey,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(launchData)
+        body: JSON.stringify(launchData),
       });
 
       if (!launchResponse.ok) {
@@ -263,23 +272,27 @@ class ScrapingService {
       // Poll for completion
       let attempts = 0;
       let results = null;
-      
-      while (attempts < 60 && !results) { // 60 second timeout
+
+      while (attempts < 60 && !results) {
+        // 60 second timeout
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
-        const statusResponse = await fetch(`https://api.phantombuster.com/api/v2/containers/fetch-output?id=${containerId}`, {
-          headers: { 'X-Phantombuster-Key': phantomApiKey }
-        });
-        
+
+        const statusResponse = await fetch(
+          `https://api.phantombuster.com/api/v2/containers/fetch-output?id=${containerId}`,
+          {
+            headers: { 'X-Phantombuster-Key': phantomApiKey },
+          }
+        );
+
         if (statusResponse.ok) {
           const statusData = await statusResponse.json();
-          
+
           if (statusData.data && statusData.data.resultObject) {
             results = statusData.data.resultObject;
             break;
           }
         }
-        
+
         attempts++;
       }
 
@@ -289,14 +302,16 @@ class ScrapingService {
 
       return results.map((profile: any) => ({
         fullName: `${profile.firstName || ''} ${profile.lastName || ''}`.trim(),
-        email: profile.email || `${(profile.firstName || '').toLowerCase()}.${(profile.lastName || '').toLowerCase()}@${(profile.company || 'company').toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
+        email:
+          profile.email ||
+          `${(profile.firstName || '').toLowerCase()}.${(profile.lastName || '').toLowerCase()}@${(profile.company || 'company').toLowerCase().replace(/[^a-z0-9]/g, '')}.com`,
         phone: profile.phone,
         company: profile.company,
         title: profile.title,
         location: profile.location,
         linkedin: profile.profileUrl,
         industry: profile.industry || filters.industry,
-        source: 'phantombuster'
+        source: 'phantombuster',
       }));
     } catch (error: any) {
       console.error('PhantomBuster API error:', error.message);
@@ -314,15 +329,15 @@ class ScrapingService {
         console.warn('Slack webhook not configured for scraping notifications');
         return;
       }
-      
+
       await fetch(slackWebhookUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: `✅ *New Leads Scraped*: ${totalLeads}\n🧰 Tool: ${platform.charAt(0).toUpperCase() + platform.slice(1)}\n🕒 Time: ${new Date().toLocaleString()}\n📥 Synced to Scraped Leads (Universal): ${savedLeads}/${totalLeads} ✅`
-        })
+          text: `✅ *New Leads Scraped*: ${totalLeads}\n🧰 Tool: ${platform.charAt(0).toUpperCase() + platform.slice(1)}\n🕒 Time: ${new Date().toLocaleString()}\n📥 Synced to Scraped Leads (Universal): ${savedLeads}/${totalLeads} ✅`,
+        }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Slack notification failed:', error);
     }
   }

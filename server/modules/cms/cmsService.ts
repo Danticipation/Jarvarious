@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -238,7 +238,7 @@ class CMSService {
       parent: params.parent,
       sortOrder: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Create initial revision
@@ -247,7 +247,7 @@ class CMSService {
       version: 1,
       content: params.content,
       author: params.author,
-      changeDescription: 'Initial version'
+      changeDescription: 'Initial version',
     });
 
     return this.formatPageRecord(record);
@@ -272,7 +272,7 @@ class CMSService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'updatedAt', direction: 'desc' }]
+        sort: [{ field: 'updatedAt', direction: 'desc' }],
       })
       .all();
 
@@ -283,7 +283,7 @@ class CMSService {
     try {
       const record = await this.base('ContentPages').find(pageId);
       return this.formatPageRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -292,28 +292,31 @@ class CMSService {
     const records = await this.base('ContentPages')
       .select({
         filterByFormula: `{slug} = '${slug}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     return records.length > 0 ? this.formatPageRecord(records[0]) : null;
   }
 
-  async updatePage(pageId: string, params: {
-    title?: string;
-    slug?: string;
-    content?: ContentBlock[];
-    excerpt?: string;
-    featuredImage?: string;
-    template?: string;
-    status?: PageStatus;
-    category?: string;
-    tags?: string[];
-    seo?: SEOMetadata;
-    customFields?: Record<string, any>;
-    author: string;
-    changeDescription?: string;
-  }): Promise<ContentPage> {
+  async updatePage(
+    pageId: string,
+    params: {
+      title?: string;
+      slug?: string;
+      content?: ContentBlock[];
+      excerpt?: string;
+      featuredImage?: string;
+      template?: string;
+      status?: PageStatus;
+      category?: string;
+      tags?: string[];
+      seo?: SEOMetadata;
+      customFields?: Record<string, any>;
+      author: string;
+      changeDescription?: string;
+    }
+  ): Promise<ContentPage> {
     const page = await this.getPage(pageId);
     if (!page) throw new Error('Page not found');
 
@@ -322,7 +325,7 @@ class CMSService {
 
     const updateData: any = {
       version: newVersion,
-      updatedAt: now
+      updatedAt: now,
     };
 
     if (params.title) updateData.title = params.title;
@@ -350,7 +353,7 @@ class CMSService {
       version: newVersion,
       content: params.content || page.content,
       author: params.author,
-      changeDescription: params.changeDescription
+      changeDescription: params.changeDescription,
     });
 
     return this.formatPageRecord(record);
@@ -364,7 +367,7 @@ class CMSService {
     const record = await this.base('ContentPages').update(pageId, {
       status: 'published',
       publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatPageRecord(record);
@@ -373,7 +376,7 @@ class CMSService {
   async unpublishPage(pageId: string): Promise<ContentPage> {
     const record = await this.base('ContentPages').update(pageId, {
       status: 'draft',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatPageRecord(record);
@@ -412,7 +415,7 @@ class CMSService {
       folder: params.folder,
       tags: params.tags || [],
       uploadedBy: params.uploadedBy,
-      uploadedAt: new Date().toISOString()
+      uploadedAt: new Date().toISOString(),
     });
 
     return this.formatMediaRecord(record);
@@ -436,7 +439,7 @@ class CMSService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'uploadedAt', direction: 'desc' }]
+        sort: [{ field: 'uploadedAt', direction: 'desc' }],
       })
       .all();
 
@@ -467,7 +470,7 @@ class CMSService {
       icon: params.icon,
       color: params.color,
       sortOrder: 0,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.formatCategoryRecord(record);
@@ -479,19 +482,22 @@ class CMSService {
     const records = await this.base('Categories')
       .select({
         filterByFormula,
-        sort: [{ field: 'sortOrder', direction: 'asc' }]
+        sort: [{ field: 'sortOrder', direction: 'asc' }],
       })
       .all();
 
     return records.map(record => this.formatCategoryRecord(record));
   }
 
-  async updateCategory(categoryId: string, params: {
-    name?: string;
-    description?: string;
-    icon?: string;
-    color?: string;
-  }): Promise<Category> {
+  async updateCategory(
+    categoryId: string,
+    params: {
+      name?: string;
+      description?: string;
+      icon?: string;
+      color?: string;
+    }
+  ): Promise<Category> {
     const record = await this.base('Categories').update(categoryId, params);
     return this.formatCategoryRecord(record);
   }
@@ -504,11 +510,7 @@ class CMSService {
   // Menu Management
   // ==========================================================================
 
-  async createMenu(params: {
-    name: string;
-    location: MenuLocation;
-    items: MenuItem[];
-  }): Promise<Menu> {
+  async createMenu(params: { name: string; location: MenuLocation; items: MenuItem[] }): Promise<Menu> {
     const now = new Date().toISOString();
 
     const record = await this.base('Menus').create({
@@ -517,7 +519,7 @@ class CMSService {
       items: JSON.stringify(params.items),
       isActive: true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatMenuRecord(record);
@@ -527,20 +529,23 @@ class CMSService {
     const records = await this.base('Menus')
       .select({
         filterByFormula: `AND({location} = '${location}', {isActive} = TRUE())`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     return records.length > 0 ? this.formatMenuRecord(records[0]) : null;
   }
 
-  async updateMenu(menuId: string, params: {
-    name?: string;
-    items?: MenuItem[];
-    isActive?: boolean;
-  }): Promise<Menu> {
+  async updateMenu(
+    menuId: string,
+    params: {
+      name?: string;
+      items?: MenuItem[];
+      isActive?: boolean;
+    }
+  ): Promise<Menu> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.name) updateData.name = params.name;
@@ -568,7 +573,7 @@ class CMSService {
       content: JSON.stringify(params.content),
       author: params.author,
       changeDescription: params.changeDescription,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.formatRevisionRecord(record);
@@ -579,7 +584,7 @@ class CMSService {
       .select({
         filterByFormula: `{pageId} = '${pageId}'`,
         maxRecords: limit,
-        sort: [{ field: 'version', direction: 'desc' }]
+        sort: [{ field: 'version', direction: 'desc' }],
       })
       .all();
 
@@ -595,7 +600,7 @@ class CMSService {
     return await this.updatePage(pageId, {
       content: revision.content,
       author,
-      changeDescription: `Restored from version ${version}`
+      changeDescription: `Restored from version ${version}`,
     });
   }
 
@@ -620,7 +625,7 @@ class CMSService {
       templates: params.templates || [],
       isBuiltIn: false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatContentTypeRecord(record);
@@ -629,7 +634,7 @@ class CMSService {
   async listContentTypes(): Promise<ContentType[]> {
     const records = await this.base('ContentTypes')
       .select({
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -652,21 +657,19 @@ class CMSService {
       action: params.action,
       status: 'pending',
       createdBy: params.createdBy,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.formatPublishScheduleRecord(record);
   }
 
   async listScheduledPublishes(pageId?: string): Promise<PublishSchedule[]> {
-    const filterFormula = pageId
-      ? `AND({pageId} = '${pageId}', {status} = 'pending')`
-      : `{status} = 'pending'`;
+    const filterFormula = pageId ? `AND({pageId} = '${pageId}', {status} = 'pending')` : `{status} = 'pending'`;
 
     const records = await this.base('PublishSchedules')
       .select({
         filterByFormula,
-        sort: [{ field: 'scheduledAt', direction: 'asc' }]
+        sort: [{ field: 'scheduledAt', direction: 'asc' }],
       })
       .all();
 
@@ -675,7 +678,7 @@ class CMSService {
 
   async cancelScheduledPublish(scheduleId: string): Promise<void> {
     await this.base('PublishSchedules').update(scheduleId, {
-      status: 'cancelled'
+      status: 'cancelled',
     });
   }
 
@@ -704,7 +707,7 @@ class CMSService {
       parent: record.fields.parent,
       sortOrder: record.fields.sortOrder || 0,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -724,7 +727,7 @@ class CMSService {
       folder: record.fields.folder,
       tags: record.fields.tags || [],
       uploadedBy: record.fields.uploadedBy,
-      uploadedAt: record.fields.uploadedAt
+      uploadedAt: record.fields.uploadedAt,
     };
   }
 
@@ -738,7 +741,7 @@ class CMSService {
       icon: record.fields.icon,
       color: record.fields.color,
       sortOrder: record.fields.sortOrder || 0,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -750,7 +753,7 @@ class CMSService {
       items: JSON.parse(record.fields.items || '[]'),
       isActive: record.fields.isActive,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -762,7 +765,7 @@ class CMSService {
       content: JSON.parse(record.fields.content || '[]'),
       author: record.fields.author,
       changeDescription: record.fields.changeDescription,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -776,7 +779,7 @@ class CMSService {
       templates: record.fields.templates || [],
       isBuiltIn: record.fields.isBuiltIn || false,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -790,7 +793,7 @@ class CMSService {
       completedAt: record.fields.completedAt,
       error: record.fields.error,
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 }

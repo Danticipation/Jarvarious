@@ -34,7 +34,7 @@ router.post('/', async (req, res) => {
       headers: {
         'xi-api-key': ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
-        'Accept': 'audio/mpeg',
+        Accept: 'audio/mpeg',
       },
       data: {
         text,
@@ -43,17 +43,17 @@ router.post('/', async (req, res) => {
           stability: 0.4,
           similarity_boost: 0.9,
           style: 0.0,
-          use_speaker_boost: true
+          use_speaker_boost: true,
         },
       },
       responseType: 'arraybuffer',
-      timeout: 30000 // 30 second timeout
+      timeout: 30000, // 30 second timeout
     });
 
     const timestamp = Date.now();
     const filename = `voice_${timestamp}.mp3`;
     const filePath = path.join(tempDir, filename);
-    
+
     fs.writeFileSync(filePath, audioRes.data);
 
     // Set proper headers for audio streaming
@@ -68,25 +68,24 @@ router.post('/', async (req, res) => {
     // Clean up file after streaming
     fileStream.on('end', () => {
       setTimeout(() => {
-        fs.unlink(filePath, (err) => {
+        fs.unlink(filePath, err => {
           if (err) console.error('Error cleaning up audio file:', err);
         });
       }, 5000); // Delete after 5 seconds
     });
 
     console.log('✅ Voice synthesis completed successfully');
-
   } catch (err: any) {
     console.error('ElevenLabs Error:', err.response?.data || err.message);
-    
+
     if (err.response?.status === 401) {
       res.status(401).json({ error: 'Invalid ElevenLabs API key' });
     } else if (err.response?.status === 429) {
       res.status(429).json({ error: 'ElevenLabs rate limit exceeded' });
     } else {
-      res.status(500).json({ 
+      res.status(500).json({
         error: 'Voice synthesis failed',
-        details: err.response?.data || err.message 
+        details: err.response?.data || err.message,
       });
     }
   }
@@ -94,8 +93,9 @@ router.post('/', async (req, res) => {
 
 // Test endpoint for voice synthesis
 router.get('/test', async (req, res) => {
-  const testText = "Hello from YoBot Command Center. Your enterprise automation platform is now speaking with professional voice synthesis.";
-  
+  const testText =
+    'Hello from YoBot Command Center. Your enterprise automation platform is now speaking with professional voice synthesis.';
+
   try {
     // Use the same logic as the main endpoint
     const audioRes = await axios({
@@ -104,7 +104,7 @@ router.get('/test', async (req, res) => {
       headers: {
         'xi-api-key': ELEVENLABS_API_KEY,
         'Content-Type': 'application/json',
-        'Accept': 'audio/mpeg',
+        Accept: 'audio/mpeg',
       },
       data: {
         text: testText,
@@ -119,11 +119,10 @@ router.get('/test', async (req, res) => {
 
     res.setHeader('Content-Type', 'audio/mpeg');
     res.send(Buffer.from(audioRes.data));
-
   } catch (err: any) {
-    res.status(500).json({ 
+    res.status(500).json({
       error: 'Voice test failed',
-      details: err.message 
+      details: err.message,
     });
   }
 });

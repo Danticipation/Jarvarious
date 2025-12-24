@@ -13,12 +13,7 @@ import {
   clearCache,
   clearTableCache,
 } from './fieldServiceAirtable';
-import type {
-  Customer,
-  ServiceLocation,
-  Equipment,
-  ServiceResponse,
-} from '../types';
+import type { Customer, ServiceLocation, Equipment, ServiceResponse } from '../types';
 
 // ============================================================================
 // CUSTOMER SERVICE CLASS
@@ -54,17 +49,17 @@ class CustomerService {
       const customerFields: Record<string, any> = {
         'First Name': data['First Name'],
         'Last Name': data['Last Name'],
-        'Email': data['Email'],
+        Email: data['Email'],
         'Customer Type': data['Customer Type'] || 'residential',
-        'Tier': data['Tier'] || 'standard',
+        Tier: data['Tier'] || 'standard',
         'Primary Phone': data['Primary Phone'],
         'Secondary Phone': data['Secondary Phone'],
         'Business Name': data['Business Name'],
-        'Source': data['Source'] || 'phone',
+        Source: data['Source'] || 'phone',
         'Tax Exempt': data['Tax Exempt'] || false,
         'Tax Exempt ID': data['Tax Exempt ID'],
-        'Notes': data['Notes'],
-        'Tags': data['Tags'],
+        Notes: data['Notes'],
+        Tags: data['Tags'],
       };
 
       if (data['Source Campaign']) {
@@ -129,17 +124,12 @@ class CustomerService {
 
       if (filters?.searchTerm) {
         filterParts.push(
-          buildSearchFilter(
-            ['First Name', 'Last Name', 'Business Name', 'Email', 'Primary Phone'],
-            filters.searchTerm
-          )
+          buildSearchFilter(['First Name', 'Last Name', 'Business Name', 'Email', 'Primary Phone'], filters.searchTerm)
         );
       }
 
       if (filters?.tags && filters.tags.length > 0) {
-        const tagConditions = filters.tags.map(
-          (tag) => `FIND('${tag}', ARRAYJOIN({Tags}))`
-        );
+        const tagConditions = filters.tags.map(tag => `FIND('${tag}', ARRAYJOIN({Tags}))`);
         filterParts.push(`OR(${tagConditions.join(', ')})`);
       }
 
@@ -161,10 +151,7 @@ class CustomerService {
   /**
    * Update customer
    */
-  async updateCustomer(
-    customerId: string,
-    updates: Partial<Customer>
-  ): Promise<ServiceResponse<Customer>> {
+  async updateCustomer(customerId: string, updates: Partial<Customer>): Promise<ServiceResponse<Customer>> {
     try {
       const customer = await findRecordById<Customer>(Tables.CUSTOMERS, customerId);
       if (!customer) {
@@ -197,11 +184,7 @@ class CustomerService {
         }
       }
 
-      const updatedCustomer = await updateRecord<Customer>(
-        Tables.CUSTOMERS,
-        customerId,
-        updateFields
-      );
+      const updatedCustomer = await updateRecord<Customer>(Tables.CUSTOMERS, customerId, updateFields);
 
       clearCache(`${Tables.CUSTOMERS}:${customerId}`);
       clearTableCache(Tables.CUSTOMERS);
@@ -255,9 +238,7 @@ class CustomerService {
   /**
    * Create service location
    */
-  async createServiceLocation(
-    data: Partial<ServiceLocation>
-  ): Promise<ServiceResponse<ServiceLocation>> {
+  async createServiceLocation(data: Partial<ServiceLocation>): Promise<ServiceResponse<ServiceLocation>> {
     try {
       if (!data['Customer'] || data['Customer'].length === 0) {
         return { success: false, error: 'Customer is required' };
@@ -271,20 +252,20 @@ class CustomerService {
       }
 
       const locationFields: Record<string, any> = {
-        'Customer': data['Customer'],
+        Customer: data['Customer'],
         'Location Type': data['Location Type'] || 'primary',
         'Address Line 1': data['Address Line 1'],
         'Address Line 2': data['Address Line 2'],
-        'City': data['City'],
-        'State': data['State'],
+        City: data['City'],
+        State: data['State'],
         'ZIP Code': data['ZIP Code'],
-        'Country': data['Country'] || 'USA',
+        Country: data['Country'] || 'USA',
         'Property Type': data['Property Type'],
         'Square Footage': data['Square Footage'],
         'Year Built': data['Year Built'],
-        'Bedrooms': data['Bedrooms'],
-        'Bathrooms': data['Bathrooms'],
-        'Stories': data['Stories'],
+        Bedrooms: data['Bedrooms'],
+        Bathrooms: data['Bathrooms'],
+        Stories: data['Stories'],
         'Gate Code': data['Gate Code'],
         'Parking Instructions': data['Parking Instructions'],
         'Access Notes': data['Access Notes'],
@@ -302,10 +283,7 @@ class CustomerService {
         locationFields['Longitude'] = data['Longitude'];
       }
 
-      const location = await createRecord<ServiceLocation>(
-        Tables.SERVICE_LOCATIONS,
-        locationFields
-      );
+      const location = await createRecord<ServiceLocation>(Tables.SERVICE_LOCATIONS, locationFields);
 
       return { success: true, data: location };
     } catch (error: any) {
@@ -339,10 +317,7 @@ class CustomerService {
     updates: Partial<ServiceLocation>
   ): Promise<ServiceResponse<ServiceLocation>> {
     try {
-      const location = await findRecordById<ServiceLocation>(
-        Tables.SERVICE_LOCATIONS,
-        locationId
-      );
+      const location = await findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, locationId);
       if (!location) {
         return { success: false, error: 'Service location not found' };
       }
@@ -379,11 +354,7 @@ class CustomerService {
         }
       }
 
-      const updatedLocation = await updateRecord<ServiceLocation>(
-        Tables.SERVICE_LOCATIONS,
-        locationId,
-        updateFields
-      );
+      const updatedLocation = await updateRecord<ServiceLocation>(Tables.SERVICE_LOCATIONS, locationId, updateFields);
 
       clearCache(`${Tables.SERVICE_LOCATIONS}:${locationId}`);
       clearTableCache(Tables.SERVICE_LOCATIONS);
@@ -413,24 +384,24 @@ class CustomerService {
       }
 
       const equipmentFields: Record<string, any> = {
-        'Customer': data['Customer'],
-        'Location': data['Location'],
+        Customer: data['Customer'],
+        Location: data['Location'],
         'Equipment Type': data['Equipment Type'],
-        'Trade': data['Trade'],
-        'Manufacturer': data['Manufacturer'],
+        Trade: data['Trade'],
+        Manufacturer: data['Manufacturer'],
         'Model Number': data['Model Number'],
         'Serial Number': data['Serial Number'],
         'Install Date': data['Install Date'],
         'Warranty Expiration': data['Warranty Expiration'],
         'Warranty Type': data['Warranty Type'],
-        'Condition': data['Condition'] || 'good',
+        Condition: data['Condition'] || 'good',
         'Location In Property': data['Location In Property'],
-        'Tonnage': data['Tonnage'],
+        Tonnage: data['Tonnage'],
         'BTU Rating': data['BTU Rating'],
         'SEER Rating': data['SEER Rating'],
         'Fuel Type': data['Fuel Type'],
-        'Photo': data['Photo'],
-        'Notes': data['Notes'],
+        Photo: data['Photo'],
+        Notes: data['Notes'],
         'Is Active': data['Is Active'] !== false,
         'Maintenance Interval Months': data['Maintenance Interval Months'] || 12,
       };
@@ -464,10 +435,7 @@ class CustomerService {
   /**
    * Update equipment
    */
-  async updateEquipment(
-    equipmentId: string,
-    updates: Partial<Equipment>
-  ): Promise<ServiceResponse<Equipment>> {
+  async updateEquipment(equipmentId: string, updates: Partial<Equipment>): Promise<ServiceResponse<Equipment>> {
     try {
       const equipment = await findRecordById<Equipment>(Tables.EQUIPMENT, equipmentId);
       if (!equipment) {
@@ -506,11 +474,7 @@ class CustomerService {
         }
       }
 
-      const updatedEquipment = await updateRecord<Equipment>(
-        Tables.EQUIPMENT,
-        equipmentId,
-        updateFields
-      );
+      const updatedEquipment = await updateRecord<Equipment>(Tables.EQUIPMENT, equipmentId, updateFields);
 
       clearCache(`${Tables.EQUIPMENT}:${equipmentId}`);
       clearTableCache(Tables.EQUIPMENT);
@@ -525,13 +489,13 @@ class CustomerService {
   /**
    * Get customer with full details (locations and equipment)
    */
-  async getCustomerWithDetails(
-    customerId: string
-  ): Promise<ServiceResponse<{
-    customer: Customer;
-    locations: ServiceLocation[];
-    equipment: Equipment[];
-  }>> {
+  async getCustomerWithDetails(customerId: string): Promise<
+    ServiceResponse<{
+      customer: Customer;
+      locations: ServiceLocation[];
+      equipment: Equipment[];
+    }>
+  > {
     try {
       const [customerResult, locationsResult, equipmentResult] = await Promise.all([
         this.getCustomerById(customerId),

@@ -72,30 +72,48 @@ const SmartspendCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">💸 Total Savings: <span className="text-[#00ffcc] font-bold text-lg">${metrics.totalSavings}</span></p>
+            <p className="text-sm">
+              💸 Total Savings: <span className="text-[#00ffcc] font-bold text-lg">${metrics.totalSavings}</span>
+            </p>
             <Progress value={Math.min(metrics.totalSavings / 1000, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📆 Avg Monthly Savings: <span className="text-[#ffcc00] font-bold text-lg">${metrics.avgMonthlySavings}</span></p>
+            <p className="text-sm">
+              📆 Avg Monthly Savings:{' '}
+              <span className="text-[#ffcc00] font-bold text-lg">${metrics.avgMonthlySavings}</span>
+            </p>
             <Progress value={Math.min(metrics.avgMonthlySavings / 100, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">✅ Automation Wins: <span className="text-[#66ff66] font-bold text-lg">{metrics.automationWins}</span></p>
+            <p className="text-sm">
+              ✅ Automation Wins: <span className="text-[#66ff66] font-bold text-lg">{metrics.automationWins}</span>
+            </p>
             <Progress value={Math.min(metrics.automationWins, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🚨 Flagged Waste Items: <span className="text-[#ff3366] font-bold text-lg">{metrics.flaggedWaste}</span></p>
+            <p className="text-sm">
+              🚨 Flagged Waste Items: <span className="text-[#ff3366] font-bold text-lg">{metrics.flaggedWaste}</span>
+            </p>
             <Progress value={Math.min(metrics.flaggedWaste, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🔁 Recurring Reviews: <span className="text-[#9933ff] font-bold text-lg">{metrics.recurringReviewItems}</span></p>
+            <p className="text-sm">
+              🔁 Recurring Reviews:{' '}
+              <span className="text-[#9933ff] font-bold text-lg">{metrics.recurringReviewItems}</span>
+            </p>
             <Progress value={Math.min(metrics.recurringReviewItems, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🏢 Vendors Tracked: <span className="text-[#99ccff] font-bold text-lg">{metrics.totalVendorsTracked}</span></p>
+            <p className="text-sm">
+              🏢 Vendors Tracked:{' '}
+              <span className="text-[#99ccff] font-bold text-lg">{metrics.totalVendorsTracked}</span>
+            </p>
           </div>
           <div>
-            <p className="text-sm">🕓 Last Entry Date: <span className="text-[#cccccc] font-bold text-md">{metrics.mostRecentEntry || 'N/A'}</span></p>
+            <p className="text-sm">
+              🕓 Last Entry Date:{' '}
+              <span className="text-[#cccccc] font-bold text-md">{metrics.mostRecentEntry || 'N/A'}</span>
+            </p>
           </div>
         </div>
       </CardContent>

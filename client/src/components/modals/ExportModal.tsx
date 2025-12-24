@@ -20,7 +20,7 @@ export const ExportModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/export-data-package', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ format: 'full-export', destination: 'gdrive' })
+        body: JSON.stringify({ format: 'full-export', destination: 'gdrive' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const ExportModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Exports all platform data including logs, configs, and Airtable snapshots to your secure Drive storage.</p>
+            <p className="text-sm text-gray-300">
+              Exports all platform data including logs, configs, and Airtable snapshots to your secure Drive storage.
+            </p>
             <Button onClick={handleExportData} disabled={loading} className="w-full">
               {loading ? 'Exporting...' : 'Start Export'}
             </Button>

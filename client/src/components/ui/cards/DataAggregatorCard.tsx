@@ -54,15 +54,13 @@ const DataAggregatorCard = () => {
   return (
     <div className="rounded-2xl border border-blue-500 bg-gradient-to-br from-black to-gray-900 p-6 text-white shadow-xl">
       <div className="mb-2 text-xl font-bold">📊 Data Aggregator</div>
-      <div className="mb-4 text-sm text-gray-400">
-        Live pull from Airtable → Slack on fail/success
-      </div>
+      <div className="mb-4 text-sm text-gray-400">Live pull from Airtable → Slack on fail/success</div>
 
       {status === 'loading' && <p className="text-yellow-400">Loading records...</p>}
       {status === 'error' && <p className="text-red-500">Failed to fetch data.</p>}
       {status === 'success' && (
         <div className="space-y-1 max-h-64 overflow-y-auto text-sm">
-          {records.map((r) => (
+          {records.map(r => (
             <div key={r.id} className="border-b border-gray-700 pb-1">
               {JSON.stringify(r.fields)}
             </div>

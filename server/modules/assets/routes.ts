@@ -6,11 +6,59 @@ const router = Router();
 // POST /api/assets
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { name, description, type, category, serialNumber, manufacturer, model, purchaseDate, purchasePrice, currency, salvageValue, usefulLife, depreciationMethod, location, warrantyExpiry, specifications, tags, images, createdBy } = req.body;
-    if (!name || !type || !category || !purchaseDate || purchasePrice === undefined || usefulLife === undefined || !createdBy) {
+    const {
+      name,
+      description,
+      type,
+      category,
+      serialNumber,
+      manufacturer,
+      model,
+      purchaseDate,
+      purchasePrice,
+      currency,
+      salvageValue,
+      usefulLife,
+      depreciationMethod,
+      location,
+      warrantyExpiry,
+      specifications,
+      tags,
+      images,
+      createdBy,
+    } = req.body;
+    if (
+      !name ||
+      !type ||
+      !category ||
+      !purchaseDate ||
+      purchasePrice === undefined ||
+      usefulLife === undefined ||
+      !createdBy
+    ) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const asset = await assetsService.createAsset({ name, description, type, category, serialNumber, manufacturer, model, purchaseDate, purchasePrice, currency, salvageValue, usefulLife, depreciationMethod, location, warrantyExpiry, specifications, tags, images, createdBy });
+    const asset = await assetsService.createAsset({
+      name,
+      description,
+      type,
+      category,
+      serialNumber,
+      manufacturer,
+      model,
+      purchaseDate,
+      purchasePrice,
+      currency,
+      salvageValue,
+      usefulLife,
+      depreciationMethod,
+      location,
+      warrantyExpiry,
+      specifications,
+      tags,
+      images,
+      createdBy,
+    });
     res.status(201).json({ success: true, asset });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -27,7 +75,7 @@ router.get('/', async (req: Request, res: Response) => {
       category: category as string,
       assignedTo: assignedTo as string,
       location: location as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
     res.json({ success: true, count: assets.length, assets });
   } catch (error: any) {
@@ -78,7 +126,7 @@ router.post('/:assetId/assign', async (req: Request, res: Response) => {
       assignedTo,
       assignedBy,
       location,
-      notes
+      notes,
     });
     res.status(201).json({ success: true, assignment });
   } catch (error: any) {
@@ -104,7 +152,7 @@ router.get('/assignments/list', async (req: Request, res: Response) => {
     const assignments = await assetsService.listAssignments({
       assetId: assetId as string,
       assignedTo: assignedTo as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
     res.json({ success: true, count: assignments.length, assignments });
   } catch (error: any) {
@@ -117,7 +165,9 @@ router.post('/:assetId/maintenance', async (req: Request, res: Response) => {
   try {
     const { maintenanceType, title, description, scheduledDate, assignedTo, cost, currency, vendor, notes } = req.body;
     if (!maintenanceType || !title || !scheduledDate) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: maintenanceType, title, scheduledDate' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: maintenanceType, title, scheduledDate' });
     }
     const maintenance = await assetsService.scheduleMaintenance({
       assetId: req.params.assetId,
@@ -129,7 +179,7 @@ router.post('/:assetId/maintenance', async (req: Request, res: Response) => {
       cost,
       currency,
       vendor,
-      notes
+      notes,
     });
     res.status(201).json({ success: true, maintenance });
   } catch (error: any) {
@@ -148,7 +198,7 @@ router.post('/maintenance/:maintenanceId/complete', async (req: Request, res: Re
       completedDate,
       cost,
       notes,
-      nextMaintenanceDate
+      nextMaintenanceDate,
     });
     res.json({ success: true, maintenance });
   } catch (error: any) {
@@ -164,7 +214,7 @@ router.get('/maintenance/list', async (req: Request, res: Response) => {
       assetId: assetId as string,
       status: status as any,
       maintenanceType: maintenanceType as any,
-      scheduledAfter: scheduledAfter as string
+      scheduledAfter: scheduledAfter as string,
     });
     res.json({ success: true, count: maintenance.length, maintenance });
   } catch (error: any) {
@@ -199,9 +249,21 @@ router.get('/:assetId/depreciation', async (req: Request, res: Response) => {
 // POST /api/assets/:assetId/dispose
 router.post('/:assetId/dispose', async (req: Request, res: Response) => {
   try {
-    const { disposalDate, disposalMethod, salePrice, buyerDetails, reason, approvedBy, documentationUrl, currency, createdBy } = req.body;
+    const {
+      disposalDate,
+      disposalMethod,
+      salePrice,
+      buyerDetails,
+      reason,
+      approvedBy,
+      documentationUrl,
+      currency,
+      createdBy,
+    } = req.body;
     if (!disposalDate || !disposalMethod || !reason || !createdBy) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: disposalDate, disposalMethod, reason, createdBy' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: disposalDate, disposalMethod, reason, createdBy' });
     }
     const disposal = await assetsService.disposeAsset({
       assetId: req.params.assetId,
@@ -213,7 +275,7 @@ router.post('/:assetId/dispose', async (req: Request, res: Response) => {
       approvedBy,
       documentationUrl,
       currency,
-      createdBy
+      createdBy,
     });
     res.status(201).json({ success: true, disposal });
   } catch (error: any) {
@@ -227,7 +289,7 @@ router.get('/disposals/list', async (req: Request, res: Response) => {
     const { assetId, disposalMethod } = req.query;
     const disposals = await assetsService.listDisposals({
       assetId: assetId as string,
-      disposalMethod: disposalMethod as any
+      disposalMethod: disposalMethod as any,
     });
     res.json({ success: true, count: disposals.length, disposals });
   } catch (error: any) {
@@ -240,7 +302,9 @@ router.post('/audits', async (req: Request, res: Response) => {
   try {
     const { title, description, auditDate, conductedBy, assetsChecked } = req.body;
     if (!title || !auditDate || !conductedBy || !assetsChecked) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: title, auditDate, conductedBy, assetsChecked' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: title, auditDate, conductedBy, assetsChecked' });
     }
     const audit = await assetsService.createAudit({ title, description, auditDate, conductedBy, assetsChecked });
     res.status(201).json({ success: true, audit });

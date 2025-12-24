@@ -25,7 +25,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     const fs = await import('fs');
     const path = await import('path');
-    
+
     let content = '';
     const fileExtension = path.extname(req.file.originalname).toLowerCase();
 
@@ -59,8 +59,7 @@ router.post('/upload', upload.single('file'), async (req, res) => {
 
     console.log(`✅ Stored ${count} embedded chunks from ${req.file.originalname}`);
     res.json({ status: 'success', chunks: count });
-
-  } catch (error) {
+  } catch (error: any) {
     console.error('RAG Upload Error:', error);
     res.status(500).json({ error: 'Upload failed' });
   }

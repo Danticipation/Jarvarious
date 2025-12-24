@@ -10,8 +10,8 @@ export const postToSlack = async (message: string): Promise<void> => {
       method: 'POST',
       body: JSON.stringify({ text: message }),
       headers: {
-        'Content-Type': 'application/json'
-      }
+        'Content-Type': 'application/json',
+      },
     });
   } catch (error) {
     console.error('❗ Slack webhook failed:', error);

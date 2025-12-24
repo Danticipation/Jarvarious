@@ -60,7 +60,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const industries = ['all', ...new Set(templates.map(t => t.industry))];
   const formTypes = ['all', 'call', 'lead', 'survey'];
-  
+
   const filteredTemplates = templates.filter(template => {
     const matchesType = filterType === 'all' || template.type === filterType;
     const matchesIndustry = filterIndustry === 'all' || template.industry === filterIndustry;
@@ -69,7 +69,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const handleSaveTemplate = async () => {
     if (!selectedTemplate) return;
-    
+
     try {
       await fetch(`/api/forms/templates/${selectedTemplate.id}`, {
         method: 'PUT',
@@ -78,12 +78,12 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
         },
         body: JSON.stringify(selectedTemplate),
       });
-      
+
       // Refresh templates
       const response = await fetch('/api/forms/templates');
       const data = await response.json();
       setTemplates(data);
-      
+
       setEditMode(false);
     } catch (error) {
       console.error('Error saving template:', error);
@@ -92,17 +92,17 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const handlePublishTemplate = async () => {
     if (!selectedTemplate) return;
-    
+
     try {
       await fetch(`/api/forms/templates/${selectedTemplate.id}/publish`, {
         method: 'POST',
       });
-      
+
       // Refresh templates
       const response = await fetch('/api/forms/templates');
       const data = await response.json();
       setTemplates(data);
-      
+
       // Update selected template
       const updated = data.find((t: FormTemplate) => t.id === selectedTemplate.id);
       if (updated) {
@@ -115,7 +115,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const handleAddQuestion = () => {
     if (!selectedTemplate || !editMode) return;
-    
+
     const newQuestion: FormQuestion = {
       id: `q${Date.now()}`,
       text: 'New Question',
@@ -123,7 +123,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
       required: false,
       weight: 1,
     };
-    
+
     setSelectedTemplate({
       ...selectedTemplate,
       questions: [...selectedTemplate.questions, newQuestion],
@@ -132,11 +132,9 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const handleUpdateQuestion = (questionId: string, updates: Partial<FormQuestion>) => {
     if (!selectedTemplate || !editMode) return;
-    
-    const updatedQuestions = selectedTemplate.questions.map(q => 
-      q.id === questionId ? { ...q, ...updates } : q
-    );
-    
+
+    const updatedQuestions = selectedTemplate.questions.map(q => (q.id === questionId ? { ...q, ...updates } : q));
+
     setSelectedTemplate({
       ...selectedTemplate,
       questions: updatedQuestions,
@@ -145,9 +143,9 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const handleDeleteQuestion = (questionId: string) => {
     if (!selectedTemplate || !editMode) return;
-    
+
     const updatedQuestions = selectedTemplate.questions.filter(q => q.id !== questionId);
-    
+
     setSelectedTemplate({
       ...selectedTemplate,
       questions: updatedQuestions,
@@ -159,11 +157,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
       <div className="filter-controls">
         <div className="filter-group">
           <label>Type:</label>
-          <select 
-            value={filterType} 
-            onChange={(e) => setFilterType(e.target.value)}
-            className="type-filter"
-          >
+          <select value={filterType} onChange={e => setFilterType(e.target.value)} className="type-filter">
             {formTypes.map(type => (
               <option key={type} value={type}>
                 {type === 'all' ? 'All Types' : type.charAt(0).toUpperCase() + type.slice(1)}
@@ -171,14 +165,10 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             ))}
           </select>
         </div>
-        
+
         <div className="filter-group">
           <label>Industry:</label>
-          <select 
-            value={filterIndustry} 
-            onChange={(e) => setFilterIndustry(e.target.value)}
-            className="industry-filter"
-          >
+          <select value={filterIndustry} onChange={e => setFilterIndustry(e.target.value)} className="industry-filter">
             {industries.map(industry => (
               <option key={industry} value={industry}>
                 {industry === 'all' ? 'All Industries' : industry}
@@ -186,10 +176,10 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             ))}
           </select>
         </div>
-        
+
         <button className="btn-new-template">New Template</button>
       </div>
-      
+
       <div className="templates-table-container">
         <table className="templates-table">
           <thead>
@@ -205,8 +195,8 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
           </thead>
           <tbody>
             {filteredTemplates.map(template => (
-              <tr 
-                key={template.id} 
+              <tr
+                key={template.id}
                 className={`template-row status-${template.status}`}
                 onClick={() => setSelectedTemplate(template)}
               >
@@ -221,9 +211,9 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
                 </td>
                 <td>{template.lastModified}</td>
                 <td>
-                  <button 
-                    className="btn-edit" 
-                    onClick={(e) => {
+                  <button
+                    className="btn-edit"
+                    onClick={e => {
                       e.stopPropagation();
                       setSelectedTemplate(template);
                       setEditMode(true);
@@ -244,30 +234,27 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
     <div key={question.id} className="question-editor">
       <div className="question-header">
         <h4>Question {index + 1}</h4>
-        <button 
-          className="btn-delete-question" 
-          onClick={() => handleDeleteQuestion(question.id)}
-        >
+        <button className="btn-delete-question" onClick={() => handleDeleteQuestion(question.id)}>
           Delete
         </button>
       </div>
-      
+
       <div className="form-group">
         <label>Question Text:</label>
-        <input 
-          type="text" 
-          value={question.text} 
-          onChange={(e) => handleUpdateQuestion(question.id, { text: e.target.value })}
+        <input
+          type="text"
+          value={question.text}
+          onChange={e => handleUpdateQuestion(question.id, { text: e.target.value })}
           className="question-text-input"
         />
       </div>
-      
+
       <div className="form-row">
         <div className="form-group">
           <label>Type:</label>
-          <select 
-            value={question.type} 
-            onChange={(e) => handleUpdateQuestion(question.id, { type: e.target.value as any })}
+          <select
+            value={question.type}
+            onChange={e => handleUpdateQuestion(question.id, { type: e.target.value as any })}
             className="question-type-select"
           >
             <option value="text">Text</option>
@@ -276,53 +263,57 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             <option value="boolean">Yes/No</option>
           </select>
         </div>
-        
+
         <div className="form-group">
           <label>Required:</label>
-          <input 
-            type="checkbox" 
-            checked={question.required} 
-            onChange={(e) => handleUpdateQuestion(question.id, { required: e.target.checked })}
+          <input
+            type="checkbox"
+            checked={question.required}
+            onChange={e => handleUpdateQuestion(question.id, { required: e.target.checked })}
             className="question-required-checkbox"
           />
         </div>
-        
+
         <div className="form-group">
           <label>Weight:</label>
-          <input 
-            type="number" 
-            value={question.weight} 
-            onChange={(e) => handleUpdateQuestion(question.id, { weight: parseInt(e.target.value) })}
+          <input
+            type="number"
+            value={question.weight}
+            onChange={e => handleUpdateQuestion(question.id, { weight: parseInt(e.target.value) })}
             min="1"
             max="10"
             className="question-weight-input"
           />
         </div>
       </div>
-      
+
       {question.type === 'select' && (
         <div className="form-group">
           <label>Options (comma separated):</label>
-          <input 
-            type="text" 
-            value={question.options?.join(', ') || ''} 
-            onChange={(e) => handleUpdateQuestion(question.id, { 
-              options: e.target.value.split(',').map(opt => opt.trim()) 
-            })}
+          <input
+            type="text"
+            value={question.options?.join(', ') || ''}
+            onChange={e =>
+              handleUpdateQuestion(question.id, {
+                options: e.target.value.split(',').map(opt => opt.trim()),
+              })
+            }
             className="question-options-input"
           />
         </div>
       )}
-      
+
       <div className="form-group">
         <label>Logic Rules:</label>
         <button className="btn-add-logic">Add Logic Rule</button>
-        
+
         {question.logic && question.logic.length > 0 && (
           <div className="logic-rules">
             {question.logic.map((rule, ruleIndex) => (
               <div key={ruleIndex} className="logic-rule">
-                <span>If answer {rule.condition} {rule.value}, then {rule.action}</span>
+                <span>
+                  If answer {rule.condition} {rule.value}, then {rule.action}
+                </span>
                 <button className="btn-remove-rule">Remove</button>
               </div>
             ))}
@@ -334,7 +325,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const renderTemplateEditor = () => {
     if (!selectedTemplate) return null;
-    
+
     return (
       <div className="template-editor">
         <div className="editor-header">
@@ -369,38 +360,42 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             )}
           </div>
         </div>
-        
+
         {editMode && (
           <div className="template-details">
             <div className="form-row">
               <div className="form-group">
                 <label>Template Name:</label>
-                <input 
-                  type="text" 
-                  value={selectedTemplate.name} 
-                  onChange={(e) => setSelectedTemplate({...selectedTemplate, name: e.target.value})}
+                <input
+                  type="text"
+                  value={selectedTemplate.name}
+                  onChange={e => setSelectedTemplate({ ...selectedTemplate, name: e.target.value })}
                   className="template-name-input"
                 />
               </div>
-              
+
               <div className="form-group">
                 <label>Industry:</label>
-                <select 
-                  value={selectedTemplate.industry} 
-                  onChange={(e) => setSelectedTemplate({...selectedTemplate, industry: e.target.value})}
+                <select
+                  value={selectedTemplate.industry}
+                  onChange={e => setSelectedTemplate({ ...selectedTemplate, industry: e.target.value })}
                   className="template-industry-select"
                 >
-                  {industries.filter(i => i !== 'all').map(industry => (
-                    <option key={industry} value={industry}>{industry}</option>
-                  ))}
+                  {industries
+                    .filter(i => i !== 'all')
+                    .map(industry => (
+                      <option key={industry} value={industry}>
+                        {industry}
+                      </option>
+                    ))}
                 </select>
               </div>
-              
+
               <div className="form-group">
                 <label>Type:</label>
-                <select 
-                  value={selectedTemplate.type} 
-                  onChange={(e) => setSelectedTemplate({...selectedTemplate, type: e.target.value as any})}
+                <select
+                  value={selectedTemplate.type}
+                  onChange={e => setSelectedTemplate({ ...selectedTemplate, type: e.target.value as any })}
                   className="template-type-select"
                 >
                   <option value="call">Call Scoring</option>
@@ -411,20 +406,21 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             </div>
           </div>
         )}
-        
+
         <div className="questions-container">
           <h4>Questions</h4>
-          
+
           {editMode && (
             <button className="btn-add-question" onClick={handleAddQuestion}>
               Add Question
             </button>
           )}
-          
+
           <div className="questions-list">
-            {selectedTemplate.questions.map((question, index) => (
-              editMode ? 
-                renderQuestionEditor(question, index) :
+            {selectedTemplate.questions.map((question, index) =>
+              editMode ? (
+                renderQuestionEditor(question, index)
+              ) : (
                 <div key={question.id} className="question-item">
                   <div className="question-number">{index + 1}</div>
                   <div className="question-content">
@@ -436,7 +432,8 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
                     </div>
                   </div>
                 </div>
-            ))}
+              )
+            )}
           </div>
         </div>
       </div>
@@ -445,7 +442,7 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
 
   const renderTemplatePreview = () => {
     if (!selectedTemplate) return null;
-    
+
     return (
       <div className="template-preview">
         <div className="preview-header">
@@ -454,39 +451,41 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
             Close Preview
           </button>
         </div>
-        
+
         <div className="preview-form">
           <div className="preview-form-header">
             <h4>{selectedTemplate.name}</h4>
             <p>Industry: {selectedTemplate.industry}</p>
             <p>Type: {selectedTemplate.type.charAt(0).toUpperCase() + selectedTemplate.type.slice(1)}</p>
           </div>
-          
+
           <div className="preview-questions">
             {selectedTemplate.questions.map((question, index) => (
               <div key={question.id} className="preview-question">
                 <div className="preview-question-text">
                   {index + 1}. {question.text} {question.required && <span className="required-indicator">*</span>}
                 </div>
-                
+
                 <div className="preview-question-input">
                   {question.type === 'text' && (
                     <input type="text" placeholder="Enter text..." className="preview-text-input" />
                   )}
-                  
+
                   {question.type === 'number' && (
                     <input type="number" placeholder="0" className="preview-number-input" />
                   )}
-                  
+
                   {question.type === 'select' && (
                     <select className="preview-select">
                       <option value="">Select an option</option>
                       {question.options?.map((option, optIndex) => (
-                        <option key={optIndex} value={option}>{option}</option>
+                        <option key={optIndex} value={option}>
+                          {option}
+                        </option>
                       ))}
                     </select>
                   )}
-                  
+
                   {question.type === 'boolean' && (
                     <div className="preview-boolean">
                       <label>
@@ -503,12 +502,12 @@ export const FormConfiguratorModal = ({ isOpen, onClose }: FormConfiguratorModal
               </div>
             ))}
           </div>
-          
+
           <div className="preview-form-footer">
             <button className="btn-submit-preview">Submit</button>
           </div>
         </div>
-        
+
         <div className="preview-logic">
           <h4>Scoring Logic Preview</h4>
           <pre className="logic-code">
@@ -518,18 +517,30 @@ function scoreForm(answers) {
   let maxScore = 0;
   
   // Process each question
-  ${selectedTemplate.questions.map(q => `
+  ${selectedTemplate.questions
+    .map(
+      q => `
   // Question: ${q.text}
   maxScore += ${q.weight};
   if (answers["${q.id}"] ${q.type === 'boolean' ? '=== "yes"' : '!== ""'}) {
     score += ${q.weight};
   }
-  ${q.logic ? q.logic.map(rule => `
+  ${
+    q.logic
+      ? q.logic
+          .map(
+            rule => `
   // Logic rule
   if (answers["${q.id}"] ${rule.condition} "${rule.value}") {
     // ${rule.action}
-  }`).join('\n') : ''}
-  `).join('\n')}
+  }`
+          )
+          .join('\n')
+      : ''
+  }
+  `
+    )
+    .join('\n')}
   
   return {
     score,
@@ -544,12 +555,7 @@ function scoreForm(answers) {
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="📝 Form & Question Configurator"
-      size="xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="📝 Form & Question Configurator" size="xl">
       {isLoading ? (
         <div className="loading-container">
           <div className="loading-spinner"></div>

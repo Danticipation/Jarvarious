@@ -39,7 +39,8 @@ export function PersonalityPackCard() {
           {packs.map((p, idx) => (
             <li key={idx} className="p-4 bg-black bg-opacity-30 rounded-xl text-white">
               <strong>{p.name}</strong> <br />
-              <span className="text-sm text-gray-400">Tone: {p.tone}</span><br />
+              <span className="text-sm text-gray-400">Tone: {p.tone}</span>
+              <br />
               <span className="text-sm text-gray-400">Keywords: {p.keywords}</span>
             </li>
           ))}

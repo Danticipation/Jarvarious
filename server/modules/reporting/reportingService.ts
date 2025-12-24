@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -28,13 +28,7 @@ export interface Report {
   lastRunAt?: string;
 }
 
-export type ReportType =
-  | 'summary'
-  | 'detailed'
-  | 'comparison'
-  | 'trend'
-  | 'forecast'
-  | 'custom';
+export type ReportType = 'summary' | 'detailed' | 'comparison' | 'trend' | 'forecast' | 'custom';
 
 export type ReportCategory =
   | 'sales'
@@ -106,12 +100,7 @@ export type VisualizationType =
   | 'gauge'
   | 'metric';
 
-export type ExportFormat =
-  | 'json'
-  | 'csv'
-  | 'xlsx'
-  | 'pdf'
-  | 'html';
+export type ExportFormat = 'json' | 'csv' | 'xlsx' | 'pdf' | 'html';
 
 export interface ReportSchedule {
   enabled: boolean;
@@ -210,10 +199,10 @@ class ReportingService {
         columns: [
           { field: 'total_revenue', label: 'Total Revenue', type: 'currency', aggregation: 'sum' },
           { field: 'order_count', label: 'Orders', type: 'number', aggregation: 'count' },
-          { field: 'avg_order_value', label: 'Avg Order Value', type: 'currency', aggregation: 'avg' }
-        ]
+          { field: 'avg_order_value', label: 'Avg Order Value', type: 'currency', aggregation: 'avg' },
+        ],
       },
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     },
     {
       id: 'customer_acquisition',
@@ -232,10 +221,10 @@ class ReportingService {
         columns: [
           { field: 'date', label: 'Date', type: 'date' },
           { field: 'new_customers', label: 'New Customers', type: 'number', aggregation: 'count' },
-          { field: 'conversion_rate', label: 'Conversion Rate', type: 'percentage' }
-        ]
+          { field: 'conversion_rate', label: 'Conversion Rate', type: 'percentage' },
+        ],
       },
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     },
     {
       id: 'task_completion',
@@ -254,10 +243,10 @@ class ReportingService {
         columns: [
           { field: 'assigned_to', label: 'Team Member', type: 'string' },
           { field: 'completed_tasks', label: 'Completed', type: 'number', aggregation: 'count' },
-          { field: 'completion_rate', label: 'Completion Rate', type: 'percentage' }
-        ]
+          { field: 'completion_rate', label: 'Completion Rate', type: 'percentage' },
+        ],
       },
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     },
     {
       id: 'revenue_forecast',
@@ -276,10 +265,10 @@ class ReportingService {
         columns: [
           { field: 'month', label: 'Month', type: 'date' },
           { field: 'actual_revenue', label: 'Actual', type: 'currency' },
-          { field: 'forecasted_revenue', label: 'Forecast', type: 'currency' }
-        ]
+          { field: 'forecasted_revenue', label: 'Forecast', type: 'currency' },
+        ],
       },
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     },
     {
       id: 'communication_metrics',
@@ -299,20 +288,18 @@ class ReportingService {
           { field: 'channel', label: 'Channel', type: 'string' },
           { field: 'sent_count', label: 'Sent', type: 'number', aggregation: 'sum' },
           { field: 'delivered_count', label: 'Delivered', type: 'number', aggregation: 'sum' },
-          { field: 'delivery_rate', label: 'Delivery Rate', type: 'percentage' }
-        ]
+          { field: 'delivery_rate', label: 'Delivery Rate', type: 'percentage' },
+        ],
       },
-      createdAt: new Date().toISOString()
-    }
+      createdAt: new Date().toISOString(),
+    },
   ];
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -339,7 +326,7 @@ class ReportingService {
     metadata?: Record<string, any>;
   }): Promise<Report> {
     const now = new Date().toISOString();
-    const record = await this.base("Reports").create({
+    const record = await this.base('Reports').create({
       name: data.name,
       description: data.description,
       type: data.type,
@@ -358,7 +345,7 @@ class ReportingService {
       sharedWith: JSON.stringify(data.sharedWith || []),
       metadata: JSON.stringify(data.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('reports');
@@ -367,9 +354,9 @@ class ReportingService {
 
   async getReport(reportId: string): Promise<Report | null> {
     try {
-      const record = await this.base("Reports").find(reportId);
+      const record = await this.base('Reports').find(reportId);
       return this.mapRecordToReport(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -396,10 +383,10 @@ class ReportingService {
       filterFormulas.push(`{shared} = ${filters.shared ? 'TRUE()' : 'FALSE()'}`);
     }
 
-    const records = await this.base("Reports")
+    const records = await this.base('Reports')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "createdAt", direction: "desc" }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -413,7 +400,7 @@ class ReportingService {
     updates: Partial<Omit<Report, 'id' | 'createdAt' | 'ownerId'>>
   ): Promise<Report> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateData.name = updates.name;
@@ -433,13 +420,13 @@ class ReportingService {
     if (updates.sharedWith !== undefined) updateData.sharedWith = JSON.stringify(updates.sharedWith);
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("Reports").update(reportId, updateData);
+    const record = await this.base('Reports').update(reportId, updateData);
     this.invalidateCache('reports');
     return this.mapRecordToReport(record);
   }
 
   async deleteReport(reportId: string): Promise<void> {
-    await this.base("Reports").destroy(reportId);
+    await this.base('Reports').destroy(reportId);
     this.invalidateCache('reports');
   }
 
@@ -466,7 +453,7 @@ class ReportingService {
       status: 'running',
       startedAt: now,
       triggeredBy: options?.triggeredBy || 'manual',
-      userId: options?.userId
+      userId: options?.userId,
     });
 
     // Simulate report execution (in production, this would query actual data)
@@ -479,11 +466,11 @@ class ReportingService {
         completedAt: new Date().toISOString(),
         executionTime,
         rowCount,
-        generatedFileUrl: `/reports/${reportId}/export-${execution.id}.${report.format}`
+        generatedFileUrl: `/reports/${reportId}/export-${execution.id}.${report.format}`,
       });
 
       await this.updateReport(reportId, {
-        lastRunAt: new Date().toISOString()
+        lastRunAt: new Date().toISOString(),
       });
     }, 2000);
 
@@ -516,8 +503,8 @@ class ReportingService {
         totalRows: rows.length,
         executionTime,
         generatedAt: new Date().toISOString(),
-        filters: options?.customFilters || report.filters
-      }
+        filters: options?.customFilters || report.filters,
+      },
     };
   }
 
@@ -538,36 +525,36 @@ class ReportingService {
           metric: 'Total Records',
           value: data.rows.length,
           change: 12.5,
-          trend: 'up'
+          trend: 'up',
         },
         {
           metric: 'Average Value',
           value: '$1,234.56',
           change: -3.2,
-          trend: 'down'
-        }
+          trend: 'down',
+        },
       ],
       trends: [
         {
           description: 'Steady growth in customer acquisition over the past month',
-          significance: 'high'
+          significance: 'high',
         },
         {
           description: 'Slight decrease in average order value',
-          significance: 'medium'
-        }
+          significance: 'medium',
+        },
       ],
       recommendations: [
         'Consider focusing on high-value customer segments',
         'Review pricing strategy to improve average order value',
-        'Optimize conversion funnel for better acquisition rates'
+        'Optimize conversion funnel for better acquisition rates',
       ],
       anomalies: [
         {
           description: 'Unusual spike in activity on 2025-11-15',
-          severity: 'warning'
-        }
-      ]
+          severity: 'warning',
+        },
+      ],
     };
   }
 
@@ -582,12 +569,12 @@ class ReportingService {
     triggeredBy: 'manual' | 'schedule' | 'api';
     userId?: string;
   }): Promise<ReportExecution> {
-    const record = await this.base("ReportExecutions").create({
+    const record = await this.base('ReportExecutions').create({
       reportId: data.reportId,
       status: data.status,
       startedAt: data.startedAt,
       triggeredBy: data.triggeredBy,
-      userId: data.userId
+      userId: data.userId,
     });
 
     return this.mapRecordToReportExecution(record);
@@ -613,16 +600,16 @@ class ReportingService {
     if (updates.error !== undefined) updateData.error = updates.error;
     if (updates.generatedFileUrl !== undefined) updateData.generatedFileUrl = updates.generatedFileUrl;
 
-    const record = await this.base("ReportExecutions").update(executionId, updateData);
+    const record = await this.base('ReportExecutions').update(executionId, updateData);
     return this.mapRecordToReportExecution(record);
   }
 
   async getReportExecutions(reportId: string, limit = 10): Promise<ReportExecution[]> {
-    const records = await this.base("ReportExecutions")
+    const records = await this.base('ReportExecutions')
       .select({
         filterByFormula: `{reportId} = '${reportId}'`,
-        sort: [{ field: "startedAt", direction: "desc" }],
-        maxRecords: limit
+        sort: [{ field: 'startedAt', direction: 'desc' }],
+        maxRecords: limit,
       })
       .all();
 
@@ -669,7 +656,7 @@ class ReportingService {
       dataSource: template.config.dataSource || 'custom',
       columns: template.config.columns || [],
       visualization: template.config.visualization || 'table',
-      format: template.config.format || 'json'
+      format: template.config.format || 'json',
     });
   }
 
@@ -710,7 +697,9 @@ class ReportingService {
             row[col.field] = (Math.random() * 100).toFixed(2);
             break;
           case 'date':
-            row[col.field] = new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+            row[col.field] = new Date(Date.now() - Math.random() * 90 * 24 * 60 * 60 * 1000)
+              .toISOString()
+              .split('T')[0];
             break;
           case 'boolean':
             row[col.field] = Math.random() > 0.5;
@@ -774,7 +763,7 @@ class ReportingService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
-      lastRunAt: record.fields.lastRunAt
+      lastRunAt: record.fields.lastRunAt,
     };
   }
 
@@ -790,7 +779,7 @@ class ReportingService {
       error: record.fields.error,
       generatedFileUrl: record.fields.generatedFileUrl,
       triggeredBy: record.fields.triggeredBy,
-      userId: record.fields.userId
+      userId: record.fields.userId,
     };
   }
 }

@@ -64,11 +64,7 @@ export const DeadlineIndicator: React.FC<DeadlineIndicatorProps> = ({
       <Icon className={cn('w-4 h-4', config.textColor)} />
       <div className="flex-1">
         {title && <p className="font-medium text-sm">{title}</p>}
-        {showDaysRemaining && (
-          <p className={cn('text-xs font-semibold', config.textColor)}>
-            {deadlineText}
-          </p>
-        )}
+        {showDaysRemaining && <p className={cn('text-xs font-semibold', config.textColor)}>{deadlineText}</p>}
       </div>
     </div>
   );

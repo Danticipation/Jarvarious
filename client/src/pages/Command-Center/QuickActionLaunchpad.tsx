@@ -22,7 +22,7 @@ export default function QuickActionLaunchpad() {
     { icon: '🎫', label: 'Submit Support Ticket', action: 'submitTicket' },
     { icon: '🔍', label: 'Lead Scraper', action: 'openLeadScraper' },
     { icon: '📋', label: 'Live Call Queue', action: 'liveCallQueue' },
-    { icon: '📞', label: 'Live Transfer', action: 'liveTransfer' }
+    { icon: '📞', label: 'Live Transfer', action: 'liveTransfer' },
   ];
 
   // Advanced tools for collapsible section (left to right order as requested)
@@ -39,7 +39,7 @@ export default function QuickActionLaunchpad() {
     { icon: '🛣️', label: 'Journey Automation', action: 'journeyAutomation' },
     { icon: '🏷️', label: 'White Label Manager', action: 'whiteLabelManager' },
     { icon: '📊', label: 'Airtable Sync', action: 'airtableSync' },
-    { icon: '💼', label: 'QuickBooks Sync', action: 'quickBooksSync' }
+    { icon: '💼', label: 'QuickBooks Sync', action: 'quickBooksSync' },
   ];
 
   const handleAction = (action: string, url?: string) => {
@@ -142,10 +142,13 @@ export default function QuickActionLaunchpad() {
   return (
     <section className="mb-8">
       <div className="launchpad-container">
-        <h2 className="text-2xl font-bold mb-6 text-center text-white relative z-10" style={{textShadow: '0 2px 4px rgba(0,0,0,0.8)'}}>
+        <h2
+          className="text-2xl font-bold mb-6 text-center text-white relative z-10"
+          style={{ textShadow: '0 2px 4px rgba(0,0,0,0.8)' }}
+        >
           🚀 YoBot® Quick Action Launchpad
         </h2>
-        
+
         {/* Primary 4x3 Grid */}
         <div className="launchpad-grid mb-6">
           {primaryActions.map((action, index) => (
@@ -163,19 +166,13 @@ export default function QuickActionLaunchpad() {
         {/* Advanced Tools Collapsible Section */}
         <Collapsible open={advancedToolsOpen} onOpenChange={setAdvancedToolsOpen} className="relative z-10">
           <CollapsibleTrigger asChild>
-            <Button
-              className="btn-blue w-full mb-4 flex items-center justify-center space-x-2"
-            >
+            <Button className="btn-blue w-full mb-4 flex items-center justify-center space-x-2">
               <span className="text-lg">🔸</span>
               <span className="font-semibold">Advanced Tools</span>
-              {advancedToolsOpen ? (
-                <ChevronUp className="h-4 w-4" />
-              ) : (
-                <ChevronDown className="h-4 w-4" />
-              )}
+              {advancedToolsOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </Button>
           </CollapsibleTrigger>
-          
+
           <CollapsibleContent className="space-y-4 relative z-10">
             <div className="silver-gradient-bg rounded-xl p-4">
               <div className="grid grid-cols-4 gap-3 relative z-10">
@@ -186,9 +183,7 @@ export default function QuickActionLaunchpad() {
                     className="btn-blue h-16 flex flex-col items-center justify-center space-y-1 text-xs"
                   >
                     <span className="text-sm">{tool.icon}</span>
-                    <span className="text-[9px] font-bold text-center leading-tight">
-                      {tool.label}
-                    </span>
+                    <span className="text-[9px] font-bold text-center leading-tight">{tool.label}</span>
                   </Button>
                 ))}
               </div>
@@ -214,10 +209,7 @@ export default function QuickActionLaunchpad() {
       </div>
 
       {/* Lead Scraper Modal */}
-      <LeadScraperModal 
-        isOpen={leadScraperOpen} 
-        onClose={() => setLeadScraperOpen(false)} 
-      />
+      <LeadScraperModal isOpen={leadScraperOpen} onClose={() => setLeadScraperOpen(false)} />
     </section>
   );
 }

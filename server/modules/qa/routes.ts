@@ -18,7 +18,7 @@ router.post('/rules', async (req: Request, res: Response) => {
     if (!rule.name || !rule.ruleType || !rule.targetTable || !rule.validationType || !rule.severity) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ruleType, targetTable, validationType, severity'
+        error: 'Missing required fields: name, ruleType, targetTable, validationType, severity',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/rules', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         ruleId: result.ruleId,
-        message: 'Validation rule created successfully'
+        message: 'Validation rule created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create rule'
+      error: error instanceof Error ? error.message : 'Failed to create rule',
     });
   }
 });
@@ -56,18 +56,18 @@ router.get('/rules/:ruleId', async (req: Request, res: Response) => {
     if (rule) {
       res.json({
         success: true,
-        rule
+        rule,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Rule not found'
+        error: 'Rule not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch rule'
+      error: error instanceof Error ? error.message : 'Failed to fetch rule',
     });
   }
 });
@@ -98,12 +98,12 @@ router.get('/rules', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: rules.length,
-      rules
+      rules,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list rules'
+      error: error instanceof Error ? error.message : 'Failed to list rules',
     });
   }
 });
@@ -122,18 +122,18 @@ router.patch('/rules/:ruleId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Rule updated successfully'
+        message: 'Rule updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update rule'
+      error: error instanceof Error ? error.message : 'Failed to update rule',
     });
   }
 });
@@ -150,18 +150,18 @@ router.delete('/rules/:ruleId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Rule deleted successfully'
+        message: 'Rule deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete rule'
+      error: error instanceof Error ? error.message : 'Failed to delete rule',
     });
   }
 });
@@ -181,7 +181,7 @@ router.post('/validate', async (req: Request, res: Response) => {
     if (!tableName || !recordId || !recordData) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: tableName, recordId, recordData'
+        error: 'Missing required fields: tableName, recordId, recordData',
       });
     }
 
@@ -200,19 +200,19 @@ router.post('/validate', async (req: Request, res: Response) => {
           passed: result.results.filter(r => r.status === 'pass').length,
           failed: failedResults.length,
           errors: errorCount,
-          warnings: failedResults.filter(r => r.severity === 'warning').length
-        }
+          warnings: failedResults.filter(r => r.severity === 'warning').length,
+        },
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Validation failed'
+      error: error instanceof Error ? error.message : 'Validation failed',
     });
   }
 });
@@ -246,12 +246,12 @@ router.get('/results', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: results.length,
-      results
+      results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch results'
+      error: error instanceof Error ? error.message : 'Failed to fetch results',
     });
   }
 });
@@ -271,12 +271,12 @@ router.get('/quality-report/:tableName', async (req: Request, res: Response) => 
 
     res.json({
       success: true,
-      report
+      report,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to generate quality report'
+      error: error instanceof Error ? error.message : 'Failed to generate quality report',
     });
   }
 });
@@ -296,18 +296,18 @@ router.get('/health-checks', async (req: Request, res: Response) => {
     const overallStatus = checks.every(c => c.status === 'healthy')
       ? 'healthy'
       : checks.some(c => c.status === 'unhealthy')
-      ? 'unhealthy'
-      : 'degraded';
+        ? 'unhealthy'
+        : 'degraded';
 
     res.json({
       success: true,
       overallStatus,
-      checks
+      checks,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to perform health checks'
+      error: error instanceof Error ? error.message : 'Failed to perform health checks',
     });
   }
 });
@@ -321,12 +321,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     qaService.clearCache();
     res.json({
       success: true,
-      message: 'QA cache cleared successfully'
+      message: 'QA cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -343,8 +343,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       validation: 'available',
       qualityReports: 'available',
-      healthChecks: 'available'
-    }
+      healthChecks: 'available',
+    },
   });
 });
 

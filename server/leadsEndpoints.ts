@@ -1,6 +1,6 @@
 import { Express, Request, Response } from 'express';
 import { leadsStorage } from './storage';
-import { insertUniversalLeadSchema } from '@shared/schema';
+import { insertUniversalLeadSchema } from '../../shared/schema';
 import { z } from 'zod';
 
 export function registerLeadsEndpoints(app: Express) {
@@ -9,13 +9,13 @@ export function registerLeadsEndpoints(app: Express) {
     try {
       const leads = await leadsStorage.getUniversalLeads();
       res.json({ success: true, data: leads });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch universal leads:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: 'Failed to fetch leads',
         mode: 'live',
-        message: 'Live data - Airtable integration required'
+        message: 'Live data - Airtable integration required',
       });
     }
   });
@@ -25,13 +25,13 @@ export function registerLeadsEndpoints(app: Express) {
     try {
       const leads = await leadsStorage.getCallableLeads();
       res.json({ success: true, data: leads });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch callable leads:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: 'Failed to fetch callable leads',
         mode: 'live',
-        message: 'Live data - Airtable integration required'
+        message: 'Live data - Airtable integration required',
       });
     }
   });
@@ -42,13 +42,13 @@ export function registerLeadsEndpoints(app: Express) {
       const { status } = req.params;
       const leads = await leadsStorage.getLeadsByStatus(status);
       res.json({ success: true, data: leads });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch leads by status:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: 'Failed to fetch leads by status',
         mode: 'live',
-        message: 'Live data - Airtable integration required'
+        message: 'Live data - Airtable integration required',
       });
     }
   });
@@ -59,20 +59,20 @@ export function registerLeadsEndpoints(app: Express) {
       const validatedData = insertUniversalLeadSchema.parse(req.body);
       const lead = await leadsStorage.createUniversalLead(validatedData);
       res.json({ success: true, data: lead });
-    } catch (error) {
+    } catch (error: any) {
       if (error instanceof z.ZodError) {
-        res.status(400).json({ 
-          success: false, 
-          error: 'Invalid lead data', 
-          details: error.errors 
+        res.status(400).json({
+          success: false,
+          error: 'Invalid lead data',
+          details: error.errors,
         });
       } else {
         console.error('Failed to create lead:', error);
-        res.status(500).json({ 
-          success: false, 
+        res.status(500).json({
+          success: false,
           error: 'Failed to create lead',
           mode: 'live',
-          message: 'Live data - Airtable integration required'
+          message: 'Live data - Airtable integration required',
         });
       }
     }
@@ -83,28 +83,24 @@ export function registerLeadsEndpoints(app: Express) {
     try {
       const { id } = req.params;
       const { status, attempts } = req.body;
-      
-      const lead = await leadsStorage.updateLeadCallStatus(
-        parseInt(id), 
-        status, 
-        attempts
-      );
-      
+
+      const lead = await leadsStorage.updateLeadCallStatus(parseInt(id), status, attempts);
+
       if (!lead) {
-        return res.status(404).json({ 
-          success: false, 
-          error: 'Lead not found' 
+        return res.status(404).json({
+          success: false,
+          error: 'Lead not found',
         });
       }
-      
+
       res.json({ success: true, data: lead });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to update lead call status:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: 'Failed to update lead call status',
         mode: 'live',
-        message: 'Live data - Airtable integration required'
+        message: 'Live data - Airtable integration required',
       });
     }
   });
@@ -114,12 +110,12 @@ export function registerLeadsEndpoints(app: Express) {
     try {
       const result = await leadsStorage.syncFromAirtable();
       res.json(result);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to sync from Airtable:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         count: 0,
-        message: 'Airtable sync failed - API key required'
+        message: 'Airtable sync failed - API key required',
       });
     }
   });
@@ -129,13 +125,13 @@ export function registerLeadsEndpoints(app: Express) {
     try {
       const stats = await leadsStorage.getLeadsStats();
       res.json({ success: true, data: stats });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to fetch leads stats:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: 'Failed to fetch leads statistics',
         mode: 'live',
-        message: 'Live data - Airtable integration required'
+        message: 'Live data - Airtable integration required',
       });
     }
   });
@@ -144,7 +140,7 @@ export function registerLeadsEndpoints(app: Express) {
   app.post('/api/leads/apollo-webhook', async (req: Request, res: Response) => {
     try {
       const { leads, sessionId } = req.body;
-      
+
       // Process Apollo leads and save to universal leads table
       const savedLeads = [];
       for (const apolloLead of leads) {
@@ -159,24 +155,24 @@ export function registerLeadsEndpoints(app: Express) {
           company: apolloLead.company_name,
           title: apolloLead.title,
           location: apolloLead.location,
-          status: 'New'
+          status: 'New',
         };
-        
+
         const saved = await leadsStorage.createUniversalLead(universalLead);
         savedLeads.push(saved);
       }
-      
-      res.json({ 
-        success: true, 
+
+      res.json({
+        success: true,
         count: savedLeads.length,
         message: 'Apollo leads processed and saved',
-        sessionId 
+        sessionId,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Apollo webhook error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: 'Failed to process Apollo leads' 
+      res.status(500).json({
+        success: false,
+        error: 'Failed to process Apollo leads',
       });
     }
   });
@@ -184,7 +180,7 @@ export function registerLeadsEndpoints(app: Express) {
   app.post('/api/leads/apify-webhook', async (req: Request, res: Response) => {
     try {
       const { leads, sessionId } = req.body;
-      
+
       // Process Apify leads and save to universal leads table
       const savedLeads = [];
       for (const apifyLead of leads) {
@@ -197,24 +193,24 @@ export function registerLeadsEndpoints(app: Express) {
           company: apifyLead.company,
           website: apifyLead.website,
           location: apifyLead.location,
-          status: 'New'
+          status: 'New',
         };
-        
+
         const saved = await leadsStorage.createUniversalLead(universalLead);
         savedLeads.push(saved);
       }
-      
-      res.json({ 
-        success: true, 
+
+      res.json({
+        success: true,
         count: savedLeads.length,
         message: 'Apify leads processed and saved',
-        sessionId 
+        sessionId,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Apify webhook error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: 'Failed to process Apify leads' 
+      res.status(500).json({
+        success: false,
+        error: 'Failed to process Apify leads',
       });
     }
   });
@@ -222,7 +218,7 @@ export function registerLeadsEndpoints(app: Express) {
   app.post('/api/leads/phantombuster-webhook', async (req: Request, res: Response) => {
     try {
       const { leads, sessionId } = req.body;
-      
+
       // Process PhantomBuster leads and save to universal leads table
       const savedLeads = [];
       for (const phantomLead of leads) {
@@ -239,24 +235,24 @@ export function registerLeadsEndpoints(app: Express) {
           location: phantomLead.location,
           platform: phantomLead.platform,
           linkedinUrl: phantomLead.profileUrl,
-          status: 'New'
+          status: 'New',
         };
-        
+
         const saved = await leadsStorage.createUniversalLead(universalLead);
         savedLeads.push(saved);
       }
-      
-      res.json({ 
-        success: true, 
+
+      res.json({
+        success: true,
         count: savedLeads.length,
         message: 'PhantomBuster leads processed and saved',
-        sessionId 
+        sessionId,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('PhantomBuster webhook error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: 'Failed to process PhantomBuster leads' 
+      res.status(500).json({
+        success: false,
+        error: 'Failed to process PhantomBuster leads',
       });
     }
   });
@@ -264,17 +260,26 @@ export function registerLeadsEndpoints(app: Express) {
   app.get('/api/leads/export-csv', async (req: Request, res: Response) => {
     try {
       const leads = await leadsStorage.getUniversalLeads();
-      
+
       // Create CSV headers
       const headers = [
-        'Full Name', 'First Name', 'Last Name', 'Email', 'Phone', 
-        'Company', 'Job Title', 'Website', 'Location', 'Source', 
-        'Status', 'Created At'
+        'Full Name',
+        'First Name',
+        'Last Name',
+        'Email',
+        'Phone',
+        'Company',
+        'Job Title',
+        'Website',
+        'Location',
+        'Source',
+        'Status',
+        'Created At',
       ];
-      
+
       // Convert leads to CSV format
       const csvRows = [headers.join(',')];
-      
+
       for (const lead of leads) {
         const row = [
           `"${lead.fullName || ''}"`,
@@ -288,23 +293,26 @@ export function registerLeadsEndpoints(app: Express) {
           `"${lead.location || ''}"`,
           `"${lead.source || ''}"`,
           `"${lead.status || ''}"`,
-          `"${lead.createdAt || ''}"`
+          `"${lead.createdAt || ''}"`,
         ];
         csvRows.push(row.join(','));
       }
-      
+
       const csvContent = csvRows.join('\n');
-      
+
       // Set headers for CSV download
       res.setHeader('Content-Type', 'text/csv');
-      res.setHeader('Content-Disposition', `attachment; filename="leads-export-${new Date().toISOString().split('T')[0]}.csv"`);
-      
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="leads-export-${new Date().toISOString().split('T')[0]}.csv"`
+      );
+
       res.send(csvContent);
-    } catch (error) {
+    } catch (error: any) {
       console.error('CSV export error:', error);
-      res.status(500).json({ 
-        success: false, 
-        error: 'Failed to export leads to CSV' 
+      res.status(500).json({
+        success: false,
+        error: 'Failed to export leads to CSV',
       });
     }
   });

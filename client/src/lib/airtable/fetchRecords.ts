@@ -5,7 +5,7 @@ import Airtable from 'airtable';
  * You must expose these as VITE_… in your .env file.
  */
 const globalBase = new Airtable({
-  apiKey: import.meta.env.VITE_AIRTABLE_API_KEY
+  apiKey: import.meta.env.VITE_AIRTABLE_API_KEY,
 }).base(import.meta.env.VITE_AIRTABLE_BASE_ID);
 
 /**
@@ -42,7 +42,7 @@ export const fetchRecords = async (tableName: string) => {
  */
 export const fetchRecords2 = async (baseId: string, tableId: string) => {
   const tmpBase = new Airtable({
-    apiKey: import.meta.env.VITE_AIRTABLE_API_KEY
+    apiKey: import.meta.env.VITE_AIRTABLE_API_KEY,
   }).base(baseId);
 
   const records = await tmpBase(tableId).select().all();

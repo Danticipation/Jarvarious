@@ -19,7 +19,7 @@ router.post('/metrics', async (req: Request, res: Response) => {
     if (!metric.metricType || !metric.name || metric.value === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: metricType, name, value'
+        error: 'Missing required fields: metricType, name, value',
       });
     }
 
@@ -34,18 +34,18 @@ router.post('/metrics', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         metricId: result.metricId,
-        message: 'Metric recorded successfully'
+        message: 'Metric recorded successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to record metric'
+      error: error instanceof Error ? error.message : 'Failed to record metric',
     });
   }
 });
@@ -61,7 +61,7 @@ router.post('/metrics/batch', async (req: Request, res: Response) => {
     if (!Array.isArray(metrics) || metrics.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'metrics must be a non-empty array'
+        error: 'metrics must be a non-empty array',
       });
     }
 
@@ -79,18 +79,18 @@ router.post('/metrics/batch', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         count: result.count,
-        message: 'Metrics batch recorded successfully'
+        message: 'Metrics batch recorded successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to record metrics batch'
+      error: error instanceof Error ? error.message : 'Failed to record metrics batch',
     });
   }
 });
@@ -105,12 +105,12 @@ router.get('/dashboard', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      data: metrics
+      data: metrics,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch dashboard metrics'
+      error: error instanceof Error ? error.message : 'Failed to fetch dashboard metrics',
     });
   }
 });
@@ -144,12 +144,12 @@ router.get('/timeseries/:metricName', async (req: Request, res: Response) => {
       success: true,
       metric: metricName,
       count: data.length,
-      data
+      data,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch time series data'
+      error: error instanceof Error ? error.message : 'Failed to fetch time series data',
     });
   }
 });
@@ -166,7 +166,7 @@ router.get('/aggregate/:metricName', async (req: Request, res: Response) => {
     if (!['sum', 'avg', 'min', 'max', 'count'].includes(aggregation)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid aggregation type. Must be: sum, avg, min, max, count'
+        error: 'Invalid aggregation type. Must be: sum, avg, min, max, count',
       });
     }
 
@@ -193,12 +193,12 @@ router.get('/aggregate/:metricName', async (req: Request, res: Response) => {
       metric: metricName,
       aggregation,
       value: result.value,
-      count: result.count
+      count: result.count,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to aggregate metrics'
+      error: error instanceof Error ? error.message : 'Failed to aggregate metrics',
     });
   }
 });
@@ -212,12 +212,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     analyticsService.clearCache();
     res.json({
       success: true,
-      message: 'Analytics cache cleared successfully'
+      message: 'Analytics cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -237,7 +237,7 @@ router.post('/reports', async (req: Request, res: Response) => {
     if (!report.name || !report.reportType || !report.format) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, reportType, format'
+        error: 'Missing required fields: name, reportType, format',
       });
     }
 
@@ -247,18 +247,18 @@ router.post('/reports', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         reportId: result.reportId,
-        message: 'Report created successfully'
+        message: 'Report created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create report'
+      error: error instanceof Error ? error.message : 'Failed to create report',
     });
   }
 });
@@ -275,18 +275,18 @@ router.get('/reports/:reportId', async (req: Request, res: Response) => {
     if (report) {
       res.json({
         success: true,
-        report
+        report,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Report not found'
+        error: 'Report not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch report'
+      error: error instanceof Error ? error.message : 'Failed to fetch report',
     });
   }
 });
@@ -314,12 +314,12 @@ router.get('/reports', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: reports.length,
-      reports
+      reports,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list reports'
+      error: error instanceof Error ? error.message : 'Failed to list reports',
     });
   }
 });
@@ -338,18 +338,18 @@ router.patch('/reports/:reportId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Report updated successfully'
+        message: 'Report updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update report'
+      error: error instanceof Error ? error.message : 'Failed to update report',
     });
   }
 });
@@ -366,18 +366,18 @@ router.delete('/reports/:reportId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Report deleted successfully'
+        message: 'Report deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete report'
+      error: error instanceof Error ? error.message : 'Failed to delete report',
     });
   }
 });
@@ -394,18 +394,18 @@ router.post('/reports/:reportId/generate', async (req: Request, res: Response) =
     if (result.success && result.report) {
       res.json({
         success: true,
-        report: result.report
+        report: result.report,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to generate report'
+      error: error instanceof Error ? error.message : 'Failed to generate report',
     });
   }
 });
@@ -422,7 +422,7 @@ router.get('/reports/:reportId/export', async (req: Request, res: Response) => {
     if (!['json', 'csv', 'pdf', 'html'].includes(format)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid format. Must be: json, csv, pdf, html'
+        error: 'Invalid format. Must be: json, csv, pdf, html',
       });
     }
 
@@ -451,13 +451,13 @@ router.get('/reports/:reportId/export', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to export report'
+      error: error instanceof Error ? error.message : 'Failed to export report',
     });
   }
 });
@@ -471,12 +471,12 @@ router.post('/reports/clear-cache', (req: Request, res: Response) => {
     reportingService.clearCache();
     res.json({
       success: true,
-      message: 'Reports cache cleared successfully'
+      message: 'Reports cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -496,8 +496,8 @@ router.get('/health', (req: Request, res: Response) => {
     timestamp: new Date().toISOString(),
     services: {
       analytics: 'available',
-      reporting: 'available'
-    }
+      reporting: 'available',
+    },
   });
 });
 

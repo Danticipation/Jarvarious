@@ -1,6 +1,13 @@
 import axios from 'axios';
 import { logEventToAirtable } from './airtableIntegrationLogger';
-import { COMMAND_CENTER_BASE_ID, getAirtableApiKey, SCRAPED_LEADS_TABLE_ID, tableUrl, recordUrl, OPS_BASE_ID } from '@shared/airtableConfig';
+import {
+  COMMAND_CENTER_BASE_ID,
+  getAirtableApiKey,
+  SCRAPED_LEADS_TABLE_ID,
+  tableUrl,
+  recordUrl,
+  OPS_BASE_ID,
+} from '@shared/airtableConfig';
 
 export interface LeadData {
   first_name: string;
@@ -20,7 +27,11 @@ interface EnrichedData {
 }
 
 // Apollo enrichment function
-async function enrichWithApollo(firstName: string, lastName: string, companyDomain: string): Promise<EnrichedData | null> {
+async function enrichWithApollo(
+  firstName: string,
+  lastName: string,
+  companyDomain: string
+): Promise<EnrichedData | null> {
   try {
     const apolloKey = process.env.APOLLO_API_KEY;
     if (!apolloKey) {
@@ -33,10 +44,13 @@ async function enrichWithApollo(firstName: string, lastName: string, companyDoma
       q_organization_domains: [companyDomain],
       person_titles: [],
       page: 1,
-      person_names: [`${firstName} ${lastName}`]
+      person_names: [`${firstName} ${lastName}`],
     };
 
-    const response = await axios.post(url, payload, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+    const response = await axios.post(url, payload, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 10000,
+    });
     if (response.status === 200 && response.data.people?.length) {
       const p = response.data.people[0];
       return { email: p.email, phone: p.phone, job_title: p.title, linkedin_url: p.linkedin_url };
@@ -80,7 +94,7 @@ async function flagDuplicateInAirtable(recordId: string): Promise<boolean> {
     const url = recordUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID, recordId);
     const headers = {
       Authorization: `Bearer ${getAirtableApiKey()}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
     const payload = { fields: { '⚠️ Duplicates Found': true } };
     const response = await axios.patch(url, payload, { headers });
@@ -92,12 +106,17 @@ async function flagDuplicateInAirtable(recordId: string): Promise<boolean> {
 }
 
 // Update existing lead with new data
-async function updateExistingLead(recordId: string, email?: string, phone?: string, jobTitle?: string): Promise<boolean> {
+async function updateExistingLead(
+  recordId: string,
+  email?: string,
+  phone?: string,
+  jobTitle?: string
+): Promise<boolean> {
   try {
     const url = recordUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID, recordId);
     const headers = {
       Authorization: `Bearer ${getAirtableApiKey()}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
     const fields: any = {};
     if (email) fields['📧 Email'] = email;
@@ -130,7 +149,7 @@ async function pushToAirtableLeads(leadData: LeadData): Promise<boolean> {
     const airtableUrl = tableUrl(COMMAND_CENTER_BASE_ID, SCRAPED_LEADS_TABLE_ID);
     const headers = {
       Authorization: `Bearer ${getAirtableApiKey()}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
     const payload = {
       fields: {
@@ -141,8 +160,8 @@ async function pushToAirtableLeads(leadData: LeadData): Promise<boolean> {
         '🏢 Company': leadData.company,
         '🌐 Website': leadData.domain,
         '🔁 Synced to HubSpot?': false,
-        '🏷 Source Tool': leadData.source
-      }
+        '🏷 Source Tool': leadData.source,
+      },
     };
     await axios.post(airtableUrl, payload, { headers });
     return true;
@@ -157,15 +176,19 @@ async function syncToHubSpot(leadData: LeadData): Promise<boolean> {
   try {
     if (!leadData.email) return false;
     const hubspotUrl = process.env.HUBSPOT_WEBHOOK_URL || 'https://hook.us2.make.com/hubspot-sync';
-    await axios.post(hubspotUrl, {
-      firstName: leadData.first_name,
-      lastName: leadData.last_name,
-      email: leadData.email,
-      phone: leadData.phone,
-      company: leadData.company,
-      source: leadData.source,
-      timestamp: new Date().toISOString()
-    }, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+    await axios.post(
+      hubspotUrl,
+      {
+        firstName: leadData.first_name,
+        lastName: leadData.last_name,
+        email: leadData.email,
+        phone: leadData.phone,
+        company: leadData.company,
+        source: leadData.source,
+        timestamp: new Date().toISOString(),
+      },
+      { headers: { 'Content-Type': 'application/json' }, timeout: 10000 }
+    );
     return true;
   } catch (error: any) {
     console.error('HubSpot sync failed:', error.message);
@@ -182,7 +205,7 @@ async function updateSyncStatus(email: string, synced: boolean): Promise<void> {
     // Find record by email
     const searchResponse = await axios.get(airtableUrl, {
       headers,
-      params: { filterByFormula: `{📧 Email} = "${email}"`, maxRecords: 1 }
+      params: { filterByFormula: `{📧 Email} = "${email}"`, maxRecords: 1 },
     });
     if (searchResponse.data.records.length > 0) {
       const recordId = searchResponse.data.records[0].id;
@@ -211,7 +234,13 @@ export async function processScrapedLead(leadData: LeadData): Promise<{ success:
       if (enriched) {
         leadData.email = enriched.email || leadData.email;
         leadData.phone = enriched.phone || leadData.phone;
-        await logEventToAirtable('Apollo Enrichment', 'Lead Processing', `${leadData.first_name} ${leadData.last_name}`, 'SUCCESS', `Enriched with email: ${enriched.email}, phone: ${enriched.phone}`);
+        await logEventToAirtable(
+          'Apollo Enrichment',
+          'Lead Processing',
+          `${leadData.first_name} ${leadData.last_name}`,
+          'SUCCESS',
+          `Enriched with email: ${enriched.email}, phone: ${enriched.phone}`
+        );
       }
     }
 
@@ -223,7 +252,13 @@ export async function processScrapedLead(leadData: LeadData): Promise<{ success:
         await updateExistingLead(existingRecordId, leadData.email, leadData.phone);
       }
       await notifyDuplicateSlack(fullName, leadData.domain);
-      await logEventToAirtable('Duplicate Lead Updated', leadData.source, leadData.email || fullName, 'SUCCESS', `Updated existing record with new data. Record ID: ${existingRecordId}`);
+      await logEventToAirtable(
+        'Duplicate Lead Updated',
+        leadData.source,
+        leadData.email || fullName,
+        'SUCCESS',
+        `Updated existing record with new data. Record ID: ${existingRecordId}`
+      );
       return { success: true, message: 'Duplicate lead updated with new data' };
     }
 
@@ -236,25 +271,48 @@ export async function processScrapedLead(leadData: LeadData): Promise<{ success:
       await updateSyncStatus(leadData.email, hubspotSuccess);
     }
 
-    await logEventToAirtable('Lead Synced', leadData.source, leadData.email || fullName, hubspotSuccess ? 'SUCCESS' : 'PARTIAL', `Lead processed. Phone: ${leadData.phone || 'N/A'}, HubSpot: ${hubspotSuccess ? 'Synced' : 'Failed'}`);
-    await sendSlackAlert('Lead Synced', leadData.source, hubspotSuccess ? 'SUCCESS' : 'PARTIAL', `${leadData.email || fullName} | ${leadData.phone || 'No phone'}`);
+    await logEventToAirtable(
+      'Lead Synced',
+      leadData.source,
+      leadData.email || fullName,
+      hubspotSuccess ? 'SUCCESS' : 'PARTIAL',
+      `Lead processed. Phone: ${leadData.phone || 'N/A'}, HubSpot: ${hubspotSuccess ? 'Synced' : 'Failed'}`
+    );
+    await sendSlackAlert(
+      'Lead Synced',
+      leadData.source,
+      hubspotSuccess ? 'SUCCESS' : 'PARTIAL',
+      `${leadData.email || fullName} | ${leadData.phone || 'No phone'}`
+    );
 
-    return { success: true, message: `Lead processed successfully. HubSpot sync: ${hubspotSuccess ? 'Success' : 'Failed'}` };
+    return {
+      success: true,
+      message: `Lead processed successfully. HubSpot sync: ${hubspotSuccess ? 'Success' : 'Failed'}`,
+    };
   } catch (error: any) {
     console.error('Lead processing pipeline failed:', error.message);
-    await logEventToAirtable('Lead Processing Error', leadData.source, `${leadData.first_name} ${leadData.last_name}`, 'ERROR', error.message);
+    await logEventToAirtable(
+      'Lead Processing Error',
+      leadData.source,
+      `${leadData.first_name} ${leadData.last_name}`,
+      'ERROR',
+      error.message
+    );
     return { success: false, message: error.message };
   }
 }
 
-export async function processBatchLeads(leads: LeadData[]): Promise<{ processed: number; failed: number; results: any[] }> {
+export async function processBatchLeads(
+  leads: LeadData[]
+): Promise<{ processed: number; failed: number; results: any[] }> {
   const results: any[] = [];
   let processed = 0;
   let failed = 0;
   for (const lead of leads) {
     const result = await processScrapedLead(lead);
     results.push({ lead: `${lead.first_name} ${lead.last_name}`, ...result });
-    if (result.success) processed++; else failed++;
+    if (result.success) processed++;
+    else failed++;
     await new Promise(resolve => setTimeout(resolve, 1000));
   }
   return { processed, failed, results };

@@ -50,8 +50,7 @@ export function LegalTable<T extends Record<string, any>>({
   const handleSort = (key: string) => {
     if (!onSort) return;
 
-    const newDirection =
-      sortBy === key && sortDirection === 'asc' ? 'desc' : 'asc';
+    const newDirection = sortBy === key && sortDirection === 'asc' ? 'desc' : 'asc';
     onSort(key, newDirection);
   };
 
@@ -60,11 +59,7 @@ export function LegalTable<T extends Record<string, any>>({
       return <ArrowUpDown className="w-3.5 h-3.5 opacity-30" />;
     }
 
-    return sortDirection === 'asc' ? (
-      <ArrowUp className="w-3.5 h-3.5" />
-    ) : (
-      <ArrowDown className="w-3.5 h-3.5" />
-    );
+    return sortDirection === 'asc' ? <ArrowUp className="w-3.5 h-3.5" /> : <ArrowDown className="w-3.5 h-3.5" />;
   };
 
   if (loading) {
@@ -89,7 +84,7 @@ export function LegalTable<T extends Record<string, any>>({
         <table className="legal-table w-full">
           <thead>
             <tr>
-              {columns.map((column) => (
+              {columns.map(column => (
                 <th
                   key={column.key}
                   style={{ width: column.width }}
@@ -125,7 +120,7 @@ export function LegalTable<T extends Record<string, any>>({
                 )}
                 onClick={() => onRowClick?.(row, rowIndex)}
               >
-                {columns.map((column) => (
+                {columns.map(column => (
                   <td
                     key={column.key}
                     className={cn(
@@ -134,9 +129,7 @@ export function LegalTable<T extends Record<string, any>>({
                       column.align === 'right' && 'text-right'
                     )}
                   >
-                    {column.render
-                      ? column.render(row[column.key], row, rowIndex)
-                      : row[column.key]}
+                    {column.render ? column.render(row[column.key], row, rowIndex) : row[column.key]}
                   </td>
                 ))}
               </tr>

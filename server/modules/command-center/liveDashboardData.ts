@@ -18,17 +18,19 @@ interface FunctionTest {
 
 // Live data aggregator - pulls only from actual running systems
 export class LiveDashboardData {
-  
   // Get real automation metrics from Airtable Integration Test Log
   static async getAutomationMetrics() {
     try {
       // Get metrics from Airtable Integration Test Log Table
-      const airtableResponse = await fetch(`https://api.airtable.com/v0/${COMMAND_CENTER_BASE_ID}/${TABLE_NAMES.INTEGRATION_TEST_LOG}`, {
-        headers: {
-          "Authorization": `Bearer ${process.env.AIRTABLE_API_KEY}`,
-          "Content-Type": "application/json"
+      const airtableResponse = await fetch(
+        `https://api.airtable.com/v0/${COMMAND_CENTER_BASE_ID}/${TABLE_NAMES.INTEGRATION_TEST_LOG}`,
+        {
+          headers: {
+            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      );
 
       if (airtableResponse.ok) {
         const airtableData = await airtableResponse.json();
@@ -38,7 +40,7 @@ export class LiveDashboardData {
           throw new Error(`Airtable API error: ${airtableData.error?.message || 'Unknown error'}`);
         }
         const records = airtableData.records || [];
-        
+
         // Parse integration test records to get real automation function status
         const today = new Date().toISOString().split('T')[0];
         const todaysRecords = records.filter((record: AirtableRecord) => {
@@ -48,32 +50,48 @@ export class LiveDashboardData {
 
         // Define the actual 22 automation functions you have
         const actualFunctions = [
-          'Log To CRM', 'Create Invoice', 'Send Slack Notification', 'Send Email Receipt',
-          'Record Call Log', 'Score Call', 'Run Voicebot Script', 'Sync To Smartspend',
-          'Generate ROI Snapshot', 'Trigger Quote PDF', 'Sync To Hubspot', 'Sync To Quickbooks',
-          'Log Voice Sentiment', 'Store Transcription', 'Send SMS Alert', 'Candidate Screening',
-          'Background Checks', 'Reference Verification', 'Onboarding Automation', 'Document Management',
-          'Policy Distribution', 'Compliance Training'
+          'Log To CRM',
+          'Create Invoice',
+          'Send Slack Notification',
+          'Send Email Receipt',
+          'Record Call Log',
+          'Score Call',
+          'Run Voicebot Script',
+          'Sync To Smartspend',
+          'Generate ROI Snapshot',
+          'Trigger Quote PDF',
+          'Sync To Hubspot',
+          'Sync To Quickbooks',
+          'Log Voice Sentiment',
+          'Store Transcription',
+          'Send SMS Alert',
+          'Candidate Screening',
+          'Background Checks',
+          'Reference Verification',
+          'Onboarding Automation',
+          'Document Management',
+          'Policy Distribution',
+          'Compliance Training',
         ];
 
         // Extract function names and statuses from the integration name field - only count actual functions
-        const functionTests = records.map((record: AirtableRecord) => {
-          const integrationName = record.fields['🔧 Integration Name'] || '';
-          const success = integrationName.includes('✅');
-          const functionName = integrationName.split(' - ')[0];
-          return { functionName, success, record };
-        }).filter((test: FunctionTest) => actualFunctions.includes(test.functionName));
+        const functionTests = records
+          .map((record: AirtableRecord) => {
+            const integrationName = record.fields['🔧 Integration Name'] || '';
+            const success = integrationName.includes('✅');
+            const functionName = integrationName.split(' - ')[0];
+            return { functionName, success, record };
+          })
+          .filter((test: FunctionTest) => actualFunctions.includes(test.functionName));
 
         // Get unique functions and their latest status
         const uniqueFunctions: { [key: string]: FunctionTest } = {};
         functionTests.forEach((test: FunctionTest) => {
           if (
             !uniqueFunctions[test.functionName] ||
-            (
-              test.record.createdTime &&
+            (test.record.createdTime &&
               uniqueFunctions[test.functionName]?.record?.createdTime &&
-              test.record.createdTime > uniqueFunctions[test.functionName].record.createdTime!
-            )
+              test.record.createdTime > uniqueFunctions[test.functionName].record.createdTime!)
           ) {
             uniqueFunctions[test.functionName] = test;
           }
@@ -99,35 +117,35 @@ export class LiveDashboardData {
             .slice(0, 3)
             .map((f: FunctionTest) => ({ name: f.functionName, errorCount: 1, category: 'Automation' })),
           healthChecks: {
-            airtable: "healthy",
-            slack: "healthy", 
-            apis: "healthy",
-            database: "healthy"
-          }
+            airtable: 'healthy',
+            slack: 'healthy',
+            apis: 'healthy',
+            database: 'healthy',
+          },
         };
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error reading automation data from Airtable:', error);
       if (error instanceof Error) {
         console.error('Stack trace:', error.stack);
       }
     }
-    
+
     // Fallback to default values if Airtable unavailable
     return {
       totalFunctions: 0,
       activeFunctions: 0,
       executionsToday: 0,
-      successRate: "0%",
+      successRate: '0%',
       averageExecutionTime: null,
       topPerformers: [],
       recentErrors: [],
       healthChecks: {
-        airtable: "unavailable",
-        slack: "healthy", 
-        apis: "healthy",
-        database: "healthy"
-      }
+        airtable: 'unavailable',
+        slack: 'healthy',
+        apis: 'healthy',
+        database: 'healthy',
+      },
     };
   }
 
@@ -143,10 +161,10 @@ export class LiveDashboardData {
         leadSources: {
           apollo: { count: null, quality: null },
           apify: { count: null, quality: null },
-          phantom: { count: null, quality: null }
-        }
+          phantom: { count: null, quality: null },
+        },
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting live lead metrics:', error);
       throw error;
     }
@@ -157,7 +175,7 @@ export class LiveDashboardData {
     try {
       const automationMetrics = await this.getAutomationMetrics();
       const leadMetrics = await this.getLeadMetrics();
-      
+
       return {
         totalLeads: leadMetrics.totalLeads,
         totalCampaigns: null,
@@ -165,9 +183,9 @@ export class LiveDashboardData {
         successRate: automationMetrics.successRate,
         monthlyGrowth: null,
         recentActivity: [],
-        platformStats: leadMetrics.leadSources
+        platformStats: leadMetrics.leadSources,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting dashboard overview:', error);
       throw error;
     }

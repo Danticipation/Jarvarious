@@ -1,6 +1,14 @@
-import React from "react";
+import React from 'react';
 
-export function Input({ placeholder, value, onChange }: { placeholder?: string; value: string; onChange: (e: React.ChangeEvent<HTMLInputElement>) => void }) {
+export function Input({
+  placeholder,
+  value,
+  onChange,
+}: {
+  placeholder?: string;
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
+}) {
   return (
     <input
       type="text"

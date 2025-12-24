@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { templatesService } from "./templatesService.js";
+import { Router, Request, Response } from 'express';
+import { templatesService } from './templatesService.js';
 
 const router = Router();
 
@@ -13,23 +13,12 @@ const router = Router();
  */
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      description,
-      type,
-      category,
-      content,
-      variables,
-      isPublic,
-      isSystem,
-      status,
-      createdBy
-    } = req.body;
+    const { name, description, type, category, content, variables, isPublic, isSystem, status, createdBy } = req.body;
 
     if (!name || !type || !content || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, content, createdBy'
+        error: 'Missing required fields: name, type, content, createdBy',
       });
     }
 
@@ -43,7 +32,7 @@ router.post('/', async (req: Request, res: Response) => {
       isPublic,
       isSystem,
       status,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -66,7 +55,7 @@ router.get('/', async (req: Request, res: Response) => {
       status: status as any,
       isPublic: isPublic === 'true',
       createdBy: createdBy as string,
-      search: search as string
+      search: search as string,
     });
 
     res.json({ success: true, count: templates.length, templates });
@@ -101,22 +90,13 @@ router.get('/:templateId', async (req: Request, res: Response) => {
 router.patch('/:templateId', async (req: Request, res: Response) => {
   try {
     const { templateId } = req.params;
-    const {
-      name,
-      description,
-      content,
-      variables,
-      category,
-      status,
-      isPublic,
-      changeDescription,
-      updatedBy
-    } = req.body;
+    const { name, description, content, variables, category, status, isPublic, changeDescription, updatedBy } =
+      req.body;
 
     if (!updatedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: updatedBy'
+        error: 'Missing required field: updatedBy',
       });
     }
 
@@ -129,7 +109,7 @@ router.patch('/:templateId', async (req: Request, res: Response) => {
       status,
       isPublic,
       changeDescription,
-      updatedBy
+      updatedBy,
     });
 
     res.json({ success: true, template });
@@ -165,13 +145,13 @@ router.post('/:templateId/duplicate', async (req: Request, res: Response) => {
     if (!name || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, createdBy'
+        error: 'Missing required fields: name, createdBy',
       });
     }
 
     const template = await templatesService.duplicateTemplate(templateId, {
       name,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -207,10 +187,7 @@ router.get('/:templateId/versions/:version', async (req: Request, res: Response)
   try {
     const { templateId, version } = req.params;
 
-    const templateVersion = await templatesService.getTemplateVersion(
-      templateId,
-      parseInt(version)
-    );
+    const templateVersion = await templatesService.getTemplateVersion(templateId, parseInt(version));
 
     if (!templateVersion) {
       return res.status(404).json({ success: false, error: 'Version not found' });
@@ -237,14 +214,14 @@ router.post('/categories', async (req: Request, res: Response) => {
     if (!name) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: name'
+        error: 'Missing required field: name',
       });
     }
 
     const category = await templatesService.createCategory({
       name,
       description,
-      icon
+      icon,
     });
 
     res.status(201).json({ success: true, category });
@@ -297,7 +274,7 @@ router.post('/:templateId/render', async (req: Request, res: Response) => {
     if (!variables || !renderedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: variables, renderedBy'
+        error: 'Missing required fields: variables, renderedBy',
       });
     }
 
@@ -305,7 +282,7 @@ router.post('/:templateId/render', async (req: Request, res: Response) => {
       templateId,
       variables,
       format,
-      renderedBy
+      renderedBy,
     });
 
     res.json({ success: true, render });
@@ -325,13 +302,13 @@ router.post('/preview', async (req: Request, res: Response) => {
     if (!content || !variables) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: content, variables'
+        error: 'Missing required fields: content, variables',
       });
     }
 
     const preview = await templatesService.previewTemplate({
       content,
-      variables
+      variables,
     });
 
     res.json({ success: true, preview });
@@ -356,7 +333,7 @@ router.post('/:templateId/usage', async (req: Request, res: Response) => {
     if (!usedBy || !variables) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: usedBy, variables'
+        error: 'Missing required fields: usedBy, variables',
       });
     }
 
@@ -366,7 +343,7 @@ router.post('/:templateId/usage', async (req: Request, res: Response) => {
       context,
       variables,
       result,
-      errorMessage
+      errorMessage,
     });
 
     res.status(201).json({ success: true, usage });
@@ -384,10 +361,7 @@ router.get('/:templateId/usage', async (req: Request, res: Response) => {
     const { templateId } = req.params;
     const { limit } = req.query;
 
-    const usage = await templatesService.getTemplateUsage(
-      templateId,
-      limit ? parseInt(limit as string) : 100
-    );
+    const usage = await templatesService.getTemplateUsage(templateId, limit ? parseInt(limit as string) : 100);
 
     res.json({ success: true, count: usage.length, usage });
   } catch (error: any) {
@@ -410,7 +384,7 @@ router.get('/analytics', async (req: Request, res: Response) => {
     if (!period) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: period (day, week, month, year)'
+        error: 'Missing required parameter: period (day, week, month, year)',
       });
     }
 
@@ -418,7 +392,7 @@ router.get('/analytics', async (req: Request, res: Response) => {
       templateId: templateId as string,
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, analytics });
@@ -460,8 +434,8 @@ router.get('/health', (req: Request, res: Response) => {
       categories: 'available',
       rendering: 'available',
       usage: 'available',
-      analytics: 'available'
-    }
+      analytics: 'available',
+    },
   });
 });
 

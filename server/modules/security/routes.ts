@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { securityService } from "./securityService.js";
+import { Router, Request, Response } from 'express';
+import { securityService } from './securityService.js';
 
 const router = Router();
 
@@ -20,7 +20,7 @@ router.post('/auth/login', async (req: Request, res: Response) => {
     if (!email || !password) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, password'
+        error: 'Missing required fields: email, password',
       });
     }
 
@@ -28,7 +28,7 @@ router.post('/auth/login', async (req: Request, res: Response) => {
       email,
       password,
       ipAddress,
-      userAgent
+      userAgent,
     });
 
     if (!result.success) {
@@ -52,7 +52,7 @@ router.post('/auth/register', async (req: Request, res: Response) => {
     if (!email || !password || !firstName || !lastName) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, password, firstName, lastName'
+        error: 'Missing required fields: email, password, firstName, lastName',
       });
     }
 
@@ -60,7 +60,7 @@ router.post('/auth/register', async (req: Request, res: Response) => {
       email,
       password,
       firstName,
-      lastName
+      lastName,
     });
 
     res.status(201).json({ success: true, user });
@@ -80,14 +80,14 @@ router.post('/auth/change-password', async (req: Request, res: Response) => {
     if (!userId || !currentPassword || !newPassword) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, currentPassword, newPassword'
+        error: 'Missing required fields: userId, currentPassword, newPassword',
       });
     }
 
     const result = await securityService.changePassword({
       userId,
       currentPassword,
-      newPassword
+      newPassword,
     });
 
     if (!result.success) {
@@ -115,7 +115,7 @@ router.post('/mfa/setup', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -137,7 +137,7 @@ router.post('/mfa/enable', async (req: Request, res: Response) => {
     if (!userId || !verificationCode) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, verificationCode'
+        error: 'Missing required fields: userId, verificationCode',
       });
     }
 
@@ -164,7 +164,7 @@ router.post('/mfa/verify', async (req: Request, res: Response) => {
     if (!userId || !code) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, code'
+        error: 'Missing required fields: userId, code',
       });
     }
 
@@ -190,7 +190,7 @@ router.post('/roles', async (req: Request, res: Response) => {
     if (!name || !description || !permissions || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, description, permissions, createdBy'
+        error: 'Missing required fields: name, description, permissions, createdBy',
       });
     }
 
@@ -198,7 +198,7 @@ router.post('/roles', async (req: Request, res: Response) => {
       name,
       description,
       permissions,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, role });
@@ -231,7 +231,7 @@ router.post('/roles/assign', async (req: Request, res: Response) => {
     if (!userId || !roleId || !assignedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, roleId, assignedBy'
+        error: 'Missing required fields: userId, roleId, assignedBy',
       });
     }
 
@@ -239,7 +239,7 @@ router.post('/roles/assign', async (req: Request, res: Response) => {
       userId,
       roleId,
       assignedBy,
-      expiresAt
+      expiresAt,
     });
 
     res.status(201).json({ success: true, userRole });
@@ -275,7 +275,7 @@ router.post('/users/:userId/check-permission', async (req: Request, res: Respons
     if (!permission) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: permission'
+        error: 'Missing required field: permission',
       });
     }
 
@@ -301,7 +301,7 @@ router.post('/api-keys', async (req: Request, res: Response) => {
     if (!name || !userId || !permissions) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, userId, permissions'
+        error: 'Missing required fields: name, userId, permissions',
       });
     }
 
@@ -311,7 +311,7 @@ router.post('/api-keys', async (req: Request, res: Response) => {
       permissions,
       ipWhitelist,
       rateLimit,
-      expiresAt
+      expiresAt,
     });
 
     res.status(201).json({ success: true, ...result });
@@ -331,7 +331,7 @@ router.post('/api-keys/validate', async (req: Request, res: Response) => {
     if (!key) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: key'
+        error: 'Missing required field: key',
       });
     }
 
@@ -392,7 +392,7 @@ router.post('/policies', async (req: Request, res: Response) => {
     if (!name || !type || !rules || priority === undefined || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, rules, priority, createdBy'
+        error: 'Missing required fields: name, type, rules, priority, createdBy',
       });
     }
 
@@ -401,7 +401,7 @@ router.post('/policies', async (req: Request, res: Response) => {
       type,
       rules,
       priority,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, policy });
@@ -436,7 +436,7 @@ router.patch('/policies/:policyId', async (req: Request, res: Response) => {
 
     const policy = await securityService.updatePolicy(policyId, {
       rules,
-      isEnabled
+      isEnabled,
     });
 
     res.json({ success: true, policy });
@@ -460,7 +460,7 @@ router.post('/incidents', async (req: Request, res: Response) => {
     if (!type || !severity || !description || !metadata) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: type, severity, description, metadata'
+        error: 'Missing required fields: type, severity, description, metadata',
       });
     }
 
@@ -470,7 +470,7 @@ router.post('/incidents', async (req: Request, res: Response) => {
       userId,
       description,
       metadata,
-      ipAddress
+      ipAddress,
     });
 
     res.status(201).json({ success: true, incident });
@@ -491,7 +491,7 @@ router.get('/incidents', async (req: Request, res: Response) => {
       status: status as string,
       severity: severity as string,
       userId: userId as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: incidents.length, incidents });
@@ -518,7 +518,7 @@ router.get('/access-logs', async (req: Request, res: Response) => {
       success: success === 'true' ? true : success === 'false' ? false : undefined,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: attempts.length, attempts });
@@ -549,8 +549,8 @@ router.get('/health', (req: Request, res: Response) => {
       apiKeys: 'available',
       policies: 'available',
       incidents: 'available',
-      accessLogs: 'available'
-    }
+      accessLogs: 'available',
+    },
   });
 });
 

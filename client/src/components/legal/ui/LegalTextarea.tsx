@@ -10,8 +10,7 @@ import { cn } from '@/lib/utils';
 // TYPES
 // ============================================================================
 
-export interface LegalTextareaProps
-  extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
+export interface LegalTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
   error?: string;
   helperText?: string;
@@ -24,30 +23,14 @@ export interface LegalTextareaProps
 // ============================================================================
 
 export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextareaProps>(
-  (
-    {
-      className,
-      label,
-      error,
-      helperText,
-      showCharCount,
-      maxLength,
-      disabled,
-      value,
-      ...props
-    },
-    ref
-  ) => {
+  ({ className, label, error, helperText, showCharCount, maxLength, disabled, value, ...props }, ref) => {
     const textareaId = React.useId();
     const charCount = typeof value === 'string' ? value.length : 0;
 
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={textareaId}
-            className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary"
-          >
+          <label htmlFor={textareaId} className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary">
             {label}
           </label>
         )}
@@ -72,15 +55,9 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
 
         <div className="flex items-center justify-between mt-1.5">
           <div className="flex-1">
-            {error && (
-              <p className="legal-error-message text-xs text-legal-status-urgent">
-                {error}
-              </p>
-            )}
+            {error && <p className="legal-error-message text-xs text-legal-status-urgent">{error}</p>}
 
-            {!error && helperText && (
-              <p className="text-xs text-legal-text-muted">{helperText}</p>
-            )}
+            {!error && helperText && <p className="text-xs text-legal-text-muted">{helperText}</p>}
           </div>
 
           {showCharCount && maxLength && (

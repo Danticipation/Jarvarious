@@ -6,9 +6,30 @@ const base = new Airtable({ apiKey: process.env.AIRTABLE_PAT }).base(process.env
 export type ShipmentStatus = 'pending' | 'in-transit' | 'customs' | 'delivered' | 'delayed' | 'returned' | 'cancelled';
 export type ShipmentMode = 'air' | 'sea' | 'rail' | 'road' | 'intermodal';
 export type IncoTerm = 'EXW' | 'FCA' | 'CPT' | 'CIP' | 'DAP' | 'DPU' | 'DDP' | 'FAS' | 'FOB' | 'CFR' | 'CIF';
-export type CarrierType = 'freight-forwarder' | 'courier' | 'postal' | 'trucking' | 'airline' | 'shipping-line' | 'rail' | '3pl';
-export type ForecastMethod = 'moving-average' | 'weighted-average' | 'exponential-smoothing' | 'linear-regression' | 'seasonal';
-export type ProcurementStatus = 'requisition' | 'rfq-sent' | 'quotes-received' | 'evaluating' | 'approved' | 'po-issued' | 'completed' | 'cancelled';
+export type CarrierType =
+  | 'freight-forwarder'
+  | 'courier'
+  | 'postal'
+  | 'trucking'
+  | 'airline'
+  | 'shipping-line'
+  | 'rail'
+  | '3pl';
+export type ForecastMethod =
+  | 'moving-average'
+  | 'weighted-average'
+  | 'exponential-smoothing'
+  | 'linear-regression'
+  | 'seasonal';
+export type ProcurementStatus =
+  | 'requisition'
+  | 'rfq-sent'
+  | 'quotes-received'
+  | 'evaluating'
+  | 'approved'
+  | 'po-issued'
+  | 'completed'
+  | 'cancelled';
 export type QualityStatus = 'pending' | 'in-progress' | 'passed' | 'failed' | 'conditional-pass';
 export type RiskLevel = 'low' | 'medium' | 'high' | 'critical';
 export type RouteStatus = 'planned' | 'active' | 'completed' | 'cancelled';
@@ -549,7 +570,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapSupplierRecord(record);
@@ -583,7 +604,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -593,7 +614,7 @@ class SupplyChainService {
   async updateSupplier(supplierId: string, updates: Partial<Supplier>): Promise<Supplier> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.address) {
@@ -643,8 +664,7 @@ class SupplyChainService {
     const requestNumber = this.generateProcurementNumber();
     const now = new Date().toISOString();
 
-    const totalEstimatedValue = params.items.reduce((sum, item) =>
-      sum + ((item.estimatedPrice || 0) * item.quantity), 0);
+    const totalEstimatedValue = params.items.reduce((sum, item) => sum + (item.estimatedPrice || 0) * item.quantity, 0);
 
     const record = await this.procurementTable.create({
       requestNumber,
@@ -665,7 +685,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapProcurementRecord(record);
@@ -702,7 +722,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -712,7 +732,7 @@ class SupplyChainService {
   async updateProcurementRequest(requestId: string, updates: Partial<ProcurementRequest>): Promise<ProcurementRequest> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.items) {
@@ -803,7 +823,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapShipmentRecord(record);
@@ -844,7 +864,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -854,7 +874,7 @@ class SupplyChainService {
   async updateShipment(shipmentId: string, updates: Partial<Shipment>): Promise<Shipment> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.originAddress) {
@@ -880,19 +900,22 @@ class SupplyChainService {
     return this.mapShipmentRecord(record);
   }
 
-  async trackShipment(shipmentId: string, milestone: {
-    status: string;
-    location?: string;
-    timestamp: string;
-    notes?: string;
-  }): Promise<Shipment> {
+  async trackShipment(
+    shipmentId: string,
+    milestone: {
+      status: string;
+      location?: string;
+      timestamp: string;
+      notes?: string;
+    }
+  ): Promise<Shipment> {
     const shipment = await this.shipmentsTable.find(shipmentId);
     const milestones = shipment.fields.milestones ? JSON.parse(shipment.fields.milestones as string) : [];
     milestones.push(milestone);
 
     const record = await this.shipmentsTable.update(shipmentId, {
       milestones: JSON.stringify(milestones),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.mapShipmentRecord(record);
@@ -951,7 +974,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapCarrierRecord(record);
@@ -985,7 +1008,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -995,7 +1018,7 @@ class SupplyChainService {
   async updateCarrier(carrierId: string, updates: Partial<Carrier>): Promise<Carrier> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.address) {
@@ -1066,7 +1089,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapForecastRecord(record);
@@ -1103,7 +1126,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'forecastPeriod', direction: 'desc' }]
+        sort: [{ field: 'forecastPeriod', direction: 'desc' }],
       })
       .all();
 
@@ -1181,7 +1204,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRouteRecord(record);
@@ -1214,7 +1237,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -1224,7 +1247,7 @@ class SupplyChainService {
   async updateRoute(routeId: string, updates: Partial<Route>): Promise<Route> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.origin) {
@@ -1315,7 +1338,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapInspectionRecord(record);
@@ -1356,7 +1379,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'inspectionDate', direction: 'desc' }]
+        sort: [{ field: 'inspectionDate', direction: 'desc' }],
       })
       .all();
 
@@ -1414,7 +1437,7 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRiskRecord(record);
@@ -1451,7 +1474,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'riskScore', direction: 'desc' }]
+        sort: [{ field: 'riskScore', direction: 'desc' }],
       })
       .all();
 
@@ -1461,7 +1484,7 @@ class SupplyChainService {
   async updateRisk(riskId: string, updates: Partial<SupplyChainRisk>): Promise<SupplyChainRisk> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.affectedSuppliers) {
@@ -1539,17 +1562,13 @@ class SupplyChainService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapMetricsRecord(record);
   }
 
-  async listMetrics(filters?: {
-    period?: string;
-    periodType?: string;
-    limit?: number;
-  }): Promise<SupplyChainMetrics[]> {
+  async listMetrics(filters?: { period?: string; periodType?: string; limit?: number }): Promise<SupplyChainMetrics[]> {
     let filterFormula = '';
     const conditions: string[] = [];
 
@@ -1568,7 +1587,7 @@ class SupplyChainService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'period', direction: 'desc' }]
+        sort: [{ field: 'period', direction: 'desc' }],
       })
       .all();
 
@@ -1605,7 +1624,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1637,7 +1656,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1678,7 +1697,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1710,7 +1729,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1741,7 +1760,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1773,7 +1792,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1808,7 +1827,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1841,7 +1860,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1874,7 +1893,7 @@ class SupplyChainService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 }

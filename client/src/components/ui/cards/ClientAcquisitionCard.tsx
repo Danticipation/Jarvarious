@@ -8,7 +8,7 @@ export const ClientAcquisitionCard = () => {
     qualified: 0,
     costPerLead: 0,
     acquisitionRate: 0,
-    freshness: '🟡'
+    freshness: '🟡',
   });
 
   useEffect(() => {
@@ -19,7 +19,10 @@ export const ClientAcquisitionCard = () => {
 
         const newLeads = records.length;
         const qualified = records.filter((r: any) => r.fields?.['✅ Qualified']).length;
-        const totalCost = records.reduce((sum: number, r: any) => sum + (parseFloat(r.fields?.['💸 Lead Cost']) || 0), 0);
+        const totalCost = records.reduce(
+          (sum: number, r: any) => sum + (parseFloat(r.fields?.['💸 Lead Cost']) || 0),
+          0
+        );
 
         const costPerLead = newLeads > 0 ? totalCost / newLeads : 0;
         const acquisitionRate = newLeads > 0 ? (qualified / newLeads) * 100 : 0;
@@ -29,7 +32,7 @@ export const ClientAcquisitionCard = () => {
           qualified,
           costPerLead,
           acquisitionRate,
-          freshness: '🟢'
+          freshness: '🟢',
         });
       } catch (err) {
         console.error('Client Acquisition Fetch Error', err);
@@ -47,10 +50,18 @@ export const ClientAcquisitionCard = () => {
         <span className="text-2xl">{data.freshness}</span>
       </div>
       <ul className="mt-3 space-y-1">
-        <li><strong>New Leads:</strong> {data.newLeads}</li>
-        <li><strong>Qualified:</strong> {data.qualified}</li>
-        <li><strong>Cost per Lead:</strong> ${data.costPerLead.toFixed(2)}</li>
-        <li><strong>Acquisition Rate:</strong> {data.acquisitionRate.toFixed(1)}%</li>
+        <li>
+          <strong>New Leads:</strong> {data.newLeads}
+        </li>
+        <li>
+          <strong>Qualified:</strong> {data.qualified}
+        </li>
+        <li>
+          <strong>Cost per Lead:</strong> ${data.costPerLead.toFixed(2)}
+        </li>
+        <li>
+          <strong>Acquisition Rate:</strong> {data.acquisitionRate.toFixed(1)}%
+        </li>
       </ul>
     </div>
   );

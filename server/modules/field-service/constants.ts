@@ -1,4 +1,5 @@
-// Field Service Module - Constants and Enums
+// TradeFlow Module - Constants and Enums
+// Configuration constants for HVAC, plumbing, electrical, and field service operations
 
 // ============================================================================
 // JOB CONSTANTS
@@ -17,7 +18,7 @@ export const JobStatus = {
   REQUIRES_FOLLOWUP: 'requires_followup',
 } as const;
 
-export type JobStatusType = typeof JobStatus[keyof typeof JobStatus];
+export type JobStatusType = (typeof JobStatus)[keyof typeof JobStatus];
 
 export const JobType = {
   SERVICE_CALL: 'service_call',
@@ -31,7 +32,7 @@ export const JobType = {
   EMERGENCY: 'emergency',
 } as const;
 
-export type JobTypeType = typeof JobType[keyof typeof JobType];
+export type JobTypeType = (typeof JobType)[keyof typeof JobType];
 
 export const JobPriority = {
   EMERGENCY: 'emergency',
@@ -41,7 +42,7 @@ export const JobPriority = {
   SCHEDULED: 'scheduled',
 } as const;
 
-export type JobPriorityType = typeof JobPriority[keyof typeof JobPriority];
+export type JobPriorityType = (typeof JobPriority)[keyof typeof JobPriority];
 
 export const Trade = {
   HVAC: 'hvac',
@@ -52,7 +53,7 @@ export const Trade = {
   APPLIANCE: 'appliance',
 } as const;
 
-export type TradeType = typeof Trade[keyof typeof Trade];
+export type TradeType = (typeof Trade)[keyof typeof Trade];
 
 // ============================================================================
 // TECHNICIAN CONSTANTS
@@ -69,7 +70,7 @@ export const TechnicianStatus = {
   TERMINATED: 'terminated',
 } as const;
 
-export type TechnicianStatusType = typeof TechnicianStatus[keyof typeof TechnicianStatus];
+export type TechnicianStatusType = (typeof TechnicianStatus)[keyof typeof TechnicianStatus];
 
 export const SkillLevel = {
   APPRENTICE: 'apprentice',
@@ -78,7 +79,7 @@ export const SkillLevel = {
   MASTER: 'master',
 } as const;
 
-export type SkillLevelType = typeof SkillLevel[keyof typeof SkillLevel];
+export type SkillLevelType = (typeof SkillLevel)[keyof typeof SkillLevel];
 
 export const EmploymentType = {
   EMPLOYEE: 'employee',
@@ -86,7 +87,7 @@ export const EmploymentType = {
   SUBCONTRACTOR: 'subcontractor',
 } as const;
 
-export type EmploymentTypeType = typeof EmploymentType[keyof typeof EmploymentType];
+export type EmploymentTypeType = (typeof EmploymentType)[keyof typeof EmploymentType];
 
 // ============================================================================
 // ESTIMATE CONSTANTS
@@ -102,7 +103,7 @@ export const EstimateStatus = {
   CONVERTED: 'converted',
 } as const;
 
-export type EstimateStatusType = typeof EstimateStatus[keyof typeof EstimateStatus];
+export type EstimateStatusType = (typeof EstimateStatus)[keyof typeof EstimateStatus];
 
 export const EstimateType = {
   STANDARD: 'standard',
@@ -110,7 +111,7 @@ export const EstimateType = {
   MULTI_OPTION: 'multi_option',
 } as const;
 
-export type EstimateTypeType = typeof EstimateType[keyof typeof EstimateType];
+export type EstimateTypeType = (typeof EstimateType)[keyof typeof EstimateType];
 
 // ============================================================================
 // PAYMENT CONSTANTS
@@ -125,7 +126,7 @@ export const PaymentStatus = {
   VOIDED: 'voided',
 } as const;
 
-export type PaymentStatusType = typeof PaymentStatus[keyof typeof PaymentStatus];
+export type PaymentStatusType = (typeof PaymentStatus)[keyof typeof PaymentStatus];
 
 export const PaymentMethod = {
   CASH: 'cash',
@@ -137,7 +138,7 @@ export const PaymentMethod = {
   INVOICE: 'invoice',
 } as const;
 
-export type PaymentMethodType = typeof PaymentMethod[keyof typeof PaymentMethod];
+export type PaymentMethodType = (typeof PaymentMethod)[keyof typeof PaymentMethod];
 
 // ============================================================================
 // INVENTORY CONSTANTS
@@ -156,7 +157,7 @@ export const TransactionType = {
   COUNT: 'count',
 } as const;
 
-export type TransactionTypeType = typeof TransactionType[keyof typeof TransactionType];
+export type TransactionTypeType = (typeof TransactionType)[keyof typeof TransactionType];
 
 export const LocationType = {
   WAREHOUSE: 'warehouse',
@@ -164,7 +165,7 @@ export const LocationType = {
   TECHNICIAN: 'technician',
 } as const;
 
-export type LocationTypeType = typeof LocationType[keyof typeof LocationType];
+export type LocationTypeType = (typeof LocationType)[keyof typeof LocationType];
 
 // ============================================================================
 // SERVICE AGREEMENT CONSTANTS
@@ -179,7 +180,7 @@ export const ServiceAgreementStatus = {
   SUSPENDED: 'suspended',
 } as const;
 
-export type ServiceAgreementStatusType = typeof ServiceAgreementStatus[keyof typeof ServiceAgreementStatus];
+export type ServiceAgreementStatusType = (typeof ServiceAgreementStatus)[keyof typeof ServiceAgreementStatus];
 
 export const PlanType = {
   MAINTENANCE: 'maintenance',
@@ -188,7 +189,7 @@ export const PlanType = {
   CUSTOM: 'custom',
 } as const;
 
-export type PlanTypeType = typeof PlanType[keyof typeof PlanType];
+export type PlanTypeType = (typeof PlanType)[keyof typeof PlanType];
 
 // ============================================================================
 // CUSTOMER CONSTANTS
@@ -200,7 +201,7 @@ export const CustomerType = {
   PROPERTY_MANAGER: 'property_manager',
 } as const;
 
-export type CustomerTypeType = typeof CustomerType[keyof typeof CustomerType];
+export type CustomerTypeType = (typeof CustomerType)[keyof typeof CustomerType];
 
 export const CustomerTier = {
   STANDARD: 'standard',
@@ -208,7 +209,7 @@ export const CustomerTier = {
   VIP: 'vip',
 } as const;
 
-export type CustomerTierType = typeof CustomerTier[keyof typeof CustomerTier];
+export type CustomerTierType = (typeof CustomerTier)[keyof typeof CustomerTier];
 
 export const Source = {
   REFERRAL: 'referral',
@@ -224,7 +225,7 @@ export const Source = {
   OTHER: 'other',
 } as const;
 
-export type SourceType = typeof Source[keyof typeof Source];
+export type SourceType = (typeof Source)[keyof typeof Source];
 
 // ============================================================================
 // COMMUNICATION CONSTANTS
@@ -240,7 +241,7 @@ export const CommunicationType = {
   VOICEMAIL: 'voicemail',
 } as const;
 
-export type CommunicationTypeType = typeof CommunicationType[keyof typeof CommunicationType];
+export type CommunicationTypeType = (typeof CommunicationType)[keyof typeof CommunicationType];
 
 export const CallDisposition = {
   ANSWERED: 'answered',
@@ -250,7 +251,7 @@ export const CallDisposition = {
   FAILED: 'failed',
 } as const;
 
-export type CallDispositionType = typeof CallDisposition[keyof typeof CallDisposition];
+export type CallDispositionType = (typeof CallDisposition)[keyof typeof CallDisposition];
 
 export const Sentiment = {
   POSITIVE: 'positive',
@@ -258,7 +259,7 @@ export const Sentiment = {
   NEGATIVE: 'negative',
 } as const;
 
-export type SentimentType = typeof Sentiment[keyof typeof Sentiment];
+export type SentimentType = (typeof Sentiment)[keyof typeof Sentiment];
 
 // ============================================================================
 // EQUIPMENT CONSTANTS
@@ -279,7 +280,7 @@ export const EquipmentType = {
   OTHER: 'other',
 } as const;
 
-export type EquipmentTypeType = typeof EquipmentType[keyof typeof EquipmentType];
+export type EquipmentTypeType = (typeof EquipmentType)[keyof typeof EquipmentType];
 
 export const EquipmentCondition = {
   EXCELLENT: 'excellent',
@@ -289,7 +290,7 @@ export const EquipmentCondition = {
   NEEDS_REPLACEMENT: 'needs_replacement',
 } as const;
 
-export type EquipmentConditionType = typeof EquipmentCondition[keyof typeof EquipmentCondition];
+export type EquipmentConditionType = (typeof EquipmentCondition)[keyof typeof EquipmentCondition];
 
 // ============================================================================
 // DEFAULTS
@@ -358,3 +359,18 @@ export const ERROR_MESSAGES = {
   VALIDATION_FAILED: 'Validation failed',
 } as const;
 
+// ============================================================================
+// SUCCESS MESSAGES
+// ============================================================================
+
+export const SUCCESS_MESSAGES = {
+  PAYMENT_PROCESSED: 'Payment processed successfully',
+  PAYMENT_REFUNDED: 'Payment refunded successfully',
+  PAYMENT_VOIDED: 'Payment voided successfully',
+  JOB_CREATED: 'Job created successfully',
+  JOB_UPDATED: 'Job updated successfully',
+  ESTIMATE_SENT: 'Estimate sent successfully',
+  ESTIMATE_APPROVED: 'Estimate approved successfully',
+  TECHNICIAN_ASSIGNED: 'Technician assigned successfully',
+  INVENTORY_UPDATED: 'Inventory updated successfully',
+} as const;

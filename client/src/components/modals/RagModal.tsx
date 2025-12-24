@@ -20,7 +20,7 @@ export const RAGModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/run-rag-indexer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ refresh_all: true })
+        body: JSON.stringify({ refresh_all: true }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const RAGModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Rebuilds the RAG index using all available uploaded PDFs and markdown files to ensure latest knowledge coverage.</p>
+            <p className="text-sm text-gray-300">
+              Rebuilds the RAG index using all available uploaded PDFs and markdown files to ensure latest knowledge
+              coverage.
+            </p>
             <Button onClick={handleRunRAG} disabled={loading} className="w-full">
               {loading ? 'Indexing...' : 'Run RAG Indexer'}
             </Button>
@@ -55,4 +58,4 @@ export const RAGModal = ({ isOpen, onClose }: ModalProps) => {
     </Dialog>
   );
 };
-export default RAGModal;  
+export default RAGModal;

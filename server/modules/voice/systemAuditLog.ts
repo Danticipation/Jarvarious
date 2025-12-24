@@ -29,7 +29,7 @@ class AuditLogger {
       action: event.action,
       status: event.status,
       details: event.details,
-      metadata: event.metadata
+      metadata: event.metadata,
     });
 
     // TODO: Implement actual audit log storage

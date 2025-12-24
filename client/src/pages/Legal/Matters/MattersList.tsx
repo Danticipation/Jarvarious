@@ -84,7 +84,7 @@ export const MattersList: React.FC = () => {
 
   // Filter and sort matters
   const filteredMatters = mockMatters
-    .filter((matter) => {
+    .filter(matter => {
       const matchesSearch =
         searchQuery === '' ||
         matter.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -92,8 +92,7 @@ export const MattersList: React.FC = () => {
         matter.clientName.toLowerCase().includes(searchQuery.toLowerCase());
 
       const matchesStatus = statusFilter === 'all' || matter.status === statusFilter;
-      const matchesPracticeArea =
-        practiceAreaFilter === 'all' || matter.practiceArea === practiceAreaFilter;
+      const matchesPracticeArea = practiceAreaFilter === 'all' || matter.practiceArea === practiceAreaFilter;
 
       return matchesSearch && matchesStatus && matchesPracticeArea;
     })
@@ -118,18 +117,18 @@ export const MattersList: React.FC = () => {
       label: 'Matter #',
       sortable: true,
       width: '120px',
-      render: (value) => <span className="font-mono text-legal-primary">{value}</span>,
+      render: value => <span className="font-mono text-legal-primary">{value}</span>,
     },
     {
       key: 'clientName',
       label: 'Client',
       sortable: true,
-      render: (value) => <span className="font-medium">{value}</span>,
+      render: value => <span className="font-medium">{value}</span>,
     },
     {
       key: 'title',
       label: 'Matter Title',
-      render: (value) => <span className="text-legal-text-primary">{value}</span>,
+      render: value => <span className="text-legal-text-primary">{value}</span>,
     },
     {
       key: 'practiceArea',
@@ -152,14 +151,14 @@ export const MattersList: React.FC = () => {
     {
       key: 'responsibleAttorney',
       label: 'Attorney',
-      render: (value) => <span className="text-sm">{value}</span>,
+      render: value => <span className="text-sm">{value}</span>,
     },
     {
       key: 'openDate',
       label: 'Opened',
       sortable: true,
       width: '120px',
-      render: (value) => <span className="text-sm text-legal-text-muted">{formatDate(value)}</span>,
+      render: value => <span className="text-sm text-legal-text-muted">{formatDate(value)}</span>,
     },
   ];
 
@@ -177,9 +176,7 @@ export const MattersList: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">
-            Matters
-          </h1>
+          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Matters</h1>
           <p className="text-legal-text-secondary mt-1">
             {filteredMatters.length} {filteredMatters.length === 1 ? 'matter' : 'matters'}
           </p>
@@ -197,14 +194,14 @@ export const MattersList: React.FC = () => {
             <LegalInput
               placeholder="Search matters, clients..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
 
           <LegalSelect
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as MatterStatus | 'all')}
+            onChange={e => setStatusFilter(e.target.value as MatterStatus | 'all')}
             options={[
               { value: 'all', label: 'All Statuses' },
               { value: 'active', label: 'Active' },
@@ -216,7 +213,7 @@ export const MattersList: React.FC = () => {
 
           <LegalSelect
             value={practiceAreaFilter}
-            onChange={(e) => setPracticeAreaFilter(e.target.value as PracticeArea | 'all')}
+            onChange={e => setPracticeAreaFilter(e.target.value as PracticeArea | 'all')}
             options={[
               { value: 'all', label: 'All Practice Areas' },
               { value: 'litigation', label: 'Litigation' },

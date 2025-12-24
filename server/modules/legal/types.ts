@@ -12,20 +12,20 @@
 export enum ClientType {
   INDIVIDUAL = 'Individual',
   BUSINESS = 'Business',
-  GOVERNMENT = 'Government'
+  GOVERNMENT = 'Government',
 }
 
 export enum BillingType {
   HOURLY = 'Hourly',
   FLAT_FEE = 'Flat Fee',
   CONTINGENCY = 'Contingency',
-  RETAINER = 'Retainer'
+  RETAINER = 'Retainer',
 }
 
 export enum ConflictStatus {
   NOT_CHECKED = 'Not Checked',
   CLEAR = 'Clear',
-  CONFLICT_FOUND = 'Conflict Found'
+  CONFLICT_FOUND = 'Conflict Found',
 }
 
 export enum MatterStatus {
@@ -34,7 +34,7 @@ export enum MatterStatus {
   ON_HOLD = 'On Hold',
   CLOSED_WON = 'Closed - Won',
   CLOSED_LOST = 'Closed - Lost',
-  CLOSED_SETTLED = 'Closed - Settled'
+  CLOSED_SETTLED = 'Closed - Settled',
 }
 
 export enum PracticeArea {
@@ -50,14 +50,14 @@ export enum PracticeArea {
   PERSONAL_INJURY = 'Personal Injury',
   ESTATE_PLANNING = 'Estate Planning',
   TAX = 'Tax',
-  OTHER = 'Other'
+  OTHER = 'Other',
 }
 
 export enum AttorneyRole {
   PARTNER = 'Partner',
   ASSOCIATE = 'Associate',
   OF_COUNSEL = 'Of Counsel',
-  PARALEGAL = 'Paralegal'
+  PARALEGAL = 'Paralegal',
 }
 
 export enum DocumentType {
@@ -70,21 +70,21 @@ export enum DocumentType {
   DISCOVERY = 'Discovery',
   COURT_ORDER = 'Court Order',
   SETTLEMENT = 'Settlement',
-  OTHER = 'Other'
+  OTHER = 'Other',
 }
 
 export enum DeadlinePriority {
   CRITICAL = 'Critical',
   HIGH = 'High',
   MEDIUM = 'Medium',
-  LOW = 'Low'
+  LOW = 'Low',
 }
 
 export enum DeadlineStatus {
   PENDING = 'Pending',
   COMPLETED = 'Completed',
   MISSED = 'Missed',
-  EXTENDED = 'Extended'
+  EXTENDED = 'Extended',
 }
 
 export enum DeadlineType {
@@ -93,7 +93,7 @@ export enum DeadlineType {
   DISCOVERY = 'Discovery',
   STATUTE = 'Statute',
   CLIENT = 'Client',
-  INTERNAL = 'Internal'
+  INTERNAL = 'Internal',
 }
 
 export enum TaskCode {
@@ -104,7 +104,7 @@ export enum TaskCode {
   CALL = 'Call',
   REVIEW = 'Review',
   TRAVEL = 'Travel',
-  ADMIN = 'Admin'
+  ADMIN = 'Admin',
 }
 
 export enum InvoiceStatus {
@@ -113,7 +113,7 @@ export enum InvoiceStatus {
   PAID = 'Paid',
   PARTIAL = 'Partial',
   OVERDUE = 'Overdue',
-  VOID = 'Void'
+  VOID = 'Void',
 }
 
 export enum PaymentMethod {
@@ -122,12 +122,12 @@ export enum PaymentMethod {
   CREDIT_CARD = 'Credit Card',
   WIRE = 'Wire',
   CASH = 'Cash',
-  TRUST = 'Trust'
+  TRUST = 'Trust',
 }
 
 export enum AccountType {
   OPERATING = 'Operating',
-  TRUST = 'Trust'
+  TRUST = 'Trust',
 }
 
 export enum TrustTransactionType {
@@ -135,7 +135,7 @@ export enum TrustTransactionType {
   WITHDRAWAL = 'Withdrawal',
   TRANSFER = 'Transfer',
   INTEREST = 'Interest',
-  FEE = 'Fee'
+  FEE = 'Fee',
 }
 
 export enum CommunicationType {
@@ -143,31 +143,31 @@ export enum CommunicationType {
   EMAIL = 'Email',
   SMS = 'SMS',
   MEETING = 'Meeting',
-  LETTER = 'Letter'
+  LETTER = 'Letter',
 }
 
 export enum CommunicationDirection {
   INBOUND = 'Inbound',
-  OUTBOUND = 'Outbound'
+  OUTBOUND = 'Outbound',
 }
 
 export enum Sentiment {
   POSITIVE = 'Positive',
   NEUTRAL = 'Neutral',
-  NEGATIVE = 'Negative'
+  NEGATIVE = 'Negative',
 }
 
 export enum ConflictResult {
   CLEAR = 'Clear',
   POTENTIAL = 'Potential Conflict',
-  FOUND = 'Conflict Found'
+  FOUND = 'Conflict Found',
 }
 
 export enum IntakeStatus {
   NEW = 'New',
   REVIEWED = 'Reviewed',
   CONVERTED = 'Converted',
-  REJECTED = 'Rejected'
+  REJECTED = 'Rejected',
 }
 
 // ============================================================================

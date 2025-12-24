@@ -1,5 +1,5 @@
-// Field Service Module - Main Entry Point
-// This will be fully implemented in Phase 10 after all services are created
+// TradeFlow Module - Main Entry Point
+// Trade service management for HVAC, plumbing, electrical, and other field services
 
 import { Router } from 'express';
 
@@ -33,28 +33,26 @@ export {
 } from './services/fieldServiceAirtable';
 
 /**
- * Initialize Field Service Module
+ * Initialize TradeFlow Module
  * Registers routes, sets up WebSocket server, and initializes services
  */
-export async function initFieldServiceModule(app: Express, server: Server): Promise<void> {
-  console.log('🏗️  Field Service module initialization pending - services are being implemented');
+export async function initializeFieldServiceModule(app: any, server: any): Promise<any> {
+  console.log('🔧 TradeFlow module initialization pending - services are being implemented');
 
   // Phase 10: Will register routes and WebSocket here
-  //  app.use('/api/field-service', fieldServiceRoutes);
+  //  app.use('/api/tradeflow', tradeflowRoutes);
 
   // Phase 10: Will set up WebSocket server here
 
   // Register API routes (Phase 6)
   const routes = await import('./routes');
+  const router = Router();
   router.use(routes.default);
 
   // WebSocket already integrated in dispatchService
   // No separate WebSocket setup needed - dispatchService broadcasts via jobService events
 
-  console.log('✅ Field Service module initialized');
+  console.log('✅ TradeFlow module initialized');
 
   return router;
 }
-
-export * from './types';
-export * from './constants';

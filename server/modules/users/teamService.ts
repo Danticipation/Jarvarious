@@ -91,21 +91,20 @@ class TeamService {
             metadata: JSON.stringify(team.metadata || {}),
             created_by: team.createdBy || 'system',
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const teamId = record[0].id;
       console.log(`Team created: ${team.name}`);
 
       return { success: true, teamId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating team:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create team'
+        error: error instanceof Error ? error.message : 'Failed to create team',
       };
     }
   }
@@ -134,13 +133,12 @@ class TeamService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        createdBy: record.get('created_by') as string
+        createdBy: record.get('created_by') as string,
       };
 
       this.teamsCache.set(teamId, { data: team, timestamp: Date.now() });
       return team;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching team:', error);
       return null;
     }
@@ -149,12 +147,14 @@ class TeamService {
   /**
    * List teams with filters
    */
-  async listTeams(filters: {
-    teamType?: string;
-    status?: string;
-    leaderId?: string;
-    limit?: number;
-  } = {}): Promise<Team[]> {
+  async listTeams(
+    filters: {
+      teamType?: string;
+      status?: string;
+      leaderId?: string;
+      limit?: number;
+    } = {}
+  ): Promise<Team[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -174,7 +174,7 @@ class TeamService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -190,12 +190,11 @@ class TeamService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        createdBy: record.get('created_by') as string
+        createdBy: record.get('created_by') as string,
       }));
 
       return teams;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing teams:', error);
       return [];
     }
@@ -207,7 +206,7 @@ class TeamService {
   async updateTeam(teamId: string, updates: Partial<Team>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.name) fields.name = updates.name;
@@ -226,12 +225,11 @@ class TeamService {
 
       console.log(`Team updated: ${teamId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating team:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update team'
+        error: error instanceof Error ? error.message : 'Failed to update team',
       };
     }
   }
@@ -246,12 +244,11 @@ class TeamService {
 
       console.log(`Team deleted: ${teamId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting team:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete team'
+        error: error instanceof Error ? error.message : 'Failed to delete team',
       };
     }
   }
@@ -259,7 +256,12 @@ class TeamService {
   /**
    * Add member to team
    */
-  async addMember(teamId: string, userId: string, role: TeamMember['role'] = 'member', addedBy?: string): Promise<{ success: boolean; memberId?: string; error?: string }> {
+  async addMember(
+    teamId: string,
+    userId: string,
+    role: TeamMember['role'] = 'member',
+    addedBy?: string
+  ): Promise<{ success: boolean; memberId?: string; error?: string }> {
     try {
       // Get current team
       const team = await this.getTeam(teamId);
@@ -281,9 +283,9 @@ class TeamService {
             user_id: userId,
             role,
             joined_at: now,
-            added_by: addedBy || 'system'
-          }
-        }
+            added_by: addedBy || 'system',
+          },
+        },
       ]);
 
       const memberId = record[0].id;
@@ -294,12 +296,11 @@ class TeamService {
 
       console.log(`Member ${userId} added to team ${teamId}`);
       return { success: true, memberId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding team member:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to add team member'
+        error: error instanceof Error ? error.message : 'Failed to add team member',
       };
     }
   }
@@ -319,7 +320,7 @@ class TeamService {
       const records = await base('Team_Members')
         .select({
           filterByFormula: `AND({team_id} = '${teamId}', {user_id} = '${userId}')`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -333,12 +334,11 @@ class TeamService {
 
       console.log(`Member ${userId} removed from team ${teamId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error removing team member:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to remove team member'
+        error: error instanceof Error ? error.message : 'Failed to remove team member',
       };
     }
   }
@@ -351,7 +351,7 @@ class TeamService {
       const records = await base('Team_Members')
         .select({
           filterByFormula: `{team_id} = '${teamId}'`,
-          sort: [{ field: 'joined_at', direction: 'asc' }]
+          sort: [{ field: 'joined_at', direction: 'asc' }],
         })
         .all();
 
@@ -361,10 +361,9 @@ class TeamService {
         userId: record.get('user_id') as string,
         role: record.get('role') as TeamMember['role'],
         joinedAt: record.get('joined_at') as string,
-        addedBy: record.get('added_by') as string
+        addedBy: record.get('added_by') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching team members:', error);
       return [];
     }
@@ -378,7 +377,7 @@ class TeamService {
       // Get all team memberships for user
       const memberRecords = await base('Team_Members')
         .select({
-          filterByFormula: `{user_id} = '${userId}'`
+          filterByFormula: `{user_id} = '${userId}'`,
         })
         .all();
 
@@ -398,8 +397,7 @@ class TeamService {
       }
 
       return teams;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user teams:', error);
       return [];
     }
@@ -408,12 +406,16 @@ class TeamService {
   /**
    * Update member role
    */
-  async updateMemberRole(teamId: string, userId: string, role: TeamMember['role']): Promise<{ success: boolean; error?: string }> {
+  async updateMemberRole(
+    teamId: string,
+    userId: string,
+    role: TeamMember['role']
+  ): Promise<{ success: boolean; error?: string }> {
     try {
       const records = await base('Team_Members')
         .select({
           filterByFormula: `AND({team_id} = '${teamId}', {user_id} = '${userId}')`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -424,18 +426,17 @@ class TeamService {
       await base('Team_Members').update([
         {
           id: records[0].id,
-          fields: { role }
-        }
+          fields: { role },
+        },
       ]);
 
       console.log(`Member ${userId} role updated to ${role} in team ${teamId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating member role:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update member role'
+        error: error instanceof Error ? error.message : 'Failed to update member role',
       };
     }
   }
@@ -475,10 +476,9 @@ class TeamService {
         totalMembers,
         avgTeamSize,
         activeTeams,
-        teamsWithLeaders
+        teamsWithLeaders,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching team statistics:', error);
       return {
         total: 0,
@@ -487,7 +487,7 @@ class TeamService {
         totalMembers: 0,
         avgTeamSize: 0,
         activeTeams: 0,
-        teamsWithLeaders: 0
+        teamsWithLeaders: 0,
       };
     }
   }

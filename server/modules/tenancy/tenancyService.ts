@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -173,7 +173,7 @@ class TenancyService {
       sessionTimeout: 30,
       mfaRequired: false,
       ipWhitelist: [],
-      customFields: {}
+      customFields: {},
     };
 
     const defaultQuotas = this.getDefaultQuotas(params.plan);
@@ -195,12 +195,12 @@ class TenancyService {
         currentApiCalls: 0,
         currentProjects: 0,
         currentWorkflows: 0,
-        lastUpdated: now
+        lastUpdated: now,
       }),
       billingEmail: params.billingEmail,
       technicalEmail: params.technicalEmail,
       ownerId: params.ownerId,
-      createdAt: now
+      createdAt: now,
     });
 
     // Add owner as tenant user
@@ -208,7 +208,7 @@ class TenancyService {
       tenantId: record.id,
       userId: params.ownerId,
       role: 'owner',
-      invitedBy: 'system'
+      invitedBy: 'system',
     });
 
     return this.formatTenantRecord(record);
@@ -241,7 +241,7 @@ class TenancyService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -252,7 +252,7 @@ class TenancyService {
     try {
       const record = await this.base('Tenants').find(tenantId);
       return this.formatTenantRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -261,7 +261,7 @@ class TenancyService {
     const records = await this.base('Tenants')
       .select({
         filterByFormula: `{slug} = '${slug}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -304,7 +304,7 @@ class TenancyService {
       if (tenant) {
         updateData.settings = JSON.stringify({
           ...tenant.settings,
-          ...params.settings
+          ...params.settings,
         });
       }
     }
@@ -317,21 +317,18 @@ class TenancyService {
     // Soft delete - mark as cancelled
     await this.base('Tenants').update(tenantId, {
       status: 'cancelled',
-      cancelledAt: new Date().toISOString()
+      cancelledAt: new Date().toISOString(),
     });
   }
 
-  async changeTenantPlan(
-    tenantId: string,
-    newPlan: TenantPlan
-  ): Promise<Tenant> {
+  async changeTenantPlan(tenantId: string, newPlan: TenantPlan): Promise<Tenant> {
     const newQuotas = this.getDefaultQuotas(newPlan);
     const newFeatures = this.getDefaultFeatures(newPlan);
 
     const record = await this.base('Tenants').update(tenantId, {
       plan: newPlan,
       quotas: JSON.stringify(newQuotas),
-      features: JSON.stringify(newFeatures)
+      features: JSON.stringify(newFeatures),
     });
 
     return this.formatTenantRecord(record);
@@ -358,7 +355,7 @@ class TenancyService {
       invitedBy: params.invitedBy,
       invitedAt: now,
       joinedAt: now,
-      isActive: true
+      isActive: true,
     });
 
     // Update tenant usage
@@ -371,7 +368,7 @@ class TenancyService {
     const records = await this.base('TenantUsers')
       .select({
         filterByFormula: `{tenantId} = '${tenantId}'`,
-        sort: [{ field: 'joinedAt', direction: 'asc' }]
+        sort: [{ field: 'joinedAt', direction: 'asc' }],
       })
       .all();
 
@@ -381,13 +378,13 @@ class TenancyService {
   async removeUserFromTenant(tenantId: string, userId: string): Promise<void> {
     const records = await this.base('TenantUsers')
       .select({
-        filterByFormula: `AND({tenantId} = '${tenantId}', {userId} = '${userId}')`
+        filterByFormula: `AND({tenantId} = '${tenantId}', {userId} = '${userId}')`,
       })
       .all();
 
     if (records.length > 0) {
       await this.base('TenantUsers').update(records[0].id, {
-        isActive: false
+        isActive: false,
       });
 
       await this.updateTenantUsage(tenantId, { decrementUsers: 1 });
@@ -412,7 +409,7 @@ class TenancyService {
       invitedAt: now.toISOString(),
       expiresAt: expiresAt.toISOString(),
       status: 'pending',
-      token
+      token,
     });
 
     return this.formatTenantInvitationRecord(record);
@@ -422,7 +419,7 @@ class TenancyService {
     const records = await this.base('TenantInvitations')
       .select({
         filterByFormula: `{tenantId} = '${tenantId}'`,
-        sort: [{ field: 'invitedAt', direction: 'desc' }]
+        sort: [{ field: 'invitedAt', direction: 'desc' }],
       })
       .all();
 
@@ -458,14 +455,16 @@ class TenancyService {
     if (updates.decrementStorage) usage.currentStorage = Math.max(0, usage.currentStorage - updates.decrementStorage);
     if (updates.incrementApiCalls) usage.currentApiCalls += updates.incrementApiCalls;
     if (updates.incrementProjects) usage.currentProjects += updates.incrementProjects;
-    if (updates.decrementProjects) usage.currentProjects = Math.max(0, usage.currentProjects - updates.decrementProjects);
+    if (updates.decrementProjects)
+      usage.currentProjects = Math.max(0, usage.currentProjects - updates.decrementProjects);
     if (updates.incrementWorkflows) usage.currentWorkflows += updates.incrementWorkflows;
-    if (updates.decrementWorkflows) usage.currentWorkflows = Math.max(0, usage.currentWorkflows - updates.decrementWorkflows);
+    if (updates.decrementWorkflows)
+      usage.currentWorkflows = Math.max(0, usage.currentWorkflows - updates.decrementWorkflows);
 
     usage.lastUpdated = new Date().toISOString();
 
     await this.base('Tenants').update(tenantId, {
-      usage: JSON.stringify(usage)
+      usage: JSON.stringify(usage),
     });
 
     return usage;
@@ -487,7 +486,7 @@ class TenancyService {
     return {
       allowed: current < limit,
       current,
-      limit
+      limit,
     };
   }
 
@@ -514,7 +513,7 @@ class TenancyService {
       metadata: JSON.stringify(params.metadata || {}),
       ipAddress: params.ipAddress,
       userAgent: params.userAgent,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     return this.formatTenantAuditLogRecord(record);
@@ -541,7 +540,7 @@ class TenancyService {
       .select({
         filterByFormula: `AND(${filters.join(', ')})`,
         maxRecords: params.limit || 100,
-        sort: [{ field: 'timestamp', direction: 'desc' }]
+        sort: [{ field: 'timestamp', direction: 'desc' }],
       })
       .all();
 
@@ -572,7 +571,7 @@ class TenancyService {
       includeUsers: params.includeUsers,
       includeData: params.includeData,
       includeSettings: params.includeSettings,
-      expiresAt: expiresAt.toISOString()
+      expiresAt: expiresAt.toISOString(),
     });
 
     // Simulate async processing
@@ -583,7 +582,7 @@ class TenancyService {
 
   private async processDataExport(exportId: string): Promise<void> {
     await this.base('TenantDataExports').update(exportId, {
-      status: 'processing'
+      status: 'processing',
     });
 
     // Simulate processing time
@@ -592,7 +591,7 @@ class TenancyService {
     await this.base('TenantDataExports').update(exportId, {
       status: 'completed',
       downloadUrl: `https://exports.yobot.com/tenants/${exportId}.zip`,
-      completedAt: new Date().toISOString()
+      completedAt: new Date().toISOString(),
     });
   }
 
@@ -600,7 +599,7 @@ class TenancyService {
     const records = await this.base('TenantDataExports')
       .select({
         filterByFormula: `{tenantId} = '${tenantId}'`,
-        sort: [{ field: 'requestedAt', direction: 'desc' }]
+        sort: [{ field: 'requestedAt', direction: 'desc' }],
       })
       .all();
 
@@ -619,7 +618,7 @@ class TenancyService {
         maxApiCalls: 10000,
         maxProjects: 5,
         maxWorkflows: 10,
-        maxDataRetentionDays: 30
+        maxDataRetentionDays: 30,
       },
       starter: {
         maxUsers: 10,
@@ -627,7 +626,7 @@ class TenancyService {
         maxApiCalls: 100000,
         maxProjects: 25,
         maxWorkflows: 50,
-        maxDataRetentionDays: 90
+        maxDataRetentionDays: 90,
       },
       professional: {
         maxUsers: 50,
@@ -635,7 +634,7 @@ class TenancyService {
         maxApiCalls: 1000000,
         maxProjects: 100,
         maxWorkflows: 200,
-        maxDataRetentionDays: 365
+        maxDataRetentionDays: 365,
       },
       enterprise: {
         maxUsers: 9999,
@@ -643,7 +642,7 @@ class TenancyService {
         maxApiCalls: 10000000,
         maxProjects: 9999,
         maxWorkflows: 9999,
-        maxDataRetentionDays: 730
+        maxDataRetentionDays: 730,
       },
       custom: {
         maxUsers: 9999,
@@ -651,8 +650,8 @@ class TenancyService {
         maxApiCalls: 99999999,
         maxProjects: 9999,
         maxWorkflows: 9999,
-        maxDataRetentionDays: 9999
-      }
+        maxDataRetentionDays: 9999,
+      },
     };
 
     return quotas[plan];
@@ -669,7 +668,7 @@ class TenancyService {
         'webhooks',
         'custom-branding',
         'advanced-analytics',
-        'sso'
+        'sso',
       ],
       enterprise: [
         'dedicated-support',
@@ -682,7 +681,7 @@ class TenancyService {
         'custom-integrations',
         'audit-logs',
         'data-export',
-        'sla'
+        'sla',
       ],
       custom: [
         'dedicated-support',
@@ -696,8 +695,8 @@ class TenancyService {
         'audit-logs',
         'data-export',
         'sla',
-        'custom-development'
-      ]
+        'custom-development',
+      ],
     };
 
     return features[plan];
@@ -729,7 +728,7 @@ class TenancyService {
       createdAt: record.fields.createdAt,
       activatedAt: record.fields.activatedAt,
       suspendedAt: record.fields.suspendedAt,
-      cancelledAt: record.fields.cancelledAt
+      cancelledAt: record.fields.cancelledAt,
     };
   }
 
@@ -744,7 +743,7 @@ class TenancyService {
       invitedAt: record.fields.invitedAt,
       joinedAt: record.fields.joinedAt,
       lastAccessedAt: record.fields.lastAccessedAt,
-      isActive: record.fields.isActive
+      isActive: record.fields.isActive,
     };
   }
 
@@ -758,7 +757,7 @@ class TenancyService {
       invitedAt: record.fields.invitedAt,
       expiresAt: record.fields.expiresAt,
       status: record.fields.status,
-      token: record.fields.token
+      token: record.fields.token,
     };
   }
 
@@ -773,7 +772,7 @@ class TenancyService {
       metadata: JSON.parse(record.fields.metadata || '{}'),
       ipAddress: record.fields.ipAddress,
       userAgent: record.fields.userAgent,
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 
@@ -791,7 +790,7 @@ class TenancyService {
       downloadUrl: record.fields.downloadUrl,
       expiresAt: record.fields.expiresAt,
       completedAt: record.fields.completedAt,
-      error: record.fields.error
+      error: record.fields.error,
     };
   }
 }

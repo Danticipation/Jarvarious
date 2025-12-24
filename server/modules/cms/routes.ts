@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { cmsService } from "./cmsService.js";
+import { Router, Request, Response } from 'express';
+import { cmsService } from './cmsService.js';
 
 const router = Router();
 
@@ -26,13 +26,13 @@ router.post('/pages', async (req: Request, res: Response) => {
       tags,
       seo,
       customFields,
-      parent
+      parent,
     } = req.body;
 
     if (!title || !slug || !template || !author) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, slug, template, author'
+        error: 'Missing required fields: title, slug, template, author',
       });
     }
 
@@ -49,7 +49,7 @@ router.post('/pages', async (req: Request, res: Response) => {
       tags,
       seo,
       customFields,
-      parent
+      parent,
     });
 
     res.status(201).json({ success: true, page });
@@ -71,7 +71,7 @@ router.get('/pages', async (req: Request, res: Response) => {
       category: category as string,
       author: author as string,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: pages.length, pages });
@@ -130,14 +130,14 @@ router.patch('/pages/:pageId', async (req: Request, res: Response) => {
     if (!author) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: author'
+        error: 'Missing required field: author',
       });
     }
 
     const page = await cmsService.updatePage(pageId, {
       ...updates,
       author,
-      changeDescription
+      changeDescription,
     });
 
     res.json({ success: true, page });
@@ -214,13 +214,13 @@ router.post('/media', async (req: Request, res: Response) => {
       caption,
       folder,
       tags,
-      uploadedBy
+      uploadedBy,
     } = req.body;
 
     if (!filename || !originalName || !mimeType || !size || !url || !uploadedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -237,7 +237,7 @@ router.post('/media', async (req: Request, res: Response) => {
       caption,
       folder,
       tags,
-      uploadedBy
+      uploadedBy,
     });
 
     res.status(201).json({ success: true, media });
@@ -259,7 +259,7 @@ router.get('/media', async (req: Request, res: Response) => {
       mimeType: mimeType as string,
       tags: tags ? (tags as string).split(',') : undefined,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: media.length, media });
@@ -298,7 +298,7 @@ router.post('/categories', async (req: Request, res: Response) => {
     if (!name || !slug) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, slug'
+        error: 'Missing required fields: name, slug',
       });
     }
 
@@ -308,7 +308,7 @@ router.post('/categories', async (req: Request, res: Response) => {
       description,
       parent,
       icon,
-      color
+      color,
     });
 
     res.status(201).json({ success: true, category });
@@ -345,7 +345,7 @@ router.patch('/categories/:categoryId', async (req: Request, res: Response) => {
       name,
       description,
       icon,
-      color
+      color,
     });
 
     res.json({ success: true, category });
@@ -384,14 +384,14 @@ router.post('/menus', async (req: Request, res: Response) => {
     if (!name || !location || !items) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, location, items'
+        error: 'Missing required fields: name, location, items',
       });
     }
 
     const menu = await cmsService.createMenu({
       name,
       location,
-      items
+      items,
     });
 
     res.status(201).json({ success: true, menu });
@@ -431,7 +431,7 @@ router.patch('/menus/:menuId', async (req: Request, res: Response) => {
     const menu = await cmsService.updateMenu(menuId, {
       name,
       items,
-      isActive
+      isActive,
     });
 
     res.json({ success: true, menu });
@@ -453,10 +453,7 @@ router.get('/pages/:pageId/revisions', async (req: Request, res: Response) => {
     const { pageId } = req.params;
     const { limit } = req.query;
 
-    const revisions = await cmsService.listRevisions(
-      pageId,
-      limit ? parseInt(limit as string) : undefined
-    );
+    const revisions = await cmsService.listRevisions(pageId, limit ? parseInt(limit as string) : undefined);
 
     res.json({ success: true, count: revisions.length, revisions });
   } catch (error: any) {
@@ -476,7 +473,7 @@ router.post('/pages/:pageId/revisions/:version/restore', async (req: Request, re
     if (!author) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: author'
+        error: 'Missing required field: author',
       });
     }
 
@@ -502,7 +499,7 @@ router.post('/content-types', async (req: Request, res: Response) => {
     if (!name || !slug || !fields) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, slug, fields'
+        error: 'Missing required fields: name, slug, fields',
       });
     }
 
@@ -511,7 +508,7 @@ router.post('/content-types', async (req: Request, res: Response) => {
       slug,
       icon,
       fields,
-      templates
+      templates,
     });
 
     res.status(201).json({ success: true, contentType });
@@ -549,7 +546,7 @@ router.post('/pages/:pageId/schedule', async (req: Request, res: Response) => {
     if (!scheduledAt || !action || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: scheduledAt, action, createdBy'
+        error: 'Missing required fields: scheduledAt, action, createdBy',
       });
     }
 
@@ -557,7 +554,7 @@ router.post('/pages/:pageId/schedule', async (req: Request, res: Response) => {
       pageId,
       scheduledAt,
       action,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, schedule });
@@ -617,8 +614,8 @@ router.get('/health', (req: Request, res: Response) => {
       menus: 'available',
       revisions: 'available',
       contentTypes: 'available',
-      scheduling: 'available'
-    }
+      scheduling: 'available',
+    },
   });
 });
 

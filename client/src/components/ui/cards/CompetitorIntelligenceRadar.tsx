@@ -80,7 +80,6 @@ const CompetitorRadarCard = () => {
 
 export default CompetitorRadarCard;
 
-
 // Slack Util Function – Local Copy
 const SLACK_WEBHOOK_URL = 'https://hooks.slack.com/services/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';
 
@@ -90,8 +89,8 @@ export const postToSlack = async (message: string): Promise<void> => {
       method: 'POST',
       body: JSON.stringify({ text: message }),
       headers: {
-        'Content-Type': 'application/json'
-      }
+        'Content-Type': 'application/json',
+      },
     });
   } catch (error) {
     console.error('❗ Slack webhook failed:', error);

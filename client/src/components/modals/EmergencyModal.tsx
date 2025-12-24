@@ -20,7 +20,7 @@ export const EmergencyModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/emergency-shutdown', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ override: true })
+        body: JSON.stringify({ override: true }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const EmergencyModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-red-400">This command immediately halts all system activity, shuts down live processes, and alerts admin channels. Only use in true emergencies.</p>
+            <p className="text-sm text-red-400">
+              This command immediately halts all system activity, shuts down live processes, and alerts admin channels.
+              Only use in true emergencies.
+            </p>
             <Button onClick={handleEmergencyShutdown} disabled={loading} className="w-full bg-red-700 hover:bg-red-800">
               {loading ? 'Executing...' : 'Execute Emergency Shutdown'}
             </Button>

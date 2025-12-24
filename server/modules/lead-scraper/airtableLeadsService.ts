@@ -57,12 +57,12 @@ class AirtableLeadsService {
           '📅 Date Added': timestamp,
           '✅ Status': 'New',
           '⭐ Lead Quality Score': this.calculateLeadQuality(lead).toString(),
-          '📝 Notes': `Auto-scraped via ${lead.platform} on ${new Date().toLocaleDateString()}`
-        }
+          '📝 Notes': `Auto-scraped via ${lead.platform} on ${new Date().toLocaleDateString()}`,
+        },
       }));
 
       // Split into batches of 10 (Airtable API limit)
-      const batches: typeof airtableRecords[] = [];
+      const batches: (typeof airtableRecords)[] = [];
       for (let i = 0; i < airtableRecords.length; i += 10) {
         batches.push(airtableRecords.slice(i, i + 10));
       }
@@ -73,12 +73,12 @@ class AirtableLeadsService {
         const response = await fetch(tableUrl(baseId, tableName), {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${apiKey}`,
-            'Content-Type': 'application/json'
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            records: batch
-          })
+            records: batch,
+          }),
         });
 
         if (response.ok) {
@@ -98,10 +98,11 @@ class AirtableLeadsService {
         }
       }
 
-      console.log(`📥 Successfully stored ${createdRecordIds.length}/${leads.length} leads in Airtable Scraped Leads table`);
+      console.log(
+        `📥 Successfully stored ${createdRecordIds.length}/${leads.length} leads in Airtable Scraped Leads table`
+      );
       return createdRecordIds;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error in bulkCreateScrapedLeads:', error);
       throw error;
     }
@@ -121,7 +122,19 @@ class AirtableLeadsService {
 
     // Job title indicates decision maker (25 points)
     if (lead.title) {
-      const decisionMakerTitles = ['ceo', 'cto', 'cfo', 'founder', 'director', 'vp', 'manager', 'head', 'chief', 'president', 'owner'];
+      const decisionMakerTitles = [
+        'ceo',
+        'cto',
+        'cfo',
+        'founder',
+        'director',
+        'vp',
+        'manager',
+        'head',
+        'chief',
+        'president',
+        'owner',
+      ];
       if (decisionMakerTitles.some(title => lead.title.toLowerCase().includes(title))) {
         score += 25;
       } else {
@@ -174,9 +187,9 @@ class AirtableLeadsService {
 
       const response = await fetch(url, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
       });
 
       if (!response.ok) {
@@ -186,8 +199,7 @@ class AirtableLeadsService {
 
       const data = await response.json();
       return data.records || [];
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching scraped leads:', error);
       throw error;
     }

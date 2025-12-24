@@ -1,5 +1,5 @@
-// Field Service Module - Airtable Base Service
-// Handles all Airtable operations with caching
+// TradeFlow Module - Airtable Base Service
+// Handles all Airtable operations with caching for trade service management
 
 import * as Airtable from 'airtable';
 import type { FieldSet, Records } from 'airtable';
@@ -20,9 +20,10 @@ if (!FIELD_SERVICE_BASE_ID) {
   console.warn('⚠️  FIELD_SERVICE_BASE_ID not set. Field Service module will not function.');
 }
 
-const base = AIRTABLE_API_KEY && FIELD_SERVICE_BASE_ID
-  ? new (Airtable as any).default({ apiKey: AIRTABLE_API_KEY }).base(FIELD_SERVICE_BASE_ID)
-  : null;
+const base =
+  AIRTABLE_API_KEY && FIELD_SERVICE_BASE_ID
+    ? new (Airtable as any).default({ apiKey: AIRTABLE_API_KEY }).base(FIELD_SERVICE_BASE_ID)
+    : null;
 
 // ============================================================================
 // TABLE REFERENCES
@@ -49,7 +50,7 @@ export const Tables = {
   REVIEW_REQUESTS: 'FS_Review_Requests',
 } as const;
 
-export type TableName = typeof Tables[keyof typeof Tables];
+export type TableName = (typeof Tables)[keyof typeof Tables];
 
 // ============================================================================
 // CACHE MANAGEMENT
@@ -180,17 +181,15 @@ export async function fetchAllRecords<T extends Record<string, any>>(
       queryOptions.fields = options.fields;
     }
 
-    await table
-      .select(queryOptions)
-      .eachPage((pageRecords, fetchNextPage) => {
-        for (const record of pageRecords) {
-          records.push({
-            id: record.id,
-            ...record.fields,
-          } as T);
-        }
-        fetchNextPage();
-      });
+    await table.select(queryOptions).eachPage((pageRecords, fetchNextPage) => {
+      for (const record of pageRecords) {
+        records.push({
+          id: record.id,
+          ...record.fields,
+        } as T);
+      }
+      fetchNextPage();
+    });
 
     return records;
   } catch (error: any) {
@@ -227,7 +226,7 @@ export async function fetchFirstPage<T extends Record<string, any>>(
 
     const page = await table.select(queryOptions).firstPage();
 
-    const records = page.map((record) => ({
+    const records = page.map(record => ({
       id: record.id,
       ...record.fields,
     })) as T[];
@@ -292,10 +291,7 @@ export async function findRecords<T extends Record<string, any>>(
 /**
  * Create a single record
  */
-export async function createRecord<T extends Record<string, any>>(
-  tableName: TableName,
-  fields: FieldSet
-): Promise<T> {
+export async function createRecord<T extends Record<string, any>>(tableName: TableName, fields: FieldSet): Promise<T> {
   try {
     const table = getTable(tableName);
     const record = await table.create(fields);
@@ -468,9 +464,7 @@ export function buildSearchFilter(fields: string[], searchTerm: string): string 
     return '';
   }
 
-  const conditions = fields.map((field) =>
-    `FIND(LOWER("${searchTerm.toLowerCase()}"), LOWER({${field}}))`
-  );
+  const conditions = fields.map(field => `FIND(LOWER("${searchTerm.toLowerCase()}"), LOWER({${field}}))`);
 
   return `OR(${conditions.join(', ')})`;
 }
@@ -508,7 +502,7 @@ export function buildMultiValueFilter(field: string, values: string[]): string {
     return `{${field}} = "${values[0]}"`;
   }
 
-  const conditions = values.map((value) => `{${field}} = "${value}"`);
+  const conditions = values.map(value => `{${field}} = "${value}"`);
   return `OR(${conditions.join(', ')})`;
 }
 
@@ -516,7 +510,7 @@ export function buildMultiValueFilter(field: string, values: string[]): string {
  * Combine multiple filter formulas with AND
  */
 export function combineFilters(filters: string[]): string {
-  const nonEmpty = filters.filter((f) => f.trim().length > 0);
+  const nonEmpty = filters.filter(f => f.trim().length > 0);
 
   if (nonEmpty.length === 0) {
     return '';
@@ -527,6 +521,19 @@ export function combineFilters(filters: string[]): string {
   }
 
   return `AND(${nonEmpty.join(', ')})`;
+}
+
+/**
+ * Build filter formula for linked records
+ * In Airtable, linked records are arrays of record IDs
+ * Use FIND() to check if a record ID exists in the linked field
+ */
+export function buildLinkedRecordFilter(fieldName: string, recordId: string): string {
+  if (!recordId) {
+    return '';
+  }
+  // Airtable FIND() returns position (0 if not found), so we check > 0
+  return `FIND("${recordId}", ARRAYJOIN({${fieldName}})) > 0`;
 }
 
 /**
@@ -601,6 +608,47 @@ export async function healthCheck(): Promise<{
 }
 
 // ============================================================================
+// NUMBER GENERATION
+// ============================================================================
+
+/**
+ * Generate next sequential number for a field (e.g., invoice number, payment number)
+ * Finds the highest current value and increments by 1
+ */
+export async function generateNextNumber(tableName: TableName, fieldName: string, prefix: string = ''): Promise<string> {
+  try {
+    // Fetch all records sorted by the field in descending order
+    const records = await fetchAllRecords<Record<string, any>>(tableName, {
+      sort: [{ field: fieldName, direction: 'desc' }],
+      maxRecords: 1,
+      fields: [fieldName],
+    });
+
+    if (records.length === 0 || !records[0][fieldName]) {
+      // No records yet, start at 1
+      return `${prefix}1`;
+    }
+
+    // Extract number from the field value (remove prefix if present)
+    const lastValue = String(records[0][fieldName]);
+    const numberPart = lastValue.replace(prefix, '');
+    const lastNumber = parseInt(numberPart, 10);
+
+    if (isNaN(lastNumber)) {
+      // If we can't parse a number, start at 1
+      return `${prefix}1`;
+    }
+
+    // Increment and return
+    return `${prefix}${lastNumber + 1}`;
+  } catch (error: any) {
+    console.error(`Error generating next number for ${tableName}.${fieldName}:`, error.message);
+    // Fallback to timestamp-based number to avoid conflicts
+    return `${prefix}${Date.now()}`;
+  }
+}
+
+// ============================================================================
 // EXPORTS
 // ============================================================================
 
@@ -627,7 +675,9 @@ export default {
   buildDateRangeFilter,
   buildMultiValueFilter,
   combineFilters,
+  buildLinkedRecordFilter,
   formatValue,
   parseValue,
+  generateNextNumber,
   healthCheck,
 };

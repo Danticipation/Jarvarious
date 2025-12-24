@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { filesService } from "./filesService.js";
+import { Router, Request, Response } from 'express';
+import { filesService } from './filesService.js';
 
 const router = Router();
 
@@ -15,11 +15,19 @@ router.post('/', async (req: Request, res: Response) => {
   try {
     const fileData = req.body;
 
-    if (!fileData.name || !fileData.originalName || !fileData.mimeType ||
-        !fileData.size || !fileData.path || !fileData.url || !fileData.ownerId || !fileData.checksum) {
+    if (
+      !fileData.name ||
+      !fileData.originalName ||
+      !fileData.mimeType ||
+      !fileData.size ||
+      !fileData.path ||
+      !fileData.url ||
+      !fileData.ownerId ||
+      !fileData.checksum
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -30,7 +38,7 @@ router.post('/', async (req: Request, res: Response) => {
       fileId: file.id,
       userId: fileData.ownerId,
       action: 'upload',
-      details: { size: file.size, mimeType: file.mimeType }
+      details: { size: file.size, mimeType: file.mimeType },
     });
 
     res.status(201).json({ success: true, file });
@@ -72,7 +80,7 @@ router.get('/', async (req: Request, res: Response) => {
       category: category as any,
       status: status as any,
       visibility: visibility as string,
-      tags: tags ? (tags as string).split(',') : undefined
+      tags: tags ? (tags as string).split(',') : undefined,
     });
 
     res.json({ success: true, count: files.length, files });
@@ -98,7 +106,7 @@ router.patch('/:fileId', async (req: Request, res: Response) => {
         fileId,
         userId: updates.userId || file.ownerId,
         action: 'edit',
-        details: updates
+        details: updates,
       });
     }
 
@@ -122,7 +130,7 @@ router.delete('/:fileId', async (req: Request, res: Response) => {
       await filesService.logActivity({
         fileId,
         userId: userId as string,
-        action: 'delete'
+        action: 'delete',
       });
     }
 
@@ -149,7 +157,7 @@ router.post('/:fileId/download', async (req: Request, res: Response) => {
       await filesService.logActivity({
         fileId,
         userId,
-        action: 'download'
+        action: 'download',
       });
     }
 
@@ -175,7 +183,7 @@ router.post('/:fileId/view', async (req: Request, res: Response) => {
       await filesService.logActivity({
         fileId,
         userId,
-        action: 'view'
+        action: 'view',
       });
     }
 
@@ -200,7 +208,7 @@ router.post('/folders', async (req: Request, res: Response) => {
     if (!folderData.name || !folderData.ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId'
+        error: 'Missing required fields: name, ownerId',
       });
     }
 
@@ -241,7 +249,7 @@ router.get('/folders', async (req: Request, res: Response) => {
     const folders = await filesService.listFolders({
       ownerId: ownerId as string,
       parentId: parentId as string,
-      visibility: visibility as string
+      visibility: visibility as string,
     });
 
     res.json({ success: true, count: folders.length, folders });
@@ -297,7 +305,7 @@ router.post('/:fileId/share', async (req: Request, res: Response) => {
     if (!sharedBy || !permissions) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: sharedBy, permissions'
+        error: 'Missing required fields: sharedBy, permissions',
       });
     }
 
@@ -307,7 +315,7 @@ router.post('/:fileId/share', async (req: Request, res: Response) => {
       sharedWith,
       password,
       permissions,
-      expiresAt
+      expiresAt,
     });
 
     // Log share activity
@@ -315,7 +323,7 @@ router.post('/:fileId/share', async (req: Request, res: Response) => {
       fileId,
       userId: sharedBy,
       action: 'share',
-      details: { sharedWith, expiresAt }
+      details: { sharedWith, expiresAt },
     });
 
     res.status(201).json({ success: true, share });
@@ -397,7 +405,7 @@ router.delete('/shares/:shareId', async (req: Request, res: Response) => {
       await filesService.logActivity({
         fileId: share.fileId,
         userId: userId as string,
-        action: 'unshare'
+        action: 'unshare',
       });
     }
 
@@ -439,7 +447,7 @@ router.post('/:fileId/versions', async (req: Request, res: Response) => {
     if (!version || !size || !checksum || !uploadedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -449,7 +457,7 @@ router.post('/:fileId/versions', async (req: Request, res: Response) => {
       size,
       checksum,
       uploadedBy,
-      changeDescription
+      changeDescription,
     });
 
     res.status(201).json({ success: true, version: fileVersion });
@@ -471,10 +479,7 @@ router.get('/:fileId/activity', async (req: Request, res: Response) => {
     const { fileId } = req.params;
     const { limit } = req.query;
 
-    const activities = await filesService.getFileActivities(
-      fileId,
-      limit ? parseInt(limit as string) : 50
-    );
+    const activities = await filesService.getFileActivities(fileId, limit ? parseInt(limit as string) : 50);
 
     res.json({ success: true, count: activities.length, activities });
   } catch (error: any) {
@@ -512,13 +517,13 @@ router.get('/search', async (req: Request, res: Response) => {
     if (!q) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: q'
+        error: 'Missing required parameter: q',
       });
     }
 
     const results = await filesService.searchFiles(q as string, {
       ownerId: ownerId as string,
-      category: category as any
+      category: category as any,
     });
 
     res.json({ success: true, count: results.length, results });
@@ -560,8 +565,8 @@ router.get('/health', (req: Request, res: Response) => {
       sharing: 'available',
       versioning: 'available',
       search: 'available',
-      storage: 'available'
-    }
+      storage: 'available',
+    },
   });
 });
 

@@ -1,4 +1,5 @@
-// Field Service Module - TypeScript Type Definitions
+// TradeFlow Module - TypeScript Type Definitions
+// Type definitions for HVAC, plumbing, electrical, and field service operations
 
 import type {
   JobStatusType,
@@ -40,8 +41,8 @@ export interface Customer {
   'Business Name'?: string;
   'Primary Phone': string;
   'Secondary Phone'?: string;
-  'Email': string;
-  'Source': SourceType;
+  Email: string;
+  Source: SourceType;
   'Source Campaign'?: string[];
   'Referred By Customer'?: string[];
   'Lifetime Value'?: number;
@@ -49,12 +50,12 @@ export interface Customer {
   'Average Job Value'?: number;
   'Last Service Date'?: string;
   'Customer Since'?: string;
-  'Tier': CustomerTierType;
+  Tier: CustomerTierType;
   'Do Not Service'?: boolean;
   'Tax Exempt'?: boolean;
   'Tax Exempt ID'?: string;
-  'Notes'?: string;
-  'Tags'?: string[];
+  Notes?: string;
+  Tags?: string[];
   'Created At'?: string;
   'Updated At'?: string;
 }
@@ -62,23 +63,30 @@ export interface Customer {
 export interface ServiceLocation {
   id: string;
   'Location ID'?: number;
-  'Customer': string[];
+  Customer: string[];
   'Location Type': 'primary' | 'secondary' | 'rental' | 'commercial';
   'Address Line 1': string;
   'Address Line 2'?: string;
-  'City': string;
-  'State': string;
+  City: string;
+  State: string;
   'ZIP Code': string;
-  'Country': string;
-  'Latitude'?: number;
-  'Longitude'?: number;
+  Country: string;
+  Latitude?: number;
+  Longitude?: number;
   'Geocoded Address'?: string;
-  'Property Type'?: 'single_family' | 'multi_family' | 'condo' | 'townhouse' | 'apartment' | 'commercial' | 'industrial';
+  'Property Type'?:
+    | 'single_family'
+    | 'multi_family'
+    | 'condo'
+    | 'townhouse'
+    | 'apartment'
+    | 'commercial'
+    | 'industrial';
   'Square Footage'?: number;
   'Year Built'?: number;
-  'Bedrooms'?: number;
-  'Bathrooms'?: number;
-  'Stories'?: number;
+  Bedrooms?: number;
+  Bathrooms?: number;
+  Stories?: number;
   'Gate Code'?: string;
   'Parking Instructions'?: string;
   'Access Notes'?: string;
@@ -91,29 +99,29 @@ export interface ServiceLocation {
 export interface Equipment {
   id: string;
   'Equipment ID'?: number;
-  'Customer': string[];
-  'Location'?: string[];
+  Customer: string[];
+  Location?: string[];
   'Equipment Type': EquipmentTypeType;
-  'Trade': TradeType;
-  'Manufacturer'?: string;
+  Trade: TradeType;
+  Manufacturer?: string;
   'Model Number'?: string;
   'Serial Number'?: string;
   'Install Date'?: string;
   'Warranty Expiration'?: string;
   'Warranty Type'?: 'manufacturer' | 'extended' | 'labor_only' | 'parts_only' | 'full';
   'Age Years'?: number;
-  'Condition'?: EquipmentConditionType;
+  Condition?: EquipmentConditionType;
   'Last Service Date'?: string;
   'Next Maintenance Due'?: string;
   'Maintenance Interval Months'?: number;
   'Location In Property'?: string;
-  'Tonnage'?: number;
+  Tonnage?: number;
   'BTU Rating'?: number;
   'SEER Rating'?: number;
   'Fuel Type'?: 'electric' | 'gas' | 'propane' | 'oil';
   'QR Code'?: string;
-  'Photo'?: any[];
-  'Notes'?: string;
+  Photo?: any[];
+  Notes?: string;
   'Is Active'?: boolean;
   'Created At'?: string;
 }
@@ -128,14 +136,14 @@ export interface Technician {
   'Tech Number'?: string;
   'First Name': string;
   'Last Name': string;
-  'Email': string;
-  'Phone': string;
+  Email: string;
+  Phone: string;
   'Employment Type': EmploymentTypeType;
   'Hire Date'?: string;
-  'Trades'?: TradeType[];
-  'Certifications'?: string; // JSON array
+  Trades?: TradeType[];
+  Certifications?: string; // JSON array
   'Skill Level': SkillLevelType;
-  'Status': TechnicianStatusType;
+  Status: TechnicianStatusType;
   'Current Latitude'?: number;
   'Current Longitude'?: number;
   'Location Updated At'?: string;
@@ -163,16 +171,16 @@ export interface Technician {
 export interface GPSLocation {
   id: string;
   'Location ID'?: number;
-  'Technician': string[];
-  'Latitude': number;
-  'Longitude': number;
+  Technician: string[];
+  Latitude: number;
+  Longitude: number;
   'Accuracy Meters'?: number;
   'Altitude Meters'?: number;
-  'Heading'?: number;
+  Heading?: number;
   'Speed MPH'?: number;
-  'Address'?: string;
-  'Job'?: string[];
-  'Status'?: 'available' | 'en_route' | 'on_site' | 'returning';
+  Address?: string;
+  Job?: string[];
+  Status?: 'available' | 'en_route' | 'on_site' | 'returning';
   'Battery Level Percent'?: number;
   'Recorded At': string;
   'Created At'?: string;
@@ -186,13 +194,13 @@ export interface Job {
   id: string;
   'Job ID'?: number;
   'Job Number'?: string;
-  'Customer': string[];
-  'Location': string[];
-  'Technician'?: string[];
+  Customer: string[];
+  Location: string[];
+  Technician?: string[];
   'Job Type': JobTypeType;
-  'Trade': TradeType;
-  'Priority': JobPriorityType;
-  'Status': JobStatusType;
+  Trade: TradeType;
+  Priority: JobPriorityType;
+  Status: JobStatusType;
   'Customer Reported Issue'?: string;
   'Scheduled Date'?: string;
   'Scheduled Start Time'?: string;
@@ -207,16 +215,16 @@ export interface Job {
   'Completed At'?: string;
   'Actual Duration Minutes'?: number;
   'Work Performed'?: string;
-  'Diagnosis'?: string;
+  Diagnosis?: string;
   'Technician Notes'?: string;
   'Parts Total'?: number;
   'Labor Total'?: number;
-  'Subtotal'?: number;
+  Subtotal?: number;
   'Discount Amount'?: number;
   'Discount Percent'?: number;
   'Tax Rate'?: number;
   'Tax Amount'?: number;
-  'Total'?: number;
+  Total?: number;
   'Payment Status'?: 'pending' | 'partial' | 'paid' | 'refunded' | 'void';
   'Amount Paid'?: number;
   'Balance Due'?: number;
@@ -233,9 +241,9 @@ export interface Job {
   'Callback Reason'?: string;
   'AI Recommendations'?: string; // JSON
   'AI Upsell Suggestions'?: string; // JSON
-  'Source'?: SourceType;
-  'Campaign'?: string[];
-  'Estimate'?: string[];
+  Source?: SourceType;
+  Campaign?: string[];
+  Estimate?: string[];
   'Service Agreement'?: string[];
   'Invoice Number'?: string;
   'Created By'?: string;
@@ -252,20 +260,20 @@ export interface Job {
 export interface JobLineItem {
   id: string;
   'Line Item ID'?: number;
-  'Job': string[];
+  Job: string[];
   'Pricebook Item'?: string[];
   'Item Type': 'part' | 'labor' | 'service' | 'fee' | 'discount' | 'warranty';
-  'Name': string;
-  'Description'?: string;
-  'SKU'?: string;
-  'Quantity': number;
+  Name: string;
+  Description?: string;
+  SKU?: string;
+  Quantity: number;
   'Unit Price': number;
   'Extended Price'?: number;
-  'Cost'?: number;
-  'Margin'?: number;
+  Cost?: number;
+  Margin?: number;
   'Is Taxable'?: boolean;
   'Tax Amount'?: number;
-  'Warranty'?: string;
+  Warranty?: string;
   'Warranty Months'?: number;
   'Labor Hours'?: number;
   'Added By Tech'?: string[];
@@ -282,20 +290,20 @@ export interface Estimate {
   id: string;
   'Estimate ID'?: number;
   'Estimate Number'?: string;
-  'Customer': string[];
-  'Location'?: string[];
-  'Job'?: string[];
-  'Technician'?: string[];
+  Customer: string[];
+  Location?: string[];
+  Job?: string[];
+  Technician?: string[];
   'Estimate Type': EstimateTypeType;
-  'Status': EstimateStatusType;
-  'Title'?: string;
-  'Description'?: string;
+  Status: EstimateStatusType;
+  Title?: string;
+  Description?: string;
   'Options JSON'?: string; // JSON for good-better-best
   'Selected Option'?: string;
-  'Subtotal'?: number;
+  Subtotal?: number;
   'Discount Amount'?: number;
   'Tax Amount'?: number;
-  'Total'?: number;
+  Total?: number;
   'Valid Until'?: string;
   'Deposit Required'?: boolean;
   'Deposit Amount'?: number;
@@ -316,7 +324,7 @@ export interface Estimate {
   'AI Generated'?: boolean;
   'AI Prompt Used'?: string;
   'Converted To Job'?: string[];
-  'Notes'?: string;
+  Notes?: string;
   'Created By'?: string;
   'Created At'?: string;
   'Updated At'?: string;
@@ -330,13 +338,13 @@ export interface Estimate {
 export interface EstimateLineItem {
   id: string;
   'Line Item ID'?: number;
-  'Estimate': string[];
+  Estimate: string[];
   'Option Name'?: string;
   'Pricebook Item'?: string[];
   'Item Type': 'part' | 'labor' | 'service' | 'equipment';
-  'Name': string;
-  'Description'?: string;
-  'Quantity': number;
+  Name: string;
+  Description?: string;
+  Quantity: number;
   'Unit Price'?: number;
   'Extended Price'?: number;
   'Is Taxable'?: boolean;
@@ -351,15 +359,15 @@ export interface EstimateLineItem {
 export interface PricebookItem {
   id: string;
   'Pricebook ID'?: number;
-  'SKU': string;
-  'Name': string;
-  'Description'?: string;
-  'Category': 'parts' | 'labor' | 'services' | 'equipment' | 'fees';
-  'Subcategory'?: string;
-  'Trade'?: TradeType;
+  SKU: string;
+  Name: string;
+  Description?: string;
+  Category: 'parts' | 'labor' | 'services' | 'equipment' | 'fees';
+  Subcategory?: string;
+  Trade?: TradeType;
   'Item Type': 'part' | 'labor' | 'flat_rate_service' | 'equipment' | 'diagnostic' | 'permit' | 'disposal';
-  'Cost'?: number;
-  'Price': number;
+  Cost?: number;
+  Price: number;
   'Member Price'?: number;
   'Markup Percent'?: number;
   'Margin Percent'?: number;
@@ -367,8 +375,8 @@ export interface PricebookItem {
   'Labor Hours'?: number;
   'Warranty Description'?: string;
   'Warranty Months'?: number;
-  'Manufacturer'?: string;
-  'Vendor'?: string;
+  Manufacturer?: string;
+  Vendor?: string;
   'Track Inventory'?: boolean;
   'Reorder Point'?: number;
   'Is Active'?: boolean;
@@ -383,7 +391,7 @@ export interface InventoryItem {
   'Location Type': LocationTypeType;
   'Warehouse Name'?: string;
   'Bin Location'?: string;
-  'Technician'?: string[];
+  Technician?: string[];
   'Vehicle ID'?: string;
   'Quantity On Hand': number;
   'Quantity Reserved'?: number;
@@ -395,9 +403,9 @@ export interface InventoryItem {
   'Last Cost'?: number;
   'Last Count Date'?: string;
   'Last Count Quantity'?: number;
-  'Vendor'?: string;
+  Vendor?: string;
   'Vendor Part Number'?: string;
-  'Notes'?: string;
+  Notes?: string;
   'Is Active'?: boolean;
   'Created At'?: string;
   'Updated At'?: string;
@@ -408,16 +416,16 @@ export interface InventoryTransaction {
   'Transaction ID'?: number;
   'Inventory Item': string[];
   'Transaction Type': TransactionTypeType;
-  'Quantity': number;
+  Quantity: number;
   'Unit Cost'?: number;
   'Total Cost'?: number;
   'Running Balance'?: number;
   'Reference Type'?: 'job' | 'purchase_order' | 'transfer' | 'count' | 'adjustment';
-  'Job'?: string[];
+  Job?: string[];
   'Purchase Order Number'?: string;
   'Transfer From'?: string;
   'Transfer To'?: string;
-  'Notes'?: string;
+  Notes?: string;
   'Performed By'?: string;
   'Transaction Date'?: string;
   'Created At'?: string;
@@ -431,14 +439,14 @@ export interface Payment {
   id: string;
   'Payment ID'?: number;
   'Payment Number'?: string;
-  'Customer': string[];
-  'Job'?: string[];
-  'Estimate'?: string[];
+  Customer: string[];
+  Job?: string[];
+  Estimate?: string[];
   'Invoice Number'?: string;
   'Service Agreement'?: string[];
-  'Amount': number;
+  Amount: number;
   'Payment Method': PaymentMethodType;
-  'Status': PaymentStatusType;
+  Status: PaymentStatusType;
   'Payment Date'?: string;
   'Processed Date'?: string;
   'Card Last 4'?: string;
@@ -456,7 +464,7 @@ export interface Payment {
   'Refund Reason'?: string;
   'Refund Transaction ID'?: string;
   'Collected By Tech'?: string[];
-  'Notes'?: string;
+  Notes?: string;
   'Receipt Sent'?: boolean;
   'Receipt Sent At'?: string;
   'Created At'?: string;
@@ -470,12 +478,12 @@ export interface ServiceAgreement {
   id: string;
   'Agreement ID'?: number;
   'Agreement Number'?: string;
-  'Customer': string[];
-  'Location'?: string[];
+  Customer: string[];
+  Location?: string[];
   'Plan Name': string;
   'Plan Type': PlanTypeType;
-  'Trade'?: TradeType;
-  'Status': ServiceAgreementStatusType;
+  Trade?: TradeType;
+  Status: ServiceAgreementStatusType;
   'Start Date': string;
   'End Date': string;
   'Auto Renew'?: boolean;
@@ -499,7 +507,7 @@ export interface ServiceAgreement {
   'Next Billing Date'?: string;
   'Cancellation Date'?: string;
   'Cancellation Reason'?: string;
-  'Notes'?: string;
+  Notes?: string;
   'Created By'?: string;
   'Created At'?: string;
   'Updated At'?: string;
@@ -512,20 +520,20 @@ export interface ServiceAgreement {
 export interface ScheduleEvent {
   id: string;
   'Event ID'?: number;
-  'Technician': string[];
+  Technician: string[];
   'Event Type': 'job' | 'break' | 'meeting' | 'training' | 'time_off' | 'travel' | 'personal';
-  'Job'?: string[];
-  'Title': string;
-  'Description'?: string;
-  'Date': string;
+  Job?: string[];
+  Title: string;
+  Description?: string;
+  Date: string;
   'Start Time': string;
   'End Time': string;
   'All Day'?: boolean;
   'Travel Time Minutes'?: number;
-  'Location'?: string;
-  'Latitude'?: number;
-  'Longitude'?: number;
-  'Color'?: string;
+  Location?: string;
+  Latitude?: number;
+  Longitude?: number;
+  Color?: string;
   'Recurrence Rule'?: string;
   'Recurring Event ID'?: string[];
   'Is Cancelled'?: boolean;
@@ -543,17 +551,17 @@ export interface ScheduleEvent {
 export interface Communication {
   id: string;
   'Communication ID'?: number;
-  'Customer'?: string[];
-  'Job'?: string[];
-  'Technician'?: string[];
-  'Type': CommunicationTypeType;
-  'Direction': 'inbound' | 'outbound';
+  Customer?: string[];
+  Job?: string[];
+  Technician?: string[];
+  Type: CommunicationTypeType;
+  Direction: 'inbound' | 'outbound';
   'From Number'?: string;
   'To Number'?: string;
   'From Email'?: string;
   'To Email'?: string;
-  'Subject'?: string;
-  'Content'?: string;
+  Subject?: string;
+  Content?: string;
   'Duration Seconds'?: number;
   'Recording URL'?: string;
   'Call Disposition'?: CallDispositionType;
@@ -564,7 +572,7 @@ export interface Communication {
   'AI Sentiment'?: SentimentType;
   'Twilio SID'?: string;
   'SendGrid ID'?: string;
-  'Status'?: 'pending' | 'sent' | 'delivered' | 'failed' | 'read';
+  Status?: 'pending' | 'sent' | 'delivered' | 'failed' | 'read';
   'Sent At'?: string;
   'Delivered At'?: string;
   'Read At'?: string;
@@ -578,13 +586,26 @@ export interface Communication {
 export interface MarketingCampaign {
   id: string;
   'Campaign ID'?: number;
-  'Name': string;
-  'Channel': 'google_ads' | 'facebook' | 'instagram' | 'yelp' | 'home_advisor' | 'angi' | 'thumbtack' | 'direct_mail' | 'email' | 'radio' | 'tv' | 'referral_program' | 'other';
-  'Status': 'draft' | 'active' | 'paused' | 'completed';
+  Name: string;
+  Channel:
+    | 'google_ads'
+    | 'facebook'
+    | 'instagram'
+    | 'yelp'
+    | 'home_advisor'
+    | 'angi'
+    | 'thumbtack'
+    | 'direct_mail'
+    | 'email'
+    | 'radio'
+    | 'tv'
+    | 'referral_program'
+    | 'other';
+  Status: 'draft' | 'active' | 'paused' | 'completed';
   'Start Date'?: string;
   'End Date'?: string;
-  'Budget'?: number;
-  'Spent'?: number;
+  Budget?: number;
+  Spent?: number;
   'Leads Generated'?: number;
   'Calls Generated'?: number;
   'Bookings Generated'?: number;
@@ -595,7 +616,7 @@ export interface MarketingCampaign {
   'ROI Percent'?: number;
   'Tracking Code'?: string;
   'Landing Page URL'?: string;
-  'Notes'?: string;
+  Notes?: string;
   'Created At'?: string;
   'Updated At'?: string;
 }
@@ -603,11 +624,11 @@ export interface MarketingCampaign {
 export interface ReviewRequest {
   id: string;
   'Request ID'?: number;
-  'Customer': string[];
-  'Job': string[];
-  'Technician'?: string[];
-  'Platform': 'google' | 'yelp' | 'facebook' | 'bbb' | 'thumbtack' | 'angi' | 'home_advisor';
-  'Status': 'pending' | 'sent' | 'clicked' | 'reviewed' | 'declined';
+  Customer: string[];
+  Job: string[];
+  Technician?: string[];
+  Platform: 'google' | 'yelp' | 'facebook' | 'bbb' | 'thumbtack' | 'angi' | 'home_advisor';
+  Status: 'pending' | 'sent' | 'clicked' | 'reviewed' | 'declined';
   'Sent At'?: string;
   'Clicked At'?: string;
   'Review Rating'?: number;

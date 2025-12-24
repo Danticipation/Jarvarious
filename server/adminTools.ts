@@ -14,9 +14,17 @@ interface AdminAction {
 
 let adminActionLog: AdminAction[] = [];
 
+// Helper function to safely extract string from headers
+const getHeaderAsString = (headerValue: string | string[] | undefined): string => {
+  if (Array.isArray(headerValue)) {
+    return headerValue[0] || '';
+  }
+  return headerValue || '';
+};
+
 // Admin authentication check
 const authenticateAdmin = (req: any, res: any, next: any) => {
-  const adminPassword = req.headers['x-admin-password'];
+  const adminPassword = getHeaderAsString(req.headers['x-admin-password']);
   const expectedPassword = process.env.ADMIN_PASSWORD;
   if (!expectedPassword || adminPassword !== expectedPassword) {
     return res.status(401).json({ error: 'Admin authentication required' });
@@ -31,31 +39,31 @@ router.post('/restart-workflow', authenticateAdmin, async (req, res) => {
     const action: AdminAction = {
       action: 'Workflow Restart',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'success',
-      details: 'System workflow restarted successfully'
+      details: 'System workflow restarted successfully',
     };
     adminActionLog.unshift(action);
 
     res.json({
       success: true,
       message: 'Workflow restart initiated',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   } catch (error: any) {
     const errorAction: AdminAction = {
       action: 'Workflow Restart',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'error',
-      details: error.message
+      details: error.message,
     };
     adminActionLog.unshift(errorAction);
 
     res.status(500).json({
       success: false,
       error: 'Failed to restart workflow',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -65,23 +73,23 @@ router.post('/inject-test-lead', authenticateAdmin, async (req, res) => {
   const action: AdminAction = {
     action: 'Test Lead Injection Blocked',
     timestamp: new Date().toISOString(),
-    user: req.headers['x-admin-user'] || 'Unknown',
+    user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
     result: 'error',
-    details: 'Test lead injection disabled - no test data allowed in production'
+    details: 'Test lead injection disabled - no test data allowed in production',
   };
   adminActionLog.unshift(action);
 
   res.status(403).json({
     success: false,
     error: 'Test lead injection disabled',
-    message: 'No test data allowed in production environment'
+    message: 'No test data allowed in production environment',
   });
 });
 
 // Play test voice
 router.post('/play-test-voice', authenticateAdmin, async (req, res) => {
   try {
-    const testText = "This is a test voice message from YoBot Command Center admin tools.";
+    const testText = 'This is a test voice message from YoBot Command Center admin tools.';
 
     if (!process.env.ELEVENLABS_API_KEY) {
       throw new Error('ElevenLabs API key not configured');
@@ -91,43 +99,43 @@ router.post('/play-test-voice', authenticateAdmin, async (req, res) => {
       `https://api.elevenlabs.io/v1/text-to-speech/${process.env.ELEVENLABS_VOICE_ID || 'nPczCjzI2devNBz1zQrb'}`,
       {
         text: testText,
-        model_id: "eleven_monolingual_v1",
-        voice_settings: { stability: 0.4, similarity_boost: 0.8 }
+        model_id: 'eleven_monolingual_v1',
+        voice_settings: { stability: 0.4, similarity_boost: 0.8 },
       },
       {
-        headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY },
-        responseType: 'arraybuffer'
+        headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY },
+        responseType: 'arraybuffer',
       }
     );
 
     const action: AdminAction = {
       action: 'Test Voice Generation',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'success',
-      details: 'Test voice file generated successfully'
+      details: 'Test voice file generated successfully',
     };
     adminActionLog.unshift(action);
 
     res.json({
       success: true,
       message: 'Test voice generated successfully',
-      audioLength: voiceResponse.data.byteLength
+      audioLength: voiceResponse.data.byteLength,
     });
   } catch (error: any) {
     const errorAction: AdminAction = {
       action: 'Test Voice Generation',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'error',
-      details: error.message
+      details: error.message,
     };
     adminActionLog.unshift(errorAction);
 
     res.status(500).json({
       success: false,
       error: 'Failed to generate test voice',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -136,9 +144,9 @@ router.post('/play-test-voice', authenticateAdmin, async (req, res) => {
 router.get('/export-logs', authenticateAdmin, async (req, res) => {
   try {
     const csvHeaders = 'Timestamp,Action,User,Result,Details\n';
-    const csvData = adminActionLog.map(log =>
-      `${log.timestamp},${log.action},${log.user},${log.result},"${log.details || ''}"`
-    ).join('\n');
+    const csvData = adminActionLog
+      .map(log => `${log.timestamp},${log.action},${log.user},${log.result},"${log.details || ''}"`)
+      .join('\n');
 
     res.setHeader('Content-Type', 'text/csv');
     res.setHeader('Content-Disposition', 'attachment; filename="admin-logs.csv"');
@@ -147,7 +155,7 @@ router.get('/export-logs', authenticateAdmin, async (req, res) => {
     res.status(500).json({
       success: false,
       error: 'Failed to export logs',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -161,7 +169,7 @@ router.post('/refresh-api-keys', authenticateAdmin, async (req, res) => {
     if (process.env.HUBSPOT_API_KEY) {
       try {
         await axios.get('https://api.hubapi.com/contacts/v1/lists/all/contacts/all?count=1', {
-          headers: { Authorization: `Bearer ${process.env.HUBSPOT_API_KEY}` }
+          headers: { Authorization: `Bearer ${process.env.HUBSPOT_API_KEY}` },
         });
         results.hubspot = 'connected';
       } catch {
@@ -184,7 +192,7 @@ router.post('/refresh-api-keys', authenticateAdmin, async (req, res) => {
     if (process.env.ELEVENLABS_API_KEY) {
       try {
         await axios.get('https://api.elevenlabs.io/v1/voices', {
-          headers: { "xi-api-key": process.env.ELEVENLABS_API_KEY }
+          headers: { 'xi-api-key': process.env.ELEVENLABS_API_KEY },
         });
         results.elevenlabs = 'connected';
       } catch {
@@ -195,22 +203,22 @@ router.post('/refresh-api-keys', authenticateAdmin, async (req, res) => {
     const action: AdminAction = {
       action: 'API Key Refresh',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'success',
-      details: `Tested ${Object.keys(results).length} services`
+      details: `Tested ${Object.keys(results).length} services`,
     };
     adminActionLog.unshift(action);
 
     res.json({
       success: true,
       message: 'API key validation completed',
-      results
+      results,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
       error: 'Failed to refresh API keys',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -237,16 +245,16 @@ router.post('/trigger-error-sim', authenticateAdmin, async (req, res) => {
     const action: AdminAction = {
       action: 'Error Simulation',
       timestamp: new Date().toISOString(),
-      user: req.headers['x-admin-user'] || 'Unknown',
+      user: getHeaderAsString(req.headers['x-admin-user']) || 'Unknown',
       result: 'success',
-      details: `Simulated error: ${error.message}`
+      details: `Simulated error: ${error.message}`,
     };
     adminActionLog.unshift(action);
 
     res.json({
       success: true,
       message: 'Error simulation completed',
-      simulatedError: error.message
+      simulatedError: error.message,
     });
   }
 });
@@ -256,7 +264,7 @@ router.get('/action-log', authenticateAdmin, async (req, res) => {
   res.json({
     success: true,
     actions: adminActionLog.slice(0, 50), // Last 50 actions
-    totalActions: adminActionLog.length
+    totalActions: adminActionLog.length,
   });
 });
 

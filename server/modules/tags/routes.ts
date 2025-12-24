@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { tagsService } from "./tagsService.js";
+import { Router, Request, Response } from 'express';
+import { tagsService } from './tagsService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!name || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, createdBy'
+        error: 'Missing required fields: name, createdBy',
       });
     }
 
@@ -28,7 +28,7 @@ router.post('/', async (req: Request, res: Response) => {
       color,
       category,
       parentId,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, tag });
@@ -48,7 +48,7 @@ router.get('/', async (req: Request, res: Response) => {
     const tags = await tagsService.listTags({
       category: category as string,
       parentId: parentId as string,
-      search: search as string
+      search: search as string,
     });
 
     res.json({ success: true, count: tags.length, tags });
@@ -105,7 +105,7 @@ router.patch('/:tagId', async (req: Request, res: Response) => {
       description,
       color,
       category,
-      parentId
+      parentId,
     });
 
     res.json({ success: true, tag });
@@ -144,7 +144,7 @@ router.post('/categories', async (req: Request, res: Response) => {
     if (!name) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: name'
+        error: 'Missing required field: name',
       });
     }
 
@@ -153,7 +153,7 @@ router.post('/categories', async (req: Request, res: Response) => {
       description,
       color,
       icon,
-      isSystem
+      isSystem,
     });
 
     res.status(201).json({ success: true, category });
@@ -205,7 +205,7 @@ router.post('/assign', async (req: Request, res: Response) => {
     if (!tagId || !entityType || !entityId || !module || !assignedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: tagId, entityType, entityId, module, assignedBy'
+        error: 'Missing required fields: tagId, entityType, entityId, module, assignedBy',
       });
     }
 
@@ -214,7 +214,7 @@ router.post('/assign', async (req: Request, res: Response) => {
       entityType,
       entityId,
       module,
-      assignedBy
+      assignedBy,
     });
 
     res.status(201).json({ success: true, assignment });
@@ -234,7 +234,7 @@ router.post('/assign/bulk', async (req: Request, res: Response) => {
     if (!entityType || !entityId || !module || !tagIds || !Array.isArray(tagIds) || !assignedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: entityType, entityId, module, tagIds (array), assignedBy'
+        error: 'Missing required fields: entityType, entityId, module, tagIds (array), assignedBy',
       });
     }
 
@@ -243,7 +243,7 @@ router.post('/assign/bulk', async (req: Request, res: Response) => {
       entityId,
       module,
       tagIds,
-      assignedBy
+      assignedBy,
     });
 
     res.status(201).json({ success: true, count: assignments.length, assignments });
@@ -263,7 +263,7 @@ router.delete('/assign', async (req: Request, res: Response) => {
     if (!tagId || !entityId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: tagId, entityId'
+        error: 'Missing required fields: tagId, entityId',
       });
     }
 
@@ -320,7 +320,7 @@ router.get('/suggestions/:entityType/:entityId', async (req: Request, res: Respo
     const suggestions = await tagsService.getSuggestedTags({
       entityType: entityType as any,
       entityId,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, suggestions });
@@ -344,14 +344,14 @@ router.get('/analytics', async (req: Request, res: Response) => {
     if (!period) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: period (day, week, month, year)'
+        error: 'Missing required parameter: period (day, week, month, year)',
       });
     }
 
     const analytics = await tagsService.getAnalytics({
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, analytics });
@@ -375,14 +375,14 @@ router.post('/merge', async (req: Request, res: Response) => {
     if (!sourceTagIds || !Array.isArray(sourceTagIds) || !targetTagId || !mergedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: sourceTagIds (array), targetTagId, mergedBy'
+        error: 'Missing required fields: sourceTagIds (array), targetTagId, mergedBy',
       });
     }
 
     const merge = await tagsService.mergeTags({
       sourceTagIds,
       targetTagId,
-      mergedBy
+      mergedBy,
     });
 
     res.json({ success: true, merge });
@@ -424,8 +424,8 @@ router.get('/health', (req: Request, res: Response) => {
       assignments: 'available',
       suggestions: 'available',
       analytics: 'available',
-      operations: 'available'
-    }
+      operations: 'available',
+    },
   });
 });
 

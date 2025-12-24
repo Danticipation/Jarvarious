@@ -81,16 +81,16 @@ const VoiceStudioModal: React.FC<VoiceStudioModalProps> = ({ onClose }) => {
       }
     };
 
-const fetchStyles = async () => {
-  try {
-    const res = await axios.get('/api/airtable/voice-styles');
-    const { styles } = res.data as { styles: { label: string; value: string }[] };
-    setStyleList(styles);
-    if (styles.length > 0) setStyleOption(styles[0].value);
-  } catch {
-    setStyleList([]);
-  }
-};
+    const fetchStyles = async () => {
+      try {
+        const res = await axios.get('/api/airtable/voice-styles');
+        const { styles } = res.data as { styles: { label: string; value: string }[] };
+        setStyleList(styles);
+        if (styles.length > 0) setStyleOption(styles[0].value);
+      } catch {
+        setStyleList([]);
+      }
+    };
 
     fetchVoices();
     fetchStyles();
@@ -221,7 +221,11 @@ const fetchStyles = async () => {
                 </Button>
               </>
             )}
-            <Button onClick={clearState} variant="outline" className="mt-2 border border-red-500 bg-[#1e1e1e] text-white">
+            <Button
+              onClick={clearState}
+              variant="outline"
+              className="mt-2 border border-red-500 bg-[#1e1e1e] text-white"
+            >
               <Trash2 className="mr-2" /> Clear State
             </Button>
           </div>
@@ -229,11 +233,21 @@ const fetchStyles = async () => {
             <h3 className="text-lg font-semibold">🧠 AI Engine</h3>
             <p className="text-sm text-gray-400">Transcription + Labeling logs appear here after upload.</p>
             <div className="border border-gray-600 bg-[#222] rounded p-3 text-sm text-gray-300 min-h-[60px]">
-              <p><strong>📝 Transcript:</strong> {transcript}</p>
-              <p><strong>🏷️ Label:</strong> {label}</p>
-              <p><strong>📆 Timestamp:</strong> {timestamp}</p>
-              <p><strong>🎯 Confidence:</strong> {confidence}</p>
-              <p><strong>🔢 Word Count:</strong> {wordCount}</p>
+              <p>
+                <strong>📝 Transcript:</strong> {transcript}
+              </p>
+              <p>
+                <strong>🏷️ Label:</strong> {label}
+              </p>
+              <p>
+                <strong>📆 Timestamp:</strong> {timestamp}
+              </p>
+              <p>
+                <strong>🎯 Confidence:</strong> {confidence}
+              </p>
+              <p>
+                <strong>🔢 Word Count:</strong> {wordCount}
+              </p>
             </div>
           </div>
           <div className="col-span-2 border-t border-gray-600 pt-4">
@@ -245,14 +259,26 @@ const fetchStyles = async () => {
               onChange={e => setTextInput(e.target.value)}
             />
             <div className="flex gap-4 mt-3">
-              <select value={voiceOption} onChange={e => setVoiceOption(e.target.value)} className="bg-[#222] border border-gray-500 p-2 rounded text-white">
+              <select
+                value={voiceOption}
+                onChange={e => setVoiceOption(e.target.value)}
+                className="bg-[#222] border border-gray-500 p-2 rounded text-white"
+              >
                 {voiceList.map((voice, i) => (
-                  <option key={i} value={voice}>{voice}</option>
+                  <option key={i} value={voice}>
+                    {voice}
+                  </option>
                 ))}
               </select>
-              <select value={styleOption} onChange={e => setStyleOption(e.target.value)} className="bg-[#222] border border-gray-500 p-2 rounded text-white">
+              <select
+                value={styleOption}
+                onChange={e => setStyleOption(e.target.value)}
+                className="bg-[#222] border border-gray-500 p-2 rounded text-white"
+              >
                 {styleList.map((style, i) => (
-                  <option key={i} value={style.value}>{style.label}</option>
+                  <option key={i} value={style.value}>
+                    {style.label}
+                  </option>
                 ))}
               </select>
               <Button onClick={generateVoice} className="bg-[#0d82da] text-white">

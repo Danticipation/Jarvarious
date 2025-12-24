@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -273,7 +273,7 @@ class EmailService {
       autoTweet: false,
       fbComments: false,
       timewarp: false,
-      testMode: false
+      testMode: false,
     };
 
     const record = await this.base('EmailCampaigns').create({
@@ -292,7 +292,7 @@ class EmailService {
       tags: params.tags || [],
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCampaignRecord(record);
@@ -316,7 +316,7 @@ class EmailService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -327,21 +327,24 @@ class EmailService {
     try {
       const record = await this.base('EmailCampaigns').find(campaignId);
       return this.formatCampaignRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async updateCampaign(campaignId: string, params: {
-    name?: string;
-    subject?: string;
-    content?: EmailContent;
-    recipients?: RecipientList;
-    settings?: Partial<CampaignSettings>;
-    tags?: string[];
-  }): Promise<EmailCampaign> {
+  async updateCampaign(
+    campaignId: string,
+    params: {
+      name?: string;
+      subject?: string;
+      content?: EmailContent;
+      recipients?: RecipientList;
+      settings?: Partial<CampaignSettings>;
+      tags?: string[];
+    }
+  ): Promise<EmailCampaign> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.name) updateData.name = params.name;
@@ -355,7 +358,7 @@ class EmailService {
       if (campaign) {
         updateData.settings = JSON.stringify({
           ...campaign.settings,
-          ...params.settings
+          ...params.settings,
         });
       }
     }
@@ -372,7 +375,7 @@ class EmailService {
     const record = await this.base('EmailCampaigns').update(campaignId, {
       status: 'scheduled',
       scheduledAt,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatCampaignRecord(record);
@@ -382,7 +385,7 @@ class EmailService {
     const record = await this.base('EmailCampaigns').update(campaignId, {
       status: 'sending',
       sentAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     // Simulate sending process
@@ -409,13 +412,13 @@ class EmailService {
       complained: Math.floor(totalRecipients * 0.0001),
       openRate: 25,
       clickRate: 5,
-      bounceRate: 2
+      bounceRate: 2,
     };
 
     await this.base('EmailCampaigns').update(campaignId, {
       status: 'sent',
       stats: JSON.stringify(stats),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
   }
 
@@ -440,7 +443,7 @@ class EmailService {
       doubleOptIn: params.doubleOptIn !== false,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatListRecord(record);
@@ -449,7 +452,7 @@ class EmailService {
   async listLists(): Promise<EmailList[]> {
     const records = await this.base('EmailLists')
       .select({
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -486,7 +489,7 @@ class EmailService {
       tags: params.tags || [],
       customFields: JSON.stringify(params.customFields || {}),
       source: params.source || 'manual',
-      subscribedAt: now
+      subscribedAt: now,
     });
 
     // Update list subscriber counts
@@ -514,7 +517,7 @@ class EmailService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 100,
-        sort: [{ field: 'subscribedAt', direction: 'desc' }]
+        sort: [{ field: 'subscribedAt', direction: 'desc' }],
       })
       .all();
 
@@ -531,23 +534,25 @@ class EmailService {
   async unsubscribe(subscriberId: string): Promise<Subscriber> {
     const record = await this.base('Subscribers').update(subscriberId, {
       status: 'unsubscribed',
-      unsubscribedAt: new Date().toISOString()
+      unsubscribedAt: new Date().toISOString(),
     });
 
     return this.formatSubscriberRecord(record);
   }
 
   private async incrementListCount(listId: string, delta: number): Promise<void> {
-    const records = await this.base('EmailLists').select({
-      filterByFormula: `RECORD_ID() = '${listId}'`,
-      maxRecords: 1
-    }).all();
+    const records = await this.base('EmailLists')
+      .select({
+        filterByFormula: `RECORD_ID() = '${listId}'`,
+        maxRecords: 1,
+      })
+      .all();
 
     if (records.length > 0) {
       const currentCount = records[0].fields.subscriberCount || 0;
       await this.base('EmailLists').update(listId, {
         subscriberCount: currentCount + delta,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     }
   }
@@ -571,7 +576,7 @@ class EmailService {
       matchType: params.matchType,
       subscriberCount: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSegmentRecord(record);
@@ -583,7 +588,7 @@ class EmailService {
     const records = await this.base('Segments')
       .select({
         filterByFormula,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -612,7 +617,7 @@ class EmailService {
       isPublic: params.isPublic || false,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatTemplateRecord(record);
@@ -624,7 +629,7 @@ class EmailService {
     const records = await this.base('EmailTemplates')
       .select({
         filterByFormula,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -654,11 +659,11 @@ class EmailService {
         triggered: 0,
         completed: 0,
         failed: 0,
-        active: 0
+        active: 0,
       }),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatWorkflowRecord(record);
@@ -667,7 +672,7 @@ class EmailService {
   async listWorkflows(): Promise<AutomationWorkflow[]> {
     const records = await this.base('AutomationWorkflows')
       .select({
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -677,7 +682,7 @@ class EmailService {
   async activateWorkflow(workflowId: string): Promise<AutomationWorkflow> {
     const record = await this.base('AutomationWorkflows').update(workflowId, {
       isActive: true,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatWorkflowRecord(record);
@@ -686,7 +691,7 @@ class EmailService {
   async deactivateWorkflow(workflowId: string): Promise<AutomationWorkflow> {
     const record = await this.base('AutomationWorkflows').update(workflowId, {
       isActive: false,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatWorkflowRecord(record);
@@ -707,7 +712,7 @@ class EmailService {
       complained: 0,
       openRate: 0,
       clickRate: 0,
-      bounceRate: 0
+      bounceRate: 0,
     };
   }
 
@@ -731,7 +736,7 @@ class EmailService {
       tags: record.fields.tags || [],
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -745,7 +750,7 @@ class EmailService {
       doubleOptIn: record.fields.doubleOptIn,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -763,7 +768,7 @@ class EmailService {
       source: record.fields.source,
       subscribedAt: record.fields.subscribedAt,
       unsubscribedAt: record.fields.unsubscribedAt,
-      lastEmailedAt: record.fields.lastEmailedAt
+      lastEmailedAt: record.fields.lastEmailedAt,
     };
   }
 
@@ -776,7 +781,7 @@ class EmailService {
       matchType: record.fields.matchType,
       subscriberCount: record.fields.subscriberCount || 0,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -791,7 +796,7 @@ class EmailService {
       isPublic: record.fields.isPublic,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -806,7 +811,7 @@ class EmailService {
       stats: JSON.parse(record.fields.stats || '{}'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 }

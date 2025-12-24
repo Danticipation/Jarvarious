@@ -20,7 +20,7 @@ export const SlackMonitorModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/scan-slack-messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ channels: ['#yobot-alerts', '#errors'], days: 3 })
+        body: JSON.stringify({ channels: ['#yobot-alerts', '#errors'], days: 3 }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const SlackMonitorModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Scans critical Slack channels for recent alert messages, error logs, or keyword-triggered events from the past 72 hours.</p>
+            <p className="text-sm text-gray-300">
+              Scans critical Slack channels for recent alert messages, error logs, or keyword-triggered events from the
+              past 72 hours.
+            </p>
             <Button onClick={handleScanSlack} disabled={loading} className="w-full">
               {loading ? 'Scanning...' : 'Start Slack Monitor'}
             </Button>
@@ -55,4 +58,4 @@ export const SlackMonitorModal = ({ isOpen, onClose }: ModalProps) => {
     </Dialog>
   );
 };
-export default SlackMonitorModal; 
+export default SlackMonitorModal;

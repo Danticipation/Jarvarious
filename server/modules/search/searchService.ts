@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -196,11 +196,9 @@ class SearchService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -220,7 +218,7 @@ class SearchService {
     const now = new Date().toISOString();
 
     // Create search query record
-    const queryRecord = await this.base("SearchQueries").create({
+    const queryRecord = await this.base('SearchQueries').create({
       userId: params.userId,
       query: params.query,
       filters: params.filters ? JSON.stringify(params.filters) : undefined,
@@ -228,7 +226,7 @@ class SearchService {
       page: params.page ?? 1,
       pageSize: params.pageSize ?? 20,
       facets: params.facets ? JSON.stringify(params.facets) : undefined,
-      createdAt: now
+      createdAt: now,
     });
 
     // Simulate search execution (in production, integrate with Elasticsearch/Algolia)
@@ -243,7 +241,7 @@ class SearchService {
       query: params.query,
       filters: params.filters,
       resultsCount: results.length,
-      executionTime
+      executionTime,
     });
 
     return {
@@ -255,7 +253,7 @@ class SearchService {
       pageSize: params.pageSize ?? 20,
       facets,
       executionTime,
-      createdAt: now
+      createdAt: now,
     };
   }
 
@@ -268,7 +266,7 @@ class SearchService {
   }): Promise<SearchResultItem[]> {
     // Simulate search results (in production, query actual search index)
     const mockResults: SearchResultItem[] = [];
-    const modules: SearchModule[] = params.filters?.modules as SearchModule[] || this.getAllModules();
+    const modules: SearchModule[] = (params.filters?.modules as SearchModule[]) || this.getAllModules();
     const resultCount = 15 + Math.floor(Math.random() * 30);
 
     for (let i = 0; i < resultCount; i++) {
@@ -280,15 +278,15 @@ class SearchService {
         title: `${params.query} - Result ${i + 1}`,
         description: `This is a search result for "${params.query}" in ${module} module`,
         url: `/api/${module}/item_${i}`,
-        score: 1 - (i * 0.02),
+        score: 1 - i * 0.02,
         highlights: [
           {
             field: 'title',
             snippet: `...${params.query}...`,
-            positions: [0]
-          }
+            positions: [0],
+          },
         ],
-        createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString()
+        createdAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toISOString(),
       });
     }
 
@@ -317,16 +315,16 @@ class SearchService {
           field: 'module',
           values: this.getAllModules().map(m => ({
             value: m,
-            count: Math.floor(Math.random() * 100)
-          }))
+            count: Math.floor(Math.random() * 100),
+          })),
         });
       } else if (field === 'type') {
         facets.push({
           field: 'type',
           values: ['document', 'task', 'customer', 'report', 'automation'].map(t => ({
             value: t,
-            count: Math.floor(Math.random() * 50)
-          }))
+            count: Math.floor(Math.random() * 50),
+          })),
         });
       }
     }
@@ -338,32 +336,28 @@ class SearchService {
   // Search Indexing
   // ============================================================================
 
-  async createIndex(data: {
-    module: string;
-    type: string;
-    config: IndexConfig;
-  }): Promise<SearchIndex> {
+  async createIndex(data: { module: string; type: string; config: IndexConfig }): Promise<SearchIndex> {
     const now = new Date().toISOString();
 
-    const record = await this.base("SearchIndexes").create({
+    const record = await this.base('SearchIndexes').create({
       module: data.module,
       type: data.type,
       status: 'building',
       documentCount: 0,
       config: JSON.stringify(data.config),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.indexCache.clear();
 
     // Simulate index building
     setTimeout(async () => {
-      await this.base("SearchIndexes").update(record.id, {
+      await this.base('SearchIndexes').update(record.id, {
         status: 'active',
         documentCount: Math.floor(Math.random() * 10000),
         lastIndexedAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     }, 3000);
 
@@ -378,12 +372,12 @@ class SearchService {
       return cached.data;
     }
 
-    let query = this.base("SearchIndexes").select({ sort: [{ field: 'createdAt', direction: 'desc' }] });
+    let query = this.base('SearchIndexes').select({ sort: [{ field: 'createdAt', direction: 'desc' }] });
 
     if (filters?.module) {
-      query = this.base("SearchIndexes").select({
+      query = this.base('SearchIndexes').select({
         filterByFormula: `{module} = '${filters.module}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       });
     }
 
@@ -398,18 +392,18 @@ class SearchService {
     const indexes = await this.listIndexes({ module });
 
     for (const index of indexes) {
-      await this.base("SearchIndexes").update(index.id, {
+      await this.base('SearchIndexes').update(index.id, {
         status: 'building',
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
 
       // Simulate reindexing
       setTimeout(async () => {
-        await this.base("SearchIndexes").update(index.id, {
+        await this.base('SearchIndexes').update(index.id, {
           status: 'active',
           documentCount: Math.floor(Math.random() * 10000),
           lastIndexedAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
+          updatedAt: new Date().toISOString(),
         });
       }, 5000);
     }
@@ -417,7 +411,7 @@ class SearchService {
     this.indexCache.clear();
     return {
       message: `Reindexing ${indexes.length} indexes for module ${module}`,
-      indexId: indexes[0]?.id || ''
+      indexId: indexes[0]?.id || '',
     };
   }
 
@@ -438,7 +432,7 @@ class SearchService {
   }): Promise<SavedSearch> {
     const now = new Date().toISOString();
 
-    const record = await this.base("SavedSearches").create({
+    const record = await this.base('SavedSearches').create({
       userId: data.userId,
       name: data.name,
       description: data.description,
@@ -449,17 +443,17 @@ class SearchService {
       alertEnabled: data.alertEnabled ?? false,
       alertFrequency: data.alertFrequency,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToSavedSearch(record);
   }
 
   async listSavedSearches(userId: string): Promise<SavedSearch[]> {
-    const records = await this.base("SavedSearches")
+    const records = await this.base('SavedSearches')
       .select({
         filterByFormula: `OR({userId} = '${userId}', {isPublic} = TRUE())`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -467,24 +461,24 @@ class SearchService {
   }
 
   async executeSavedSearch(searchId: string, userId: string): Promise<SearchResult> {
-    const record = await this.base("SavedSearches").find(searchId);
+    const record = await this.base('SavedSearches').find(searchId);
     const savedSearch = this.mapRecordToSavedSearch(record);
 
     // Update last executed timestamp
-    await this.base("SavedSearches").update(searchId, {
-      lastExecutedAt: new Date().toISOString()
+    await this.base('SavedSearches').update(searchId, {
+      lastExecutedAt: new Date().toISOString(),
     });
 
     return this.search({
       userId,
       query: savedSearch.query,
       filters: savedSearch.filters,
-      sort: savedSearch.sort
+      sort: savedSearch.sort,
     });
   }
 
   async deleteSavedSearch(searchId: string): Promise<void> {
-    await this.base("SavedSearches").destroy(searchId);
+    await this.base('SavedSearches').destroy(searchId);
   }
 
   // ============================================================================
@@ -534,7 +528,7 @@ class SearchService {
       type: params.type || 'autocomplete',
       suggestions: suggestions.slice(0, limit),
       score: 0.85 + Math.random() * 0.15,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     this.suggestionCache.set(cacheKey, { data: result, timestamp: Date.now() });
@@ -581,23 +575,23 @@ class SearchService {
         avgResultsPerSearch: 5 + Math.random() * 15,
         avgExecutionTime: 50 + Math.random() * 200,
         zeroResultsRate: Math.random() * 0.1,
-        clickThroughRate: 0.3 + Math.random() * 0.5
+        clickThroughRate: 0.3 + Math.random() * 0.5,
       },
       topQueries: [
         { query: 'customer reports', count: 245, avgPosition: 3.2 },
         { query: 'sales dashboard', count: 189, avgPosition: 2.5 },
         { query: 'task automation', count: 156, avgPosition: 4.1 },
         { query: 'billing invoices', count: 134, avgPosition: 1.8 },
-        { query: 'workflow templates', count: 98, avgPosition: 3.7 }
+        { query: 'workflow templates', count: 98, avgPosition: 3.7 },
       ],
       topModules: [
         { module: 'customers', count: 456 },
         { module: 'reporting', count: 389 },
         { module: 'tasks', count: 278 },
         { module: 'billing', count: 234 },
-        { module: 'workflows', count: 198 }
+        { module: 'workflows', count: 198 },
       ],
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
   }
 
@@ -606,11 +600,11 @@ class SearchService {
   // ============================================================================
 
   async getSearchHistory(userId: string, limit = 50): Promise<SearchHistory[]> {
-    const records = await this.base("SearchHistory")
+    const records = await this.base('SearchHistory')
       .select({
         filterByFormula: `{userId} = '${userId}'`,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: limit
+        maxRecords: limit,
       })
       .all();
 
@@ -618,12 +612,12 @@ class SearchService {
   }
 
   async clearSearchHistory(userId: string): Promise<void> {
-    const records = await this.base("SearchHistory")
+    const records = await this.base('SearchHistory')
       .select({ filterByFormula: `{userId} = '${userId}'` })
       .all();
 
     for (const record of records) {
-      await this.base("SearchHistory").destroy(record.id);
+      await this.base('SearchHistory').destroy(record.id);
     }
   }
 
@@ -634,13 +628,13 @@ class SearchService {
     resultsCount: number;
     executionTime: number;
   }): Promise<void> {
-    await this.base("SearchHistory").create({
+    await this.base('SearchHistory').create({
       userId: data.userId,
       query: data.query,
       filters: data.filters ? JSON.stringify(data.filters) : undefined,
       resultsCount: data.resultsCount,
       executionTime: data.executionTime,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
   }
 
@@ -650,20 +644,36 @@ class SearchService {
 
   private getAllModules(): SearchModule[] {
     return [
-      'voice', 'lead-scraper', 'billing', 'communications', 'automation',
-      'analytics', 'knowledge', 'qa', 'tasks', 'customers', 'users',
-      'notifications', 'system-admin', 'calendar', 'integrations',
-      'reporting', 'files', 'workflows', 'settings', 'ai'
+      'voice',
+      'lead-scraper',
+      'billing',
+      'communications',
+      'automation',
+      'analytics',
+      'knowledge',
+      'qa',
+      'tasks',
+      'customers',
+      'users',
+      'notifications',
+      'system-admin',
+      'calendar',
+      'integrations',
+      'reporting',
+      'files',
+      'workflows',
+      'settings',
+      'ai',
     ];
   }
 
   private getRandomType(module: string): string {
     const types: Record<string, string[]> = {
-      'tasks': ['task', 'milestone', 'project'],
-      'customers': ['contact', 'company', 'deal'],
-      'files': ['document', 'image', 'video'],
-      'reporting': ['report', 'dashboard', 'chart'],
-      'workflows': ['workflow', 'process', 'automation']
+      tasks: ['task', 'milestone', 'project'],
+      customers: ['contact', 'company', 'deal'],
+      files: ['document', 'image', 'video'],
+      reporting: ['report', 'dashboard', 'chart'],
+      workflows: ['workflow', 'process', 'automation'],
     };
     const moduleTypes = types[module] || ['item', 'record', 'entry'];
     return moduleTypes[Math.floor(Math.random() * moduleTypes.length)];
@@ -679,7 +689,7 @@ class SearchService {
       lastIndexedAt: record.fields.lastIndexedAt,
       config: record.fields.config ? JSON.parse(record.fields.config) : { fields: [] },
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -697,7 +707,7 @@ class SearchService {
       alertFrequency: record.fields.alertFrequency,
       lastExecutedAt: record.fields.lastExecutedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -710,7 +720,7 @@ class SearchService {
       resultsCount: record.fields.resultsCount ?? 0,
       clickedResults: record.fields.clickedResults ? JSON.parse(record.fields.clickedResults) : undefined,
       executionTime: record.fields.executionTime ?? 0,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 

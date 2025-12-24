@@ -199,9 +199,7 @@ export function useDocuments(matterId?: string) {
   return useQuery({
     queryKey: [...legalQueryKeys.documents(), { matterId }],
     queryFn: async () => {
-      const url = matterId
-        ? `${API_BASE}/documents?matterId=${matterId}`
-        : `${API_BASE}/documents`;
+      const url = matterId ? `${API_BASE}/documents?matterId=${matterId}` : `${API_BASE}/documents`;
 
       const response = await fetch(url);
       const data: ServiceResponse<Document[]> = await response.json();
@@ -240,9 +238,7 @@ export function useTimeEntries(matterId?: string) {
   return useQuery({
     queryKey: [...legalQueryKeys.timeEntries(), { matterId }],
     queryFn: async () => {
-      const url = matterId
-        ? `${API_BASE}/time-entries?matterId=${matterId}`
-        : `${API_BASE}/time-entries`;
+      const url = matterId ? `${API_BASE}/time-entries?matterId=${matterId}` : `${API_BASE}/time-entries`;
 
       const response = await fetch(url);
       const data: ServiceResponse<TimeEntry[]> = await response.json();

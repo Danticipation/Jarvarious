@@ -28,13 +28,13 @@ router.post('/', async (req: Request, res: Response) => {
       internalNotes,
       bookingSource,
       bookedBy,
-      metadata
+      metadata,
     } = req.body;
 
     if (!title || !type || !customerId || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, type, customerId, startTime, endTime'
+        error: 'Missing required fields: title, type, customerId, startTime, endTime',
       });
     }
 
@@ -60,7 +60,7 @@ router.post('/', async (req: Request, res: Response) => {
       internalNotes,
       bookingSource,
       bookedBy,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, appointment });
@@ -82,7 +82,7 @@ router.get('/', async (req: Request, res: Response) => {
       startDate: startDate as string,
       endDate: endDate as string,
       bookingSource: bookingSource as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: appointments.length, appointments });
@@ -164,14 +164,14 @@ router.post('/:appointmentId/cancel', async (req: Request, res: Response) => {
     if (!reason || !cancelledBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: reason, cancelledBy'
+        error: 'Missing required fields: reason, cancelledBy',
       });
     }
 
     const appointment = await appointmentsService.cancelAppointment(req.params.appointmentId, {
       reason,
       cancelledBy,
-      notifyCustomer
+      notifyCustomer,
     });
 
     res.json({ success: true, appointment });
@@ -188,7 +188,7 @@ router.post('/:appointmentId/reschedule', async (req: Request, res: Response) =>
     if (!newStartTime || !newEndTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: newStartTime, newEndTime'
+        error: 'Missing required fields: newStartTime, newEndTime',
       });
     }
 
@@ -196,7 +196,7 @@ router.post('/:appointmentId/reschedule', async (req: Request, res: Response) =>
       newStartTime,
       newEndTime,
       reason,
-      rescheduledBy
+      rescheduledBy,
     });
 
     res.json({ success: true, appointment });
@@ -229,13 +229,13 @@ router.post('/availability', async (req: Request, res: Response) => {
       maxBookings,
       isRecurring,
       specificDate,
-      location
+      location,
     } = req.body;
 
     if (!providerId || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: providerId, startTime, endTime'
+        error: 'Missing required fields: providerId, startTime, endTime',
       });
     }
 
@@ -249,7 +249,7 @@ router.post('/availability', async (req: Request, res: Response) => {
       maxBookings,
       isRecurring,
       specificDate,
-      location
+      location,
     });
 
     res.status(201).json({ success: true, slot });
@@ -267,7 +267,7 @@ router.get('/availability/list', async (req: Request, res: Response) => {
       providerId: providerId as string,
       date: date as string,
       dayOfWeek: dayOfWeek ? parseInt(dayOfWeek as string) : undefined,
-      location: location as string
+      location: location as string,
     });
 
     res.json({ success: true, count: slots.length, slots });
@@ -284,7 +284,7 @@ router.post('/block-time', async (req: Request, res: Response) => {
     if (!providerId || !startTime || !endTime || !reason) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: providerId, startTime, endTime, reason'
+        error: 'Missing required fields: providerId, startTime, endTime, reason',
       });
     }
 
@@ -294,7 +294,7 @@ router.post('/block-time', async (req: Request, res: Response) => {
       endTime,
       reason,
       isRecurring,
-      recurrencePattern
+      recurrencePattern,
     });
 
     res.status(201).json({ success: true, blockedTime });
@@ -317,13 +317,13 @@ router.post('/waitlist', async (req: Request, res: Response) => {
       requestedDate,
       priority,
       notes,
-      expiresAt
+      expiresAt,
     } = req.body;
 
     if (!customerId || !customerName || !appointmentType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: customerId, customerName, appointmentType'
+        error: 'Missing required fields: customerId, customerName, appointmentType',
       });
     }
 
@@ -338,7 +338,7 @@ router.post('/waitlist', async (req: Request, res: Response) => {
       requestedDate,
       priority,
       notes,
-      expiresAt
+      expiresAt,
     });
 
     res.status(201).json({ success: true, entry });
@@ -355,7 +355,7 @@ router.get('/waitlist/list', async (req: Request, res: Response) => {
     const entries = await appointmentsService.listWaitlist({
       status: status as string,
       appointmentType: appointmentType as any,
-      preferredProviderId: preferredProviderId as string
+      preferredProviderId: preferredProviderId as string,
     });
 
     res.json({ success: true, count: entries.length, entries });
@@ -382,7 +382,7 @@ router.post('/reminders', async (req: Request, res: Response) => {
     if (!appointmentId || !type || !scheduledTime || !recipient) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: appointmentId, type, scheduledTime, recipient'
+        error: 'Missing required fields: appointmentId, type, scheduledTime, recipient',
       });
     }
 
@@ -391,7 +391,7 @@ router.post('/reminders', async (req: Request, res: Response) => {
       type,
       scheduledTime,
       recipient,
-      message
+      message,
     });
 
     res.status(201).json({ success: true, reminder });
@@ -419,7 +419,7 @@ router.get('/stats', async (req: Request, res: Response) => {
     const stats = await appointmentsService.getAppointmentStats({
       startDate: startDate as string,
       endDate: endDate as string,
-      providerId: providerId as string
+      providerId: providerId as string,
     });
 
     res.json({ success: true, stats });
@@ -434,7 +434,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'appointments',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

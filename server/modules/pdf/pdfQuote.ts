@@ -20,7 +20,7 @@ router.post('/generate', async (req, res) => {
       return;
     }
 
-    res.download(result.filePath, (err) => {
+    res.download(result.filePath, err => {
       if (err) {
         console.error('PDF download error:', err);
       }
@@ -33,4 +33,3 @@ router.post('/generate', async (req, res) => {
 });
 
 export default router;
-

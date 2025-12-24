@@ -20,7 +20,7 @@ export const LoggerTrackerModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/validate-logger-integrity', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ audit_source: 'full-system-scan' })
+        body: JSON.stringify({ audit_source: 'full-system-scan' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const LoggerTrackerModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Checks if logs were tampered with, bypassed, or incorrectly marked using the Logger Integrity Tracker system.</p>
+            <p className="text-sm text-gray-300">
+              Checks if logs were tampered with, bypassed, or incorrectly marked using the Logger Integrity Tracker
+              system.
+            </p>
             <Button onClick={handleLogIntegrityCheck} disabled={loading} className="w-full">
               {loading ? 'Verifying...' : 'Run Integrity Check'}
             </Button>

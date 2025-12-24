@@ -103,10 +103,7 @@ const navigationItems: NavItem[] = [
 // COMPONENT
 // ============================================================================
 
-export const LegalSidebar: React.FC<LegalSidebarProps> = ({
-  collapsed = false,
-  onToggle,
-}) => {
+export const LegalSidebar: React.FC<LegalSidebarProps> = ({ collapsed = false, onToggle }) => {
   const location = useLocation();
 
   const isActive = (path: string): boolean => {
@@ -129,12 +126,8 @@ export const LegalSidebar: React.FC<LegalSidebarProps> = ({
         <div className="flex items-center justify-between">
           {!collapsed && (
             <div className="flex-1">
-              <h1 className="text-2xl font-display font-bold legal-text-gradient-blue">
-                LegalBot.ai
-              </h1>
-              <p className="text-xs text-legal-text-muted mt-1">
-                Practice Management
-              </p>
+              <h1 className="text-2xl font-display font-bold legal-text-gradient-blue">LegalBot.ai</h1>
+              <p className="text-xs text-legal-text-muted mt-1">Practice Management</p>
             </div>
           )}
 
@@ -161,16 +154,14 @@ export const LegalSidebar: React.FC<LegalSidebarProps> = ({
 
         {collapsed && (
           <div className="mt-2 text-center">
-            <span className="text-xl font-display font-bold legal-text-gradient-blue">
-              LB
-            </span>
+            <span className="text-xl font-display font-bold legal-text-gradient-blue">LB</span>
           </div>
         )}
       </div>
 
       {/* Navigation */}
       <nav className="p-4 space-y-1">
-        {navigationItems.map((item) => {
+        {navigationItems.map(item => {
           const Icon = item.icon;
           const active = isActive(item.path);
 
@@ -195,28 +186,18 @@ export const LegalSidebar: React.FC<LegalSidebarProps> = ({
 
               {!collapsed && (
                 <>
-                  <span className="flex-1 font-medium text-sm">
-                    {item.label}
-                  </span>
+                  <span className="flex-1 font-medium text-sm">{item.label}</span>
 
-                  {item.badge !== undefined && item.badge > 0 && (
-                    <span className="legal-nav-badge">
-                      {item.badge}
-                    </span>
-                  )}
+                  {item.badge !== undefined && item.badge > 0 && <span className="legal-nav-badge">{item.badge}</span>}
                 </>
               )}
 
               {/* Tooltip for collapsed state */}
               {collapsed && (
                 <div className="absolute left-full ml-2 px-3 py-2 bg-legal-surface-light border border-legal-primary/30 rounded-lg shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap z-50">
-                  <span className="text-sm text-legal-text-primary">
-                    {item.label}
-                  </span>
+                  <span className="text-sm text-legal-text-primary">{item.label}</span>
                   {item.badge !== undefined && item.badge > 0 && (
-                    <span className="ml-2 legal-nav-badge">
-                      {item.badge}
-                    </span>
+                    <span className="ml-2 legal-nav-badge">{item.badge}</span>
                   )}
                 </div>
               )}

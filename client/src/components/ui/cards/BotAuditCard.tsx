@@ -27,12 +27,12 @@ const BotAuditCard = () => {
     } catch (error) {
       setStatus('🔴');
 
-      await fetch("https://hooks.slack.com/services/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", {
-        method: "POST",
+      await fetch('https://hooks.slack.com/services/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', {
+        method: 'POST',
         body: JSON.stringify({
           text: `🔴 ${CARD_ID} sync error: ${error.message}`,
         }),
-        headers: { "Content-Type": "application/json" },
+        headers: { 'Content-Type': 'application/json' },
       });
     }
   };

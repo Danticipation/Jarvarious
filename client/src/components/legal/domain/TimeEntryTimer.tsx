@@ -38,7 +38,7 @@ export const TimeEntryTimer: React.FC<TimeEntryTimerProps> = ({
   useEffect(() => {
     if (isRunning) {
       intervalRef.current = setInterval(() => {
-        setSeconds((prev) => prev + 1);
+        setSeconds(prev => prev + 1);
       }, 1000);
     } else if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -86,9 +86,7 @@ export const TimeEntryTimer: React.FC<TimeEntryTimerProps> = ({
           className
         )}
       >
-        <span className="font-mono text-sm text-legal-text-primary min-w-[80px]">
-          {formatTime(seconds)}
-        </span>
+        <span className="font-mono text-sm text-legal-text-primary min-w-[80px]">{formatTime(seconds)}</span>
 
         <div className="flex items-center gap-1">
           {!isRunning ? (
@@ -136,13 +134,9 @@ export const TimeEntryTimer: React.FC<TimeEntryTimerProps> = ({
   return (
     <div className={cn('legal-card p-6', className)}>
       <div className="flex flex-col items-center">
-        <div className="text-6xl font-mono font-bold text-legal-text-primary mb-2">
-          {formatTime(seconds)}
-        </div>
+        <div className="text-6xl font-mono font-bold text-legal-text-primary mb-2">{formatTime(seconds)}</div>
 
-        <div className="text-sm text-legal-text-secondary mb-6">
-          {formatHours(seconds)} billable hours
-        </div>
+        <div className="text-sm text-legal-text-secondary mb-6">{formatHours(seconds)} billable hours</div>
 
         <div className="flex items-center gap-3">
           {!isRunning ? (
@@ -168,11 +162,7 @@ export const TimeEntryTimer: React.FC<TimeEntryTimerProps> = ({
           )}
         </div>
 
-        {matterId && (
-          <div className="mt-4 text-xs text-legal-text-muted">
-            Matter: {matterId}
-          </div>
-        )}
+        {matterId && <div className="mt-4 text-xs text-legal-text-muted">Matter: {matterId}</div>}
       </div>
     </div>
   );

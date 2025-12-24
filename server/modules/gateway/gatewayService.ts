@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import crypto from "crypto";
+import Airtable from 'airtable';
+import crypto from 'crypto';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -154,11 +154,9 @@ class GatewayService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -182,10 +180,10 @@ class GatewayService {
       requestsPerMinute: 60,
       requestsPerHour: 1000,
       requestsPerDay: 10000,
-      burstLimit: 100
+      burstLimit: 100,
     };
 
-    const record = await this.base("ApiKeys").create({
+    const record = await this.base('ApiKeys').create({
       name: data.name,
       key,
       secret,
@@ -196,7 +194,7 @@ class GatewayService {
       expiresAt: data.expiresAt,
       metadata: JSON.stringify({}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.apiKeysCache.clear();
@@ -205,9 +203,9 @@ class GatewayService {
 
   async getApiKey(apiKeyId: string): Promise<ApiKey | null> {
     try {
-      const record = await this.base("ApiKeys").find(apiKeyId);
+      const record = await this.base('ApiKeys').find(apiKeyId);
       return this.mapRecordToApiKey(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -220,10 +218,10 @@ class GatewayService {
       return cached.data;
     }
 
-    const records = await this.base("ApiKeys")
+    const records = await this.base('ApiKeys')
       .select({
         filterByFormula: `{key} = '${key}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -235,8 +233,8 @@ class GatewayService {
     this.apiKeysCache.set(cacheKey, { data: apiKey, timestamp: Date.now() });
 
     // Update last used timestamp
-    await this.base("ApiKeys").update(apiKey.id, {
-      lastUsedAt: new Date().toISOString()
+    await this.base('ApiKeys').update(apiKey.id, {
+      lastUsedAt: new Date().toISOString(),
     });
 
     return apiKey;
@@ -254,24 +252,27 @@ class GatewayService {
       formula = formula ? `AND(${formula}, ${activeFilter})` : activeFilter;
     }
 
-    const query = this.base("ApiKeys").select({
+    const query = this.base('ApiKeys').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
+      sort: [{ field: 'createdAt', direction: 'desc' }],
     });
 
     const records = await query.all();
     return records.map(r => this.mapRecordToApiKey(r));
   }
 
-  async updateApiKey(apiKeyId: string, updates: {
-    name?: string;
-    scopes?: ApiScope[];
-    rateLimit?: RateLimitConfig;
-    isActive?: boolean;
-    expiresAt?: string;
-  }): Promise<ApiKey> {
+  async updateApiKey(
+    apiKeyId: string,
+    updates: {
+      name?: string;
+      scopes?: ApiScope[];
+      rateLimit?: RateLimitConfig;
+      isActive?: boolean;
+      expiresAt?: string;
+    }
+  ): Promise<ApiKey> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name) updateData.name = updates.name;
@@ -280,15 +281,15 @@ class GatewayService {
     if (updates.isActive !== undefined) updateData.isActive = updates.isActive;
     if (updates.expiresAt !== undefined) updateData.expiresAt = updates.expiresAt;
 
-    const record = await this.base("ApiKeys").update(apiKeyId, updateData);
+    const record = await this.base('ApiKeys').update(apiKeyId, updateData);
     this.apiKeysCache.clear();
     return this.mapRecordToApiKey(record);
   }
 
   async revokeApiKey(apiKeyId: string): Promise<void> {
-    await this.base("ApiKeys").update(apiKeyId, {
+    await this.base('ApiKeys').update(apiKeyId, {
       isActive: false,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
     this.apiKeysCache.clear();
   }
@@ -297,10 +298,10 @@ class GatewayService {
     const newKey = this.generateApiKey();
     const newSecret = this.generateSecret();
 
-    await this.base("ApiKeys").update(apiKeyId, {
+    await this.base('ApiKeys').update(apiKeyId, {
       key: newKey,
       secret: newSecret,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     this.apiKeysCache.clear();
@@ -344,7 +345,7 @@ class GatewayService {
     if (!rateLimitData || rateLimitData.resetAt < now) {
       rateLimitData = {
         count: 0,
-        resetAt: now + windowMs
+        resetAt: now + windowMs,
       };
     }
 
@@ -357,7 +358,7 @@ class GatewayService {
       limit,
       remaining,
       resetAt: new Date(rateLimitData.resetAt).toISOString(),
-      isThrottled
+      isThrottled,
     };
   }
 
@@ -383,7 +384,7 @@ class GatewayService {
     if (!rateLimitData || rateLimitData.resetAt < now) {
       rateLimitData = {
         count: 1,
-        resetAt: now + windowMs
+        resetAt: now + windowMs,
       };
     } else {
       rateLimitData.count++;
@@ -412,7 +413,7 @@ class GatewayService {
   }): Promise<ApiRequest> {
     const now = new Date().toISOString();
 
-    const record = await this.base("ApiRequests").create({
+    const record = await this.base('ApiRequests').create({
       apiKeyId: data.apiKeyId,
       userId: data.userId,
       method: data.method,
@@ -425,7 +426,7 @@ class GatewayService {
       responseStatus: data.responseStatus,
       responseTime: data.responseTime,
       error: data.error,
-      timestamp: now
+      timestamp: now,
     });
 
     return this.mapRecordToApiRequest(record);
@@ -454,10 +455,10 @@ class GatewayService {
       formula = formula ? `AND(${formula}, ${methodFilter})` : methodFilter;
     }
 
-    const query = this.base("ApiRequests").select({
+    const query = this.base('ApiRequests').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'timestamp', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
@@ -479,7 +480,7 @@ class GatewayService {
   }): Promise<Route> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Routes").create({
+    const record = await this.base('Routes').create({
       path: data.path,
       method: data.method,
       destination: data.destination,
@@ -490,7 +491,7 @@ class GatewayService {
       transformResponse: data.transformResponse ?? false,
       metadata: JSON.stringify({}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToRoute(record);
@@ -508,9 +509,9 @@ class GatewayService {
       formula = formula ? `AND(${formula}, ${activeFilter})` : activeFilter;
     }
 
-    const query = this.base("Routes").select({
+    const query = this.base('Routes').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'path', direction: 'asc' }]
+      sort: [{ field: 'path', direction: 'asc' }],
     });
 
     const records = await query.all();
@@ -518,7 +519,7 @@ class GatewayService {
   }
 
   async deleteRoute(routeId: string): Promise<void> {
-    await this.base("Routes").destroy(routeId);
+    await this.base('Routes').destroy(routeId);
   }
 
   // ============================================================================
@@ -553,7 +554,7 @@ class GatewayService {
       const existing = endpointCounts.get(key) || { count: 0, totalTime: 0 };
       endpointCounts.set(key, {
         count: existing.count + 1,
-        totalTime: existing.totalTime + (req.responseTime || 0)
+        totalTime: existing.totalTime + (req.responseTime || 0),
       });
     }
 
@@ -563,7 +564,7 @@ class GatewayService {
       .map(([path, data]) => ({
         path,
         count: data.count,
-        avgResponseTime: data.totalTime / data.count
+        avgResponseTime: data.totalTime / data.count,
       }));
 
     // Top API keys
@@ -600,12 +601,12 @@ class GatewayService {
         p95ResponseTime: sortedTimes[p95Index] || 0,
         p99ResponseTime: sortedTimes[p99Index] || 0,
         errorRate: requests.length > 0 ? failed / requests.length : 0,
-        throttledRequests: Math.floor(requests.length * 0.02) // Simulated
+        throttledRequests: Math.floor(requests.length * 0.02), // Simulated
       },
       topEndpoints,
       topApiKeys,
       errorsByStatus,
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
   }
 
@@ -613,17 +614,13 @@ class GatewayService {
   // IP Management
   // ============================================================================
 
-  async addIpToWhitelist(data: {
-    apiKeyId: string;
-    ipAddress: string;
-    description?: string;
-  }): Promise<IpWhitelist> {
-    const record = await this.base("IpWhitelist").create({
+  async addIpToWhitelist(data: { apiKeyId: string; ipAddress: string; description?: string }): Promise<IpWhitelist> {
+    const record = await this.base('IpWhitelist').create({
       apiKeyId: data.apiKeyId,
       ipAddress: data.ipAddress,
       description: data.description,
       isActive: true,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.mapRecordToIpWhitelist(record);
@@ -635,22 +632,22 @@ class GatewayService {
     blockedBy: string;
     expiresAt?: string;
   }): Promise<IpBlacklist> {
-    const record = await this.base("IpBlacklist").create({
+    const record = await this.base('IpBlacklist').create({
       ipAddress: data.ipAddress,
       reason: data.reason,
       blockedBy: data.blockedBy,
       expiresAt: data.expiresAt,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.mapRecordToIpBlacklist(record);
   }
 
   async isIpBlacklisted(ipAddress: string): Promise<boolean> {
-    const records = await this.base("IpBlacklist")
+    const records = await this.base('IpBlacklist')
       .select({
         filterByFormula: `{ipAddress} = '${ipAddress}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -688,17 +685,19 @@ class GatewayService {
       secret: record.fields.secret,
       userId: record.fields.userId,
       scopes: record.fields.scopes ? JSON.parse(record.fields.scopes) : [],
-      rateLimit: record.fields.rateLimit ? JSON.parse(record.fields.rateLimit) : {
-        requestsPerMinute: 60,
-        requestsPerHour: 1000,
-        requestsPerDay: 10000
-      },
+      rateLimit: record.fields.rateLimit
+        ? JSON.parse(record.fields.rateLimit)
+        : {
+            requestsPerMinute: 60,
+            requestsPerHour: 1000,
+            requestsPerDay: 10000,
+          },
       isActive: record.fields.isActive ?? true,
       expiresAt: record.fields.expiresAt,
       lastUsedAt: record.fields.lastUsedAt,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -717,7 +716,7 @@ class GatewayService {
       responseStatus: record.fields.responseStatus,
       responseTime: record.fields.responseTime,
       error: record.fields.error,
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 
@@ -734,7 +733,7 @@ class GatewayService {
       transformResponse: record.fields.transformResponse ?? false,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -745,7 +744,7 @@ class GatewayService {
       ipAddress: record.fields.ipAddress,
       description: record.fields.description,
       isActive: record.fields.isActive ?? true,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -756,7 +755,7 @@ class GatewayService {
       reason: record.fields.reason,
       blockedBy: record.fields.blockedBy,
       expiresAt: record.fields.expiresAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 

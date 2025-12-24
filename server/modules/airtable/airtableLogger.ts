@@ -4,7 +4,7 @@
  */
 
 import axios from 'axios';
-import { COMMAND_CENTER_BASE_ID } from "@shared/airtableConfig";
+import { COMMAND_CENTER_BASE_ID } from '@shared/airtableConfig';
 import { AIRTABLE_BASES } from './airtableConfig';
 
 interface LogEntry {
@@ -28,7 +28,7 @@ class AirtableLogger {
     // Requires AIRTABLE_API_KEY set in the environment
     this.baseId = AIRTABLE_BASES.COMMAND_CENTER.baseId;
     this.tableId = AIRTABLE_BASES.COMMAND_CENTER.tables.INTEGRATION_TEST_LOG;
-    
+
     this.baseId = 'appRt8V3tH4g5Z51f';
     this.tableId = 'tbly0fjE2M5uHET9X';
     this.apiKey = process.env.AIRTABLE_API_KEY as string;
@@ -44,12 +44,12 @@ class AirtableLogger {
     try {
       const response = await axios.get(this.baseUrl, {
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
         },
-        params: { maxRecords: 1 }
+        params: { maxRecords: 1 },
       });
-      
+
       console.log('✅ Airtable connection successful');
       return response.status === 200;
     } catch (error: any) {
@@ -61,18 +61,20 @@ class AirtableLogger {
   async logAutomationTest(entry: LogEntry): Promise<boolean> {
     try {
       const payload = {
-        records: [{
-          fields: {
-            '🔧 Integration Name': `Function ${entry.functionId}: ${entry.functionName} - ${entry.status} - ${entry.notes} - Module: ${entry.moduleType}`
-          }
-        }]
+        records: [
+          {
+            fields: {
+              '🔧 Integration Name': `Function ${entry.functionId}: ${entry.functionName} - ${entry.status} - ${entry.notes} - Module: ${entry.moduleType}`,
+            },
+          },
+        ],
       };
 
       const response = await axios.post(this.baseUrl, payload, {
         headers: {
-          'Authorization': `Bearer ${this.apiKey}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${this.apiKey}`,
+          'Content-Type': 'application/json',
+        },
       });
 
       if (response.status === 200) {
@@ -81,7 +83,11 @@ class AirtableLogger {
       }
       return false;
     } catch (error: any) {
-      console.error(`❌ Failed to log Function ${entry.functionId}:`, error.response?.status, error.response?.statusText);
+      console.error(
+        `❌ Failed to log Function ${entry.functionId}:`,
+        error.response?.status,
+        error.response?.statusText
+      );
       return false;
     }
   }

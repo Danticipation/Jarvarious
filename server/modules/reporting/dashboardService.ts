@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -180,9 +180,9 @@ class DashboardService {
             metricChange: 12.5,
             metricTrend: 'up',
             metricFormat: 'currency',
-            metricColor: '#10b981'
+            metricColor: '#10b981',
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'metric',
@@ -194,9 +194,9 @@ class DashboardService {
             metricChange: 8.3,
             metricTrend: 'up',
             metricFormat: 'number',
-            metricColor: '#3b82f6'
+            metricColor: '#3b82f6',
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'metric',
@@ -208,9 +208,9 @@ class DashboardService {
             metricChange: -2.1,
             metricTrend: 'down',
             metricFormat: 'percentage',
-            metricColor: '#ef4444'
+            metricColor: '#ef4444',
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'metric',
@@ -222,9 +222,9 @@ class DashboardService {
             metricChange: 0,
             metricTrend: 'stable',
             metricFormat: 'currency',
-            metricColor: '#8b5cf6'
+            metricColor: '#8b5cf6',
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'chart',
@@ -235,15 +235,17 @@ class DashboardService {
             chartType: 'line',
             chartData: {
               labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-              datasets: [{
-                label: 'Revenue',
-                data: [65000, 72000, 68000, 89000, 95000, 125000],
-                borderColor: '#10b981',
-                backgroundColor: 'rgba(16, 185, 129, 0.1)'
-              }]
-            }
+              datasets: [
+                {
+                  label: 'Revenue',
+                  data: [65000, 72000, 68000, 89000, 95000, 125000],
+                  borderColor: '#10b981',
+                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                },
+              ],
+            },
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'chart',
@@ -254,15 +256,17 @@ class DashboardService {
             chartType: 'pie',
             chartData: {
               labels: ['New', 'Returning', 'At Risk'],
-              datasets: [{
-                data: [30, 55, 15],
-                backgroundColor: ['#3b82f6', '#10b981', '#ef4444']
-              }]
-            }
+              datasets: [
+                {
+                  data: [30, 55, 15],
+                  backgroundColor: ['#3b82f6', '#10b981', '#ef4444'],
+                },
+              ],
+            },
           },
-          visible: true
-        }
-      ]
+          visible: true,
+        },
+      ],
     },
     {
       id: 'sales_dashboard',
@@ -285,10 +289,10 @@ class DashboardService {
             gaugeThresholds: [
               { value: 50, color: '#ef4444' },
               { value: 75, color: '#f59e0b' },
-              { value: 90, color: '#10b981' }
-            ]
+              { value: 90, color: '#10b981' },
+            ],
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'chart',
@@ -299,16 +303,18 @@ class DashboardService {
             chartType: 'bar',
             chartData: {
               labels: ['Lead', 'Qualified', 'Proposal', 'Negotiation', 'Closed'],
-              datasets: [{
-                label: 'Deals',
-                data: [45, 32, 18, 12, 8],
-                backgroundColor: '#3b82f6'
-              }]
-            }
+              datasets: [
+                {
+                  label: 'Deals',
+                  data: [45, 32, 18, 12, 8],
+                  backgroundColor: '#3b82f6',
+                },
+              ],
+            },
           },
-          visible: true
-        }
-      ]
+          visible: true,
+        },
+      ],
     },
     {
       id: 'team_productivity',
@@ -328,9 +334,9 @@ class DashboardService {
             progressValue: 65,
             progressMax: 100,
             progressLabel: '65% Complete',
-            progressColor: '#3b82f6'
+            progressColor: '#3b82f6',
           },
-          visible: true
+          visible: true,
         },
         {
           type: 'table',
@@ -342,24 +348,22 @@ class DashboardService {
               { field: 'task', label: 'Task', sortable: true },
               { field: 'assignee', label: 'Assignee', sortable: true },
               { field: 'status', label: 'Status', sortable: true },
-              { field: 'due', label: 'Due Date', sortable: true }
+              { field: 'due', label: 'Due Date', sortable: true },
             ],
             tablePagination: true,
-            tablePageSize: 10
+            tablePageSize: 10,
           },
-          visible: true
-        }
-      ]
-    }
+          visible: true,
+        },
+      ],
+    },
   ];
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -379,7 +383,7 @@ class DashboardService {
     metadata?: Record<string, any>;
   }): Promise<Dashboard> {
     const now = new Date().toISOString();
-    const record = await this.base("Dashboards").create({
+    const record = await this.base('Dashboards').create({
       name: data.name,
       description: data.description,
       ownerId: data.ownerId,
@@ -391,7 +395,7 @@ class DashboardService {
       theme: data.theme || 'auto',
       metadata: JSON.stringify(data.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache();
@@ -400,17 +404,14 @@ class DashboardService {
 
   async getDashboard(dashboardId: string): Promise<Dashboard | null> {
     try {
-      const record = await this.base("Dashboards").find(dashboardId);
+      const record = await this.base('Dashboards').find(dashboardId);
       return this.mapRecordToDashboard(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listDashboards(filters?: {
-    ownerId?: string;
-    shared?: boolean;
-  }): Promise<Dashboard[]> {
+  async listDashboards(filters?: { ownerId?: string; shared?: boolean }): Promise<Dashboard[]> {
     const cacheKey = `dashboards-${JSON.stringify(filters)}`;
     const cached = this.dashboardsCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
@@ -423,10 +424,10 @@ class DashboardService {
       filterFormulas.push(`{shared} = ${filters.shared ? 'TRUE()' : 'FALSE()'}`);
     }
 
-    const records = await this.base("Dashboards")
+    const records = await this.base('Dashboards')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "updatedAt", direction: "desc" }]
+        sort: [{ field: 'updatedAt', direction: 'desc' }],
       })
       .all();
 
@@ -440,7 +441,7 @@ class DashboardService {
     updates: Partial<Omit<Dashboard, 'id' | 'createdAt' | 'ownerId'>>
   ): Promise<Dashboard> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateData.name = updates.name;
@@ -453,13 +454,13 @@ class DashboardService {
     if (updates.theme !== undefined) updateData.theme = updates.theme;
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("Dashboards").update(dashboardId, updateData);
+    const record = await this.base('Dashboards').update(dashboardId, updateData);
     this.invalidateCache();
     return this.mapRecordToDashboard(record);
   }
 
   async deleteDashboard(dashboardId: string): Promise<void> {
-    await this.base("Dashboards").destroy(dashboardId);
+    await this.base('Dashboards').destroy(dashboardId);
     this.invalidateCache();
   }
 
@@ -475,18 +476,14 @@ class DashboardService {
 
     const newWidget: Widget = {
       ...widget,
-      id: `widget_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`
+      id: `widget_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
     };
 
     const updatedWidgets = [...dashboard.widgets, newWidget];
     return this.updateDashboard(dashboardId, { widgets: updatedWidgets });
   }
 
-  async updateWidget(
-    dashboardId: string,
-    widgetId: string,
-    updates: Partial<Widget>
-  ): Promise<Dashboard> {
+  async updateWidget(dashboardId: string, widgetId: string, updates: Partial<Widget>): Promise<Dashboard> {
     const dashboard = await this.getDashboard(dashboardId);
     if (!dashboard) {
       throw new Error('Dashboard not found');
@@ -561,7 +558,7 @@ class DashboardService {
     // Generate widget IDs for template widgets
     const widgets: Widget[] = template.widgets.map((w, i) => ({
       ...w,
-      id: `widget_${Date.now()}_${i}`
+      id: `widget_${Date.now()}_${i}`,
     }));
 
     return this.createDashboard({
@@ -570,7 +567,7 @@ class DashboardService {
       ownerId: customizations.ownerId,
       layout: template.layout,
       widgets,
-      theme: 'auto'
+      theme: 'auto',
     });
   }
 
@@ -594,18 +591,18 @@ class DashboardService {
     dashboard.widgets.forEach(widget => {
       snapshotData[widget.id] = {
         config: widget.config,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
     });
 
     const now = new Date().toISOString();
-    const record = await this.base("DashboardSnapshots").create({
+    const record = await this.base('DashboardSnapshots').create({
       dashboardId: data.dashboardId,
       name: data.name,
       description: data.description,
       data: JSON.stringify(snapshotData),
       createdBy: data.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapRecordToSnapshot(record);
@@ -613,19 +610,19 @@ class DashboardService {
 
   async getSnapshot(snapshotId: string): Promise<DashboardSnapshot | null> {
     try {
-      const record = await this.base("DashboardSnapshots").find(snapshotId);
+      const record = await this.base('DashboardSnapshots').find(snapshotId);
       return this.mapRecordToSnapshot(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async listSnapshots(dashboardId: string): Promise<DashboardSnapshot[]> {
-    const records = await this.base("DashboardSnapshots")
+    const records = await this.base('DashboardSnapshots')
       .select({
         filterByFormula: `{dashboardId} = '${dashboardId}'`,
-        sort: [{ field: "createdAt", direction: "desc" }],
-        maxRecords: 20
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+        maxRecords: 20,
       })
       .all();
 
@@ -633,7 +630,7 @@ class DashboardService {
   }
 
   async deleteSnapshot(snapshotId: string): Promise<void> {
-    await this.base("DashboardSnapshots").destroy(snapshotId);
+    await this.base('DashboardSnapshots').destroy(snapshotId);
   }
 
   // ============================================================================
@@ -657,7 +654,7 @@ class DashboardService {
       widgetId,
       type: widget.type,
       data: widget.config,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: new Date().toISOString(),
     };
   }
 
@@ -676,7 +673,7 @@ class DashboardService {
     return {
       dashboardId,
       widgets: widgetData,
-      refreshedAt: new Date().toISOString()
+      refreshedAt: new Date().toISOString(),
     };
   }
 
@@ -706,7 +703,7 @@ class DashboardService {
       theme: record.fields.theme || 'auto',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -718,7 +715,7 @@ class DashboardService {
       description: record.fields.description,
       data: record.fields.data ? JSON.parse(record.fields.data) : {},
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 }

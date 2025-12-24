@@ -6,14 +6,9 @@
  */
 
 import { EventEmitter } from 'events';
-import {
-  fetchRecords,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  ServiceResponse
-} from './types';
+import { ServiceResponse } from './types';
 
 // ============================================================================
 // CONFIGURATION
@@ -100,8 +95,13 @@ export interface RevenueAnalytics {
 export interface ActivityLog {
   logId: string;
   timestamp: string;
-  activityType: 'matter_opened' | 'document_uploaded' | 'deadline_created' |
-                 'invoice_generated' | 'payment_received' | 'client_created';
+  activityType:
+    | 'matter_opened'
+    | 'document_uploaded'
+    | 'deadline_created'
+    | 'invoice_generated'
+    | 'payment_received'
+    | 'client_created';
   userId: string;
   userName: string;
   details: string;
@@ -129,41 +129,41 @@ export async function getDashboardMetrics(): Promise<ServiceResponse<DashboardMe
         totalRevenue: 0,
         outstandingAR: 0,
         upcomingDeadlines: 0,
-        overdueDeadlines: 0
+        overdueDeadlines: 0,
       },
       matters: {
         byStatus: {},
         byPracticeArea: {},
-        recentActivity: 0
+        recentActivity: 0,
       },
       billing: {
         unbilledHours: 0,
         unbilledAmount: 0,
         monthlyRevenue: 0,
-        averageRealizationRate: 0
+        averageRealizationRate: 0,
       },
       deadlines: {
         dueToday: 0,
         dueThisWeek: 0,
         dueThisMonth: 0,
-        overdue: 0
+        overdue: 0,
       },
       conflicts: {
         pending: 0,
         resolved: 0,
-        highRisk: 0
-      }
+        highRisk: 0,
+      },
     };
 
     return {
       success: true,
-      data: metrics
+      data: metrics,
     };
   } catch (error: any) {
     console.error('❌ Failed to get dashboard metrics:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -171,20 +171,18 @@ export async function getDashboardMetrics(): Promise<ServiceResponse<DashboardMe
 /**
  * Get attorney performance metrics
  */
-export async function getAttorneyMetrics(
-  attorneyId?: string
-): Promise<ServiceResponse<AttorneyMetrics[]>> {
+export async function getAttorneyMetrics(attorneyId?: string): Promise<ServiceResponse<AttorneyMetrics[]>> {
   try {
     // In production, calculate from Airtable data
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get attorney metrics:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -192,20 +190,18 @@ export async function getAttorneyMetrics(
 /**
  * Get client metrics
  */
-export async function getClientMetrics(
-  clientId?: string
-): Promise<ServiceResponse<ClientMetrics[]>> {
+export async function getClientMetrics(clientId?: string): Promise<ServiceResponse<ClientMetrics[]>> {
   try {
     // In production, calculate from Airtable data
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get client metrics:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -238,18 +234,18 @@ export async function getRevenueAnalytics(
       realizationRate: 0,
       byPracticeArea: {},
       byAttorney: {},
-      trend: []
+      trend: [],
     };
 
     return {
       success: true,
-      data: analytics
+      data: analytics,
     };
   } catch (error: any) {
     console.error('❌ Failed to get revenue analytics:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -257,24 +253,28 @@ export async function getRevenueAnalytics(
 /**
  * Get practice area performance
  */
-export async function getPracticeAreaAnalytics(): Promise<ServiceResponse<{
-  practiceArea: string;
-  matterCount: number;
-  revenue: number;
-  averageMatterValue: number;
-  realizationRate: number;
-}[]>> {
+export async function getPracticeAreaAnalytics(): Promise<
+  ServiceResponse<
+    {
+      practiceArea: string;
+      matterCount: number;
+      revenue: number;
+      averageMatterValue: number;
+      realizationRate: number;
+    }[]
+  >
+> {
   try {
     // In production, aggregate from matters and billing data
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get practice area analytics:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -301,7 +301,7 @@ export async function logActivity(
       userId,
       userName,
       details,
-      relatedRecords: relatedRecords || {}
+      relatedRecords: relatedRecords || {},
     };
 
     // Broadcast to WebSocket clients
@@ -311,13 +311,13 @@ export async function logActivity(
 
     return {
       success: true,
-      data: log
+      data: log,
     };
   } catch (error: any) {
     console.error('❌ Failed to log activity:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -325,21 +325,18 @@ export async function logActivity(
 /**
  * Get recent activity logs
  */
-export async function getActivityLogs(
-  limit: number = 50,
-  userId?: string
-): Promise<ServiceResponse<ActivityLog[]>> {
+export async function getActivityLogs(limit: number = 50, userId?: string): Promise<ServiceResponse<ActivityLog[]>> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get activity logs:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -358,10 +355,12 @@ export function registerWebSocketClient(clientId: string, ws: any): void {
   // Send initial metrics
   getDashboardMetrics().then(result => {
     if (result.success && result.data) {
-      ws.send(JSON.stringify({
-        type: 'metrics_update',
-        data: result.data
-      }));
+      ws.send(
+        JSON.stringify({
+          type: 'metrics_update',
+          data: result.data,
+        })
+      );
     }
   });
 }
@@ -381,20 +380,21 @@ export function broadcastUpdate(updateType: string, data: any): void {
   const message = JSON.stringify({
     type: updateType,
     data,
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 
   let broadcastCount = 0;
   wsClients.forEach((ws, clientId) => {
     try {
-      if (ws.readyState === 1) { // WebSocket.OPEN
+      if (ws.readyState === 1) {
+        // WebSocket.OPEN
         ws.send(message);
         broadcastCount++;
       } else {
         // Remove stale connections
         wsClients.delete(clientId);
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Failed to send to WebSocket client ${clientId}:`, error);
       wsClients.delete(clientId);
     }
@@ -414,13 +414,13 @@ export function sendToClient(clientId: string, updateType: string, data: any): v
     const message = JSON.stringify({
       type: updateType,
       data,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
 
     try {
       ws.send(message);
       console.log(`📤 Sent ${updateType} to client ${clientId}`);
-    } catch (error) {
+    } catch (error: any) {
       console.error(`❌ Failed to send to client ${clientId}:`, error);
       wsClients.delete(clientId);
     }
@@ -434,13 +434,15 @@ export function sendToClient(clientId: string, updateType: string, data: any): v
 /**
  * Calculate deadline distribution
  */
-export async function getDeadlineDistribution(): Promise<ServiceResponse<{
-  today: number;
-  thisWeek: number;
-  thisMonth: number;
-  later: number;
-  overdue: number;
-}>> {
+export async function getDeadlineDistribution(): Promise<
+  ServiceResponse<{
+    today: number;
+    thisWeek: number;
+    thisMonth: number;
+    later: number;
+    overdue: number;
+  }>
+> {
   try {
     // In production, calculate from deadline data
     return {
@@ -450,14 +452,14 @@ export async function getDeadlineDistribution(): Promise<ServiceResponse<{
         thisWeek: 0,
         thisMonth: 0,
         later: 0,
-        overdue: 0
-      }
+        overdue: 0,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get deadline distribution:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -469,12 +471,14 @@ export async function getRealizationRate(
   attorneyId?: string,
   startDate?: string,
   endDate?: string
-): Promise<ServiceResponse<{
-  standardRate: number;
-  billedRate: number;
-  collectedRate: number;
-  realizationPercentage: number;
-}>> {
+): Promise<
+  ServiceResponse<{
+    standardRate: number;
+    billedRate: number;
+    collectedRate: number;
+    realizationPercentage: number;
+  }>
+> {
   try {
     // In production, calculate from time entries and invoices
     return {
@@ -483,14 +487,14 @@ export async function getRealizationRate(
         standardRate: 0,
         billedRate: 0,
         collectedRate: 0,
-        realizationPercentage: 0
-      }
+        realizationPercentage: 0,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get realization rate:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -498,25 +502,27 @@ export async function getRealizationRate(
 /**
  * Get top clients by revenue
  */
-export async function getTopClients(
-  limit: number = 10
-): Promise<ServiceResponse<Array<{
-  clientId: string;
-  clientName: string;
-  totalRevenue: number;
-  matterCount: number;
-}>>> {
+export async function getTopClients(limit: number = 10): Promise<
+  ServiceResponse<
+    Array<{
+      clientId: string;
+      clientName: string;
+      totalRevenue: number;
+      matterCount: number;
+    }>
+  >
+> {
   try {
     // In production, aggregate from billing data
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get top clients:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -528,19 +534,19 @@ export async function getTopClients(
 /**
  * Generate daily summary report
  */
-export async function generateDailySummary(
-  date?: string
-): Promise<ServiceResponse<{
-  date: string;
-  newClients: number;
-  newMatters: number;
-  documentsCreated: number;
-  deadlinesCreated: number;
-  invoicesGenerated: number;
-  paymentsReceived: number;
-  totalRevenue: number;
-  billableHours: number;
-}>> {
+export async function generateDailySummary(date?: string): Promise<
+  ServiceResponse<{
+    date: string;
+    newClients: number;
+    newMatters: number;
+    documentsCreated: number;
+    deadlinesCreated: number;
+    invoicesGenerated: number;
+    paymentsReceived: number;
+    totalRevenue: number;
+    billableHours: number;
+  }>
+> {
   try {
     const targetDate = date || new Date().toISOString().split('T')[0];
 
@@ -556,14 +562,14 @@ export async function generateDailySummary(
         invoicesGenerated: 0,
         paymentsReceived: 0,
         totalRevenue: 0,
-        billableHours: 0
-      }
+        billableHours: 0,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to generate daily summary:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

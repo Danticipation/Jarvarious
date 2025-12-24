@@ -19,7 +19,9 @@ router.post('/search', async (req, res) => {
     const allVectors = getVectors();
 
     if (allVectors.length === 0) {
-      return res.json({ answer: 'No documents have been uploaded to the knowledge base yet. Please upload some documents first.' });
+      return res.json({
+        answer: 'No documents have been uploaded to the knowledge base yet. Please upload some documents first.',
+      });
     }
 
     const ranked = allVectors
@@ -47,7 +49,7 @@ router.post('/search', async (req, res) => {
     });
 
     const answer = aiRes.choices?.[0]?.message?.content || 'No answer available.';
-    
+
     console.log(`RAG Query: "${question}" - Found ${ranked.length} relevant chunks`);
     res.json({ answer, sources: ranked.length });
   } catch (err) {

@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from 'chart.js';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js';
 import { Line } from 'react-chartjs-2';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
@@ -18,7 +27,7 @@ export default function PredictiveAnalyticsCard() {
 
   useEffect(() => {
     fetch('/api/predictive-forecast')
-      .then(async (res) => {
+      .then(async res => {
         if (!res.ok) throw new Error(`Status: ${res.status}`);
         const result = await res.json();
         setForecast(result);

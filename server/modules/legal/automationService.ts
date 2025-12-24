@@ -6,16 +6,9 @@
  */
 
 import { EventEmitter } from 'events';
-import {
-  createRecord,
-  updateRecord,
-  fetchRecords,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { createRecord, updateRecord, fetchRecords, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  ServiceResponse
-} from './types';
+import { ServiceResponse } from './types';
 
 import * as deadlineService from './deadlineService';
 import * as communicationService from './communicationService';
@@ -44,9 +37,17 @@ export interface WorkflowRule {
 }
 
 export interface WorkflowTrigger {
-  type: 'deadline_created' | 'deadline_approaching' | 'invoice_generated' |
-        'document_uploaded' | 'matter_opened' | 'matter_closed' |
-        'client_created' | 'time_entry' | 'payment_received' | 'scheduled';
+  type:
+    | 'deadline_created'
+    | 'deadline_approaching'
+    | 'invoice_generated'
+    | 'document_uploaded'
+    | 'matter_opened'
+    | 'matter_closed'
+    | 'client_created'
+    | 'time_entry'
+    | 'payment_received'
+    | 'scheduled';
   config?: {
     daysBeforeDeadline?: number;
     matterStatus?: string;
@@ -62,8 +63,14 @@ export interface WorkflowCondition {
 }
 
 export interface WorkflowAction {
-  type: 'send_email' | 'send_sms' | 'create_task' | 'update_field' |
-        'send_notification' | 'create_deadline' | 'assign_attorney';
+  type:
+    | 'send_email'
+    | 'send_sms'
+    | 'create_task'
+    | 'update_field'
+    | 'send_notification'
+    | 'create_deadline'
+    | 'assign_attorney';
   config: {
     recipient?: string;
     message?: string;
@@ -102,20 +109,20 @@ export async function createWorkflowRule(
       ...rule,
       ruleId: `rule_${Date.now()}`,
       createdAt: new Date().toISOString(),
-      triggerCount: 0
+      triggerCount: 0,
     };
 
     console.log(`✅ Created workflow rule: ${newRule.name}`);
 
     return {
       success: true,
-      data: newRule
+      data: newRule,
     };
   } catch (error: any) {
     console.error('❌ Failed to create workflow rule:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -123,20 +130,18 @@ export async function createWorkflowRule(
 /**
  * Get all workflow rules
  */
-export async function getWorkflowRules(
-  enabledOnly: boolean = false
-): Promise<ServiceResponse<WorkflowRule[]>> {
+export async function getWorkflowRules(enabledOnly: boolean = false): Promise<ServiceResponse<WorkflowRule[]>> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get workflow rules:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -153,13 +158,13 @@ export async function updateWorkflowRule(
 
     return {
       success: true,
-      data: updates as WorkflowRule
+      data: updates as WorkflowRule,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update workflow rule ${ruleId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -167,20 +172,18 @@ export async function updateWorkflowRule(
 /**
  * Delete workflow rule
  */
-export async function deleteWorkflowRule(
-  ruleId: string
-): Promise<ServiceResponse<void>> {
+export async function deleteWorkflowRule(ruleId: string): Promise<ServiceResponse<void>> {
   try {
     console.log(`✅ Deleted workflow rule: ${ruleId}`);
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     console.error(`❌ Failed to delete workflow rule ${ruleId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -192,16 +195,13 @@ export async function deleteWorkflowRule(
 /**
  * Execute a workflow rule
  */
-export async function executeWorkflow(
-  rule: WorkflowRule,
-  context: any
-): Promise<ServiceResponse<WorkflowExecution>> {
+export async function executeWorkflow(rule: WorkflowRule, context: any): Promise<ServiceResponse<WorkflowExecution>> {
   try {
     // Check conditions
     if (!evaluateConditions(rule.conditions, context)) {
       return {
         success: false,
-        error: 'Workflow conditions not met'
+        error: 'Workflow conditions not met',
       };
     }
 
@@ -213,7 +213,7 @@ export async function executeWorkflow(
       status: 'success',
       actionsCompleted: 0,
       actionsFailed: 0,
-      errorLog: []
+      errorLog: [],
     };
 
     // Execute actions
@@ -235,17 +235,19 @@ export async function executeWorkflow(
     // Emit event
     automationEmitter.emit('workflow:executed', execution);
 
-    console.log(`${execution.status === 'success' ? '✅' : '⚠️'} Workflow executed: ${rule.name} (${execution.actionsCompleted}/${rule.actions.length} actions)`);
+    console.log(
+      `${execution.status === 'success' ? '✅' : '⚠️'} Workflow executed: ${rule.name} (${execution.actionsCompleted}/${rule.actions.length} actions)`
+    );
 
     return {
       success: execution.status !== 'failed',
-      data: execution
+      data: execution,
     };
   } catch (error: any) {
     console.error('❌ Failed to execute workflow:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -253,10 +255,7 @@ export async function executeWorkflow(
 /**
  * Evaluate workflow conditions
  */
-function evaluateConditions(
-  conditions: WorkflowCondition[],
-  context: any
-): boolean {
+function evaluateConditions(conditions: WorkflowCondition[], context: any): boolean {
   if (conditions.length === 0) return true;
 
   return conditions.every(condition => {
@@ -282,10 +281,7 @@ function evaluateConditions(
 /**
  * Execute a single workflow action
  */
-async function executeAction(
-  action: WorkflowAction,
-  context: any
-): Promise<ServiceResponse<void>> {
+async function executeAction(action: WorkflowAction, context: any): Promise<ServiceResponse<void>> {
   try {
     switch (action.type) {
       case 'send_email':
@@ -300,7 +296,7 @@ async function executeAction(
             type: 'general',
             subject: 'Automated Notification',
             message: action.config.message,
-            priority: 'MEDIUM'
+            priority: 'MEDIUM',
           });
         }
         break;
@@ -313,7 +309,7 @@ async function executeAction(
             type: 'general',
             subject: action.config.subject,
             message: action.config.message,
-            priority: 'MEDIUM'
+            priority: 'MEDIUM',
           });
         }
         break;
@@ -331,7 +327,7 @@ async function executeAction(
             dueDate: action.config.dueDate,
             deadlineType: 'Client',
             priority: 'MEDIUM',
-            assignedTo: action.config.assignTo || ''
+            assignedTo: action.config.assignTo || '',
           });
         }
         break;
@@ -349,17 +345,17 @@ async function executeAction(
       default:
         return {
           success: false,
-          error: `Unknown action type: ${action.type}`
+          error: `Unknown action type: ${action.type}`,
         };
     }
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -379,7 +375,7 @@ export async function createDeadlineReminderWorkflow(
     description: `Send reminder ${daysBeforeDeadline} days before deadline`,
     trigger: {
       type: 'deadline_approaching',
-      config: { daysBeforeDeadline }
+      config: { daysBeforeDeadline },
     },
     conditions: [],
     actions: [
@@ -387,11 +383,11 @@ export async function createDeadlineReminderWorkflow(
         type: 'send_notification',
         config: {
           subject: 'Upcoming Deadline',
-          message: 'You have an upcoming deadline. Please review and take action.'
-        }
-      }
+          message: 'You have an upcoming deadline. Please review and take action.',
+        },
+      },
     ],
-    enabled: true
+    enabled: true,
   });
 }
 
@@ -403,7 +399,7 @@ export async function createInvoiceNotificationWorkflow(): Promise<ServiceRespon
     name: 'Invoice Ready Notification',
     description: 'Notify client when invoice is generated',
     trigger: {
-      type: 'invoice_generated'
+      type: 'invoice_generated',
     },
     conditions: [],
     actions: [
@@ -411,18 +407,18 @@ export async function createInvoiceNotificationWorkflow(): Promise<ServiceRespon
         type: 'send_notification',
         config: {
           subject: 'New Invoice Available',
-          message: 'A new invoice has been generated for your matter. You can view it in your client portal.'
-        }
+          message: 'A new invoice has been generated for your matter. You can view it in your client portal.',
+        },
       },
       {
         type: 'send_email',
         config: {
           subject: 'New Invoice Available',
-          message: 'Please review your latest invoice'
-        }
-      }
+          message: 'Please review your latest invoice',
+        },
+      },
     ],
-    enabled: true
+    enabled: true,
   });
 }
 
@@ -434,7 +430,7 @@ export async function createMatterClosureWorkflow(): Promise<ServiceResponse<Wor
     name: 'Matter Closure Checklist',
     description: 'Create tasks when matter is marked for closure',
     trigger: {
-      type: 'matter_closed'
+      type: 'matter_closed',
     },
     conditions: [],
     actions: [
@@ -442,25 +438,25 @@ export async function createMatterClosureWorkflow(): Promise<ServiceResponse<Wor
         type: 'create_task',
         config: {
           taskName: 'Review unbilled time entries',
-          dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString()
-        }
+          dueDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
+        },
       },
       {
         type: 'create_task',
         config: {
           taskName: 'Generate final invoice',
-          dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString()
-        }
+          dueDate: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toISOString(),
+        },
       },
       {
         type: 'create_task',
         config: {
           taskName: 'Archive matter files',
-          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-        }
-      }
+          dueDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        },
+      },
     ],
-    enabled: true
+    enabled: true,
   });
 }
 
@@ -472,7 +468,7 @@ export async function createClientOnboardingWorkflow(): Promise<ServiceResponse<
     name: 'Client Onboarding',
     description: 'Automate tasks when new client is created',
     trigger: {
-      type: 'client_created'
+      type: 'client_created',
     },
     conditions: [],
     actions: [
@@ -480,25 +476,25 @@ export async function createClientOnboardingWorkflow(): Promise<ServiceResponse<
         type: 'send_email',
         config: {
           subject: 'Welcome to Our Firm',
-          message: 'Welcome! We look forward to serving you.'
-        }
+          message: 'Welcome! We look forward to serving you.',
+        },
       },
       {
         type: 'create_task',
         config: {
           taskName: 'Send engagement letter',
-          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-        }
+          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        },
       },
       {
         type: 'create_task',
         config: {
           taskName: 'Set up client portal access',
-          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-        }
-      }
+          dueDate: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        },
+      },
     ],
-    enabled: true
+    enabled: true,
   });
 }
 
@@ -521,9 +517,8 @@ export async function triggerDeadlineApproaching(
       return { success: false, error: 'Failed to get workflow rules' };
     }
 
-    const applicableRules = rulesResult.data.filter(rule =>
-      rule.trigger.type === 'deadline_approaching' &&
-      rule.trigger.config?.daysBeforeDeadline === daysUntilDue
+    const applicableRules = rulesResult.data.filter(
+      rule => rule.trigger.type === 'deadline_approaching' && rule.trigger.config?.daysBeforeDeadline === daysUntilDue
     );
 
     const executions: WorkflowExecution[] = [];
@@ -532,7 +527,7 @@ export async function triggerDeadlineApproaching(
         deadlineId,
         matterId,
         clientId,
-        daysUntilDue
+        daysUntilDue,
       });
 
       if (result.data) {
@@ -542,13 +537,13 @@ export async function triggerDeadlineApproaching(
 
     return {
       success: true,
-      data: executions
+      data: executions,
     };
   } catch (error: any) {
     console.error('❌ Failed to trigger deadline approaching workflows:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -568,9 +563,7 @@ export async function triggerInvoiceGenerated(
       return { success: false, error: 'Failed to get workflow rules' };
     }
 
-    const applicableRules = rulesResult.data.filter(rule =>
-      rule.trigger.type === 'invoice_generated'
-    );
+    const applicableRules = rulesResult.data.filter(rule => rule.trigger.type === 'invoice_generated');
 
     const executions: WorkflowExecution[] = [];
     for (const rule of applicableRules) {
@@ -578,7 +571,7 @@ export async function triggerInvoiceGenerated(
         invoiceId,
         clientId,
         matterId,
-        amount
+        amount,
       });
 
       if (result.data) {
@@ -588,13 +581,13 @@ export async function triggerInvoiceGenerated(
 
     return {
       success: true,
-      data: executions
+      data: executions,
     };
   } catch (error: any) {
     console.error('❌ Failed to trigger invoice generated workflows:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -612,15 +605,13 @@ export async function triggerMatterClosed(
       return { success: false, error: 'Failed to get workflow rules' };
     }
 
-    const applicableRules = rulesResult.data.filter(rule =>
-      rule.trigger.type === 'matter_closed'
-    );
+    const applicableRules = rulesResult.data.filter(rule => rule.trigger.type === 'matter_closed');
 
     const executions: WorkflowExecution[] = [];
     for (const rule of applicableRules) {
       const result = await executeWorkflow(rule, {
         matterId,
-        clientId
+        clientId,
       });
 
       if (result.data) {
@@ -630,13 +621,13 @@ export async function triggerMatterClosed(
 
     return {
       success: true,
-      data: executions
+      data: executions,
     };
   } catch (error: any) {
     console.error('❌ Failed to trigger matter closed workflows:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -663,13 +654,13 @@ export async function getWorkflowExecutionHistory(
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error('❌ Failed to get workflow execution history:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

@@ -58,7 +58,7 @@ const tempApp: any = {
   get: (path: string, handler: any) => {
     const cleanPath = path.replace('/api/', '/');
     router.get(cleanPath, handler);
-  }
+  },
 };
 
 registerRealScrapingRoutes(tempApp);
@@ -84,7 +84,7 @@ router.post('/process-leads', async (req, res) => {
     if (!platform || !leads || !Array.isArray(leads)) {
       return res.status(400).json({
         success: false,
-        error: 'platform and leads array are required'
+        error: 'platform and leads array are required',
       });
     }
 
@@ -93,7 +93,7 @@ router.post('/process-leads', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -112,12 +112,12 @@ router.post('/service/apollo', async (req, res) => {
       count: leads.length,
       stored: result.success,
       savedCount: result.savedCount,
-      scrapeSessionId: result.scrapeSessionId
+      scrapeSessionId: result.scrapeSessionId,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -136,12 +136,12 @@ router.post('/service/apify', async (req, res) => {
       count: leads.length,
       stored: result.success,
       savedCount: result.savedCount,
-      scrapeSessionId: result.scrapeSessionId
+      scrapeSessionId: result.scrapeSessionId,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -160,12 +160,12 @@ router.post('/service/phantombuster', async (req, res) => {
       count: leads.length,
       stored: result.success,
       savedCount: result.savedCount,
-      scrapeSessionId: result.scrapeSessionId
+      scrapeSessionId: result.scrapeSessionId,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -184,7 +184,7 @@ router.get('/health', (req, res) => {
       apify: !!process.env.APIFY_API_KEY,
       phantombuster: !!process.env.PHANTOMBUSTER_API_KEY,
       airtableStorage: !!process.env.AIRTABLE_API_KEY,
-      slackNotifications: !!process.env.SLACK_WEBHOOK_URL
+      slackNotifications: !!process.env.SLACK_WEBHOOK_URL,
     },
     endpoints: {
       apollo: '/api/lead-scraper/scraping/apollo',
@@ -192,7 +192,7 @@ router.get('/health', (req, res) => {
       phantombuster: '/api/lead-scraper/scraping/phantombuster',
       launch: '/api/lead-scraper/launch-scrape',
       storedLeads: '/api/lead-scraper/scraped-leads',
-      phantombusterAgents: '/api/lead-scraper/phantombuster/agents'
+      phantombusterAgents: '/api/lead-scraper/phantombuster/agents',
     },
     features: [
       'Multi-source lead scraping (Apollo, Apify, PhantomBuster)',
@@ -200,8 +200,8 @@ router.get('/health', (req, res) => {
       'Deduplication via Airtable',
       'Slack notifications',
       'Test/Live mode toggle',
-      'Real-time lead processing'
-    ]
+      'Real-time lead processing',
+    ],
   });
 });
 

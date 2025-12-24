@@ -47,7 +47,8 @@ const BotalyticsCard = () => {
         });
 
         const total = totalBotRevenue;
-        const efficiency = totalManualRevenue > 0 ? ((totalBotRevenue - totalManualRevenue) / totalManualRevenue) * 100 : 0;
+        const efficiency =
+          totalManualRevenue > 0 ? ((totalBotRevenue - totalManualRevenue) / totalManualRevenue) * 100 : 0;
         const avgTime = totalBotDeals > 0 ? totalTimeSaved / totalBotDeals : 0;
         const closeRate = totalLeads > 0 ? (totalBotDeals / totalLeads) * 100 : 0;
         const avgSpend = spendCount > 0 ? totalSpend / spendCount : 0;
@@ -111,4 +112,4 @@ const BotalyticsCard = () => {
   );
 };
 
-export default Bo
+export default BotalyticsCard;

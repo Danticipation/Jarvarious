@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { emailService } from "./emailService.js";
+import { Router, Request, Response } from 'express';
+import { emailService } from './emailService.js';
 
 const router = Router();
 
@@ -25,13 +25,13 @@ router.post('/campaigns', async (req: Request, res: Response) => {
       recipients,
       settings,
       tags,
-      createdBy
+      createdBy,
     } = req.body;
 
     if (!name || !subject || !fromName || !fromEmail || !content || !type || !recipients || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -47,7 +47,7 @@ router.post('/campaigns', async (req: Request, res: Response) => {
       recipients,
       settings,
       tags,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, campaign });
@@ -69,7 +69,7 @@ router.get('/campaigns', async (req: Request, res: Response) => {
       type: type as any,
       tags: tags ? (tags as string).split(',') : undefined,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: campaigns.length, campaigns });
@@ -112,7 +112,7 @@ router.patch('/campaigns/:campaignId', async (req: Request, res: Response) => {
       content,
       recipients,
       settings,
-      tags
+      tags,
     });
 
     res.json({ success: true, campaign });
@@ -148,7 +148,7 @@ router.post('/campaigns/:campaignId/schedule', async (req: Request, res: Respons
     if (!scheduledAt) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: scheduledAt'
+        error: 'Missing required field: scheduledAt',
       });
     }
 
@@ -189,7 +189,7 @@ router.post('/lists', async (req: Request, res: Response) => {
     if (!name || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, createdBy'
+        error: 'Missing required fields: name, createdBy',
       });
     }
 
@@ -198,7 +198,7 @@ router.post('/lists', async (req: Request, res: Response) => {
       description,
       doubleOptIn,
       tags,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, list });
@@ -250,7 +250,7 @@ router.post('/subscribers', async (req: Request, res: Response) => {
     if (!email || !listIds || listIds.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, listIds'
+        error: 'Missing required fields: email, listIds',
       });
     }
 
@@ -262,7 +262,7 @@ router.post('/subscribers', async (req: Request, res: Response) => {
       listIds,
       tags,
       customFields,
-      source
+      source,
     });
 
     res.status(201).json({ success: true, subscriber });
@@ -284,7 +284,7 @@ router.get('/subscribers', async (req: Request, res: Response) => {
       status: status as any,
       tags: tags ? (tags as string).split(',') : undefined,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: subscribers.length, subscribers });
@@ -323,7 +323,7 @@ router.post('/segments', async (req: Request, res: Response) => {
     if (!name || !listId || !conditions || !matchType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, listId, conditions, matchType'
+        error: 'Missing required fields: name, listId, conditions, matchType',
       });
     }
 
@@ -331,7 +331,7 @@ router.post('/segments', async (req: Request, res: Response) => {
       name,
       listId,
       conditions,
-      matchType
+      matchType,
     });
 
     res.status(201).json({ success: true, segment });
@@ -370,7 +370,7 @@ router.post('/templates', async (req: Request, res: Response) => {
     if (!name || !html || !category || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, html, category, createdBy'
+        error: 'Missing required fields: name, html, category, createdBy',
       });
     }
 
@@ -380,7 +380,7 @@ router.post('/templates', async (req: Request, res: Response) => {
       html,
       category,
       isPublic,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -419,7 +419,7 @@ router.post('/workflows', async (req: Request, res: Response) => {
     if (!name || !trigger || !actions || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, trigger, actions, createdBy'
+        error: 'Missing required fields: name, trigger, actions, createdBy',
       });
     }
 
@@ -428,7 +428,7 @@ router.post('/workflows', async (req: Request, res: Response) => {
       description,
       trigger,
       actions,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, workflow });
@@ -500,8 +500,8 @@ router.get('/health', (req: Request, res: Response) => {
       subscribers: 'available',
       segments: 'available',
       templates: 'available',
-      workflows: 'available'
-    }
+      workflows: 'available',
+    },
   });
 });
 

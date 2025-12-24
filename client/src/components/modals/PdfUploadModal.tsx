@@ -20,7 +20,7 @@ export const PDFUploadModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/upload-pdf-documents', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: 'admin-panel', storage: 'drive' })
+        body: JSON.stringify({ source: 'admin-panel', storage: 'drive' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const PDFUploadModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Sends PDF files into the YoBot RAG index or secure client folder for downstream processing.</p>
+            <p className="text-sm text-gray-300">
+              Sends PDF files into the YoBot RAG index or secure client folder for downstream processing.
+            </p>
             <Button onClick={handleUploadPDF} disabled={loading} className="w-full">
               {loading ? 'Uploading...' : 'Upload PDF Now'}
             </Button>

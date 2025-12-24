@@ -13,7 +13,7 @@ router.post('/data-sources', async (req: Request, res: Response) => {
     if (!name || !type || !connectionConfig) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, connectionConfig'
+        error: 'Missing required fields: name, type, connectionConfig',
       });
     }
 
@@ -24,7 +24,7 @@ router.post('/data-sources', async (req: Request, res: Response) => {
       refreshInterval,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, dataSource });
@@ -42,7 +42,7 @@ router.get('/data-sources', async (req: Request, res: Response) => {
       type: type as any,
       status: status as any,
       ownerId: ownerId as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: dataSources.length, dataSources });
@@ -86,13 +86,13 @@ router.post('/etl-jobs', async (req: Request, res: Response) => {
       schedule,
       transformRules,
       mappings,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !sourceId || !targetTable || !frequency) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, sourceId, targetTable, frequency'
+        error: 'Missing required fields: name, sourceId, targetTable, frequency',
       });
     }
 
@@ -106,7 +106,7 @@ router.post('/etl-jobs', async (req: Request, res: Response) => {
       schedule,
       transformRules,
       mappings,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, etlJob });
@@ -124,7 +124,7 @@ router.get('/etl-jobs', async (req: Request, res: Response) => {
       sourceId: sourceId as string,
       status: status as any,
       frequency: frequency as any,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: etlJobs.length, etlJobs });
@@ -153,7 +153,7 @@ router.post('/dimensions', async (req: Request, res: Response) => {
     if (!name || !type || !tableName || !keyColumn || !attributes) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, tableName, keyColumn, attributes'
+        error: 'Missing required fields: name, type, tableName, keyColumn, attributes',
       });
     }
 
@@ -165,7 +165,7 @@ router.post('/dimensions', async (req: Request, res: Response) => {
       attributes,
       hierarchies,
       description,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, dimension });
@@ -181,7 +181,7 @@ router.get('/dimensions', async (req: Request, res: Response) => {
 
     const dimensions = await biService.listDimensions({
       type: type as any,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: dimensions.length, dimensions });
@@ -200,7 +200,7 @@ router.post('/fact-tables', async (req: Request, res: Response) => {
     if (!name || !tableName || !measures || !dimensionKeys) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, tableName, measures, dimensionKeys'
+        error: 'Missing required fields: name, tableName, measures, dimensionKeys',
       });
     }
 
@@ -211,7 +211,7 @@ router.post('/fact-tables', async (req: Request, res: Response) => {
       measures,
       dimensionKeys,
       partitioning,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, factTable });
@@ -226,7 +226,7 @@ router.get('/fact-tables', async (req: Request, res: Response) => {
     const { isActive } = req.query;
 
     const factTables = await biService.listFactTables({
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: factTables.length, factTables });
@@ -240,22 +240,13 @@ router.get('/fact-tables', async (req: Request, res: Response) => {
 // POST /api/bi/cubes
 router.post('/cubes', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      description,
-      factTableId,
-      factTableName,
-      dimensions,
-      measures,
-      filters,
-      isPreAggregated,
-      metadata
-    } = req.body;
+    const { name, description, factTableId, factTableName, dimensions, measures, filters, isPreAggregated, metadata } =
+      req.body;
 
     if (!name || !factTableId || !dimensions || !measures) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, factTableId, dimensions, measures'
+        error: 'Missing required fields: name, factTableId, dimensions, measures',
       });
     }
 
@@ -268,7 +259,7 @@ router.post('/cubes', async (req: Request, res: Response) => {
       measures,
       filters,
       isPreAggregated,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, dataCube });
@@ -284,7 +275,7 @@ router.get('/cubes', async (req: Request, res: Response) => {
 
     const dataCubes = await biService.listDataCubes({
       factTableId: factTableId as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: dataCubes.length, dataCubes });
@@ -324,13 +315,13 @@ router.post('/queries', async (req: Request, res: Response) => {
       ownerId,
       ownerName,
       isPublic,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !selectFields || !fromTable) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, selectFields, fromTable'
+        error: 'Missing required fields: name, selectFields, fromTable',
       });
     }
 
@@ -350,7 +341,7 @@ router.post('/queries', async (req: Request, res: Response) => {
       ownerId,
       ownerName,
       isPublic,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, query });
@@ -367,7 +358,7 @@ router.get('/queries', async (req: Request, res: Response) => {
     const queries = await biService.listQueries({
       cubeId: cubeId as string,
       ownerId: ownerId as string,
-      isPublic: isPublic === 'true'
+      isPublic: isPublic === 'true',
     });
 
     res.json({ success: true, count: queries.length, queries });
@@ -403,13 +394,13 @@ router.post('/visualizations', async (req: Request, res: Response) => {
       ownerId,
       ownerName,
       isPublic,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !chartType || !dataConfig || !displayConfig) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, chartType, dataConfig, displayConfig'
+        error: 'Missing required fields: name, chartType, dataConfig, displayConfig',
       });
     }
 
@@ -425,7 +416,7 @@ router.post('/visualizations', async (req: Request, res: Response) => {
       ownerId,
       ownerName,
       isPublic,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, visualization });
@@ -442,7 +433,7 @@ router.get('/visualizations', async (req: Request, res: Response) => {
     const visualizations = await biService.listVisualizations({
       chartType: chartType as any,
       ownerId: ownerId as string,
-      isPublic: isPublic === 'true'
+      isPublic: isPublic === 'true',
     });
 
     res.json({ success: true, count: visualizations.length, visualizations });
@@ -467,13 +458,13 @@ router.post('/dashboards', async (req: Request, res: Response) => {
       sharedWith,
       isPublic,
       tags,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !layout) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, layout'
+        error: 'Missing required fields: name, layout',
       });
     }
 
@@ -488,7 +479,7 @@ router.post('/dashboards', async (req: Request, res: Response) => {
       sharedWith,
       isPublic,
       tags,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, dashboard });
@@ -506,7 +497,7 @@ router.get('/dashboards', async (req: Request, res: Response) => {
       status: status as any,
       ownerId: ownerId as string,
       isPublic: isPublic === 'true',
-      tag: tag as string
+      tag: tag as string,
     });
 
     res.json({ success: true, count: dashboards.length, dashboards });
@@ -567,13 +558,13 @@ router.post('/scheduled-reports', async (req: Request, res: Response) => {
       filters,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !frequency || !format || !recipients || recipients.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, frequency, format, recipients'
+        error: 'Missing required fields: name, frequency, format, recipients',
       });
     }
 
@@ -591,7 +582,7 @@ router.post('/scheduled-reports', async (req: Request, res: Response) => {
       filters,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, scheduledReport });
@@ -608,7 +599,7 @@ router.get('/scheduled-reports', async (req: Request, res: Response) => {
     const scheduledReports = await biService.listScheduledReports({
       dashboardId: dashboardId as string,
       frequency: frequency as any,
-      status: status as string
+      status: status as string,
     });
 
     res.json({ success: true, count: scheduledReports.length, scheduledReports });
@@ -634,13 +625,13 @@ router.post('/data-quality-checks', async (req: Request, res: Response) => {
       schedule,
       notifyOnFailure,
       notificationEmails,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !tableName || !checkType || !rules || !frequency) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, tableName, checkType, rules, frequency'
+        error: 'Missing required fields: name, tableName, checkType, rules, frequency',
       });
     }
 
@@ -656,7 +647,7 @@ router.post('/data-quality-checks', async (req: Request, res: Response) => {
       schedule,
       notifyOnFailure,
       notificationEmails,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, dataQualityCheck });
@@ -673,7 +664,7 @@ router.get('/data-quality-checks', async (req: Request, res: Response) => {
     const dataQualityChecks = await biService.listDataQualityChecks({
       sourceId: sourceId as string,
       checkType: checkType as string,
-      status: status as string
+      status: status as string,
     });
 
     res.json({ success: true, count: dataQualityChecks.length, dataQualityChecks });
@@ -698,7 +689,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'bi',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

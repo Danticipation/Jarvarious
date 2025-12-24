@@ -1,13 +1,24 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
-import { StrictMode } from "react";
-import CommandCenter from "./components/CommandCenter";
-import "./index.css";
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { StrictMode } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import CommandCenter from './components/CommandCenter';
+import { LegalApp } from './pages/Legal/LegalApp';
+import './index.css';
 
-const root = document.getElementById("root") as HTMLElement;
+const root = document.getElementById('root') as HTMLElement;
 
 ReactDOM.createRoot(root).render(
   <StrictMode>
-    <CommandCenter />
+    <BrowserRouter>
+      <Routes>
+        {/* LegalFlow - Legal Practice Management */}
+        <Route path="/legal/*" element={<LegalApp />} />
+
+        {/* Main Command Center (default) */}
+        <Route path="/" element={<CommandCenter />} />
+        <Route path="*" element={<CommandCenter />} />
+      </Routes>
+    </BrowserRouter>
   </StrictMode>
 );

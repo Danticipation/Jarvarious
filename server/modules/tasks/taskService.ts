@@ -13,7 +13,14 @@ export interface Task {
   taskId?: string;
   title: string;
   description?: string;
-  taskType: 'lead_followup' | 'call_scheduled' | 'email_required' | 'quote_pending' | 'payment_due' | 'general' | 'other';
+  taskType:
+    | 'lead_followup'
+    | 'call_scheduled'
+    | 'email_required'
+    | 'quote_pending'
+    | 'payment_due'
+    | 'general'
+    | 'other';
   status: 'todo' | 'in_progress' | 'blocked' | 'completed' | 'cancelled';
   priority: 'low' | 'medium' | 'high' | 'urgent';
   assignedTo?: string;
@@ -91,21 +98,20 @@ class TaskService {
             tags: JSON.stringify(task.tags || []),
             metadata: JSON.stringify(task.metadata || {}),
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const taskId = record[0].id;
       console.log(`Task created: ${task.title}`);
 
       return { success: true, taskId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating task:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create task'
+        error: error instanceof Error ? error.message : 'Failed to create task',
       };
     }
   }
@@ -138,13 +144,12 @@ class TaskService {
         tags: record.get('tags') ? JSON.parse(record.get('tags') as string) : [],
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       this.tasksCache.set(taskId, { data: task, timestamp: Date.now() });
       return task;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching task:', error);
       return null;
     }
@@ -153,16 +158,18 @@ class TaskService {
   /**
    * List tasks with filters
    */
-  async listTasks(filters: {
-    status?: string;
-    priority?: string;
-    taskType?: string;
-    assignedTo?: string;
-    dueBefore?: string;
-    dueAfter?: string;
-    tags?: string[];
-    limit?: number;
-  } = {}): Promise<Task[]> {
+  async listTasks(
+    filters: {
+      status?: string;
+      priority?: string;
+      taskType?: string;
+      assignedTo?: string;
+      dueBefore?: string;
+      dueAfter?: string;
+      tags?: string[];
+      limit?: number;
+    } = {}
+  ): Promise<Task[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -194,7 +201,10 @@ class TaskService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'due_date', direction: 'asc' }, { field: 'priority', direction: 'desc' }]
+          sort: [
+            { field: 'due_date', direction: 'asc' },
+            { field: 'priority', direction: 'desc' },
+          ],
         })
         .all();
 
@@ -214,19 +224,16 @@ class TaskService {
         tags: record.get('tags') ? JSON.parse(record.get('tags') as string) : [],
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
 
       // Filter by tags if provided
       if (filters.tags && filters.tags.length > 0) {
-        tasks = tasks.filter(task =>
-          filters.tags!.some(tag => task.tags?.includes(tag))
-        );
+        tasks = tasks.filter(task => filters.tags!.some(tag => task.tags?.includes(tag)));
       }
 
       return tasks;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing tasks:', error);
       return [];
     }
@@ -238,7 +245,7 @@ class TaskService {
   async updateTask(taskId: string, updates: Partial<Task>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.title) fields.title = updates.title;
@@ -266,12 +273,11 @@ class TaskService {
 
       console.log(`Task updated: ${taskId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating task:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update task'
+        error: error instanceof Error ? error.message : 'Failed to update task',
       };
     }
   }
@@ -286,12 +292,11 @@ class TaskService {
 
       console.log(`Task deleted: ${taskId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting task:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete task'
+        error: error instanceof Error ? error.message : 'Failed to delete task',
       };
     }
   }
@@ -318,8 +323,8 @@ class TaskService {
           tags: JSON.stringify(task.tags || []),
           metadata: JSON.stringify(task.metadata || {}),
           created_at: now,
-          updated_at: now
-        }
+          updated_at: now,
+        },
       }));
 
       // Airtable batch limit is 10
@@ -339,12 +344,11 @@ class TaskService {
 
       console.log(`Bulk created ${totalCreated} tasks`);
       return { success: true, count: totalCreated };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error bulk creating tasks:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to bulk create tasks'
+        error: error instanceof Error ? error.message : 'Failed to bulk create tasks',
       };
     }
   }
@@ -352,7 +356,11 @@ class TaskService {
   /**
    * Get task statistics
    */
-  async getStatistics(filters?: { assignedTo?: string; startDate?: string; endDate?: string }): Promise<TaskStatistics> {
+  async getStatistics(filters?: {
+    assignedTo?: string;
+    startDate?: string;
+    endDate?: string;
+  }): Promise<TaskStatistics> {
     try {
       const tasks = await this.listTasks({ limit: 1000, ...filters });
 
@@ -401,10 +409,9 @@ class TaskService {
         overdue,
         dueSoon,
         completedToday,
-        completedThisWeek
+        completedThisWeek,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching task statistics:', error);
       return {
         total: 0,
@@ -414,7 +421,7 @@ class TaskService {
         overdue: 0,
         dueSoon: 0,
         completedToday: 0,
-        completedThisWeek: 0
+        completedThisWeek: 0,
       };
     }
   }
@@ -422,7 +429,11 @@ class TaskService {
   /**
    * Add comment to task
    */
-  async addComment(taskId: string, userId: string, comment: string): Promise<{ success: boolean; commentId?: string; error?: string }> {
+  async addComment(
+    taskId: string,
+    userId: string,
+    comment: string
+  ): Promise<{ success: boolean; commentId?: string; error?: string }> {
     try {
       const now = new Date().toISOString();
 
@@ -432,21 +443,20 @@ class TaskService {
             task_id: taskId,
             user_id: userId,
             comment,
-            created_at: now
-          }
-        }
+            created_at: now,
+          },
+        },
       ]);
 
       const commentId = record[0].id;
       console.log(`Comment added to task ${taskId}`);
 
       return { success: true, commentId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding comment:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to add comment'
+        error: error instanceof Error ? error.message : 'Failed to add comment',
       };
     }
   }
@@ -459,7 +469,7 @@ class TaskService {
       const records = await base('Task_Comments')
         .select({
           filterByFormula: `{task_id} = '${taskId}'`,
-          sort: [{ field: 'created_at', direction: 'asc' }]
+          sort: [{ field: 'created_at', direction: 'asc' }],
         })
         .all();
 
@@ -468,10 +478,9 @@ class TaskService {
         taskId: record.get('task_id') as string,
         userId: record.get('user_id') as string,
         comment: record.get('comment') as string,
-        createdAt: record.get('created_at') as string
+        createdAt: record.get('created_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching comments:', error);
       return [];
     }

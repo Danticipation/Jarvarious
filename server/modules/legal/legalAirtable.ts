@@ -41,7 +41,7 @@ export const LEGAL_TABLES = {
   COMMUNICATIONS: '📞 Communications Log',
   CONFLICT_CHECKS: '⚠️ Conflict Checks',
   COURT_RULES: '📚 Court Rules',
-  RESEARCH_SESSIONS: '🔍 Research Sessions'
+  RESEARCH_SESSIONS: '🔍 Research Sessions',
 } as const;
 
 // ============================================================================
@@ -67,8 +67,8 @@ export function getRecordUrl(tableName: string, recordId: string): string {
  */
 export function getHeaders(): Record<string, string> {
   return {
-    'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-    'Content-Type': 'application/json'
+    Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+    'Content-Type': 'application/json',
   };
 }
 
@@ -123,7 +123,7 @@ export async function fetchRecords<T>(
 
     return {
       records: response.data.records,
-      offset: response.data.offset
+      offset: response.data.offset,
     };
   } catch (error: any) {
     console.error(`❌ Failed to fetch records from ${tableName}:`, error.message);
@@ -162,11 +162,7 @@ export async function createRecord<T>(
   try {
     const url = getTableUrl(tableName);
 
-    const response = await axios.post(
-      url,
-      { fields },
-      { headers: getHeaders() }
-    );
+    const response = await axios.post(url, { fields }, { headers: getHeaders() });
 
     console.log(`✅ Created record in ${tableName}: ${response.data.id}`);
 
@@ -188,11 +184,7 @@ export async function updateRecord<T>(
   try {
     const url = getRecordUrl(tableName, recordId);
 
-    const response = await axios.patch(
-      url,
-      { fields },
-      { headers: getHeaders() }
-    );
+    const response = await axios.patch(url, { fields }, { headers: getHeaders() });
 
     console.log(`✅ Updated record ${recordId} in ${tableName}`);
 
@@ -206,10 +198,7 @@ export async function updateRecord<T>(
 /**
  * Delete a record
  */
-export async function deleteRecord(
-  tableName: string,
-  recordId: string
-): Promise<{ id: string; deleted: boolean }> {
+export async function deleteRecord(tableName: string, recordId: string): Promise<{ id: string; deleted: boolean }> {
   try {
     const url = getRecordUrl(tableName, recordId);
 
@@ -243,11 +232,7 @@ export async function createRecords<T>(
     for (const batch of batches) {
       const url = getTableUrl(tableName);
 
-      const response = await axios.post(
-        url,
-        { records: batch },
-        { headers: getHeaders() }
-      );
+      const response = await axios.post(url, { records: batch }, { headers: getHeaders() });
 
       results.push(...response.data.records);
     }
@@ -279,11 +264,7 @@ export async function updateRecords<T>(
     for (const batch of batches) {
       const url = getTableUrl(tableName);
 
-      const response = await axios.patch(
-        url,
-        { records: batch },
-        { headers: getHeaders() }
-      );
+      const response = await axios.patch(url, { records: batch }, { headers: getHeaders() });
 
       results.push(...response.data.records);
     }
@@ -314,7 +295,7 @@ export async function searchRecords<T>(
   const result = await fetchRecords<T>(tableName, {
     filterByFormula,
     maxRecords: options?.maxRecords || 100,
-    fields: options?.fields
+    fields: options?.fields,
   });
 
   return result.records;
@@ -331,7 +312,7 @@ export async function findByEmail<T>(
 
   const result = await fetchRecords<T>(tableName, {
     filterByFormula,
-    maxRecords: 1
+    maxRecords: 1,
   });
 
   return result.records[0] || null;
@@ -340,17 +321,13 @@ export async function findByEmail<T>(
 /**
  * Check if record exists by field value
  */
-export async function recordExists(
-  tableName: string,
-  field: string,
-  value: string
-): Promise<boolean> {
+export async function recordExists(tableName: string, field: string, value: string): Promise<boolean> {
   const filterByFormula = `{${field}} = '${value}'`;
 
   const result = await fetchRecords(tableName, {
     filterByFormula,
     maxRecords: 1,
-    fields: [field]
+    fields: [field],
   });
 
   return result.records.length > 0;

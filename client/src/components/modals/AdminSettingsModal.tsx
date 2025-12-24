@@ -21,7 +21,7 @@ export const AdminSettingsModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/save-admin-settings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ saveMode: 'full' })
+        body: JSON.stringify({ saveMode: 'full' }),
       });
 
       const data = await response.json();
@@ -46,7 +46,10 @@ export const AdminSettingsModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">This will write all current system configurations, toggles, and overrides to secure backend storage for live execution.</p>
+            <p className="text-sm text-gray-300">
+              This will write all current system configurations, toggles, and overrides to secure backend storage for
+              live execution.
+            </p>
             <Button onClick={handleSaveSettings} disabled={loading} className="w-full">
               {loading ? 'Saving...' : 'Save All Settings'}
             </Button>

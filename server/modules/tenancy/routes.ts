@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { tenancyService } from "./tenancyService.js";
+import { Router, Request, Response } from 'express';
+import { tenancyService } from './tenancyService.js';
 
 const router = Router();
 
@@ -13,22 +13,12 @@ const router = Router();
  */
 router.post('/tenants', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      slug,
-      plan,
-      isolationLevel,
-      domain,
-      billingEmail,
-      technicalEmail,
-      ownerId,
-      settings
-    } = req.body;
+    const { name, slug, plan, isolationLevel, domain, billingEmail, technicalEmail, ownerId, settings } = req.body;
 
     if (!name || !slug || !plan || !isolationLevel || !billingEmail || !technicalEmail || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, slug, plan, isolationLevel, billingEmail, technicalEmail, ownerId'
+        error: 'Missing required fields: name, slug, plan, isolationLevel, billingEmail, technicalEmail, ownerId',
       });
     }
 
@@ -41,7 +31,7 @@ router.post('/tenants', async (req: Request, res: Response) => {
       billingEmail,
       technicalEmail,
       ownerId,
-      settings
+      settings,
     });
 
     res.status(201).json({ success: true, tenant });
@@ -62,7 +52,7 @@ router.get('/tenants', async (req: Request, res: Response) => {
       status: status as any,
       plan: plan as any,
       ownerId: ownerId as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: tenants.length, tenants });
@@ -125,7 +115,7 @@ router.patch('/tenants/:tenantId', async (req: Request, res: Response) => {
       customDomains,
       logo,
       primaryColor,
-      settings
+      settings,
     });
 
     res.json({ success: true, tenant });
@@ -161,7 +151,7 @@ router.post('/tenants/:tenantId/change-plan', async (req: Request, res: Response
     if (!newPlan) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: newPlan'
+        error: 'Missing required field: newPlan',
       });
     }
 
@@ -188,7 +178,7 @@ router.post('/tenants/:tenantId/users', async (req: Request, res: Response) => {
     if (!userId || !role || !invitedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, role, invitedBy'
+        error: 'Missing required fields: userId, role, invitedBy',
       });
     }
 
@@ -197,7 +187,7 @@ router.post('/tenants/:tenantId/users', async (req: Request, res: Response) => {
       userId,
       role,
       permissions,
-      invitedBy
+      invitedBy,
     });
 
     res.status(201).json({ success: true, tenantUser });
@@ -248,7 +238,7 @@ router.post('/tenants/:tenantId/invitations', async (req: Request, res: Response
     if (!email || !role || !invitedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, role, invitedBy'
+        error: 'Missing required fields: email, role, invitedBy',
       });
     }
 
@@ -256,7 +246,7 @@ router.post('/tenants/:tenantId/invitations', async (req: Request, res: Response
       tenantId,
       email,
       role,
-      invitedBy
+      invitedBy,
     });
 
     res.status(201).json({ success: true, invitation });
@@ -300,7 +290,7 @@ router.post('/tenants/:tenantId/usage', async (req: Request, res: Response) => {
       incrementProjects,
       decrementProjects,
       incrementWorkflows,
-      decrementWorkflows
+      decrementWorkflows,
     } = req.body;
 
     const usage = await tenancyService.updateTenantUsage(tenantId, {
@@ -312,7 +302,7 @@ router.post('/tenants/:tenantId/usage', async (req: Request, res: Response) => {
       incrementProjects,
       decrementProjects,
       incrementWorkflows,
-      decrementWorkflows
+      decrementWorkflows,
     });
 
     res.json({ success: true, usage });
@@ -352,7 +342,7 @@ router.post('/tenants/:tenantId/audit-logs', async (req: Request, res: Response)
     if (!userId || !action || !resource) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, action, resource'
+        error: 'Missing required fields: userId, action, resource',
       });
     }
 
@@ -364,7 +354,7 @@ router.post('/tenants/:tenantId/audit-logs', async (req: Request, res: Response)
       resourceId,
       metadata,
       ipAddress,
-      userAgent
+      userAgent,
     });
 
     res.status(201).json({ success: true, log });
@@ -389,7 +379,7 @@ router.get('/tenants/:tenantId/audit-logs', async (req: Request, res: Response) 
       resource: resource as string,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: logs.length, logs });
@@ -414,7 +404,7 @@ router.post('/tenants/:tenantId/data-exports', async (req: Request, res: Respons
     if (!requestedBy || !format) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: requestedBy, format'
+        error: 'Missing required fields: requestedBy, format',
       });
     }
 
@@ -424,7 +414,7 @@ router.post('/tenants/:tenantId/data-exports', async (req: Request, res: Respons
       format,
       includeUsers: includeUsers !== false,
       includeData: includeData !== false,
-      includeSettings: includeSettings !== false
+      includeSettings: includeSettings !== false,
     });
 
     res.status(201).json({ success: true, dataExport });
@@ -468,8 +458,8 @@ router.get('/health', (req: Request, res: Response) => {
       invitations: 'available',
       quotas: 'available',
       auditLogs: 'available',
-      dataExport: 'available'
-    }
+      dataExport: 'available',
+    },
   });
 });
 

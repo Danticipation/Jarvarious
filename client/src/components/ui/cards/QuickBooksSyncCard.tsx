@@ -13,37 +13,39 @@ const QuickBooksSyncCard = () => {
 
   useEffect(() => {
     const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appRt8V3tH4g5Z5if');
-    base('tblxuM76W9gvdAfkM').select({}).eachPage((records, fetchNextPage) => {
-      let synced = 0;
-      let posted = 0;
-      let errorCount = 0;
-      let syncTimeTotal = 0;
-      let syncTimeCount = 0;
-      let pending = 0;
+    base('tblxuM76W9gvdAfkM')
+      .select({})
+      .eachPage((records, fetchNextPage) => {
+        let synced = 0;
+        let posted = 0;
+        let errorCount = 0;
+        let syncTimeTotal = 0;
+        let syncTimeCount = 0;
+        let pending = 0;
 
-      records.forEach(record => {
-        const status = record.fields['🧾 Sync Status'];
-        const type = record.fields['📂 Record Type'];
-        const syncTime = Number(record.fields['⏱️ Sync Time (s)'] || 0);
+        records.forEach(record => {
+          const status = record.fields['🧾 Sync Status'];
+          const type = record.fields['📂 Record Type'];
+          const syncTime = Number(record.fields['⏱️ Sync Time (s)'] || 0);
 
-        if (status === '✅ Synced' && type === 'Invoice') synced++;
-        if (status === '✅ Synced' && type === 'Payment') posted++;
-        if (status === '❌ Error') errorCount++;
-        if (status === '🕒 Pending') pending++;
+          if (status === '✅ Synced' && type === 'Invoice') synced++;
+          if (status === '✅ Synced' && type === 'Payment') posted++;
+          if (status === '❌ Error') errorCount++;
+          if (status === '🕒 Pending') pending++;
 
-        if (syncTime > 0) {
-          syncTimeTotal += syncTime;
-          syncTimeCount++;
-        }
+          if (syncTime > 0) {
+            syncTimeTotal += syncTime;
+            syncTimeCount++;
+          }
+        });
+
+        setInvoicesSynced(synced);
+        setPaymentsPosted(posted);
+        setErrors(errorCount);
+        setAvgSyncTime(syncTimeCount > 0 ? syncTimeTotal / syncTimeCount : 0);
+        setPendingSyncs(pending);
+        fetchNextPage();
       });
-
-      setInvoicesSynced(synced);
-      setPaymentsPosted(posted);
-      setErrors(errorCount);
-      setAvgSyncTime(syncTimeCount > 0 ? syncTimeTotal / syncTimeCount : 0);
-      setPendingSyncs(pending);
-      fetchNextPage();
-    });
   }, []);
 
   return (

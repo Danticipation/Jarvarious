@@ -1,5 +1,5 @@
-// Field Service Module - API Routes
-// REST endpoints for all field service operations
+// TradeFlow Module - API Routes
+// REST endpoints for HVAC, plumbing, electrical, and field service operations
 
 import { Router, Request, Response } from 'express';
 import { jobService } from './services/jobService';
@@ -13,7 +13,7 @@ import { inventoryService } from './services/inventoryService';
 import { pricebookService } from './services/pricebookService';
 import { serviceAgreementService } from './services/serviceAgreementService';
 import { gpsService } from './services/gpsService';
-import { communicationService} from './services/communicationService';
+import { communicationService } from './services/communicationService';
 
 const router = Router();
 
@@ -121,9 +121,7 @@ router.get('/dispatch/board', async (req: Request, res: Response) => {
   const date = req.query.date ? new Date(req.query.date as string) : new Date();
   const filters = {
     tradeFilter: req.query.trade as string,
-    technicianIds: req.query.technicianIds
-      ? (req.query.technicianIds as string).split(',')
-      : undefined,
+    technicianIds: req.query.technicianIds ? (req.query.technicianIds as string).split(',') : undefined,
   };
   const result = await dispatchService.getDispatchBoardData(date, filters);
   res.status(result.success ? 200 : 400).json(result);
@@ -355,11 +353,7 @@ router.post('/estimates/:id/line-items', async (req: Request, res: Response) => 
 
 // Update estimate status
 router.patch('/estimates/:id/status', async (req: Request, res: Response) => {
-  const result = await estimateService.updateEstimateStatus(
-    req.params.id,
-    req.body.status,
-    req.body.notes
-  );
+  const result = await estimateService.updateEstimateStatus(req.params.id, req.body.status, req.body.notes);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -377,11 +371,7 @@ router.post('/estimates/:id/view', async (req: Request, res: Response) => {
 
 // Approve estimate
 router.post('/estimates/:id/approve', async (req: Request, res: Response) => {
-  const result = await estimateService.approveEstimate(
-    req.params.id,
-    req.body.signature,
-    req.body.signedByName
-  );
+  const result = await estimateService.approveEstimate(req.params.id, req.body.signature, req.body.signedByName);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -410,10 +400,7 @@ router.post('/estimates/good-better-best', async (req: Request, res: Response) =
 
 // Calculate estimate totals
 router.get('/estimates/:id/totals', async (req: Request, res: Response) => {
-  const result = await estimateService.calculateTotals(
-    req.params.id,
-    req.query.option as string
-  );
+  const result = await estimateService.calculateTotals(req.params.id, req.query.option as string);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -646,11 +633,7 @@ router.get('/pricebook/:id/price', async (req: Request, res: Response) => {
 
 // Bulk update margins
 router.post('/pricebook/bulk-update-margins', async (req: Request, res: Response) => {
-  const result = await pricebookService.bulkUpdateMargins(
-    req.body.trade,
-    req.body.category,
-    req.body.marginPercent
-  );
+  const result = await pricebookService.bulkUpdateMargins(req.body.trade, req.body.category, req.body.marginPercent);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -686,9 +669,7 @@ router.get('/service-agreements', async (req: Request, res: Response) => {
   const filters = {
     customerId: req.query.customerId as string,
     status: req.query.status as any,
-    expiringInDays: req.query.expiringInDays
-      ? parseInt(req.query.expiringInDays as string)
-      : undefined,
+    expiringInDays: req.query.expiringInDays ? parseInt(req.query.expiringInDays as string) : undefined,
     limit: req.query.limit ? parseInt(req.query.limit as string) : undefined,
   };
   const result = await serviceAgreementService.getServiceAgreements(filters);
@@ -720,10 +701,7 @@ router.post('/service-agreements/:id/cancel', async (req: Request, res: Response
 
 // Renew service agreement
 router.post('/service-agreements/:id/renew', async (req: Request, res: Response) => {
-  const result = await serviceAgreementService.renewServiceAgreement(
-    req.params.id,
-    req.body.newEndDate
-  );
+  const result = await serviceAgreementService.renewServiceAgreement(req.params.id, req.body.newEndDate);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -771,11 +749,7 @@ router.post('/gps/optimize-route', async (req: Request, res: Response) => {
 // Calculate ETA
 router.post('/gps/eta', async (req: Request, res: Response) => {
   const currentTime = req.body.currentTime ? new Date(req.body.currentTime) : undefined;
-  const result = await gpsService.calculateETA(
-    req.body.currentLocation,
-    req.body.destination,
-    currentTime
-  );
+  const result = await gpsService.calculateETA(req.body.currentLocation, req.body.destination, currentTime);
   res.status(result.success ? 200 : 400).json(result);
 });
 
@@ -832,12 +806,7 @@ router.patch('/communications/:id/analysis', async (req: Request, res: Response)
 
 // Send SMS
 router.post('/communications/send-sms', async (req: Request, res: Response) => {
-  const result = await communicationService.sendSMS(
-    req.body.to,
-    req.body.message,
-    req.body.customerId,
-    req.body.jobId
-  );
+  const result = await communicationService.sendSMS(req.body.to, req.body.message, req.body.customerId, req.body.jobId);
   res.status(result.success ? 201 : 400).json(result);
 });
 

@@ -22,18 +22,18 @@ router.post('/email/send', async (req: Request, res: Response) => {
       res.json({
         success: true,
         messageId: result.messageId,
-        message: 'Email sent successfully'
+        message: 'Email sent successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send email'
+      error: error instanceof Error ? error.message : 'Failed to send email',
     });
   }
 });
@@ -49,7 +49,7 @@ router.post('/email/send-bulk', async (req: Request, res: Response) => {
     if (!Array.isArray(messages)) {
       return res.status(400).json({
         success: false,
-        error: 'messages must be an array'
+        error: 'messages must be an array',
       });
     }
 
@@ -59,12 +59,12 @@ router.post('/email/send-bulk', async (req: Request, res: Response) => {
       success: result.success,
       sent: result.sent,
       failed: result.failed,
-      results: result.results
+      results: result.results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send bulk emails'
+      error: error instanceof Error ? error.message : 'Failed to send bulk emails',
     });
   }
 });
@@ -80,7 +80,7 @@ router.post('/email/send-template', async (req: Request, res: Response) => {
     if (!to || !templateId || !templateData) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: to, templateId, templateData'
+        error: 'Missing required fields: to, templateId, templateData',
       });
     }
 
@@ -90,18 +90,18 @@ router.post('/email/send-template', async (req: Request, res: Response) => {
       res.json({
         success: true,
         messageId: result.messageId,
-        message: 'Template email sent successfully'
+        message: 'Template email sent successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send template email'
+      error: error instanceof Error ? error.message : 'Failed to send template email',
     });
   }
 });
@@ -129,12 +129,12 @@ router.get('/email/logs', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: logs.length,
-      logs
+      logs,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch email logs'
+      error: error instanceof Error ? error.message : 'Failed to fetch email logs',
     });
   }
 });
@@ -150,18 +150,18 @@ router.get('/email/verify', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Email connection verified successfully'
+        message: 'Email connection verified successfully',
       });
     } else {
       res.status(503).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to verify email connection'
+      error: error instanceof Error ? error.message : 'Failed to verify email connection',
     });
   }
 });
@@ -183,18 +183,18 @@ router.post('/sms/send', async (req: Request, res: Response) => {
       res.json({
         success: true,
         messageId: result.messageId,
-        message: 'SMS sent successfully'
+        message: 'SMS sent successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send SMS'
+      error: error instanceof Error ? error.message : 'Failed to send SMS',
     });
   }
 });
@@ -210,7 +210,7 @@ router.post('/sms/send-bulk', async (req: Request, res: Response) => {
     if (!Array.isArray(messages)) {
       return res.status(400).json({
         success: false,
-        error: 'messages must be an array'
+        error: 'messages must be an array',
       });
     }
 
@@ -220,12 +220,12 @@ router.post('/sms/send-bulk', async (req: Request, res: Response) => {
       success: result.success,
       sent: result.sent,
       failed: result.failed,
-      results: result.results
+      results: result.results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send bulk SMS'
+      error: error instanceof Error ? error.message : 'Failed to send bulk SMS',
     });
   }
 });
@@ -241,26 +241,22 @@ router.post('/sms/send-bulk-recipients', async (req: Request, res: Response) => 
     if (!Array.isArray(recipients) || !body) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: recipients (array), body'
+        error: 'Missing required fields: recipients (array), body',
       });
     }
 
-    const result = await smsService.sendBulkSMSToRecipients(
-      recipients,
-      body,
-      { from, mediaUrl, metadata }
-    );
+    const result = await smsService.sendBulkSMSToRecipients(recipients, body, { from, mediaUrl, metadata });
 
     res.json({
       success: result.success,
       sent: result.sent,
       failed: result.failed,
-      results: result.results
+      results: result.results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send bulk SMS to recipients'
+      error: error instanceof Error ? error.message : 'Failed to send bulk SMS to recipients',
     });
   }
 });
@@ -279,18 +275,18 @@ router.get('/sms/status/:messageId', async (req: Request, res: Response) => {
         success: true,
         status: result.status,
         segments: result.segments,
-        price: result.price
+        price: result.price,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get SMS status'
+      error: error instanceof Error ? error.message : 'Failed to get SMS status',
     });
   }
 });
@@ -307,31 +303,31 @@ router.patch('/sms/status/:messageId', async (req: Request, res: Response) => {
     if (!status) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: status'
+        error: 'Missing required field: status',
       });
     }
 
     const result = await smsService.updateSMSStatus(messageId, status, {
       deliveredAt,
       failedAt,
-      errorMessage
+      errorMessage,
     });
 
     if (result) {
       res.json({
         success: true,
-        message: 'SMS status updated successfully'
+        message: 'SMS status updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: 'Failed to update SMS status'
+        error: 'Failed to update SMS status',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update SMS status'
+      error: error instanceof Error ? error.message : 'Failed to update SMS status',
     });
   }
 });
@@ -359,12 +355,12 @@ router.get('/sms/logs', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: logs.length,
-      logs
+      logs,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch SMS logs'
+      error: error instanceof Error ? error.message : 'Failed to fetch SMS logs',
     });
   }
 });
@@ -380,18 +376,18 @@ router.get('/sms/verify', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'SMS connection verified successfully'
+        message: 'SMS connection verified successfully',
       });
     } else {
       res.status(503).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to verify SMS connection'
+      error: error instanceof Error ? error.message : 'Failed to verify SMS connection',
     });
   }
 });
@@ -407,18 +403,18 @@ router.get('/sms/phone-numbers', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        numbers: result.numbers
+        numbers: result.numbers,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch phone numbers'
+      error: error instanceof Error ? error.message : 'Failed to fetch phone numbers',
     });
   }
 });
@@ -440,18 +436,18 @@ router.post('/templates', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         templateId: result.templateId,
-        message: 'Template created successfully'
+        message: 'Template created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create template'
+      error: error instanceof Error ? error.message : 'Failed to create template',
     });
   }
 });
@@ -468,18 +464,18 @@ router.get('/templates/:templateId', async (req: Request, res: Response) => {
     if (template) {
       res.json({
         success: true,
-        template
+        template,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Template not found'
+        error: 'Template not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch template'
+      error: error instanceof Error ? error.message : 'Failed to fetch template',
     });
   }
 });
@@ -496,18 +492,18 @@ router.get('/templates/by-name/:name', async (req: Request, res: Response) => {
     if (template) {
       res.json({
         success: true,
-        template
+        template,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Template not found'
+        error: 'Template not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch template'
+      error: error instanceof Error ? error.message : 'Failed to fetch template',
     });
   }
 });
@@ -538,12 +534,12 @@ router.get('/templates', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: templates.length,
-      templates
+      templates,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list templates'
+      error: error instanceof Error ? error.message : 'Failed to list templates',
     });
   }
 });
@@ -562,18 +558,18 @@ router.patch('/templates/:templateId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Template updated successfully'
+        message: 'Template updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update template'
+      error: error instanceof Error ? error.message : 'Failed to update template',
     });
   }
 });
@@ -590,18 +586,18 @@ router.delete('/templates/:templateId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Template deleted successfully'
+        message: 'Template deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete template'
+      error: error instanceof Error ? error.message : 'Failed to delete template',
     });
   }
 });
@@ -620,18 +616,18 @@ router.post('/templates/:templateId/render', async (req: Request, res: Response)
     if (result.success) {
       res.json({
         success: true,
-        rendered: result.rendered
+        rendered: result.rendered,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to render template'
+      error: error instanceof Error ? error.message : 'Failed to render template',
     });
   }
 });
@@ -647,7 +643,7 @@ router.post('/templates/render-by-name', async (req: Request, res: Response) => 
     if (!name || !variables) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, variables'
+        error: 'Missing required fields: name, variables',
       });
     }
 
@@ -656,18 +652,18 @@ router.post('/templates/render-by-name', async (req: Request, res: Response) => 
     if (result.success) {
       res.json({
         success: true,
-        rendered: result.rendered
+        rendered: result.rendered,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to render template'
+      error: error instanceof Error ? error.message : 'Failed to render template',
     });
   }
 });
@@ -681,12 +677,12 @@ router.post('/templates/clear-cache', (req: Request, res: Response) => {
     templateService.clearCache();
     res.json({
       success: true,
-      message: 'Template cache cleared successfully'
+      message: 'Template cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear template cache'
+      error: error instanceof Error ? error.message : 'Failed to clear template cache',
     });
   }
 });
@@ -701,12 +697,12 @@ router.get('/templates/defaults', (req: Request, res: Response) => {
     res.json({
       success: true,
       count: templates.length,
-      templates
+      templates,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch default templates'
+      error: error instanceof Error ? error.message : 'Failed to fetch default templates',
     });
   }
 });
@@ -727,8 +723,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       email: 'available',
       sms: 'available',
-      templates: 'available'
-    }
+      templates: 'available',
+    },
   });
 });
 

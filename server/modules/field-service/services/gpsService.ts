@@ -8,11 +8,7 @@ import type {
   OptimizedRoute,
   ServiceResponse,
 } from '../types';
-import {
-  VALIDATION,
-  DEFAULTS,
-  ERROR_MESSAGES,
-} from '../constants';
+import { VALIDATION, DEFAULTS, ERROR_MESSAGES } from '../constants';
 
 // Google Maps configuration
 const GOOGLE_MAPS_API_KEY = process.env.GOOGLE_MAPS_API_KEY;
@@ -22,11 +18,13 @@ const GOOGLE_MAPS_AVAILABLE = Boolean(GOOGLE_MAPS_API_KEY);
 let googleMapsClient: any = null;
 if (GOOGLE_MAPS_AVAILABLE) {
   try {
-    const {Client} = require('@googlemaps/google-maps-services-js');
+    const { Client } = require('@googlemaps/google-maps-services-js');
     googleMapsClient = new Client({});
     console.log('✅ Google Maps initialized for Field Service');
-  } catch (error) {
-    console.warn('⚠️  Google Maps package not installed. Install with: npm install @googlemaps/google-maps-services-js');
+  } catch (error: any) {
+    console.warn(
+      '⚠️  Google Maps package not installed. Install with: npm install @googlemaps/google-maps-services-js'
+    );
   }
 }
 
@@ -80,10 +78,7 @@ class GPSService {
   /**
    * Reverse geocode coordinates to address
    */
-  async reverseGeocode(
-    latitude: number,
-    longitude: number
-  ): Promise<ServiceResponse<GeocodeResult>> {
+  async reverseGeocode(latitude: number, longitude: number): Promise<ServiceResponse<GeocodeResult>> {
     try {
       if (!this.validateCoordinates({ latitude, longitude })) {
         return { success: false, error: ERROR_MESSAGES.INVALID_COORDINATES };
@@ -149,11 +144,13 @@ class GPSService {
   async calculateTravelTime(
     origin: GPSCoordinates,
     destination: GPSCoordinates
-  ): Promise<ServiceResponse<{
-    distanceMeters: number;
-    durationSeconds: number;
-    durationMinutes: number;
-  }>> {
+  ): Promise<
+    ServiceResponse<{
+      distanceMeters: number;
+      durationSeconds: number;
+      durationMinutes: number;
+    }>
+  > {
     try {
       if (!this.validateCoordinates(origin) || !this.validateCoordinates(destination)) {
         return { success: false, error: ERROR_MESSAGES.INVALID_COORDINATES };
@@ -209,9 +206,7 @@ class GPSService {
   /**
    * Optimize route for multiple stops (Traveling Salesman Problem approximation)
    */
-  async optimizeRoute(
-    request: RouteOptimizationRequest
-  ): Promise<ServiceResponse<OptimizedRoute>> {
+  async optimizeRoute(request: RouteOptimizationRequest): Promise<ServiceResponse<OptimizedRoute>> {
     try {
       // Validate all coordinates
       if (!this.validateCoordinates(request.startLocation)) {
@@ -359,7 +354,7 @@ class GPSService {
       data: {
         address,
         latitude: 33.4484,
-        longitude: -112.0740,
+        longitude: -112.074,
         formattedAddress: `${address} (approximate location - Google Maps not configured)`,
       },
       message: 'Google Maps not configured. Using approximate coordinates.',
@@ -373,10 +368,12 @@ class GPSService {
     currentLocation: GPSCoordinates,
     destination: GPSCoordinates,
     currentTime?: Date
-  ): Promise<ServiceResponse<{
-    etaISO: string;
-    etaMinutes: number;
-  }>> {
+  ): Promise<
+    ServiceResponse<{
+      etaISO: string;
+      etaMinutes: number;
+    }>
+  > {
     try {
       const travelTimeResult = await this.calculateTravelTime(currentLocation, destination);
 

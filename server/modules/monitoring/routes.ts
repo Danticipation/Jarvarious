@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { monitoringService } from "./monitoringService.js";
+import { Router, Request, Response } from 'express';
+import { monitoringService } from './monitoringService.js';
 
 const router = Router();
 
@@ -31,8 +31,12 @@ router.get('/health', async (req: Request, res: Response) => {
     const healthChecks = await monitoringService.getAllServicesHealth();
 
     const healthyCount = healthChecks.filter(h => h.status === 'healthy').length;
-    const overallStatus = healthyCount === healthChecks.length ? 'healthy' :
-                         healthyCount > healthChecks.length / 2 ? 'degraded' : 'unhealthy';
+    const overallStatus =
+      healthyCount === healthChecks.length
+        ? 'healthy'
+        : healthyCount > healthChecks.length / 2
+          ? 'degraded'
+          : 'unhealthy';
 
     res.json({
       success: true,
@@ -42,8 +46,8 @@ router.get('/health', async (req: Request, res: Response) => {
         total: healthChecks.length,
         healthy: healthyCount,
         degraded: healthChecks.filter(h => h.status === 'degraded').length,
-        unhealthy: healthChecks.filter(h => h.status === 'unhealthy').length
-      }
+        unhealthy: healthChecks.filter(h => h.status === 'unhealthy').length,
+      },
     });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -78,14 +82,14 @@ router.get('/metrics/system/history', async (req: Request, res: Response) => {
     if (!startDate || !endDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameters: startDate, endDate'
+        error: 'Missing required parameters: startDate, endDate',
       });
     }
 
     const metrics = await monitoringService.getSystemMetricsHistory({
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: metrics.length, metrics });
@@ -122,7 +126,7 @@ router.post('/alerts/rules', async (req: Request, res: Response) => {
     if (!name || !condition || !severity || !notificationChannels) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, condition, severity, notificationChannels'
+        error: 'Missing required fields: name, condition, severity, notificationChannels',
       });
     }
 
@@ -132,7 +136,7 @@ router.post('/alerts/rules', async (req: Request, res: Response) => {
       condition,
       severity,
       notificationChannels,
-      cooldownPeriod
+      cooldownPeriod,
     });
 
     res.status(201).json({ success: true, rule });
@@ -151,7 +155,7 @@ router.get('/alerts/rules', async (req: Request, res: Response) => {
 
     const rules = await monitoringService.listAlertRules({
       isActive: isActive === 'true',
-      severity: severity as any
+      severity: severity as any,
     });
 
     res.json({ success: true, count: rules.length, rules });
@@ -171,7 +175,7 @@ router.post('/alerts', async (req: Request, res: Response) => {
     if (!name || !severity || !condition || !message || !affectedServices) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, severity, condition, message, affectedServices'
+        error: 'Missing required fields: name, severity, condition, message, affectedServices',
       });
     }
 
@@ -180,7 +184,7 @@ router.post('/alerts', async (req: Request, res: Response) => {
       severity,
       condition,
       message,
-      affectedServices
+      affectedServices,
     });
 
     res.status(201).json({ success: true, alert });
@@ -200,7 +204,7 @@ router.get('/alerts', async (req: Request, res: Response) => {
     const alerts = await monitoringService.listAlerts({
       status: status as string,
       severity: severity as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: alerts.length, alerts });
@@ -221,7 +225,7 @@ router.post('/alerts/:alertId/acknowledge', async (req: Request, res: Response) 
     if (!acknowledgedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: acknowledgedBy'
+        error: 'Missing required field: acknowledgedBy',
       });
     }
 
@@ -262,7 +266,7 @@ router.post('/traces', async (req: Request, res: Response) => {
     if (!traceId || !spanId || !service || !operation) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: traceId, spanId, service, operation'
+        error: 'Missing required fields: traceId, spanId, service, operation',
       });
     }
 
@@ -272,7 +276,7 @@ router.post('/traces', async (req: Request, res: Response) => {
       parentSpanId,
       service,
       operation,
-      tags
+      tags,
     });
 
     res.status(201).json({ success: true, trace });
@@ -308,7 +312,7 @@ router.get('/traces', async (req: Request, res: Response) => {
     const traces = await monitoringService.getTraces({
       traceId: traceId as string,
       service: service as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: traces.length, traces });
@@ -347,7 +351,7 @@ router.post('/sla', async (req: Request, res: Response) => {
     if (!name || !service || !target || !period || !startDate || !endDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, service, target, period, startDate, endDate'
+        error: 'Missing required fields: name, service, target, period, startDate, endDate',
       });
     }
 
@@ -357,7 +361,7 @@ router.post('/sla', async (req: Request, res: Response) => {
       target,
       period,
       startDate,
-      endDate
+      endDate,
     });
 
     res.status(201).json({ success: true, sla });
@@ -376,7 +380,7 @@ router.get('/sla', async (req: Request, res: Response) => {
 
     const slas = await monitoringService.listSLAs({
       service: service as string,
-      status: status as string
+      status: status as string,
     });
 
     res.json({ success: true, count: slas.length, slas });
@@ -419,13 +423,13 @@ router.post('/reports/performance', async (req: Request, res: Response) => {
     if (!startDate || !endDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: startDate, endDate'
+        error: 'Missing required fields: startDate, endDate',
       });
     }
 
     const report = await monitoringService.generatePerformanceReport({
       startDate,
-      endDate
+      endDate,
     });
 
     res.status(201).json({ success: true, report });
@@ -469,8 +473,8 @@ router.get('/status', (req: Request, res: Response) => {
       tracing: 'available',
       uptime: 'available',
       sla: 'available',
-      reporting: 'available'
-    }
+      reporting: 'available',
+    },
   });
 });
 

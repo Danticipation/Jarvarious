@@ -22,18 +22,18 @@ router.post('/automations', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         automationId: result.automationId,
-        message: 'Automation created successfully'
+        message: 'Automation created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create automation'
+      error: error instanceof Error ? error.message : 'Failed to create automation',
     });
   }
 });
@@ -50,18 +50,18 @@ router.get('/automations/:automationId', async (req: Request, res: Response) => 
     if (automation) {
       res.json({
         success: true,
-        automation
+        automation,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Automation not found'
+        error: 'Automation not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch automation'
+      error: error instanceof Error ? error.message : 'Failed to fetch automation',
     });
   }
 });
@@ -89,12 +89,12 @@ router.get('/automations', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: automations.length,
-      automations
+      automations,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list automations'
+      error: error instanceof Error ? error.message : 'Failed to list automations',
     });
   }
 });
@@ -113,18 +113,18 @@ router.patch('/automations/:automationId', async (req: Request, res: Response) =
     if (result.success) {
       res.json({
         success: true,
-        message: 'Automation updated successfully'
+        message: 'Automation updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update automation'
+      error: error instanceof Error ? error.message : 'Failed to update automation',
     });
   }
 });
@@ -141,18 +141,18 @@ router.delete('/automations/:automationId', async (req: Request, res: Response) 
     if (result.success) {
       res.json({
         success: true,
-        message: 'Automation deleted successfully'
+        message: 'Automation deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete automation'
+      error: error instanceof Error ? error.message : 'Failed to delete automation',
     });
   }
 });
@@ -169,7 +169,7 @@ router.post('/automations/:automationId/toggle', async (req: Request, res: Respo
     if (typeof isActive !== 'boolean') {
       return res.status(400).json({
         success: false,
-        error: 'isActive must be a boolean'
+        error: 'isActive must be a boolean',
       });
     }
 
@@ -178,18 +178,18 @@ router.post('/automations/:automationId/toggle', async (req: Request, res: Respo
     if (result.success) {
       res.json({
         success: true,
-        message: `Automation ${isActive ? 'activated' : 'deactivated'} successfully`
+        message: `Automation ${isActive ? 'activated' : 'deactivated'} successfully`,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to toggle automation'
+      error: error instanceof Error ? error.message : 'Failed to toggle automation',
     });
   }
 });
@@ -209,18 +209,18 @@ router.post('/automations/:automationId/execute', async (req: Request, res: Resp
       res.json({
         success: true,
         executionId: result.executionId,
-        message: 'Automation executed successfully'
+        message: 'Automation executed successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to execute automation'
+      error: error instanceof Error ? error.message : 'Failed to execute automation',
     });
   }
 });
@@ -248,12 +248,12 @@ router.get('/executions', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: executions.length,
-      executions
+      executions,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch executions'
+      error: error instanceof Error ? error.message : 'Failed to fetch executions',
     });
   }
 });
@@ -267,12 +267,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     automationService.clearCache();
     res.json({
       success: true,
-      message: 'Automation cache cleared successfully'
+      message: 'Automation cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -294,18 +294,18 @@ router.post('/webhooks', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         webhookId: result.webhookId,
-        message: 'Webhook created successfully'
+        message: 'Webhook created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create webhook'
+      error: error instanceof Error ? error.message : 'Failed to create webhook',
     });
   }
 });
@@ -322,18 +322,18 @@ router.get('/webhooks/:webhookId', async (req: Request, res: Response) => {
     if (webhook) {
       res.json({
         success: true,
-        webhook
+        webhook,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Webhook not found'
+        error: 'Webhook not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch webhook'
+      error: error instanceof Error ? error.message : 'Failed to fetch webhook',
     });
   }
 });
@@ -361,12 +361,12 @@ router.get('/webhooks', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: webhooks.length,
-      webhooks
+      webhooks,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list webhooks'
+      error: error instanceof Error ? error.message : 'Failed to list webhooks',
     });
   }
 });
@@ -383,7 +383,7 @@ router.post('/webhooks/:webhookId/send', async (req: Request, res: Response) => 
     if (!event || !payload) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: event, payload'
+        error: 'Missing required fields: event, payload',
       });
     }
 
@@ -393,19 +393,19 @@ router.post('/webhooks/:webhookId/send', async (req: Request, res: Response) => 
       res.json({
         success: true,
         deliveryId: result.deliveryId,
-        message: 'Webhook sent successfully'
+        message: 'Webhook sent successfully',
       });
     } else {
       res.status(400).json({
         success: false,
         error: result.error,
-        deliveryId: result.deliveryId
+        deliveryId: result.deliveryId,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to send webhook'
+      error: error instanceof Error ? error.message : 'Failed to send webhook',
     });
   }
 });
@@ -429,38 +429,27 @@ router.post('/webhooks/incoming/:source', async (req: Request, res: Response) =>
       '';
 
     // Extract event type from payload or headers
-    const event =
-      payload.event ||
-      payload.type ||
-      payload.eventType ||
-      headers['x-event-type'] ||
-      'webhook_received';
+    const event = payload.event || payload.type || payload.eventType || headers['x-event-type'] || 'webhook_received';
 
-    const result = await webhookService.processIncomingWebhook(
-      source,
-      event,
-      payload,
-      headers,
-      signature
-    );
+    const result = await webhookService.processIncomingWebhook(source, event, payload, headers, signature);
 
     if (result.success) {
       res.json({
         success: true,
         incomingId: result.incomingId,
         automationsTriggered: result.automationsTriggered,
-        message: 'Webhook processed successfully'
+        message: 'Webhook processed successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to process incoming webhook'
+      error: error instanceof Error ? error.message : 'Failed to process incoming webhook',
     });
   }
 });
@@ -481,8 +470,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       automations: 'available',
       webhooks: 'available',
-      workflows: 'available'
-    }
+      workflows: 'available',
+    },
   });
 });
 

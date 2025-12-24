@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { searchService } from "./searchService.js";
+import { Router, Request, Response } from 'express';
+import { searchService } from './searchService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!userId || !query) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, query'
+        error: 'Missing required fields: userId, query',
       });
     }
 
@@ -29,7 +29,7 @@ router.post('/', async (req: Request, res: Response) => {
       sort,
       page,
       pageSize,
-      facets
+      facets,
     });
 
     res.json({ success: true, result });
@@ -53,7 +53,7 @@ router.post('/indexes', async (req: Request, res: Response) => {
     if (!module || !type || !config) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: module, type, config'
+        error: 'Missing required fields: module, type, config',
       });
     }
 
@@ -74,7 +74,7 @@ router.get('/indexes', async (req: Request, res: Response) => {
 
     const indexes = await searchService.listIndexes({
       module: module as string,
-      status: status as string
+      status: status as string,
     });
 
     res.json({ success: true, count: indexes.length, indexes });
@@ -108,22 +108,12 @@ router.post('/indexes/:module/reindex', async (req: Request, res: Response) => {
  */
 router.post('/saved', async (req: Request, res: Response) => {
   try {
-    const {
-      userId,
-      name,
-      description,
-      query,
-      filters,
-      sort,
-      isPublic,
-      alertEnabled,
-      alertFrequency
-    } = req.body;
+    const { userId, name, description, query, filters, sort, isPublic, alertEnabled, alertFrequency } = req.body;
 
     if (!userId || !name || !query) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, name, query'
+        error: 'Missing required fields: userId, name, query',
       });
     }
 
@@ -136,7 +126,7 @@ router.post('/saved', async (req: Request, res: Response) => {
       sort,
       isPublic,
       alertEnabled,
-      alertFrequency
+      alertFrequency,
     });
 
     res.status(201).json({ success: true, savedSearch });
@@ -172,7 +162,7 @@ router.post('/saved/:searchId/execute', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: userId'
+        error: 'Missing required field: userId',
       });
     }
 
@@ -213,14 +203,14 @@ router.get('/suggestions', async (req: Request, res: Response) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: query'
+        error: 'Missing required parameter: query',
       });
     }
 
     const suggestions = await searchService.getSuggestions({
       query: query as string,
       type: type as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, suggestions });
@@ -244,14 +234,14 @@ router.get('/analytics', async (req: Request, res: Response) => {
     if (!period) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: period (hour, day, week, month)'
+        error: 'Missing required parameter: period (hour, day, week, month)',
       });
     }
 
     const analytics = await searchService.getAnalytics({
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, analytics });
@@ -273,10 +263,7 @@ router.get('/history/:userId', async (req: Request, res: Response) => {
     const { userId } = req.params;
     const { limit } = req.query;
 
-    const history = await searchService.getSearchHistory(
-      userId,
-      limit ? parseInt(limit as string) : 50
-    );
+    const history = await searchService.getSearchHistory(userId, limit ? parseInt(limit as string) : 50);
 
     res.json({ success: true, count: history.length, history });
   } catch (error: any) {
@@ -332,8 +319,8 @@ router.get('/health', (req: Request, res: Response) => {
       savedSearches: 'available',
       suggestions: 'available',
       analytics: 'available',
-      history: 'available'
-    }
+      history: 'available',
+    },
   });
 });
 

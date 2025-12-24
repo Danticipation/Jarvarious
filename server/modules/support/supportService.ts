@@ -8,7 +8,15 @@ const base = new Airtable({ apiKey }).base(baseId);
 // Types
 export type TicketStatus = 'new' | 'open' | 'pending' | 'on-hold' | 'resolved' | 'closed' | 'reopened';
 export type TicketPriority = 'low' | 'normal' | 'high' | 'urgent' | 'critical';
-export type TicketCategory = 'technical' | 'billing' | 'account' | 'feature-request' | 'bug' | 'question' | 'complaint' | 'other';
+export type TicketCategory =
+  | 'technical'
+  | 'billing'
+  | 'account'
+  | 'feature-request'
+  | 'bug'
+  | 'question'
+  | 'complaint'
+  | 'other';
 export type TicketChannel = 'email' | 'phone' | 'chat' | 'web' | 'social' | 'api';
 export type SLASeverity = 'low' | 'medium' | 'high' | 'critical';
 export type SLAStatus = 'met' | 'at-risk' | 'breached';
@@ -209,7 +217,7 @@ class SupportService {
       customFields: params.customFields || {},
       createdAt: now,
       updatedAt: now,
-      createdBy: params.createdBy
+      createdBy: params.createdBy,
     });
 
     return this.formatTicketRecord(record);
@@ -219,7 +227,7 @@ class SupportService {
     try {
       const record = await this.base('SupportTickets').find(ticketId);
       return this.formatTicketRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -255,28 +263,31 @@ class SupportService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
     return records.map(record => this.formatTicketRecord(record));
   }
 
-  async updateTicket(ticketId: string, updates: Partial<{
-    subject: string;
-    description: string;
-    status: TicketStatus;
-    priority: TicketPriority;
-    category: TicketCategory;
-    assignedTo: string;
-    assignedTeam: string;
-    tags: string[];
-    customFields: Record<string, any>;
-  }>): Promise<Ticket> {
+  async updateTicket(
+    ticketId: string,
+    updates: Partial<{
+      subject: string;
+      description: string;
+      status: TicketStatus;
+      priority: TicketPriority;
+      category: TicketCategory;
+      assignedTo: string;
+      assignedTeam: string;
+      tags: string[];
+      customFields: Record<string, any>;
+    }>
+  ): Promise<Ticket> {
     const updateData: any = {
       ...updates,
       updatedAt: new Date().toISOString(),
-      lastActivityAt: new Date().toISOString()
+      lastActivityAt: new Date().toISOString(),
     };
 
     const record = await this.base('SupportTickets').update(ticketId, updateData);
@@ -291,7 +302,7 @@ class SupportService {
     const updateData: any = {
       status,
       updatedAt: now,
-      lastActivityAt: now
+      lastActivityAt: now,
     };
 
     // Track resolution
@@ -310,15 +321,18 @@ class SupportService {
     return this.formatTicketRecord(record);
   }
 
-  async assignTicket(ticketId: string, params: {
-    assignedTo?: string;
-    assignedTeam?: string;
-  }): Promise<Ticket> {
+  async assignTicket(
+    ticketId: string,
+    params: {
+      assignedTo?: string;
+      assignedTeam?: string;
+    }
+  ): Promise<Ticket> {
     const updateData: any = {
       assignedTo: params.assignedTo,
       assignedTeam: params.assignedTeam,
       updatedAt: new Date().toISOString(),
-      lastActivityAt: new Date().toISOString()
+      lastActivityAt: new Date().toISOString(),
     };
 
     const record = await this.base('SupportTickets').update(ticketId, updateData);
@@ -350,14 +364,14 @@ class SupportService {
       agentId: params.agentId,
       agentName: params.agentName,
       attachments: params.attachments || [],
-      createdAt: now
+      createdAt: now,
     });
 
     // Update ticket
     const updateData: any = {
       responseCount: ticket.responseCount + 1,
       lastActivityAt: now,
-      updatedAt: now
+      updatedAt: now,
     };
 
     // Track first response
@@ -386,7 +400,7 @@ class SupportService {
     const records = await this.base('TicketResponses')
       .select({
         filterByFormula,
-        sort: [{ field: 'createdAt', direction: 'asc' }]
+        sort: [{ field: 'createdAt', direction: 'asc' }],
       })
       .all();
 
@@ -419,7 +433,7 @@ class SupportService {
       conditions: params.conditions || {},
       isActive: true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSLARecord(record);
@@ -434,7 +448,7 @@ class SupportService {
     const records = await this.base('SLAPolicies')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'severity', direction: 'desc' }]
+        sort: [{ field: 'severity', direction: 'desc' }],
       })
       .all();
 
@@ -444,7 +458,7 @@ class SupportService {
   async updateSLA(slaId: string, updates: Partial<SLA>): Promise<SLA> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('SLAPolicies').update(slaId, updateData);
@@ -467,7 +481,7 @@ class SupportService {
       conditions: params.conditions,
       action: params.action,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAutoAssignmentRuleRecord(record);
@@ -477,7 +491,7 @@ class SupportService {
     const records = await this.base('AutoAssignmentRules')
       .select({
         filterByFormula: '{isActive} = TRUE()',
-        sort: [{ field: 'priority', direction: 'asc' }]
+        sort: [{ field: 'priority', direction: 'asc' }],
       })
       .all();
 
@@ -521,7 +535,7 @@ class SupportService {
       conditions: params.conditions,
       action: params.action,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatEscalationRuleRecord(record);
@@ -530,7 +544,7 @@ class SupportService {
   async listEscalationRules(): Promise<EscalationRule[]> {
     const records = await this.base('EscalationRules')
       .select({
-        filterByFormula: '{isActive} = TRUE()'
+        filterByFormula: '{isActive} = TRUE()',
       })
       .all();
 
@@ -599,7 +613,7 @@ class SupportService {
       isPublic: params.isPublic || false,
       usageCount: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatTemplateRecord(record);
@@ -621,26 +635,29 @@ class SupportService {
     const records = await this.base('TicketTemplates')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'usageCount', direction: 'desc' }]
+        sort: [{ field: 'usageCount', direction: 'desc' }],
       })
       .all();
 
     return records.map(record => this.formatTemplateRecord(record));
   }
 
-  async applyTemplate(templateId: string, ticketData: {
-    customerEmail: string;
-    customerName?: string;
-    customerId?: string;
-    channel?: TicketChannel;
-    createdBy: string;
-  }): Promise<Ticket> {
+  async applyTemplate(
+    templateId: string,
+    ticketData: {
+      customerEmail: string;
+      customerName?: string;
+      customerId?: string;
+      channel?: TicketChannel;
+      createdBy: string;
+    }
+  ): Promise<Ticket> {
     const template = await this.getTemplate(templateId);
     if (!template) throw new Error('Template not found');
 
     // Increment usage count
     await this.base('TicketTemplates').update(templateId, {
-      usageCount: template.usageCount + 1
+      usageCount: template.usageCount + 1,
     });
 
     // Create ticket from template
@@ -655,7 +672,7 @@ class SupportService {
       customerName: ticketData.customerName,
       customerId: ticketData.customerId,
       channel: ticketData.channel,
-      createdBy: ticketData.createdBy
+      createdBy: ticketData.createdBy,
     });
   }
 
@@ -663,7 +680,7 @@ class SupportService {
     try {
       const record = await this.base('TicketTemplates').find(templateId);
       return this.formatTemplateRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -686,12 +703,12 @@ class SupportService {
       comment: params.comment,
       helpful: params.helpful,
       wouldRecommend: params.wouldRecommend,
-      createdAt: now
+      createdAt: now,
     });
 
     // Update ticket satisfaction score
     await this.base('SupportTickets').update(params.ticketId, {
-      satisfactionScore: params.score
+      satisfactionScore: params.score,
     });
 
     return this.formatSatisfactionSurveyRecord(record);
@@ -701,7 +718,7 @@ class SupportService {
     const records = await this.base('SatisfactionSurveys')
       .select({
         filterByFormula: `{ticketId} = '${ticketId}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -729,7 +746,7 @@ class SupportService {
 
     const records = await this.base('SupportTickets')
       .select({
-        filterByFormula: filterFormula || undefined
+        filterByFormula: filterFormula || undefined,
       })
       .all();
 
@@ -737,28 +754,35 @@ class SupportService {
 
     // Calculate stats
     const totalTickets = tickets.length;
-    const openTickets = tickets.filter(t => ['new', 'open', 'pending', 'on-hold', 'reopened'].includes(t.status)).length;
+    const openTickets = tickets.filter(t =>
+      ['new', 'open', 'pending', 'on-hold', 'reopened'].includes(t.status)
+    ).length;
     const resolvedTickets = tickets.filter(t => t.status === 'resolved').length;
     const closedTickets = tickets.filter(t => t.status === 'closed').length;
 
     const ticketsWithFirstResponse = tickets.filter(t => t.firstResponseDuration);
-    const avgFirstResponseTime = ticketsWithFirstResponse.length > 0
-      ? ticketsWithFirstResponse.reduce((sum, t) => sum + (t.firstResponseDuration || 0), 0) / ticketsWithFirstResponse.length
-      : 0;
+    const avgFirstResponseTime =
+      ticketsWithFirstResponse.length > 0
+        ? ticketsWithFirstResponse.reduce((sum, t) => sum + (t.firstResponseDuration || 0), 0) /
+          ticketsWithFirstResponse.length
+        : 0;
 
     const ticketsWithResolution = tickets.filter(t => t.resolutionDuration);
-    const avgResolutionTime = ticketsWithResolution.length > 0
-      ? ticketsWithResolution.reduce((sum, t) => sum + (t.resolutionDuration || 0), 0) / ticketsWithResolution.length
-      : 0;
+    const avgResolutionTime =
+      ticketsWithResolution.length > 0
+        ? ticketsWithResolution.reduce((sum, t) => sum + (t.resolutionDuration || 0), 0) / ticketsWithResolution.length
+        : 0;
 
     const ticketsWithSLA = tickets.filter(t => t.slaStatus);
     const slaMetCount = ticketsWithSLA.filter(t => t.slaStatus === 'met').length;
     const slaComplianceRate = ticketsWithSLA.length > 0 ? (slaMetCount / ticketsWithSLA.length) * 100 : 0;
 
     const ticketsWithSatisfaction = tickets.filter(t => t.satisfactionScore);
-    const avgSatisfactionScore = ticketsWithSatisfaction.length > 0
-      ? ticketsWithSatisfaction.reduce((sum, t) => sum + (t.satisfactionScore || 0), 0) / ticketsWithSatisfaction.length
-      : 0;
+    const avgSatisfactionScore =
+      ticketsWithSatisfaction.length > 0
+        ? ticketsWithSatisfaction.reduce((sum, t) => sum + (t.satisfactionScore || 0), 0) /
+          ticketsWithSatisfaction.length
+        : 0;
 
     // Count by priority
     const ticketsByPriority: Record<TicketPriority, number> = {
@@ -766,7 +790,7 @@ class SupportService {
       normal: tickets.filter(t => t.priority === 'normal').length,
       high: tickets.filter(t => t.priority === 'high').length,
       urgent: tickets.filter(t => t.priority === 'urgent').length,
-      critical: tickets.filter(t => t.priority === 'critical').length
+      critical: tickets.filter(t => t.priority === 'critical').length,
     };
 
     // Count by category
@@ -778,7 +802,7 @@ class SupportService {
       bug: tickets.filter(t => t.category === 'bug').length,
       question: tickets.filter(t => t.category === 'question').length,
       complaint: tickets.filter(t => t.category === 'complaint').length,
-      other: tickets.filter(t => t.category === 'other').length
+      other: tickets.filter(t => t.category === 'other').length,
     };
 
     // Count by status
@@ -789,7 +813,7 @@ class SupportService {
       'on-hold': tickets.filter(t => t.status === 'on-hold').length,
       resolved: tickets.filter(t => t.status === 'resolved').length,
       closed: tickets.filter(t => t.status === 'closed').length,
-      reopened: tickets.filter(t => t.status === 'reopened').length
+      reopened: tickets.filter(t => t.status === 'reopened').length,
     };
 
     return {
@@ -803,7 +827,7 @@ class SupportService {
       avgSatisfactionScore,
       ticketsByPriority,
       ticketsByCategory,
-      ticketsByStatus
+      ticketsByStatus,
     };
   }
 
@@ -913,7 +937,7 @@ class SupportService {
       customFields: record.fields.customFields || {},
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
-      createdBy: record.fields.createdBy
+      createdBy: record.fields.createdBy,
     };
   }
 
@@ -927,7 +951,7 @@ class SupportService {
       agentId: record.fields.agentId,
       agentName: record.fields.agentName,
       attachments: record.fields.attachments || [],
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -943,7 +967,7 @@ class SupportService {
       conditions: record.fields.conditions || {},
       isActive: record.fields.isActive || false,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -956,7 +980,7 @@ class SupportService {
       conditions: record.fields.conditions || {},
       action: record.fields.action || {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -968,7 +992,7 @@ class SupportService {
       conditions: record.fields.conditions || {},
       action: record.fields.action || {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -985,7 +1009,7 @@ class SupportService {
       isPublic: record.fields.isPublic || false,
       usageCount: record.fields.usageCount || 0,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -998,7 +1022,7 @@ class SupportService {
       comment: record.fields.comment,
       helpful: record.fields.helpful || false,
       wouldRecommend: record.fields.wouldRecommend || false,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 }

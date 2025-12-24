@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!customer.firstName || !customer.lastName || !customer.email || !customer.customerType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: firstName, lastName, email, customerType'
+        error: 'Missing required fields: firstName, lastName, email, customerType',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         customerId: result.customerId,
-        message: 'Customer created successfully'
+        message: 'Customer created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create customer'
+      error: error instanceof Error ? error.message : 'Failed to create customer',
     });
   }
 });
@@ -56,18 +56,18 @@ router.get('/:customerId', async (req: Request, res: Response) => {
     if (customer) {
       res.json({
         success: true,
-        customer
+        customer,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Customer not found'
+        error: 'Customer not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch customer'
+      error: error instanceof Error ? error.message : 'Failed to fetch customer',
     });
   }
 });
@@ -107,12 +107,12 @@ router.get('/', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: customers.length,
-      customers
+      customers,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list customers'
+      error: error instanceof Error ? error.message : 'Failed to list customers',
     });
   }
 });
@@ -131,18 +131,18 @@ router.patch('/:customerId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Customer updated successfully'
+        message: 'Customer updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update customer'
+      error: error instanceof Error ? error.message : 'Failed to update customer',
     });
   }
 });
@@ -159,18 +159,18 @@ router.delete('/:customerId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Customer deleted successfully'
+        message: 'Customer deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete customer'
+      error: error instanceof Error ? error.message : 'Failed to delete customer',
     });
   }
 });
@@ -186,7 +186,7 @@ router.get('/search', async (req: Request, res: Response) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'query parameter (q) is required'
+        error: 'query parameter (q) is required',
       });
     }
 
@@ -201,12 +201,12 @@ router.get('/search', async (req: Request, res: Response) => {
       success: true,
       query,
       count: customers.length,
-      customers
+      customers,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to search customers'
+      error: error instanceof Error ? error.message : 'Failed to search customers',
     });
   }
 });
@@ -237,12 +237,12 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -263,7 +263,7 @@ router.post('/:customerId/contacts', async (req: Request, res: Response) => {
     if (!contact.firstName || !contact.lastName || !contact.email) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: firstName, lastName, email'
+        error: 'Missing required fields: firstName, lastName, email',
       });
     }
 
@@ -273,18 +273,18 @@ router.post('/:customerId/contacts', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         contactId: result.contactId,
-        message: 'Contact added successfully'
+        message: 'Contact added successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to add contact'
+      error: error instanceof Error ? error.message : 'Failed to add contact',
     });
   }
 });
@@ -301,12 +301,12 @@ router.get('/:customerId/contacts', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: contacts.length,
-      contacts
+      contacts,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch contacts'
+      error: error instanceof Error ? error.message : 'Failed to fetch contacts',
     });
   }
 });
@@ -327,7 +327,7 @@ router.post('/:customerId/interactions', async (req: Request, res: Response) => 
     if (!interaction.interactionType || !interaction.timestamp) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: interactionType, timestamp'
+        error: 'Missing required fields: interactionType, timestamp',
       });
     }
 
@@ -337,18 +337,18 @@ router.post('/:customerId/interactions', async (req: Request, res: Response) => 
       res.status(201).json({
         success: true,
         interactionId: result.interactionId,
-        message: 'Interaction logged successfully'
+        message: 'Interaction logged successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to log interaction'
+      error: error instanceof Error ? error.message : 'Failed to log interaction',
     });
   }
 });
@@ -374,12 +374,12 @@ router.get('/:customerId/interactions', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: interactions.length,
-      interactions
+      interactions,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch interactions'
+      error: error instanceof Error ? error.message : 'Failed to fetch interactions',
     });
   }
 });
@@ -397,12 +397,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     customerService.clearCache();
     res.json({
       success: true,
-      message: 'Customers cache cleared successfully'
+      message: 'Customers cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -420,8 +420,8 @@ router.get('/health', (req: Request, res: Response) => {
       customerManagement: 'available',
       contacts: 'available',
       interactions: 'available',
-      statistics: 'available'
-    }
+      statistics: 'available',
+    },
   });
 });
 

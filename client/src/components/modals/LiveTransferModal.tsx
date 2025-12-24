@@ -41,19 +41,13 @@ const LiveTransferModal: React.FC<LiveTransferModalProps> = ({ isOpen, onClose }
           className="w-full p-2 border-2 border-blue-400 rounded-lg mb-4"
           placeholder="Enter number to transfer to"
           value={targetNumber}
-          onChange={(e) => setTargetNumber(e.target.value)}
+          onChange={e => setTargetNumber(e.target.value)}
         />
         <div className="flex justify-between">
-          <button
-            onClick={onClose}
-            className="px-4 py-2 bg-gray-500 text-white rounded-lg"
-          >
+          <button onClick={onClose} className="px-4 py-2 bg-gray-500 text-white rounded-lg">
             Cancel
           </button>
-          <button
-            onClick={handleTransfer}
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg"
-          >
+          <button onClick={handleTransfer} className="px-4 py-2 bg-blue-500 text-white rounded-lg">
             Transfer Call
           </button>
         </div>

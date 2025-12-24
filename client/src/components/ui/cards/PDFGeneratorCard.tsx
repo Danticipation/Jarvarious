@@ -12,32 +12,34 @@ const PDFGeneratorCard = () => {
 
   useEffect(() => {
     const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appRt8V3tH4g5Z5if');
-    base('tbl9LkU1HnOEql60y').select({}).eachPage((records, fetchNextPage) => {
-      let total = 0;
-      let pendingCount = 0;
-      let completedCount = 0;
-      let failedCount = 0;
-      let totalTime = 0;
+    base('tbl9LkU1HnOEql60y')
+      .select({})
+      .eachPage((records, fetchNextPage) => {
+        let total = 0;
+        let pendingCount = 0;
+        let completedCount = 0;
+        let failedCount = 0;
+        let totalTime = 0;
 
-      records.forEach(record => {
-        const status = record.fields['📄 PDF Status'] || '';
-        const genTime = Number(record.fields['⏱️ Generation Time (s)'] || 0);
-        total++;
+        records.forEach(record => {
+          const status = record.fields['📄 PDF Status'] || '';
+          const genTime = Number(record.fields['⏱️ Generation Time (s)'] || 0);
+          total++;
 
-        if (status === '✅ Completed') completedCount++;
-        else if (status === '❌ Failed') failedCount++;
-        else pendingCount++;
+          if (status === '✅ Completed') completedCount++;
+          else if (status === '❌ Failed') failedCount++;
+          else pendingCount++;
 
-        if (genTime > 0) totalTime += genTime;
+          if (genTime > 0) totalTime += genTime;
+        });
+
+        setTotalPDFs(total);
+        setPending(pendingCount);
+        setCompleted(completedCount);
+        setFailed(failedCount);
+        setAverageGenTime(total > 0 ? totalTime / total : 0);
+        fetchNextPage();
       });
-
-      setTotalPDFs(total);
-      setPending(pendingCount);
-      setCompleted(completedCount);
-      setFailed(failedCount);
-      setAverageGenTime(total > 0 ? totalTime / total : 0);
-      fetchNextPage();
-    });
   }, []);
 
   return (
@@ -53,7 +55,10 @@ const PDFGeneratorCard = () => {
         <div>
           <p className="text-sm text-[#c3c3c3]">✅ Completed</p>
           <p className="text-xl font-semibold text-[#00ffff]">{completed}</p>
-          <Progress value={totalPDFs > 0 ? (completed / totalPDFs) * 100 : 0} className="h-2 mt-1 bg-yobot-primary/20" />
+          <Progress
+            value={totalPDFs > 0 ? (completed / totalPDFs) * 100 : 0}
+            className="h-2 mt-1 bg-yobot-primary/20"
+          />
         </div>
         <div>
           <p className="text-sm text-[#c3c3c3]">⏳ Pending</p>

@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { formsService } from "./formsService.js";
+import { Router, Request, Response } from 'express';
+import { formsService } from './formsService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!title || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, createdBy'
+        error: 'Missing required fields: title, createdBy',
       });
     }
 
@@ -28,7 +28,7 @@ router.post('/', async (req: Request, res: Response) => {
       questions,
       settings,
       design,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, form });
@@ -49,7 +49,7 @@ router.get('/', async (req: Request, res: Response) => {
       status: status as any,
       createdBy: createdBy as string,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: forms.length, forms });
@@ -94,7 +94,7 @@ router.patch('/:formId', async (req: Request, res: Response) => {
       design,
       logic,
       notifications,
-      integrations
+      integrations,
     });
 
     res.json({ success: true, form });
@@ -130,7 +130,7 @@ router.post('/:formId/duplicate', async (req: Request, res: Response) => {
     if (!createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: createdBy'
+        error: 'Missing required field: createdBy',
       });
     }
 
@@ -187,7 +187,7 @@ router.post('/:formId/responses', async (req: Request, res: Response) => {
     if (!answers || !respondent || !metadata) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: answers, respondent, metadata'
+        error: 'Missing required fields: answers, respondent, metadata',
       });
     }
 
@@ -195,7 +195,7 @@ router.post('/:formId/responses', async (req: Request, res: Response) => {
       formId,
       answers,
       respondent,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, response });
@@ -216,7 +216,7 @@ router.post('/:formId/responses/partial', async (req: Request, res: Response) =>
     if (!answers || !respondent || !metadata) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: answers, respondent, metadata'
+        error: 'Missing required fields: answers, respondent, metadata',
       });
     }
 
@@ -224,7 +224,7 @@ router.post('/:formId/responses/partial', async (req: Request, res: Response) =>
       formId,
       answers,
       respondent,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, response });
@@ -246,7 +246,7 @@ router.get('/responses/all', async (req: Request, res: Response) => {
       status: status as any,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: responses.length, responses });
@@ -301,7 +301,7 @@ router.get('/:formId/export', async (req: Request, res: Response) => {
     if (!format || !['csv', 'json', 'xlsx'].includes(format as string)) {
       return res.status(400).json({
         success: false,
-        error: 'Invalid format. Must be csv, json, or xlsx'
+        error: 'Invalid format. Must be csv, json, or xlsx',
       });
     }
 
@@ -327,7 +327,7 @@ router.post('/templates/create', async (req: Request, res: Response) => {
     if (!name || !description || !category || !questions || !settings || !design || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -339,7 +339,7 @@ router.post('/templates/create', async (req: Request, res: Response) => {
       settings,
       design,
       isPublic: isPublic !== undefined ? isPublic : true,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -375,13 +375,13 @@ router.post('/templates/:templateId/use', async (req: Request, res: Response) =>
     if (!title || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, createdBy'
+        error: 'Missing required fields: title, createdBy',
       });
     }
 
     const form = await formsService.createFormFromTemplate(templateId, {
       title,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, form });
@@ -406,13 +406,13 @@ router.get('/:formId/analytics', async (req: Request, res: Response) => {
     if (!startDate || !endDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required query params: startDate, endDate'
+        error: 'Missing required query params: startDate, endDate',
       });
     }
 
     const analytics = await formsService.getFormAnalytics(formId, {
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, analytics });
@@ -439,8 +439,8 @@ router.get('/system/health', (req: Request, res: Response) => {
       forms: 'available',
       responses: 'available',
       templates: 'available',
-      analytics: 'available'
-    }
+      analytics: 'available',
+    },
   });
 });
 

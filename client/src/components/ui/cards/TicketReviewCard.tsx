@@ -53,7 +53,7 @@ const TicketReviewCard = () => {
         avgScore: reviewCount ? +(totalScore / reviewCount).toFixed(2) : 0,
         totalReviews: reviewCount,
         ticketsWithEscalation: escalated,
-        onTimeResponseRate: reviewCount ? +(onTime / reviewCount * 100).toFixed(2) : 0,
+        onTimeResponseRate: reviewCount ? +((onTime / reviewCount) * 100).toFixed(2) : 0,
         ticketsWithNotes: notes,
       });
     });
@@ -66,23 +66,37 @@ const TicketReviewCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">⭐ Avg QA Score: <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgScore}</span></p>
+            <p className="text-sm">
+              ⭐ Avg QA Score: <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgScore}</span>
+            </p>
             <Progress value={Math.min(metrics.avgScore * 20, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📊 Total Tickets Reviewed: <span className="text-[#00FFAA] font-bold text-lg">{metrics.totalReviews}</span></p>
+            <p className="text-sm">
+              📊 Total Tickets Reviewed:{' '}
+              <span className="text-[#00FFAA] font-bold text-lg">{metrics.totalReviews}</span>
+            </p>
             <Progress value={Math.min(metrics.totalReviews, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🚨 Escalated Tickets: <span className="text-[#FF3366] font-bold text-lg">{metrics.ticketsWithEscalation}</span></p>
+            <p className="text-sm">
+              🚨 Escalated Tickets:{' '}
+              <span className="text-[#FF3366] font-bold text-lg">{metrics.ticketsWithEscalation}</span>
+            </p>
             <Progress value={Math.min(metrics.ticketsWithEscalation, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">⏱️ On-Time Response %: <span className="text-[#00FFFF] font-bold text-lg">{metrics.onTimeResponseRate}%</span></p>
+            <p className="text-sm">
+              ⏱️ On-Time Response %:{' '}
+              <span className="text-[#00FFFF] font-bold text-lg">{metrics.onTimeResponseRate}%</span>
+            </p>
             <Progress value={metrics.onTimeResponseRate} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📝 Tickets with Notes: <span className="text-[#FFFF00] font-bold text-lg">{metrics.ticketsWithNotes}</span></p>
+            <p className="text-sm">
+              📝 Tickets with Notes:{' '}
+              <span className="text-[#FFFF00] font-bold text-lg">{metrics.ticketsWithNotes}</span>
+            </p>
             <Progress value={Math.min(metrics.ticketsWithNotes, 100)} className="mt-1" />
           </div>
         </div>

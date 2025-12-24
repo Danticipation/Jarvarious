@@ -1,6 +1,6 @@
-import { Router, Request, Response } from "express";
-import { reportingService } from "./reportingService.js";
-import { dashboardService } from "./dashboardService.js";
+import { Router, Request, Response } from 'express';
+import { reportingService } from './reportingService.js';
+import { dashboardService } from './dashboardService.js';
 
 const router = Router();
 
@@ -16,11 +16,17 @@ router.post('/reports', async (req: Request, res: Response) => {
   try {
     const reportData = req.body;
 
-    if (!reportData.name || !reportData.type || !reportData.category ||
-        !reportData.dataSource || !reportData.columns || !reportData.ownerId) {
+    if (
+      !reportData.name ||
+      !reportData.type ||
+      !reportData.category ||
+      !reportData.dataSource ||
+      !reportData.columns ||
+      !reportData.ownerId
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -63,7 +69,7 @@ router.get('/reports', async (req: Request, res: Response) => {
       category: category as any,
       type: type as any,
       dataSource: dataSource as any,
-      shared: shared === 'true' ? true : shared === 'false' ? false : undefined
+      shared: shared === 'true' ? true : shared === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: reports.length, reports });
@@ -119,7 +125,7 @@ router.post('/reports/:reportId/execute', async (req: Request, res: Response) =>
     const execution = await reportingService.executeReport(reportId, {
       userId,
       triggeredBy: triggeredBy || 'manual',
-      customFilters
+      customFilters,
     });
 
     res.json({ success: true, execution });
@@ -139,7 +145,7 @@ router.get('/reports/:reportId/data', async (req: Request, res: Response) => {
 
     const data = await reportingService.getReportData(reportId, {
       limit: limit ? parseInt(limit as string) : undefined,
-      offset: offset ? parseInt(offset as string) : undefined
+      offset: offset ? parseInt(offset as string) : undefined,
     });
 
     res.json({ success: true, data });
@@ -172,10 +178,7 @@ router.get('/reports/:reportId/executions', async (req: Request, res: Response) 
     const { reportId } = req.params;
     const { limit } = req.query;
 
-    const executions = await reportingService.getReportExecutions(
-      reportId,
-      limit ? parseInt(limit as string) : 10
-    );
+    const executions = await reportingService.getReportExecutions(reportId, limit ? parseInt(limit as string) : 10);
 
     res.json({ success: true, count: executions.length, executions });
   } catch (error: any) {
@@ -233,7 +236,7 @@ router.post('/templates/:templateId/create', async (req: Request, res: Response)
     if (!name || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId'
+        error: 'Missing required fields: name, ownerId',
       });
     }
 
@@ -241,7 +244,7 @@ router.post('/templates/:templateId/create', async (req: Request, res: Response)
       name,
       ownerId,
       filters,
-      schedule
+      schedule,
     });
 
     res.status(201).json({ success: true, report });
@@ -265,7 +268,7 @@ router.post('/dashboards', async (req: Request, res: Response) => {
     if (!dashboardData.name || !dashboardData.ownerId || !dashboardData.layout) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId, layout'
+        error: 'Missing required fields: name, ownerId, layout',
       });
     }
 
@@ -305,7 +308,7 @@ router.get('/dashboards', async (req: Request, res: Response) => {
 
     const dashboards = await dashboardService.listDashboards({
       ownerId: ownerId as string,
-      shared: shared === 'true' ? true : shared === 'false' ? false : undefined
+      shared: shared === 'true' ? true : shared === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: dashboards.length, dashboards });
@@ -408,7 +411,7 @@ router.post('/dashboards/:dashboardId/widgets/reorder', async (req: Request, res
     if (!widgetOrder || !Array.isArray(widgetOrder)) {
       return res.status(400).json({
         success: false,
-        error: 'widgetOrder must be an array'
+        error: 'widgetOrder must be an array',
       });
     }
 
@@ -484,14 +487,14 @@ router.post('/dashboard-templates/:templateId/create', async (req: Request, res:
     if (!name || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId'
+        error: 'Missing required fields: name, ownerId',
       });
     }
 
     const dashboard = await dashboardService.createDashboardFromTemplate(templateId, {
       name,
       ownerId,
-      description
+      description,
     });
 
     res.status(201).json({ success: true, dashboard });
@@ -535,7 +538,7 @@ router.post('/dashboards/:dashboardId/snapshots', async (req: Request, res: Resp
     if (!name || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, createdBy'
+        error: 'Missing required fields: name, createdBy',
       });
     }
 
@@ -543,7 +546,7 @@ router.post('/dashboards/:dashboardId/snapshots', async (req: Request, res: Resp
       dashboardId,
       name,
       description,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, snapshot });
@@ -634,8 +637,8 @@ router.get('/health', (req: Request, res: Response) => {
       dashboards: 'available',
       templates: 'available',
       insights: 'available',
-      snapshots: 'available'
-    }
+      snapshots: 'available',
+    },
   });
 });
 

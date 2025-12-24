@@ -76,20 +76,29 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
 
   const getStatusIcon = (status: string) => {
     switch (status) {
-      case 'success': return '✅';
-      case 'warning': return '⚠️';
-      case 'error': return '❌';
-      case 'running': return '⏳';
-      default: return '❓';
+      case 'success':
+        return '✅';
+      case 'warning':
+        return '⚠️';
+      case 'error':
+        return '❌';
+      case 'running':
+        return '⏳';
+      default:
+        return '❓';
     }
   };
 
   const getSeverityIcon = (severity: string) => {
     switch (severity) {
-      case 'high': return '🔴';
-      case 'medium': return '🟠';
-      case 'low': return '🟡';
-      default: return '⚪';
+      case 'high':
+        return '🔴';
+      case 'medium':
+        return '🟠';
+      case 'low':
+        return '🟡';
+      default:
+        return '⚪';
     }
   };
 
@@ -98,11 +107,7 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
       <div className="filter-controls">
         <div className="filter-group">
           <label>Status:</label>
-          <select 
-            value={filterStatus} 
-            onChange={(e) => setFilterStatus(e.target.value)}
-            className="status-filter"
-          >
+          <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)} className="status-filter">
             <option value="all">All</option>
             <option value="success">Success</option>
             <option value="warning">Warning</option>
@@ -112,7 +117,7 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
         </div>
         <button className="btn-refresh">Refresh</button>
       </div>
-      
+
       <div className="jobs-table-container">
         <table className="jobs-table">
           <thead>
@@ -129,8 +134,8 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
           </thead>
           <tbody>
             {filteredJobs.map(job => (
-              <tr 
-                key={job.id} 
+              <tr
+                key={job.id}
                 className={`job-row status-${job.status}`}
                 onClick={() => setSelectedJob(job.id === selectedJob ? null : job.id)}
               >
@@ -142,9 +147,9 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
                 <td>{job.failureCount > 0 ? <span className="failure-count">{job.failureCount}</span> : '0'}</td>
                 <td>{job.customer || 'System'}</td>
                 <td>
-                  <button 
-                    className="btn-retry" 
-                    onClick={(e) => {
+                  <button
+                    className="btn-retry"
+                    onClick={e => {
                       e.stopPropagation();
                       handleRetryJob(job.id);
                     }}
@@ -196,11 +201,11 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
 
   const renderWarningsTab = () => {
     const outdatedJobs = automationJobs.filter(job => job.status === 'warning');
-    
+
     return (
       <div className="warnings-tab">
         <h3>Template & Configuration Warnings</h3>
-        
+
         {outdatedJobs.length > 0 ? (
           <div className="warnings-list">
             {outdatedJobs.map(job => (
@@ -219,21 +224,14 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
             ))}
           </div>
         ) : (
-          <div className="no-warnings">
-            No template or configuration warnings detected.
-          </div>
+          <div className="no-warnings">No template or configuration warnings detected.</div>
         )}
       </div>
     );
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="📊 Pipeline Status"
-      size="xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="📊 Pipeline Status" size="xl">
       {isLoading ? (
         <div className="loading-container">
           <div className="loading-spinner"></div>
@@ -243,26 +241,26 @@ export const PipelineStatusModal = ({ isOpen, onClose }: PipelineStatusModalProp
         <div className="pipeline-status-modal">
           <div className="tabs-container">
             <div className="tabs-header">
-              <button 
+              <button
                 className={`tab-button ${activeTab === 'jobs' ? 'active' : ''}`}
                 onClick={() => setActiveTab('jobs')}
               >
                 Automation Jobs
               </button>
-              <button 
+              <button
                 className={`tab-button ${activeTab === 'failures' ? 'active' : ''}`}
                 onClick={() => setActiveTab('failures')}
               >
                 Failure Logs
               </button>
-              <button 
+              <button
                 className={`tab-button ${activeTab === 'warnings' ? 'active' : ''}`}
                 onClick={() => setActiveTab('warnings')}
               >
                 Warnings
               </button>
             </div>
-            
+
             <div className="tab-content">
               {activeTab === 'jobs' && renderJobsTab()}
               {activeTab === 'failures' && renderFailureLogsTab()}

@@ -20,7 +20,7 @@ export const DiagnosticsModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/run-diagnostics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'full-scan' })
+        body: JSON.stringify({ mode: 'full-scan' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const DiagnosticsModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Executes a full backend health check and scans for failure points, latency bottlenecks, or data mismatches.</p>
+            <p className="text-sm text-gray-300">
+              Executes a full backend health check and scans for failure points, latency bottlenecks, or data
+              mismatches.
+            </p>
             <Button onClick={handleRunDiagnostics} disabled={loading} className="w-full">
               {loading ? 'Running...' : 'Start Diagnostics Scan'}
             </Button>

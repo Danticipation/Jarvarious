@@ -163,7 +163,13 @@ export interface PaymentIntent {
   customerId: string;
   paymentMethod?: string;
   description?: string;
-  status: 'requires_payment_method' | 'requires_confirmation' | 'requires_action' | 'processing' | 'succeeded' | 'cancelled';
+  status:
+    | 'requires_payment_method'
+    | 'requires_confirmation'
+    | 'requires_action'
+    | 'processing'
+    | 'succeeded'
+    | 'cancelled';
   clientSecret: string;
   metadata: Record<string, any>;
   createdAt: string;
@@ -224,7 +230,7 @@ export class PaymentsService {
       balance: 0,
       metadata: JSON.stringify(params.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCustomerRecord(record);
@@ -234,21 +240,24 @@ export class PaymentsService {
     try {
       const record = await this.base('PaymentCustomers').find(customerId);
       return this.formatCustomerRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async updateCustomer(customerId: string, params: {
-    email?: string;
-    name?: string;
-    phone?: string;
-    description?: string;
-    defaultPaymentMethod?: string;
-    metadata?: Record<string, any>;
-  }): Promise<Customer> {
+  async updateCustomer(
+    customerId: string,
+    params: {
+      email?: string;
+      name?: string;
+      phone?: string;
+      description?: string;
+      defaultPaymentMethod?: string;
+      metadata?: Record<string, any>;
+    }
+  ): Promise<Customer> {
     const updates: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.email !== undefined) updates.email = params.email;
@@ -266,19 +275,14 @@ export class PaymentsService {
     await this.base('PaymentCustomers').destroy(customerId);
   }
 
-  async listCustomers(params?: {
-    email?: string;
-    limit?: number;
-  }): Promise<Customer[]> {
-    const filterByFormula = params?.email
-      ? `{email} = '${params.email}'`
-      : '';
+  async listCustomers(params?: { email?: string; limit?: number }): Promise<Customer[]> {
+    const filterByFormula = params?.email ? `{email} = '${params.email}'` : '';
 
     const records = await this.base('PaymentCustomers')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -305,13 +309,13 @@ export class PaymentsService {
       details: JSON.stringify(params.details),
       billing: JSON.stringify(params.billing),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // If set as default, update customer
     if (params.isDefault) {
       await this.updateCustomer(params.customerId, {
-        defaultPaymentMethod: record.id
+        defaultPaymentMethod: record.id,
       });
     }
 
@@ -322,7 +326,7 @@ export class PaymentsService {
     const records = await this.base('PaymentMethods')
       .select({
         filterByFormula: `{customerId} = '${customerId}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -341,12 +345,12 @@ export class PaymentsService {
     // Set new default
     const record = await this.base('PaymentMethods').update(paymentMethodId, {
       isDefault: true,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     // Update customer
     await this.updateCustomer(customerId, {
-      defaultPaymentMethod: paymentMethodId
+      defaultPaymentMethod: paymentMethodId,
     });
 
     return this.formatPaymentMethodRecord(record);
@@ -384,13 +388,13 @@ export class PaymentsService {
       paymentDetails: JSON.stringify({
         last4: '4242',
         brand: 'visa',
-        country: 'US'
+        country: 'US',
       }),
       failureReason: status === 'failed' ? 'Insufficient funds' : undefined,
       createdAt: now,
       updatedAt: now,
       succeededAt: status === 'succeeded' ? now : undefined,
-      failedAt: status === 'failed' ? now : undefined
+      failedAt: status === 'failed' ? now : undefined,
     });
 
     return this.formatPaymentRecord(record);
@@ -400,7 +404,7 @@ export class PaymentsService {
     try {
       const record = await this.base('Payments').find(paymentId);
       return this.formatPaymentRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -427,15 +431,13 @@ export class PaymentsService {
       filterFormulas.push(`{createdAt} <= '${params.endDate}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('Payments')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -468,7 +470,7 @@ export class PaymentsService {
         currentPeriodEnd.setDate(currentPeriodEnd.getDate() + plan.intervalCount);
         break;
       case 'week':
-        currentPeriodEnd.setDate(currentPeriodEnd.getDate() + (plan.intervalCount * 7));
+        currentPeriodEnd.setDate(currentPeriodEnd.getDate() + plan.intervalCount * 7);
         break;
       case 'month':
         currentPeriodEnd.setMonth(currentPeriodEnd.getMonth() + plan.intervalCount);
@@ -501,7 +503,7 @@ export class PaymentsService {
       trialEnd,
       metadata: JSON.stringify(params.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSubscriptionRecord(record);
@@ -511,7 +513,7 @@ export class PaymentsService {
     try {
       const record = await this.base('Subscriptions').find(subscriptionId);
       return this.formatSubscriptionRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -521,7 +523,7 @@ export class PaymentsService {
 
     const updates: any = {
       cancelAtPeriodEnd,
-      updatedAt: now
+      updatedAt: now,
     };
 
     if (!cancelAtPeriodEnd) {
@@ -547,15 +549,13 @@ export class PaymentsService {
       filterFormulas.push(`{status} = '${params.status}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('Subscriptions')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -589,7 +589,7 @@ export class PaymentsService {
       metadata: JSON.stringify(params.metadata || {}),
       active: true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSubscriptionPlanRecord(record);
@@ -599,7 +599,7 @@ export class PaymentsService {
     try {
       const record = await this.base('SubscriptionPlans').find(planId);
       return this.formatSubscriptionPlanRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -610,7 +610,7 @@ export class PaymentsService {
     const records = await this.base('SubscriptionPlans')
       .select({
         filterByFormula: filterByFormula || undefined,
-        sort: [{ field: 'amount', direction: 'asc' }]
+        sort: [{ field: 'amount', direction: 'asc' }],
       })
       .all();
 
@@ -653,7 +653,7 @@ export class PaymentsService {
       dueDate: params.dueDate,
       metadata: JSON.stringify(params.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatInvoiceRecord(record);
@@ -672,7 +672,7 @@ export class PaymentsService {
       amountPaid: invoice.total,
       amountDue: 0,
       paidAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatInvoiceRecord(record);
@@ -682,16 +682,12 @@ export class PaymentsService {
     try {
       const record = await this.base('Invoices').find(invoiceId);
       return this.formatInvoiceRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listInvoices(params?: {
-    customerId?: string;
-    status?: InvoiceStatus;
-    limit?: number;
-  }): Promise<Invoice[]> {
+  async listInvoices(params?: { customerId?: string; status?: InvoiceStatus; limit?: number }): Promise<Invoice[]> {
     const filterFormulas: string[] = [];
 
     if (params?.customerId) {
@@ -701,15 +697,13 @@ export class PaymentsService {
       filterFormulas.push(`{status} = '${params.status}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('Invoices')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -751,14 +745,14 @@ export class PaymentsService {
       metadata: JSON.stringify(params.metadata || {}),
       createdAt: now,
       updatedAt: now,
-      succeededAt: status === 'succeeded' ? now : undefined
+      succeededAt: status === 'succeeded' ? now : undefined,
     });
 
     // Update payment status if full refund
     if (status === 'succeeded' && refundAmount === payment.amount) {
       await this.base('Payments').update(params.paymentId, {
         status: 'refunded',
-        updatedAt: now
+        updatedAt: now,
       });
     }
 
@@ -769,20 +763,18 @@ export class PaymentsService {
     try {
       const record = await this.base('Refunds').find(refundId);
       return this.formatRefundRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async listRefunds(paymentId?: string): Promise<Refund[]> {
-    const filterByFormula = paymentId
-      ? `{paymentId} = '${paymentId}'`
-      : '';
+    const filterByFormula = paymentId ? `{paymentId} = '${paymentId}'` : '';
 
     const records = await this.base('Refunds')
       .select({
         filterByFormula: filterByFormula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -805,7 +797,7 @@ export class PaymentsService {
       balance: record.fields.balance,
       metadata: JSON.parse(record.fields.metadata || '{}'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -818,7 +810,7 @@ export class PaymentsService {
       details: JSON.parse(record.fields.details || '{}'),
       billing: JSON.parse(record.fields.billing || '{}'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -839,7 +831,7 @@ export class PaymentsService {
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
       succeededAt: record.fields.succeededAt,
-      failedAt: record.fields.failedAt
+      failedAt: record.fields.failedAt,
     };
   }
 
@@ -857,7 +849,7 @@ export class PaymentsService {
       trialEnd: record.fields.trialEnd,
       metadata: JSON.parse(record.fields.metadata || '{}'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -874,7 +866,7 @@ export class PaymentsService {
       metadata: JSON.parse(record.fields.metadata || '{}'),
       active: record.fields.active,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -897,7 +889,7 @@ export class PaymentsService {
       paidAt: record.fields.paidAt,
       metadata: JSON.parse(record.fields.metadata || '{}'),
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -912,7 +904,7 @@ export class PaymentsService {
       metadata: JSON.parse(record.fields.metadata || '{}'),
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
-      succeededAt: record.fields.succeededAt
+      succeededAt: record.fields.succeededAt,
     };
   }
 }

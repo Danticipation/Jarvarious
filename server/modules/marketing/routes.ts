@@ -6,11 +6,43 @@ const router = Router();
 // POST /api/marketing/campaigns
 router.post('/campaigns', async (req: Request, res: Response) => {
   try {
-    const { name, description, type, budget, currency, startDate, endDate, targetAudience, goals, channels, creativeAssets, trackingParams, tags, createdBy } = req.body;
+    const {
+      name,
+      description,
+      type,
+      budget,
+      currency,
+      startDate,
+      endDate,
+      targetAudience,
+      goals,
+      channels,
+      creativeAssets,
+      trackingParams,
+      tags,
+      createdBy,
+    } = req.body;
     if (!name || !type || !budget || !startDate || !createdBy) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: name, type, budget, startDate, createdBy' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: name, type, budget, startDate, createdBy' });
     }
-    const campaign = await marketingService.createCampaign({ name, description, type, budget, currency, startDate, endDate, targetAudience, goals, channels, creativeAssets, trackingParams, tags, createdBy });
+    const campaign = await marketingService.createCampaign({
+      name,
+      description,
+      type,
+      budget,
+      currency,
+      startDate,
+      endDate,
+      targetAudience,
+      goals,
+      channels,
+      creativeAssets,
+      trackingParams,
+      tags,
+      createdBy,
+    });
     res.status(201).json({ success: true, campaign });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -21,7 +53,12 @@ router.post('/campaigns', async (req: Request, res: Response) => {
 router.get('/campaigns', async (req: Request, res: Response) => {
   try {
     const { type, status, createdBy, limit } = req.query;
-    const campaigns = await marketingService.listCampaigns({ type: type as any, status: status as any, createdBy: createdBy as string, limit: limit ? parseInt(limit as string) : undefined });
+    const campaigns = await marketingService.listCampaigns({
+      type: type as any,
+      status: status as any,
+      createdBy: createdBy as string,
+      limit: limit ? parseInt(limit as string) : undefined,
+    });
     res.json({ success: true, count: campaigns.length, campaigns });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -78,7 +115,14 @@ router.post('/audiences', async (req: Request, res: Response) => {
     if (!name || !segmentType || !criteria || !createdBy) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const audience = await marketingService.createAudience({ name, description, segmentType, criteria, tags, createdBy });
+    const audience = await marketingService.createAudience({
+      name,
+      description,
+      segmentType,
+      criteria,
+      tags,
+      createdBy,
+    });
     res.status(201).json({ success: true, audience });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -89,7 +133,10 @@ router.post('/audiences', async (req: Request, res: Response) => {
 router.get('/audiences', async (req: Request, res: Response) => {
   try {
     const { segmentType, isActive } = req.query;
-    const audiences = await marketingService.listAudiences({ segmentType: segmentType as any, isActive: isActive === 'true' });
+    const audiences = await marketingService.listAudiences({
+      segmentType: segmentType as any,
+      isActive: isActive === 'true',
+    });
     res.json({ success: true, count: audiences.length, audiences });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -113,7 +160,16 @@ router.post('/ab-tests', async (req: Request, res: Response) => {
     if (!campaignId || !name || !variants || !trafficSplit || !startDate || !createdBy) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const abTest = await marketingService.createABTest({ campaignId, name, hypothesis, variants, trafficSplit, startDate, endDate, createdBy });
+    const abTest = await marketingService.createABTest({
+      campaignId,
+      name,
+      hypothesis,
+      variants,
+      trafficSplit,
+      startDate,
+      endDate,
+      createdBy,
+    });
     res.status(201).json({ success: true, abTest });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -159,7 +215,15 @@ router.post('/performance', async (req: Request, res: Response) => {
     if (!campaignId || !date || impressions === undefined || clicks === undefined) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const performance = await marketingService.recordPerformance({ campaignId, date, impressions, clicks, conversions, revenue, spent });
+    const performance = await marketingService.recordPerformance({
+      campaignId,
+      date,
+      impressions,
+      clicks,
+      conversions,
+      revenue,
+      spent,
+    });
     res.status(201).json({ success: true, performance });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -170,7 +234,11 @@ router.post('/performance', async (req: Request, res: Response) => {
 router.get('/performance/:campaignId', async (req: Request, res: Response) => {
   try {
     const { startDate, endDate } = req.query;
-    const performance = await marketingService.getPerformance({ campaignId: req.params.campaignId, startDate: startDate as string, endDate: endDate as string });
+    const performance = await marketingService.getPerformance({
+      campaignId: req.params.campaignId,
+      startDate: startDate as string,
+      endDate: endDate as string,
+    });
     res.json({ success: true, count: performance.length, performance });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -184,7 +252,18 @@ router.post('/assets', async (req: Request, res: Response) => {
     if (!name || !type || !url || !createdBy) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const asset = await marketingService.createAsset({ name, type, url, thumbnailUrl, size, dimensions, mimeType, tags, campaignIds, createdBy });
+    const asset = await marketingService.createAsset({
+      name,
+      type,
+      url,
+      thumbnailUrl,
+      size,
+      dimensions,
+      mimeType,
+      tags,
+      campaignIds,
+      createdBy,
+    });
     res.status(201).json({ success: true, asset });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -219,7 +298,17 @@ router.post('/leads', async (req: Request, res: Response) => {
     if (!source || !email) {
       return res.status(400).json({ success: false, error: 'Missing required fields: source, email' });
     }
-    const lead = await marketingService.createLead({ campaignId, source, email, firstName, lastName, company, phone, customFields, assignedTo });
+    const lead = await marketingService.createLead({
+      campaignId,
+      source,
+      email,
+      firstName,
+      lastName,
+      company,
+      phone,
+      customFields,
+      assignedTo,
+    });
     res.status(201).json({ success: true, lead });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -230,7 +319,12 @@ router.post('/leads', async (req: Request, res: Response) => {
 router.get('/leads', async (req: Request, res: Response) => {
   try {
     const { campaignId, status, assignedTo, minScore } = req.query;
-    const leads = await marketingService.listLeads({ campaignId: campaignId as string, status: status as string, assignedTo: assignedTo as string, minScore: minScore ? parseInt(minScore as string) : undefined });
+    const leads = await marketingService.listLeads({
+      campaignId: campaignId as string,
+      status: status as string,
+      assignedTo: assignedTo as string,
+      minScore: minScore ? parseInt(minScore as string) : undefined,
+    });
     res.json({ success: true, count: leads.length, leads });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -266,7 +360,13 @@ router.post('/attribution', async (req: Request, res: Response) => {
     if (!touchpoints || !attributionModel || revenue === undefined) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const attribution = await marketingService.createAttribution({ leadId, customerId, touchpoints, attributionModel, revenue });
+    const attribution = await marketingService.createAttribution({
+      leadId,
+      customerId,
+      touchpoints,
+      attributionModel,
+      revenue,
+    });
     res.status(201).json({ success: true, attribution });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -277,7 +377,11 @@ router.post('/attribution', async (req: Request, res: Response) => {
 router.get('/attribution', async (req: Request, res: Response) => {
   try {
     const { leadId, customerId, campaignId } = req.query;
-    const attributions = await marketingService.getAttributions({ leadId: leadId as string, customerId: customerId as string, campaignId: campaignId as string });
+    const attributions = await marketingService.getAttributions({
+      leadId: leadId as string,
+      customerId: customerId as string,
+      campaignId: campaignId as string,
+    });
     res.json({ success: true, count: attributions.length, attributions });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });

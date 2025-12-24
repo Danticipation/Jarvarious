@@ -174,7 +174,7 @@ class AssetsService {
       images: params.images || [],
       createdAt: now,
       updatedAt: now,
-      createdBy: params.createdBy
+      createdBy: params.createdBy,
     });
 
     return this.formatAssetRecord(record);
@@ -184,7 +184,7 @@ class AssetsService {
     try {
       const record = await this.base('Assets').find(assetId);
       return this.formatAssetRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -214,7 +214,7 @@ class AssetsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -224,7 +224,7 @@ class AssetsService {
   async updateAsset(assetId: string, updates: Partial<Asset>): Promise<Asset> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('Assets').update(assetId, updateData);
@@ -250,7 +250,7 @@ class AssetsService {
       status: 'in-use',
       assignedTo: params.assignedTo,
       assignedDate: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Create assignment record
@@ -262,7 +262,7 @@ class AssetsService {
       location: params.location,
       notes: params.notes,
       isActive: true,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatAssignmentRecord(record);
@@ -274,7 +274,7 @@ class AssetsService {
     // Find active assignment
     const assignments = await this.base('AssetAssignments')
       .select({
-        filterByFormula: `AND({assetId} = '${assetId}', {isActive} = TRUE())`
+        filterByFormula: `AND({assetId} = '${assetId}', {isActive} = TRUE())`,
       })
       .all();
 
@@ -283,7 +283,7 @@ class AssetsService {
       await this.base('AssetAssignments').update(assignments[0].id, {
         isActive: false,
         returnDate: now,
-        notes: notes ? `${assignments[0].fields.notes || ''}\nReturn: ${notes}` : assignments[0].fields.notes
+        notes: notes ? `${assignments[0].fields.notes || ''}\nReturn: ${notes}` : assignments[0].fields.notes,
       });
     }
 
@@ -292,7 +292,7 @@ class AssetsService {
       status: 'available',
       assignedTo: null,
       assignedDate: null,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAssetRecord(record);
@@ -319,7 +319,7 @@ class AssetsService {
     const records = await this.base('AssetAssignments')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'assignedDate', direction: 'desc' }]
+        sort: [{ field: 'assignedDate', direction: 'desc' }],
       })
       .all();
 
@@ -354,25 +354,28 @@ class AssetsService {
       vendor: params.vendor,
       notes: params.notes,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatMaintenanceRecord(record);
   }
 
-  async completeMaintenance(maintenanceId: string, params: {
-    completedDate: string;
-    cost?: number;
-    notes?: string;
-    nextMaintenanceDate?: string;
-  }): Promise<MaintenanceSchedule> {
+  async completeMaintenance(
+    maintenanceId: string,
+    params: {
+      completedDate: string;
+      cost?: number;
+      notes?: string;
+      nextMaintenanceDate?: string;
+    }
+  ): Promise<MaintenanceSchedule> {
     const record = await this.base('MaintenanceSchedules').update(maintenanceId, {
       status: 'completed',
       completedDate: params.completedDate,
       cost: params.cost,
       notes: params.notes,
       nextMaintenanceDate: params.nextMaintenanceDate,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatMaintenanceRecord(record);
@@ -399,7 +402,7 @@ class AssetsService {
     const records = await this.base('MaintenanceSchedules')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'scheduledDate', direction: 'asc' }]
+        sort: [{ field: 'scheduledDate', direction: 'asc' }],
       })
       .all();
 
@@ -428,14 +431,16 @@ class AssetsService {
         const rate = 2 / asset.usefulLife; // Double-declining balance
         const bookValue = asset.purchasePrice - (await this.getAccumulatedDepreciation(assetId));
         depreciationAmount = bookValue * rate * this.calculateYears(periodStart, periodEnd);
-        accumulatedDepreciation = await this.getAccumulatedDepreciation(assetId) + depreciationAmount;
+        accumulatedDepreciation = (await this.getAccumulatedDepreciation(assetId)) + depreciationAmount;
         break;
 
       case 'sum-of-years':
         const sumOfYears = (asset.usefulLife * (asset.usefulLife + 1)) / 2;
         const remainingLife = Math.max(0, asset.usefulLife - Math.floor(yearsElapsed));
-        depreciationAmount = ((asset.purchasePrice - asset.salvageValue) * remainingLife / sumOfYears) * this.calculateYears(periodStart, periodEnd);
-        accumulatedDepreciation = await this.getAccumulatedDepreciation(assetId) + depreciationAmount;
+        depreciationAmount =
+          (((asset.purchasePrice - asset.salvageValue) * remainingLife) / sumOfYears) *
+          this.calculateYears(periodStart, periodEnd);
+        accumulatedDepreciation = (await this.getAccumulatedDepreciation(assetId)) + depreciationAmount;
         break;
 
       case 'units-of-production':
@@ -458,13 +463,13 @@ class AssetsService {
       accumulatedDepreciation,
       method: asset.depreciationMethod,
       currency: asset.currency,
-      createdAt: now
+      createdAt: now,
     });
 
     // Update asset current value
     await this.base('Assets').update(assetId, {
       currentValue: closingValue,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatDepreciationRecord(record);
@@ -474,7 +479,7 @@ class AssetsService {
     const records = await this.base('Depreciations')
       .select({
         filterByFormula: `{assetId} = '${assetId}'`,
-        sort: [{ field: 'periodEnd', direction: 'desc' }]
+        sort: [{ field: 'periodEnd', direction: 'desc' }],
       })
       .all();
 
@@ -504,7 +509,7 @@ class AssetsService {
     // Update asset status
     await this.base('Assets').update(params.assetId, {
       status: 'disposed',
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Create disposal record
@@ -519,7 +524,7 @@ class AssetsService {
       documentationUrl: params.documentationUrl,
       currency: params.currency || 'USD',
       createdAt: now,
-      createdBy: params.createdBy
+      createdBy: params.createdBy,
     });
 
     return this.formatDisposalRecord(record);
@@ -539,7 +544,7 @@ class AssetsService {
     const records = await this.base('AssetDisposals')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'disposalDate', direction: 'desc' }]
+        sort: [{ field: 'disposalDate', direction: 'desc' }],
       })
       .all();
 
@@ -565,7 +570,7 @@ class AssetsService {
       discrepancies: [],
       status: 'planned',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAuditRecord(record);
@@ -574,7 +579,7 @@ class AssetsService {
   async updateAudit(auditId: string, updates: Partial<AssetAudit>): Promise<AssetAudit> {
     const updateData: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     const record = await this.base('AssetAudits').update(auditId, updateData);
@@ -590,7 +595,7 @@ class AssetsService {
     const records = await this.base('AssetAudits')
       .select({
         filterByFormula: filterFormula || undefined,
-        sort: [{ field: 'auditDate', direction: 'desc' }]
+        sort: [{ field: 'auditDate', direction: 'desc' }],
       })
       .all();
 
@@ -640,7 +645,7 @@ class AssetsService {
       images: record.fields.images || [],
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
-      createdBy: record.fields.createdBy
+      createdBy: record.fields.createdBy,
     };
   }
 
@@ -655,7 +660,7 @@ class AssetsService {
       location: record.fields.location,
       notes: record.fields.notes,
       isActive: record.fields.isActive || false,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -676,7 +681,7 @@ class AssetsService {
       notes: record.fields.notes,
       nextMaintenanceDate: record.fields.nextMaintenanceDate,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -692,7 +697,7 @@ class AssetsService {
       accumulatedDepreciation: record.fields.accumulatedDepreciation,
       method: record.fields.method,
       currency: record.fields.currency || 'USD',
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -709,7 +714,7 @@ class AssetsService {
       documentationUrl: record.fields.documentationUrl,
       currency: record.fields.currency || 'USD',
       createdAt: record.fields.createdAt,
-      createdBy: record.fields.createdBy
+      createdBy: record.fields.createdBy,
     };
   }
 
@@ -724,7 +729,7 @@ class AssetsService {
       discrepancies: record.fields.discrepancies || [],
       status: record.fields.status,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 }

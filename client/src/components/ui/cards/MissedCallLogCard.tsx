@@ -16,33 +16,35 @@ const MissedCallLogCard = () => {
 
   useEffect(() => {
     const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appRt8V3tH4g5Z5if');
-    base('tblb9HyjUKmlRAfn3').select({}).eachPage((records, fetchNextPage) => {
-      let missedCount = 0;
-      let voicemailCount = 0;
-      let callbackCount = 0;
-      let notifiedCount = 0;
-      let totalCount = 0;
+    base('tblb9HyjUKmlRAfn3')
+      .select({})
+      .eachPage((records, fetchNextPage) => {
+        let missedCount = 0;
+        let voicemailCount = 0;
+        let callbackCount = 0;
+        let notifiedCount = 0;
+        let totalCount = 0;
 
-      records.forEach(record => {
-        const missedFlag = record.fields['📞 Missed?'] === true;
-        const voicemailFlag = record.fields['🎙️ Voicemail Left?'] === true;
-        const callbackFlag = record.fields['📆 Callback Scheduled?'] === true;
-        const notifiedFlag = record.fields['📣 Slack Notified?'] === true;
+        records.forEach(record => {
+          const missedFlag = record.fields['📞 Missed?'] === true;
+          const voicemailFlag = record.fields['🎙️ Voicemail Left?'] === true;
+          const callbackFlag = record.fields['📆 Callback Scheduled?'] === true;
+          const notifiedFlag = record.fields['📣 Slack Notified?'] === true;
 
-        totalCount++;
-        if (missedFlag) missedCount++;
-        if (voicemailFlag) voicemailCount++;
-        if (callbackFlag) callbackCount++;
-        if (notifiedFlag) notifiedCount++;
+          totalCount++;
+          if (missedFlag) missedCount++;
+          if (voicemailFlag) voicemailCount++;
+          if (callbackFlag) callbackCount++;
+          if (notifiedFlag) notifiedCount++;
+        });
+
+        setMissed(missedCount);
+        setVoicemail(voicemailCount);
+        setCallback(callbackCount);
+        setNotified(notifiedCount);
+        setTotal(totalCount);
+        fetchNextPage();
       });
-
-      setMissed(missedCount);
-      setVoicemail(voicemailCount);
-      setCallback(callbackCount);
-      setNotified(notifiedCount);
-      setTotal(totalCount);
-      fetchNextPage();
-    });
   }, []);
 
   return (

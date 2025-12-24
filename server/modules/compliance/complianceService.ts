@@ -296,7 +296,7 @@ class ComplianceService {
       isActive: fields['Is Active'] !== false,
       metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -327,7 +327,7 @@ class ComplianceService {
       relatedControls: fields['Related Controls'] ? JSON.parse(fields['Related Controls']) : undefined,
       notes: fields['Notes'],
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -345,20 +345,20 @@ class ComplianceService {
     const now = new Date().toISOString();
 
     const record = await this.base('Compliance Frameworks').create({
-      'Name': params.name,
-      'Framework': params.framework,
-      'Version': params.version,
-      'Description': params.description,
-      'Status': 'in-progress',
+      Name: params.name,
+      Framework: params.framework,
+      Version: params.version,
+      Description: params.description,
+      Status: 'in-progress',
       'Applicable Regions': params.applicableRegions ? JSON.stringify(params.applicableRegions) : undefined,
       'Owner ID': params.ownerId,
       'Owner Name': params.ownerName,
       'Control Count': 0,
       'Implemented Controls': 0,
       'Is Active': true,
-      'Metadata': params.metadata ? JSON.stringify(params.metadata) : undefined,
+      Metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     return this.formatFrameworkRecord(record);
@@ -388,9 +388,7 @@ class ComplianceService {
 
     const filterFormula = conditions.length > 0 ? `AND(${conditions.join(', ')})` : undefined;
 
-    const records = await this.base('Compliance Frameworks')
-      .select({ filterByFormula })
-      .all();
+    const records = await this.base('Compliance Frameworks').select({ filterByFormula }).all();
 
     return records.map(record => this.formatFrameworkRecord(record));
   }
@@ -400,7 +398,7 @@ class ComplianceService {
     try {
       const record = await this.base('Compliance Frameworks').find(frameworkId);
       return this.formatFrameworkRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -408,14 +406,15 @@ class ComplianceService {
   // Update framework
   async updateFramework(frameworkId: string, updates: Partial<ComplianceFramework>): Promise<ComplianceFramework> {
     const updateFields: any = {
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateFields['Name'] = updates.name;
     if (updates.status !== undefined) updateFields['Status'] = updates.status;
     if (updates.version !== undefined) updateFields['Version'] = updates.version;
     if (updates.description !== undefined) updateFields['Description'] = updates.description;
-    if (updates.applicableRegions !== undefined) updateFields['Applicable Regions'] = JSON.stringify(updates.applicableRegions);
+    if (updates.applicableRegions !== undefined)
+      updateFields['Applicable Regions'] = JSON.stringify(updates.applicableRegions);
     if (updates.complianceScore !== undefined) updateFields['Compliance Score'] = updates.complianceScore;
     if (updates.lastAssessmentDate !== undefined) updateFields['Last Assessment Date'] = updates.lastAssessmentDate;
     if (updates.nextAssessmentDate !== undefined) updateFields['Next Assessment Date'] = updates.nextAssessmentDate;
@@ -443,20 +442,20 @@ class ComplianceService {
     const record = await this.base('Compliance Controls').create({
       'Control ID': params.controlId,
       'Framework ID': params.frameworkId,
-      'Framework': params.framework,
-      'Title': params.title,
-      'Description': params.description,
-      'Category': params.category,
-      'Domain': params.domain,
-      'Status': 'planned',
-      'Priority': params.priority || 'medium',
+      Framework: params.framework,
+      Title: params.title,
+      Description: params.description,
+      Category: params.category,
+      Domain: params.domain,
+      Status: 'planned',
+      Priority: params.priority || 'medium',
       'Owner ID': params.ownerId,
       'Owner Name': params.ownerName,
       'Testing Frequency': params.testingFrequency,
       'Test Result': 'not-tested',
       'Automated Testing': false,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     // Update framework control count
@@ -464,7 +463,7 @@ class ComplianceService {
     if (framework) {
       await this.base('Compliance Frameworks').update(params.frameworkId, {
         'Control Count': (framework.controlCount || 0) + 1,
-        'Updated At': now
+        'Updated At': now,
       });
     }
 
@@ -499,9 +498,7 @@ class ComplianceService {
 
     const filterFormula = conditions.length > 0 ? `AND(${conditions.join(', ')})` : undefined;
 
-    const records = await this.base('Compliance Controls')
-      .select({ filterByFormula })
-      .all();
+    const records = await this.base('Compliance Controls').select({ filterByFormula }).all();
 
     return records.map(record => this.formatControlRecord(record));
   }
@@ -509,7 +506,7 @@ class ComplianceService {
   // Update control
   async updateControl(controlId: string, updates: Partial<ComplianceControl>): Promise<ComplianceControl> {
     const updateFields: any = {
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     if (updates.status !== undefined) updateFields['Status'] = updates.status;
@@ -545,20 +542,20 @@ class ComplianceService {
 
     const record = await this.base('Compliance Audits').create({
       'Audit Number': auditNumber,
-      'Title': params.title,
-      'Description': params.description,
+      Title: params.title,
+      Description: params.description,
       'Framework ID': params.frameworkId,
-      'Framework': params.framework,
+      Framework: params.framework,
       'Audit Type': params.auditType,
-      'Status': 'scheduled',
+      Status: 'scheduled',
       'Auditor Name': params.auditorName,
       'Auditor Organization': params.auditorOrganization,
-      'Scope': params.scope ? JSON.stringify(params.scope) : undefined,
+      Scope: params.scope ? JSON.stringify(params.scope) : undefined,
       'Scheduled Date': params.scheduledDate,
       'Assigned To': params.assignedTo,
-      'Findings': JSON.stringify([]),
+      Findings: JSON.stringify([]),
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     const fields = record.fields;
@@ -587,25 +584,28 @@ class ComplianceService {
       assignedTo: fields['Assigned To'],
       notes: fields['Notes'],
       createdAt: fields['Created At'] || now,
-      updatedAt: fields['Updated At'] || now
+      updatedAt: fields['Updated At'] || now,
     };
   }
 
   // Complete audit
-  async completeAudit(auditId: string, params: {
-    findings?: AuditFinding[];
-    overallScore?: number;
-    passed?: boolean;
-    reportUrl?: string;
-    certificateUrl?: string;
-    nextAuditDate?: string;
-  }): Promise<ComplianceAudit> {
+  async completeAudit(
+    auditId: string,
+    params: {
+      findings?: AuditFinding[];
+      overallScore?: number;
+      passed?: boolean;
+      reportUrl?: string;
+      certificateUrl?: string;
+      nextAuditDate?: string;
+    }
+  ): Promise<ComplianceAudit> {
     const now = new Date().toISOString();
 
     const updateFields: any = {
-      'Status': 'completed',
+      Status: 'completed',
       'Completed Date': now,
-      'Updated At': now
+      'Updated At': now,
     };
 
     if (params.findings) updateFields['Findings'] = JSON.stringify(params.findings);
@@ -643,7 +643,7 @@ class ComplianceService {
       assignedTo: fields['Assigned To'],
       notes: fields['Notes'],
       createdAt: fields['Created At'] || now,
-      updatedAt: fields['Updated At'] || now
+      updatedAt: fields['Updated At'] || now,
     };
   }
 
@@ -698,7 +698,7 @@ class ComplianceService {
         assignedTo: fields['Assigned To'],
         notes: fields['Notes'],
         createdAt: fields['Created At'] || new Date().toISOString(),
-        updatedAt: fields['Updated At'] || new Date().toISOString()
+        updatedAt: fields['Updated At'] || new Date().toISOString(),
       };
     });
   }
@@ -721,10 +721,10 @@ class ComplianceService {
 
     const record = await this.base('Compliance Incidents').create({
       'Incident Number': incidentNumber,
-      'Title': params.title,
-      'Description': params.description,
-      'Severity': params.severity,
-      'Status': 'reported',
+      Title: params.title,
+      Description: params.description,
+      Severity: params.severity,
+      Status: 'reported',
       'Framework ID': params.frameworkId,
       'Affected Systems': params.affectedSystems ? JSON.stringify(params.affectedSystems) : undefined,
       'Affected Data': params.affectedData,
@@ -732,9 +732,9 @@ class ComplianceService {
       'Reported Date': now,
       'Reported By': params.reportedBy,
       'Assigned To': params.assignedTo,
-      'Metadata': params.metadata ? JSON.stringify(params.metadata) : undefined,
+      Metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     const fields = record.fields;
@@ -764,14 +764,14 @@ class ComplianceService {
       relatedIncidents: fields['Related Incidents'] ? JSON.parse(fields['Related Incidents']) : undefined,
       metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
       createdAt: fields['Created At'] || now,
-      updatedAt: fields['Updated At'] || now
+      updatedAt: fields['Updated At'] || now,
     };
   }
 
   // Update incident
   async updateIncident(incidentId: string, updates: Partial<ComplianceIncident>): Promise<ComplianceIncident> {
     const updateFields: any = {
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     if (updates.status !== undefined) updateFields['Status'] = updates.status;
@@ -779,7 +779,8 @@ class ComplianceService {
     if (updates.rootCause !== undefined) updateFields['Root Cause'] = updates.rootCause;
     if (updates.impactAssessment !== undefined) updateFields['Impact Assessment'] = updates.impactAssessment;
     if (updates.lessonsLearned !== undefined) updateFields['Lessons Learned'] = updates.lessonsLearned;
-    if (updates.remediationSteps !== undefined) updateFields['Remediation Steps'] = JSON.stringify(updates.remediationSteps);
+    if (updates.remediationSteps !== undefined)
+      updateFields['Remediation Steps'] = JSON.stringify(updates.remediationSteps);
 
     if (updates.status === 'contained' && !updates.containedAt) {
       updateFields['Contained At'] = new Date().toISOString();
@@ -820,7 +821,7 @@ class ComplianceService {
       relatedIncidents: fields['Related Incidents'] ? JSON.parse(fields['Related Incidents']) : undefined,
       metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -880,7 +881,7 @@ class ComplianceService {
         relatedIncidents: fields['Related Incidents'] ? JSON.parse(fields['Related Incidents']) : undefined,
         metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
         createdAt: fields['Created At'] || new Date().toISOString(),
-        updatedAt: fields['Updated At'] || new Date().toISOString()
+        updatedAt: fields['Updated At'] || new Date().toISOString(),
       };
     });
   }
@@ -902,19 +903,19 @@ class ComplianceService {
 
     const record = await this.base('Remediations').create({
       'Remediation Number': remediationNumber,
-      'Title': params.title,
-      'Description': params.description,
+      Title: params.title,
+      Description: params.description,
       'Related To': params.relatedTo,
       'Related ID': params.relatedId,
-      'Priority': params.priority,
-      'Status': 'open',
+      Priority: params.priority,
+      Status: 'open',
       'Assigned To': params.assignedTo,
       'Assigned To Name': params.assignedToName,
       'Due Date': params.dueDate,
-      'Steps': params.steps ? JSON.stringify(params.steps) : undefined,
-      'Progress': 0,
+      Steps: params.steps ? JSON.stringify(params.steps) : undefined,
+      Progress: 0,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     const fields = record.fields;
@@ -938,14 +939,14 @@ class ComplianceService {
       verifiedAt: fields['Verified At'],
       notes: fields['Notes'],
       createdAt: fields['Created At'] || now,
-      updatedAt: fields['Updated At'] || now
+      updatedAt: fields['Updated At'] || now,
     };
   }
 
   // Update remediation
   async updateRemediation(remediationId: string, updates: Partial<Remediation>): Promise<Remediation> {
     const updateFields: any = {
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     if (updates.status !== undefined) updateFields['Status'] = updates.status;
@@ -987,7 +988,7 @@ class ComplianceService {
       verifiedAt: fields['Verified At'],
       notes: fields['Notes'],
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -1045,7 +1046,7 @@ class ComplianceService {
         verifiedAt: fields['Verified At'],
         notes: fields['Notes'],
         createdAt: fields['Created At'] || new Date().toISOString(),
-        updatedAt: fields['Updated At'] || new Date().toISOString()
+        updatedAt: fields['Updated At'] || new Date().toISOString(),
       };
     });
   }

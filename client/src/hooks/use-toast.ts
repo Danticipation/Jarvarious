@@ -21,10 +21,10 @@ export const useToast = () => {
   const toast = useCallback((props: ToastProps) => {
     const id = props.id || Math.random().toString(36).substr(2, 9);
     const toastWithId: ToastType = { ...props, id };
-    
+
     console.log('Toast:', toastWithId);
     setToasts(prev => [...prev, toastWithId]);
-    
+
     // Auto-remove after 5 seconds
     setTimeout(() => {
       setToasts(prev => prev.filter(t => t.id !== id));

@@ -26,7 +26,8 @@ const mockMatter: Matter = {
   clientId: 'c1',
   clientName: 'John Smith',
   title: 'Smith v. Jones - Personal Injury',
-  description: 'Auto accident case involving rear-end collision on I-95. Client sustained back injuries requiring ongoing medical treatment.',
+  description:
+    'Auto accident case involving rear-end collision on I-95. Client sustained back injuries requiring ongoing medical treatment.',
   practiceArea: 'litigation',
   status: 'active',
   openDate: '2024-01-15',
@@ -90,9 +91,7 @@ export const MatterDetail: React.FC = () => {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-display font-bold text-legal-text-primary">
-              {mockMatter.title}
-            </h1>
+            <h1 className="text-3xl font-display font-bold text-legal-text-primary">{mockMatter.title}</h1>
             <MatterStatusBadge status={mockMatter.status} />
           </div>
 
@@ -133,19 +132,13 @@ export const MatterDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                        Description
-                      </label>
-                      <p className="text-sm text-legal-text-primary mt-1 legal-content">
-                        {mockMatter.description}
-                      </p>
+                      <label className="text-xs text-legal-text-muted uppercase tracking-wide">Description</label>
+                      <p className="text-sm text-legal-text-primary mt-1 legal-content">{mockMatter.description}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                          Practice Area
-                        </label>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Practice Area</label>
                         <div className="mt-1">
                           <LegalBadge variant="ghost">
                             <span>{practiceAreaConfig.icon}</span>
@@ -155,13 +148,14 @@ export const MatterDetail: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                          Billing Type
-                        </label>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Billing Type</label>
                         <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.billingType === 'contingency' && `Contingency (${mockMatter.contingencyPercentage}%)`}
-                          {mockMatter.billingType === 'hourly' && `Hourly (${formatCurrency(mockMatter.billingRate || 0)}/hr)`}
-                          {mockMatter.billingType === 'flat-fee' && `Flat Fee (${formatCurrency(mockMatter.flatFeeAmount || 0)})`}
+                          {mockMatter.billingType === 'contingency' &&
+                            `Contingency (${mockMatter.contingencyPercentage}%)`}
+                          {mockMatter.billingType === 'hourly' &&
+                            `Hourly (${formatCurrency(mockMatter.billingRate || 0)}/hr)`}
+                          {mockMatter.billingType === 'flat-fee' &&
+                            `Flat Fee (${formatCurrency(mockMatter.flatFeeAmount || 0)})`}
                         </p>
                       </div>
 
@@ -169,18 +163,14 @@ export const MatterDetail: React.FC = () => {
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">
                           Responsible Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.responsibleAttorney}
-                        </p>
+                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.responsibleAttorney}</p>
                       </div>
 
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">
                           Originating Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.originatingAttorney}
-                        </p>
+                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.originatingAttorney}</p>
                       </div>
                     </div>
                   </div>
@@ -196,30 +186,18 @@ export const MatterDetail: React.FC = () => {
                   <LegalCardContent>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                          Court
-                        </label>
-                        <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.courtInfo.courtName}
-                        </p>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Court</label>
+                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.courtInfo.courtName}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                          Case Number
-                        </label>
-                        <p className="text-sm font-mono text-legal-primary mt-1">
-                          {mockMatter.courtInfo.caseNumber}
-                        </p>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Case Number</label>
+                        <p className="text-sm font-mono text-legal-primary mt-1">{mockMatter.courtInfo.caseNumber}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
-                          Judge
-                        </label>
-                        <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.courtInfo.judge}
-                        </p>
+                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Judge</label>
+                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.courtInfo.judge}</p>
                       </div>
                     </div>
                   </LegalCardContent>
@@ -234,23 +212,17 @@ export const MatterDetail: React.FC = () => {
                   </LegalCardHeader>
                   <LegalCardContent>
                     <div className="space-y-3">
-                      {mockMatter.relatedParties.map((party) => (
+                      {mockMatter.relatedParties.map(party => (
                         <div
                           key={party.partyId}
                           className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"
                         >
                           <div>
-                            <p className="text-sm font-medium text-legal-text-primary">
-                              {party.name}
-                            </p>
-                            <p className="text-xs text-legal-text-muted mt-0.5">
-                              {party.role}
-                            </p>
+                            <p className="text-sm font-medium text-legal-text-primary">{party.name}</p>
+                            <p className="text-xs text-legal-text-muted mt-0.5">{party.role}</p>
                           </div>
                           {party.contactInfo && (
-                            <p className="text-xs text-legal-text-secondary">
-                              {party.contactInfo}
-                            </p>
+                            <p className="text-xs text-legal-text-secondary">{party.contactInfo}</p>
                           )}
                         </div>
                       ))}
@@ -269,12 +241,8 @@ export const MatterDetail: React.FC = () => {
                 </LegalCardHeader>
                 <LegalCardContent>
                   <div className="space-y-2">
-                    {mockDeadlines.map((deadline) => (
-                      <DeadlineIndicator
-                        key={deadline.id}
-                        deadline={deadline.date}
-                        title={deadline.title}
-                      />
+                    {mockDeadlines.map(deadline => (
+                      <DeadlineIndicator key={deadline.id} deadline={deadline.date} title={deadline.title} />
                     ))}
                   </div>
                 </LegalCardContent>
@@ -288,30 +256,18 @@ export const MatterDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
-                        Total Time Logged
-                      </p>
-                      <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                        45.5 hrs
-                      </p>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Total Time Logged</p>
+                      <p className="text-2xl font-bold text-legal-text-primary mt-1">45.5 hrs</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
-                        Unbilled Amount
-                      </p>
-                      <p className="text-2xl font-bold text-legal-gold mt-1">
-                        {formatCurrency(15925)}
-                      </p>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Unbilled Amount</p>
+                      <p className="text-2xl font-bold text-legal-gold mt-1">{formatCurrency(15925)}</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">
-                        Documents
-                      </p>
-                      <p className="text-2xl font-bold text-legal-text-primary mt-1">
-                        12
-                      </p>
+                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Documents</p>
+                      <p className="text-2xl font-bold text-legal-text-primary mt-1">12</p>
                     </div>
                   </div>
                 </LegalCardContent>
@@ -338,9 +294,7 @@ export const MatterDetail: React.FC = () => {
         <LegalTabPanel tabId="time" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Time entry management coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Time entry management coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>
@@ -349,9 +303,7 @@ export const MatterDetail: React.FC = () => {
         <LegalTabPanel tabId="billing" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Billing details coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Billing details coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>
@@ -359,9 +311,7 @@ export const MatterDetail: React.FC = () => {
         <LegalTabPanel tabId="deadlines" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Deadline management coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Deadline management coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>
@@ -369,9 +319,7 @@ export const MatterDetail: React.FC = () => {
         <LegalTabPanel tabId="communications" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Communication log coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Communication log coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>

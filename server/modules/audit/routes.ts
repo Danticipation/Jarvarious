@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { auditService } from "./auditService.js";
+import { Router, Request, Response } from 'express';
+import { auditService } from './auditService.js';
 
 const router = Router();
 
@@ -13,22 +13,12 @@ const router = Router();
  */
 router.post('/logs', async (req: Request, res: Response) => {
   try {
-    const {
-      action,
-      actor,
-      resource,
-      changes,
-      metadata,
-      ipAddress,
-      userAgent,
-      status,
-      errorMessage
-    } = req.body;
+    const { action, actor, resource, changes, metadata, ipAddress, userAgent, status, errorMessage } = req.body;
 
     if (!action || !actor || !resource) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: action, actor, resource'
+        error: 'Missing required fields: action, actor, resource',
       });
     }
 
@@ -41,7 +31,7 @@ router.post('/logs', async (req: Request, res: Response) => {
       ipAddress,
       userAgent,
       status,
-      errorMessage
+      errorMessage,
     });
 
     res.status(201).json({ success: true, log });
@@ -59,11 +49,11 @@ router.get('/logs', async (req: Request, res: Response) => {
     const { actions, actors, modules, status, limit } = req.query;
 
     const logs = await auditService.listAuditLogs({
-      actions: actions ? (actions as string).split(',') as any : undefined,
+      actions: actions ? ((actions as string).split(',') as any) : undefined,
       actors: actors ? (actors as string).split(',') : undefined,
       modules: modules ? (modules as string).split(',') : undefined,
-      status: status ? (status as string).split(',') as any : undefined,
-      limit: limit ? parseInt(limit as string) : undefined
+      status: status ? ((status as string).split(',') as any) : undefined,
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: logs.length, logs });
@@ -102,18 +92,18 @@ router.get('/logs/search', async (req: Request, res: Response) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: query'
+        error: 'Missing required parameter: query',
       });
     }
 
     const logs = await auditService.searchAuditLogs({
       query: query as string,
       filters: {
-        actions: actions ? (actions as string).split(',') as any : undefined,
+        actions: actions ? ((actions as string).split(',') as any) : undefined,
         actors: actors ? (actors as string).split(',') : undefined,
-        modules: modules ? (modules as string).split(',') : undefined
+        modules: modules ? (modules as string).split(',') : undefined,
       },
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: logs.length, logs });
@@ -132,21 +122,12 @@ router.get('/logs/search', async (req: Request, res: Response) => {
  */
 router.post('/compliance/rules', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      description,
-      framework,
-      requirements,
-      severity,
-      automatedCheck,
-      checkSchedule,
-      isActive
-    } = req.body;
+    const { name, description, framework, requirements, severity, automatedCheck, checkSchedule, isActive } = req.body;
 
     if (!name || !framework || !requirements || !Array.isArray(requirements) || !severity) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, framework, requirements (array), severity'
+        error: 'Missing required fields: name, framework, requirements (array), severity',
       });
     }
 
@@ -158,7 +139,7 @@ router.post('/compliance/rules', async (req: Request, res: Response) => {
       severity,
       automatedCheck,
       checkSchedule,
-      isActive
+      isActive,
     });
 
     res.status(201).json({ success: true, rule });
@@ -178,7 +159,7 @@ router.get('/compliance/rules', async (req: Request, res: Response) => {
     const rules = await auditService.listComplianceRules({
       framework: framework as any,
       severity: severity as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: rules.length, rules });
@@ -198,7 +179,7 @@ router.post('/compliance/checks', async (req: Request, res: Response) => {
     if (!ruleId || !checkedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: ruleId, checkedBy'
+        error: 'Missing required fields: ruleId, checkedBy',
       });
     }
 
@@ -220,7 +201,7 @@ router.get('/compliance/checks', async (req: Request, res: Response) => {
     const checks = await auditService.listComplianceChecks({
       ruleId: ruleId as string,
       status: status as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: checks.length, checks });
@@ -267,13 +248,13 @@ router.post('/retention/policies', async (req: Request, res: Response) => {
       deleteAfterRetention,
       archiveBeforeDelete,
       legalHoldExempt,
-      isActive
+      isActive,
     } = req.body;
 
     if (!name || !dataType || !module || retentionPeriod === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, dataType, module, retentionPeriod'
+        error: 'Missing required fields: name, dataType, module, retentionPeriod',
       });
     }
 
@@ -286,7 +267,7 @@ router.post('/retention/policies', async (req: Request, res: Response) => {
       deleteAfterRetention,
       archiveBeforeDelete,
       legalHoldExempt,
-      isActive
+      isActive,
     });
 
     res.status(201).json({ success: true, policy });
@@ -305,7 +286,7 @@ router.get('/retention/policies', async (req: Request, res: Response) => {
 
     const policies = await auditService.listRetentionPolicies({
       module: module as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: policies.length, policies });
@@ -342,7 +323,7 @@ router.post('/data-access-requests', async (req: Request, res: Response) => {
     if (!type || !subjectId || !subjectEmail || !requestedBy || !dueDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: type, subjectId, subjectEmail, requestedBy, dueDate'
+        error: 'Missing required fields: type, subjectId, subjectEmail, requestedBy, dueDate',
       });
     }
 
@@ -352,7 +333,7 @@ router.post('/data-access-requests', async (req: Request, res: Response) => {
       subjectEmail,
       requestedBy,
       dueDate,
-      notes
+      notes,
     });
 
     res.status(201).json({ success: true, request });
@@ -372,7 +353,7 @@ router.get('/data-access-requests', async (req: Request, res: Response) => {
     const requests = await auditService.listDataAccessRequests({
       type: type as string,
       status: status as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: requests.length, requests });
@@ -393,7 +374,7 @@ router.patch('/data-access-requests/:requestId', async (req: Request, res: Respo
     const request = await auditService.updateDataAccessRequest(requestId, {
       status,
       notes,
-      attachments
+      attachments,
     });
 
     res.json({ success: true, request });
@@ -417,7 +398,7 @@ router.post('/reports', async (req: Request, res: Response) => {
     if (!name || !type || !period || !generatedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, period, generatedBy'
+        error: 'Missing required fields: name, type, period, generatedBy',
       });
     }
 
@@ -426,7 +407,7 @@ router.post('/reports', async (req: Request, res: Response) => {
       type,
       period,
       filters,
-      generatedBy
+      generatedBy,
     });
 
     res.status(201).json({ success: true, report });
@@ -445,21 +426,12 @@ router.post('/reports', async (req: Request, res: Response) => {
  */
 router.post('/security-incidents', async (req: Request, res: Response) => {
   try {
-    const {
-      title,
-      description,
-      severity,
-      category,
-      detectedBy,
-      assignedTo,
-      affectedSystems,
-      affectedUsers
-    } = req.body;
+    const { title, description, severity, category, detectedBy, assignedTo, affectedSystems, affectedUsers } = req.body;
 
     if (!title || !description || !severity || !category || !detectedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, description, severity, category, detectedBy'
+        error: 'Missing required fields: title, description, severity, category, detectedBy',
       });
     }
 
@@ -471,7 +443,7 @@ router.post('/security-incidents', async (req: Request, res: Response) => {
       detectedBy,
       assignedTo,
       affectedSystems,
-      affectedUsers
+      affectedUsers,
     });
 
     res.status(201).json({ success: true, incident });
@@ -491,7 +463,7 @@ router.get('/security-incidents', async (req: Request, res: Response) => {
     const incidents = await auditService.listSecurityIncidents({
       severity: severity as string,
       status: status as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: incidents.length, incidents });
@@ -514,7 +486,7 @@ router.patch('/security-incidents/:incidentId', async (req: Request, res: Respon
       assignedTo,
       rootCause,
       remediation,
-      reportedToAuthorities
+      reportedToAuthorities,
     });
 
     res.json({ success: true, incident });
@@ -556,8 +528,8 @@ router.get('/health', (req: Request, res: Response) => {
       dataRetention: 'available',
       dataAccessRequests: 'available',
       reporting: 'available',
-      securityIncidents: 'available'
-    }
+      securityIncidents: 'available',
+    },
   });
 });
 

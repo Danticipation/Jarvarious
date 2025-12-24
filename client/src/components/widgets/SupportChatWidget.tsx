@@ -20,14 +20,12 @@ const SupportChatWidget = () => {
             <h3 className="text-white font-semibold">Support Chat</h3>
             <p className="text-gray-400 text-sm">How can we help you?</p>
           </div>
-          
+
           <div className="p-4 h-full flex flex-col">
             <div className="flex-1 mb-4">
-              <div className="text-gray-300 text-sm">
-                Chat functionality coming soon...
-              </div>
+              <div className="text-gray-300 text-sm">Chat functionality coming soon...</div>
             </div>
-            
+
             <div className="flex space-x-2">
               <input
                 type="text"

@@ -28,31 +28,85 @@ class AutomationTester {
     // Core System Functions (1-50)
     this.addFunction(1, 'Slack Team Notification', '/api/automation/slack-notification', 'Communication', 'high');
     this.addFunction(2, 'Stripe Product SKU One-Time', '/api/automation/stripe-one-time', 'Payment', 'high');
-    this.addFunction(3, 'Track Lead Source from Phantombuster', '/api/automation/track-lead-source', 'Lead Management', 'high');
+    this.addFunction(
+      3,
+      'Track Lead Source from Phantombuster',
+      '/api/automation/track-lead-source',
+      'Lead Management',
+      'high'
+    );
     this.addFunction(4, 'Calculate Support Ticket SLA Breach', '/api/automation/sla-breach-check', 'Support', 'high');
-    this.addFunction(5, 'Assign Task to Onboarding Rep', '/api/automation/assign-onboarding-task', 'Onboarding', 'high');
+    this.addFunction(
+      5,
+      'Assign Task to Onboarding Rep',
+      '/api/automation/assign-onboarding-task',
+      'Onboarding',
+      'high'
+    );
     this.addFunction(6, 'Active Bot Audit Summary', '/api/automation/bot-audit-summary', 'System Health', 'high');
     this.addFunction(7, 'Demo No Show Rebooker Bot', '/api/automation/demo-no-show-rebooker', 'Sales', 'high');
     this.addFunction(8, 'Multi-Agent Fallback Tracker', '/api/automation/multi-agent-fallback', 'AI Systems', 'high');
     this.addFunction(9, 'Toggle Feature Flag', '/api/automation/toggle-feature-flag', 'System Control', 'high');
-    this.addFunction(10, 'Deactivate Expired Trial Clients', '/api/automation/deactivate-expired-trials', 'Client Management', 'high');
+    this.addFunction(
+      10,
+      'Deactivate Expired Trial Clients',
+      '/api/automation/deactivate-expired-trials',
+      'Client Management',
+      'high'
+    );
 
     // QA and Testing Functions (11-30)
-    this.addFunction(11, 'Daily Add-On Activation Summary to Slack', '/api/automation/daily-addon-summary', 'Reporting', 'medium');
+    this.addFunction(
+      11,
+      'Daily Add-On Activation Summary to Slack',
+      '/api/automation/daily-addon-summary',
+      'Reporting',
+      'medium'
+    );
     this.addFunction(12, 'Launch Apify Scrape', '/api/automation/launch-apify-scrape', 'Data Collection', 'medium');
-    this.addFunction(13, 'Round Budget to Nearest 10 for SmartSpend', '/api/automation/round-budget', 'Finance', 'medium');
-    this.addFunction(14, 'Stripe Webhook QBO Invoice Lookup', '/api/automation/stripe-qbo-lookup', 'Finance Integration', 'medium');
+    this.addFunction(
+      13,
+      'Round Budget to Nearest 10 for SmartSpend',
+      '/api/automation/round-budget',
+      'Finance',
+      'medium'
+    );
+    this.addFunction(
+      14,
+      'Stripe Webhook QBO Invoice Lookup',
+      '/api/automation/stripe-qbo-lookup',
+      'Finance Integration',
+      'medium'
+    );
     this.addFunction(15, 'Clear Cache', '/api/automation/clear-cache', 'System Maintenance', 'medium');
     this.addFunction(16, 'Log QA Record to Airtable', '/api/automation/log-qa-record', 'QA Logging', 'medium');
     this.addFunction(17, 'Purge Error Logs', '/api/automation/purge-error-logs', 'System Maintenance', 'medium');
     this.addFunction(18, 'Log Incoming SMS', '/api/automation/log-incoming-sms', 'Communication', 'medium');
     this.addFunction(19, 'Refresh Tools Cache', '/api/automation/refresh-tools-cache', 'System Maintenance', 'medium');
-    this.addFunction(20, 'Auto-Provision VoiceBot Settings', '/api/automation/auto-provision-voicebot', 'VoiceBot', 'medium');
+    this.addFunction(
+      20,
+      'Auto-Provision VoiceBot Settings',
+      '/api/automation/auto-provision-voicebot',
+      'VoiceBot',
+      'medium'
+    );
 
     // Airtable Integration Functions (21-40)
-    this.addFunction(21, 'Add-On Mapping to Feature Logic', '/api/automation/addon-feature-mapping', 'Feature Management', 'medium');
+    this.addFunction(
+      21,
+      'Add-On Mapping to Feature Logic',
+      '/api/automation/addon-feature-mapping',
+      'Feature Management',
+      'medium'
+    );
     this.addFunction(22, 'Mark Test as Blocked', '/api/automation/mark-test-blocked', 'QA Management', 'medium');
-    this.addFunction(23, 'Set Test Status to In Progress', '/api/automation/set-test-in-progress', 'QA Management', 'medium');
+    this.addFunction(
+      23,
+      'Set Test Status to In Progress',
+      '/api/automation/set-test-in-progress',
+      'QA Management',
+      'medium'
+    );
     this.addFunction(24, 'Get All Records Paginated', '/api/automation/get-all-records', 'Data Retrieval', 'medium');
     this.addFunction(25, 'Delete Test by Name', '/api/automation/delete-test-by-name', 'QA Management', 'medium');
     this.addFunction(26, 'Create Invoice from CRM', '/api/automation/create-invoice-from-crm', 'Finance', 'medium');
@@ -74,26 +128,31 @@ class AutomationTester {
     }
   }
 
-  private addFunction(id: number, name: string, endpoint: string, moduleType: string, priority: 'high' | 'medium' | 'low') {
+  private addFunction(
+    id: number,
+    name: string,
+    endpoint: string,
+    moduleType: string,
+    priority: 'high' | 'medium' | 'low'
+  ) {
     this.functions.push({
       id,
       name,
       endpoint,
       moduleType,
-      priority
+      priority,
     });
   }
 
   async testFunction(func: AutomationFunction): Promise<{ success: boolean; result?: any; error?: string }> {
     try {
       console.log(`Testing Function ${func.id}: ${func.name}`);
-      
+
       // Test the endpoint with appropriate test data
       const testData = this.generateTestData(func);
       const response = await axios.post(`${process.env.COMMAND_CENTER_URL}${func.endpoint}`, testData, {
-
         timeout: 30000,
-        validateStatus: (status) => status < 500
+        validateStatus: status => status < 500,
       });
       // Log successful test
       await airtableLogger.logAutomationTest({
@@ -102,15 +161,14 @@ class AutomationTester {
         status: 'PASS',
         notes: `HTTP ${response.status} - Response received successfully`,
         moduleType: func.moduleType,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
 
       console.log(`✅ Function ${func.id} PASSED`);
       return { success: true, result: response.data };
-
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Unknown error';
-      
+
       // Log failed test
       await airtableLogger.logAutomationTest({
         functionId: func.id,
@@ -118,7 +176,7 @@ class AutomationTester {
         status: 'FAIL',
         notes: `Error: ${errorMessage}`,
         moduleType: func.moduleType,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
 
       console.log(`❌ Function ${func.id} FAILED: ${errorMessage}`);
@@ -131,7 +189,7 @@ class AutomationTester {
     return {
       testMode: true,
       timestamp: new Date().toISOString(),
-      functionId: func.id
+      functionId: func.id,
     };
   }
 
@@ -155,7 +213,7 @@ class AutomationTester {
       } else {
         failed++;
       }
-      
+
       // Small delay to prevent overwhelming the system
       await new Promise(resolve => setTimeout(resolve, 100));
     }
@@ -164,7 +222,8 @@ class AutomationTester {
     const mediumPriorityFunctions = this.functions.filter(f => f.priority === 'medium');
     console.log(`⚡ Testing ${mediumPriorityFunctions.length} medium priority functions...`);
 
-    for (const func of mediumPriorityFunctions.slice(0, 20)) { // Test first 20 medium priority
+    for (const func of mediumPriorityFunctions.slice(0, 20)) {
+      // Test first 20 medium priority
       const result = await this.testFunction(func);
       totalTested++;
       if (result.success) {
@@ -172,7 +231,7 @@ class AutomationTester {
       } else {
         failed++;
       }
-      
+
       await new Promise(resolve => setTimeout(resolve, 50));
     }
 
@@ -180,7 +239,8 @@ class AutomationTester {
     const lowPriorityFunctions = this.functions.filter(f => f.priority === 'low');
     console.log(`🔄 Testing sample of ${Math.min(50, lowPriorityFunctions.length)} low priority functions...`);
 
-    for (const func of lowPriorityFunctions.slice(0, 50)) { // Test first 50 low priority
+    for (const func of lowPriorityFunctions.slice(0, 50)) {
+      // Test first 50 low priority
       const result = await this.testFunction(func);
       totalTested++;
       if (result.success) {
@@ -188,7 +248,7 @@ class AutomationTester {
       } else {
         failed++;
       }
-      
+
       await new Promise(resolve => setTimeout(resolve, 25));
     }
 
@@ -214,7 +274,7 @@ class AutomationTester {
     return {
       totalFunctions: this.functions.length,
       testedFunctions: this.testResults.size,
-      progress: (this.testResults.size / this.functions.length) * 100
+      progress: (this.testResults.size / this.functions.length) * 100,
     };
   }
 
@@ -233,7 +293,7 @@ class AutomationTester {
           action: func?.name || `Function ${functionId}`,
           company: result.success ? 'System' : 'Error',
           time: result.timestamp || new Date().toISOString(),
-          status: result.success ? 'completed' : 'failed'
+          status: result.success ? 'completed' : 'failed',
         };
       });
 
@@ -247,7 +307,7 @@ class AutomationTester {
       executions: totalTests,
       recentActivity: recentActivity,
       totalBots: this.functions.length,
-      avgResponseTime: "1.2s",
+      avgResponseTime: '1.2s',
       errorCount: totalTests - passedTests,
       activeSessions: 1,
       monthlyRevenue: passedTests * 100,
@@ -255,7 +315,7 @@ class AutomationTester {
       closeRate: passRate,
       salesVelocity: Math.round(passRate / 10),
       documents: [],
-      memory: []
+      memory: [],
     };
   }
 }

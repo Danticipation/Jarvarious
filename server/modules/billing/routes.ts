@@ -22,19 +22,19 @@ router.post('/quotes', async (req: Request, res: Response) => {
         success: true,
         quoteId: result.quoteId,
         quoteNumber: result.quoteNumber,
-        message: `Quote ${result.quoteNumber} created successfully`
+        message: `Quote ${result.quoteNumber} created successfully`,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote creation error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error creating quote'
+      error: 'Internal server error creating quote',
     });
   }
 });
@@ -52,11 +52,11 @@ router.get('/quotes/:quoteId', async (req: Request, res: Response) => {
     } else {
       res.status(404).json({ success: false, error: 'Quote not found' });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote fetch error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching quote'
+      error: 'Internal server error fetching quote',
     });
   }
 });
@@ -73,11 +73,11 @@ router.get('/quotes', async (req: Request, res: Response) => {
 
     const quotes = await quoteService.listQuotes(filters);
     res.json({ success: true, quotes, count: quotes.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote list error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error listing quotes'
+      error: 'Internal server error listing quotes',
     });
   }
 });
@@ -90,7 +90,7 @@ router.patch('/quotes/:quoteId', async (req: Request, res: Response) => {
   try {
     const result = await quoteService.updateQuote({
       quoteId: req.params.quoteId,
-      ...req.body
+      ...req.body,
     });
 
     if (result.success) {
@@ -98,11 +98,11 @@ router.patch('/quotes/:quoteId', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote update error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error updating quote'
+      error: 'Internal server error updating quote',
     });
   }
 });
@@ -120,16 +120,16 @@ router.post('/quotes/:quoteId/generate-pdf', async (req: Request, res: Response)
         success: true,
         filePath: result.filePath,
         driveLink: result.driveLink,
-        message: 'PDF generated successfully'
+        message: 'PDF generated successfully',
       });
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('PDF generation error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error generating PDF'
+      error: 'Internal server error generating PDF',
     });
   }
 });
@@ -147,11 +147,11 @@ router.post('/quotes/:quoteId/send', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote send error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error sending quote'
+      error: 'Internal server error sending quote',
     });
   }
 });
@@ -169,11 +169,11 @@ router.post('/quotes/:quoteId/accept', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote accept error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error accepting quote'
+      error: 'Internal server error accepting quote',
     });
   }
 });
@@ -191,11 +191,11 @@ router.post('/quotes/:quoteId/reject', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote reject error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error rejecting quote'
+      error: 'Internal server error rejecting quote',
     });
   }
 });
@@ -213,11 +213,11 @@ router.delete('/quotes/:quoteId', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Quote delete error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error deleting quote'
+      error: 'Internal server error deleting quote',
     });
   }
 });
@@ -232,13 +232,13 @@ router.post('/quotes/mark-expired', async (req: Request, res: Response) => {
     res.json({
       success: true,
       expiredCount: result.expiredCount,
-      message: `Marked ${result.expiredCount} quotes as expired`
+      message: `Marked ${result.expiredCount} quotes as expired`,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Mark expired quotes error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error marking expired quotes'
+      error: 'Internal server error marking expired quotes',
     });
   }
 });
@@ -260,16 +260,16 @@ router.post('/invoices', async (req: Request, res: Response) => {
         success: true,
         invoiceId: result.invoiceId,
         invoiceNumber: result.invoiceNumber,
-        message: `Invoice ${result.invoiceNumber} created successfully`
+        message: `Invoice ${result.invoiceNumber} created successfully`,
       });
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice creation error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error creating invoice'
+      error: 'Internal server error creating invoice',
     });
   }
 });
@@ -287,16 +287,16 @@ router.post('/invoices/from-quote', async (req: Request, res: Response) => {
         success: true,
         invoiceId: result.invoiceId,
         invoiceNumber: result.invoiceNumber,
-        message: `Invoice ${result.invoiceNumber} created from quote`
+        message: `Invoice ${result.invoiceNumber} created from quote`,
       });
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice from quote error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error creating invoice from quote'
+      error: 'Internal server error creating invoice from quote',
     });
   }
 });
@@ -314,11 +314,11 @@ router.get('/invoices/:invoiceId', async (req: Request, res: Response) => {
     } else {
       res.status(404).json({ success: false, error: 'Invoice not found' });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice fetch error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching invoice'
+      error: 'Internal server error fetching invoice',
     });
   }
 });
@@ -335,11 +335,11 @@ router.get('/invoices', async (req: Request, res: Response) => {
 
     const invoices = await invoiceService.listInvoices(filters);
     res.json({ success: true, invoices, count: invoices.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice list error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error listing invoices'
+      error: 'Internal server error listing invoices',
     });
   }
 });
@@ -362,11 +362,11 @@ router.patch('/invoices/:invoiceId/status', async (req: Request, res: Response) 
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice status update error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error updating invoice status'
+      error: 'Internal server error updating invoice status',
     });
   }
 });
@@ -384,11 +384,11 @@ router.post('/invoices/:invoiceId/send', async (req: Request, res: Response) => 
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice send error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error sending invoice'
+      error: 'Internal server error sending invoice',
     });
   }
 });
@@ -401,7 +401,7 @@ router.post('/invoices/:invoiceId/payments', async (req: Request, res: Response)
   try {
     const result = await invoiceService.recordPayment({
       invoiceId: req.params.invoiceId,
-      ...req.body
+      ...req.body,
     });
 
     if (result.success) {
@@ -409,11 +409,11 @@ router.post('/invoices/:invoiceId/payments', async (req: Request, res: Response)
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Payment record error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error recording payment'
+      error: 'Internal server error recording payment',
     });
   }
 });
@@ -430,16 +430,16 @@ router.post('/invoices/:invoiceId/stripe-payment-intent', async (req: Request, r
       res.json({
         success: true,
         clientSecret: result.clientSecret,
-        message: 'Stripe payment intent created'
+        message: 'Stripe payment intent created',
       });
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Stripe payment intent error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error creating Stripe payment intent'
+      error: 'Internal server error creating Stripe payment intent',
     });
   }
 });
@@ -457,11 +457,11 @@ router.post('/invoices/:invoiceId/cancel', async (req: Request, res: Response) =
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice cancel error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error cancelling invoice'
+      error: 'Internal server error cancelling invoice',
     });
   }
 });
@@ -479,11 +479,11 @@ router.delete('/invoices/:invoiceId', async (req: Request, res: Response) => {
     } else {
       res.status(400).json({ success: false, error: result.error });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Invoice delete error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error deleting invoice'
+      error: 'Internal server error deleting invoice',
     });
   }
 });
@@ -498,13 +498,13 @@ router.post('/invoices/mark-overdue', async (req: Request, res: Response) => {
     res.json({
       success: true,
       overdueCount: result.overdueCount,
-      message: `Marked ${result.overdueCount} invoices as overdue`
+      message: `Marked ${result.overdueCount} invoices as overdue`,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Mark overdue invoices error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error marking overdue invoices'
+      error: 'Internal server error marking overdue invoices',
     });
   }
 });
@@ -522,11 +522,11 @@ router.get('/pricing/packages', async (req: Request, res: Response) => {
     const includeInactive = req.query.includeInactive === 'true';
     const packages = await pricingService.getServicePackages(includeInactive);
     res.json({ success: true, packages, count: packages.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get packages error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching packages'
+      error: 'Internal server error fetching packages',
     });
   }
 });
@@ -544,11 +544,11 @@ router.get('/pricing/packages/:packageId', async (req: Request, res: Response) =
     } else {
       res.status(404).json({ success: false, error: 'Package not found' });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get package error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching package'
+      error: 'Internal server error fetching package',
     });
   }
 });
@@ -563,11 +563,11 @@ router.get('/pricing/addons', async (req: Request, res: Response) => {
     const includeInactive = req.query.includeInactive === 'true';
     const addons = await pricingService.getAddOns(category, includeInactive);
     res.json({ success: true, addons, count: addons.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get add-ons error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching add-ons'
+      error: 'Internal server error fetching add-ons',
     });
   }
 });
@@ -585,11 +585,11 @@ router.get('/pricing/addons/:addonId', async (req: Request, res: Response) => {
     } else {
       res.status(404).json({ success: false, error: 'Add-on not found' });
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get add-on error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching add-on'
+      error: 'Internal server error fetching add-on',
     });
   }
 });
@@ -603,11 +603,11 @@ router.get('/pricing/rules', async (req: Request, res: Response) => {
     const includeInactive = req.query.includeInactive === 'true';
     const rules = await pricingService.getPricingRules(includeInactive);
     res.json({ success: true, rules, count: rules.length });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Get pricing rules error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error fetching pricing rules'
+      error: 'Internal server error fetching pricing rules',
     });
   }
 });
@@ -620,11 +620,11 @@ router.post('/pricing/calculate', async (req: Request, res: Response) => {
   try {
     const calculation = await pricingService.calculatePricing(req.body);
     res.json({ success: true, calculation });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Calculate pricing error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error calculating pricing'
+      error: 'Internal server error calculating pricing',
     });
   }
 });
@@ -637,11 +637,11 @@ router.post('/pricing/clear-cache', async (req: Request, res: Response) => {
   try {
     pricingService.clearCache();
     res.json({ success: true, message: 'Pricing cache cleared' });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Clear cache error:', error);
     res.status(500).json({
       success: false,
-      error: 'Internal server error clearing cache'
+      error: 'Internal server error clearing cache',
     });
   }
 });
@@ -663,13 +663,13 @@ router.get('/health', (req: Request, res: Response) => {
       invoices: true,
       pricing: true,
       stripe: !!process.env.STRIPE_SECRET_KEY,
-      airtable: !!process.env.AIRTABLE_API_KEY
+      airtable: !!process.env.AIRTABLE_API_KEY,
     },
     endpoints: {
       quotes: 10,
       invoices: 11,
-      pricing: 7
-    }
+      pricing: 7,
+    },
   });
 });
 

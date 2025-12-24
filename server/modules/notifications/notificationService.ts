@@ -95,7 +95,9 @@ class NotificationService {
   /**
    * Create notification
    */
-  async createNotification(notification: Notification): Promise<{ success: boolean; notificationId?: string; error?: string }> {
+  async createNotification(
+    notification: Notification
+  ): Promise<{ success: boolean; notificationId?: string; error?: string }> {
     try {
       const now = new Date().toISOString();
 
@@ -118,9 +120,9 @@ class NotificationService {
             expires_at: notification.expiresAt || '',
             created_by: notification.createdBy || 'system',
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const notificationId = record[0].id;
@@ -132,12 +134,11 @@ class NotificationService {
       );
 
       return { success: true, notificationId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating notification:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create notification'
+        error: error instanceof Error ? error.message : 'Failed to create notification',
       };
     }
   }
@@ -171,7 +172,7 @@ class NotificationService {
           channelConfig.status = 'sent';
           channelConfig.sentAt = new Date().toISOString();
         }
-      } catch (error) {
+      } catch (error: any) {
         channelConfig.status = 'failed';
         channelConfig.error = error instanceof Error ? error.message : 'Failed to send';
       }
@@ -183,9 +184,9 @@ class NotificationService {
         id: notificationId,
         fields: {
           channels: JSON.stringify(channels),
-          updated_at: new Date().toISOString()
-        }
-      }
+          updated_at: new Date().toISOString(),
+        },
+      },
     ]);
   }
 
@@ -220,13 +221,12 @@ class NotificationService {
         expiresAt: record.get('expires_at') as string,
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       this.notificationsCache.set(notificationId, { data: notification, timestamp: Date.now() });
       return notification;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching notification:', error);
       return null;
     }
@@ -235,16 +235,18 @@ class NotificationService {
   /**
    * List notifications with filters
    */
-  async listNotifications(filters: {
-    userId?: string;
-    isRead?: boolean;
-    notificationType?: string;
-    category?: string;
-    priority?: string;
-    startDate?: string;
-    endDate?: string;
-    limit?: number;
-  } = {}): Promise<Notification[]> {
+  async listNotifications(
+    filters: {
+      userId?: string;
+      isRead?: boolean;
+      notificationType?: string;
+      category?: string;
+      priority?: string;
+      startDate?: string;
+      endDate?: string;
+      limit?: number;
+    } = {}
+  ): Promise<Notification[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -280,7 +282,7 @@ class NotificationService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -303,10 +305,9 @@ class NotificationService {
         expiresAt: record.get('expires_at') as string,
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing notifications:', error);
       return [];
     }
@@ -323,9 +324,9 @@ class NotificationService {
           fields: {
             is_read: true,
             read_at: new Date().toISOString(),
-            updated_at: new Date().toISOString()
-          }
-        }
+            updated_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       // Clear cache
@@ -333,12 +334,11 @@ class NotificationService {
 
       console.log(`Notification marked as read: ${notificationId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error marking notification as read:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to mark notification as read'
+        error: error instanceof Error ? error.message : 'Failed to mark notification as read',
       };
     }
   }
@@ -355,8 +355,8 @@ class NotificationService {
         fields: {
           is_read: true,
           read_at: new Date().toISOString(),
-          updated_at: new Date().toISOString()
-        }
+          updated_at: new Date().toISOString(),
+        },
       }));
 
       // Airtable batch limit is 10
@@ -376,12 +376,11 @@ class NotificationService {
 
       console.log(`Marked ${totalUpdated} notifications as read for user ${userId}`);
       return { success: true, count: totalUpdated };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error marking all notifications as read:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to mark all notifications as read'
+        error: error instanceof Error ? error.message : 'Failed to mark all notifications as read',
       };
     }
   }
@@ -396,12 +395,11 @@ class NotificationService {
 
       console.log(`Notification deleted: ${notificationId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting notification:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete notification'
+        error: error instanceof Error ? error.message : 'Failed to delete notification',
       };
     }
   }
@@ -413,7 +411,7 @@ class NotificationService {
     try {
       const unreadNotifications = await this.listNotifications({ userId, isRead: false, limit: 1000 });
       return unreadNotifications.length;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting unread count:', error);
       return 0;
     }
@@ -422,7 +420,11 @@ class NotificationService {
   /**
    * Get notification statistics
    */
-  async getStatistics(filters?: { userId?: string; startDate?: string; endDate?: string }): Promise<NotificationStatistics> {
+  async getStatistics(filters?: {
+    userId?: string;
+    startDate?: string;
+    endDate?: string;
+  }): Promise<NotificationStatistics> {
     try {
       const notifications = await this.listNotifications({ ...filters, limit: 1000 });
 
@@ -467,10 +469,9 @@ class NotificationService {
         unreadCount,
         readCount,
         sentToday,
-        sentThisWeek
+        sentThisWeek,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching notification statistics:', error);
       return {
         total: 0,
@@ -480,7 +481,7 @@ class NotificationService {
         unreadCount: 0,
         readCount: 0,
         sentToday: 0,
-        sentThisWeek: 0
+        sentThisWeek: 0,
       };
     }
   }

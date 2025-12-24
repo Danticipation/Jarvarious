@@ -31,11 +31,7 @@ import type {
   PaginatedResult,
   ServiceResponse,
 } from '../types';
-import {
-  JobStatus,
-  VALID_JOB_STATUS_TRANSITIONS,
-  DEFAULTS,
-} from '../constants';
+import { JobStatus, VALID_JOB_STATUS_TRANSITIONS, DEFAULTS } from '../constants';
 import type { JobStatusType } from '../constants';
 
 // ============================================================================
@@ -46,10 +42,7 @@ class JobService extends EventEmitter {
   /**
    * Create a new job
    */
-  async createJob(
-    request: CreateJobRequest,
-    userId: string
-  ): Promise<ServiceResponse<Job>> {
+  async createJob(request: CreateJobRequest, userId: string): Promise<ServiceResponse<Job>> {
     try {
       // Validate customer exists
       const customer = await findRecordById<Customer>(Tables.CUSTOMERS, request.customerId);
@@ -58,20 +51,14 @@ class JobService extends EventEmitter {
       }
 
       // Validate location exists
-      const location = await findRecordById<ServiceLocation>(
-        Tables.SERVICE_LOCATIONS,
-        request.locationId
-      );
+      const location = await findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, request.locationId);
       if (!location) {
         return { success: false, error: 'Service location not found' };
       }
 
       // Validate technician if provided
       if (request.technicianId) {
-        const technician = await findRecordById<Technician>(
-          Tables.TECHNICIANS,
-          request.technicianId
-        );
+        const technician = await findRecordById<Technician>(Tables.TECHNICIANS, request.technicianId);
         if (!technician) {
           return { success: false, error: 'Technician not found' };
         }
@@ -79,15 +66,15 @@ class JobService extends EventEmitter {
 
       // Build job fields
       const jobFields: Record<string, any> = {
-        'Customer': [request.customerId],
-        'Location': [request.locationId],
+        Customer: [request.customerId],
+        Location: [request.locationId],
         'Job Type': request.jobType,
-        'Trade': request.trade,
-        'Priority': request.priority || 'medium',
-        'Status': 'unscheduled',
+        Trade: request.trade,
+        Priority: request.priority || 'medium',
+        Status: 'unscheduled',
         'Customer Reported Issue': request.customerReportedIssue,
         'Estimated Duration Minutes': request.estimatedDurationMinutes || DEFAULTS.ESTIMATED_DURATION_MINUTES,
-        'Source': request.source || 'phone',
+        Source: request.source || 'phone',
         'Created By': userId,
       };
 
@@ -150,15 +137,9 @@ class JobService extends EventEmitter {
           filterFormula: `{Job} = '${jobId}'`,
           sort: [{ field: 'Sort Order', direction: 'asc' }],
         }),
-        job['Customer']?.[0]
-          ? findRecordById<Customer>(Tables.CUSTOMERS, job['Customer'][0])
-          : null,
-        job['Location']?.[0]
-          ? findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, job['Location'][0])
-          : null,
-        job['Technician']?.[0]
-          ? findRecordById<Technician>(Tables.TECHNICIANS, job['Technician'][0])
-          : null,
+        job['Customer']?.[0] ? findRecordById<Customer>(Tables.CUSTOMERS, job['Customer'][0]) : null,
+        job['Location']?.[0] ? findRecordById<ServiceLocation>(Tables.SERVICE_LOCATIONS, job['Location'][0]) : null,
+        job['Technician']?.[0] ? findRecordById<Technician>(Tables.TECHNICIANS, job['Technician'][0]) : null,
       ]);
 
       const enrichedJob: Job = {
@@ -222,10 +203,7 @@ class JobService extends EventEmitter {
       // Search term (search across job number, customer reported issue, work performed)
       if (filters.searchTerm) {
         filterParts.push(
-          buildSearchFilter(
-            ['Job Number', 'Customer Reported Issue', 'Work Performed'],
-            filters.searchTerm
-          )
+          buildSearchFilter(['Job Number', 'Customer Reported Issue', 'Work Performed'], filters.searchTerm)
         );
       }
 
@@ -257,10 +235,7 @@ class JobService extends EventEmitter {
   /**
    * Update job status with validation
    */
-  async updateJobStatus(
-    request: UpdateJobStatusRequest,
-    userId: string
-  ): Promise<ServiceResponse<Job>> {
+  async updateJobStatus(request: UpdateJobStatusRequest, userId: string): Promise<ServiceResponse<Job>> {
     try {
       const job = await findRecordById<Job>(Tables.JOBS, request.jobId);
       if (!job) {
@@ -280,15 +255,14 @@ class JobService extends EventEmitter {
 
       // Build update fields
       const updateFields: Record<string, any> = {
-        'Status': newStatus,
+        Status: newStatus,
       };
 
       // Add notes if provided
       if (request.notes) {
         const existingNotes = job['Technician Notes'] || '';
         const timestamp = new Date().toISOString();
-        updateFields['Technician Notes'] =
-          existingNotes + `\n\n[${timestamp}] ${request.notes}`.trim();
+        updateFields['Technician Notes'] = existingNotes + `\n\n[${timestamp}] ${request.notes}`.trim();
       }
 
       // Set timestamps based on new status
@@ -312,9 +286,7 @@ class JobService extends EventEmitter {
           if (job['Started At']) {
             const startedAt = new Date(job['Started At']);
             const completedAt = new Date(now);
-            const durationMinutes = Math.round(
-              (completedAt.getTime() - startedAt.getTime()) / 60000
-            );
+            const durationMinutes = Math.round((completedAt.getTime() - startedAt.getTime()) / 60000);
             updateFields['Actual Duration Minutes'] = durationMinutes;
           }
           break;
@@ -343,20 +315,14 @@ class JobService extends EventEmitter {
   /**
    * Assign technician to job
    */
-  async assignTechnician(
-    request: AssignTechnicianRequest,
-    userId: string
-  ): Promise<ServiceResponse<Job>> {
+  async assignTechnician(request: AssignTechnicianRequest, userId: string): Promise<ServiceResponse<Job>> {
     try {
       const job = await findRecordById<Job>(Tables.JOBS, request.jobId);
       if (!job) {
         return { success: false, error: 'Job not found' };
       }
 
-      const technician = await findRecordById<Technician>(
-        Tables.TECHNICIANS,
-        request.technicianId
-      );
+      const technician = await findRecordById<Technician>(Tables.TECHNICIANS, request.technicianId);
       if (!technician) {
         return { success: false, error: 'Technician not found' };
       }
@@ -370,11 +336,11 @@ class JobService extends EventEmitter {
 
       // Update job
       const updateFields: Record<string, any> = {
-        'Technician': [request.technicianId],
+        Technician: [request.technicianId],
         'Scheduled Date': request.scheduledDate,
         'Scheduled Start Time': request.scheduledStartTime || DEFAULTS.DEFAULT_START_TIME,
         'Scheduled End Time': request.scheduledEndTime || '09:00', // Default 1 hour
-        'Status': 'scheduled',
+        Status: 'scheduled',
       };
 
       const updatedJob = await updateRecord<Job>(Tables.JOBS, request.jobId, updateFields);
@@ -382,11 +348,11 @@ class JobService extends EventEmitter {
       // Create schedule event
       try {
         await createRecord(Tables.SCHEDULE_EVENTS, {
-          'Technician': [request.technicianId],
+          Technician: [request.technicianId],
           'Event Type': 'job',
-          'Job': [request.jobId],
-          'Title': `Job ${job['Job Number'] || request.jobId}`,
-          'Date': request.scheduledDate,
+          Job: [request.jobId],
+          Title: `Job ${job['Job Number'] || request.jobId}`,
+          Date: request.scheduledDate,
           'Start Time': request.scheduledStartTime || DEFAULTS.DEFAULT_START_TIME,
           'End Time': request.scheduledEndTime || '09:00',
           'Created By': userId,
@@ -431,16 +397,16 @@ class JobService extends EventEmitter {
       });
 
       const lineItemFields: Record<string, any> = {
-        'Job': [jobId],
+        Job: [jobId],
         'Item Type': lineItem['Item Type'] || 'part',
-        'Name': lineItem['Name'],
-        'Description': lineItem['Description'],
-        'SKU': lineItem['SKU'],
-        'Quantity': lineItem['Quantity'] || 1,
+        Name: lineItem['Name'],
+        Description: lineItem['Description'],
+        SKU: lineItem['SKU'],
+        Quantity: lineItem['Quantity'] || 1,
         'Unit Price': lineItem['Unit Price'] || 0,
-        'Cost': lineItem['Cost'],
+        Cost: lineItem['Cost'],
         'Is Taxable': lineItem['Is Taxable'] !== false, // Default to true
-        'Warranty': lineItem['Warranty'],
+        Warranty: lineItem['Warranty'],
         'Warranty Months': lineItem['Warranty Months'],
         'Labor Hours': lineItem['Labor Hours'],
         'Sort Order': existingLineItems.length + 1,
@@ -506,7 +472,7 @@ class JobService extends EventEmitter {
 
       // Build completion fields
       const updateFields: Record<string, any> = {
-        'Status': 'completed',
+        Status: 'completed',
         'Completed At': new Date().toISOString(),
       };
 

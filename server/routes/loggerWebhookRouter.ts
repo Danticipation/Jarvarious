@@ -47,10 +47,20 @@ if (!REDIS_URL) throw new Error('Missing required env var REDIS_URL');
 // Metrics: Prometheus Client
 // ---------------------------------------------
 client.collectDefaultMetrics();
-const requestCounter = new client.Counter({ name: 'logger_requests_total', help: 'Total logger webhook requests received' });
-const successCounter = new client.Counter({ name: 'logger_success_total', help: 'Total successful logger webhook processes' });
+const requestCounter = new client.Counter({
+  name: 'logger_requests_total',
+  help: 'Total logger webhook requests received',
+});
+const successCounter = new client.Counter({
+  name: 'logger_success_total',
+  help: 'Total successful logger webhook processes',
+});
 const errorCounter = new client.Counter({ name: 'logger_error_total', help: 'Total failed logger webhook processes' });
-const latencyHistogram = new client.Histogram({ name: 'logger_request_latency_seconds', help: 'Latency for logger webhook', buckets: [0.1, 0.5, 1, 2, 5] });
+const latencyHistogram = new client.Histogram({
+  name: 'logger_request_latency_seconds',
+  help: 'Latency for logger webhook',
+  buckets: [0.1, 0.5, 1, 2, 5],
+});
 
 // ---------------------------------------------
 // Background Queue for Slack Alerts
@@ -66,15 +76,19 @@ const retryOptions = { retries: 5, factor: 2, minTimeout: 500, maxTimeout: 5000 
 // ---------------------------------------------
 // Zod Schema for Payload Validation
 // ---------------------------------------------
-const payloadSchema = z.object({
-  '🧪 Log Type': z.string().optional(),
-  message: z.string().min(1),
-  source: z.string().optional(),
-  summary: z.string().optional(),
-  timestamp: z.string().optional()
-  // @ts-ignore: transform input may be undefined
-  .transform((str) => new Date(str).toISOString()),
-}).passthrough();
+const payloadSchema = z
+  .object({
+    '🧪 Log Type': z.string().optional(),
+    message: z.string().min(1),
+    source: z.string().optional(),
+    summary: z.string().optional(),
+    timestamp: z
+      .string()
+      .optional()
+      // @ts-ignore: transform input may be undefined
+      .transform(str => new Date(str).toISOString()),
+  })
+  .passthrough();
 
 type Payload = z.infer<typeof payloadSchema>;
 
@@ -113,9 +127,7 @@ router.post('/', async (req: Request, res: Response) => {
   }
 
   // Clean fields and enforce timestamp
-  const cleaned: Record<string, any> = Object.fromEntries(
-    Object.entries(payload).filter(([_, v]) => v != null)
-  );
+  const cleaned: Record<string, any> = Object.fromEntries(Object.entries(payload).filter(([_, v]) => v != null));
   if (!cleaned['timestamp']) {
     cleaned['timestamp'] = new Date().toISOString();
   }

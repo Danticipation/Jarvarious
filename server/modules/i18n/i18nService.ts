@@ -2,7 +2,7 @@ import Airtable from 'airtable';
 
 // Initialize Airtable
 const base = new Airtable({
-  apiKey: process.env.AIRTABLE_API_KEY
+  apiKey: process.env.AIRTABLE_API_KEY,
 }).base(process.env.COMMAND_CENTER_BASE_ID!);
 
 // ============================================================================
@@ -169,7 +169,7 @@ class I18nService {
       isDefault: params.isDefault || false,
       completeness: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatLanguageRecord(record);
@@ -181,7 +181,7 @@ class I18nService {
     const records = await this.base('Languages')
       .select({
         filterByFormula,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -192,7 +192,7 @@ class I18nService {
     const records = await this.base('Languages')
       .select({
         filterByFormula: `{code} = '${code}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -212,7 +212,7 @@ class I18nService {
     if (!language) throw new Error('Language not found');
 
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.name) updateData.name = params.name;
@@ -254,7 +254,7 @@ class I18nService {
       firstDayOfWeek: params.firstDayOfWeek,
       timezone: params.timezone,
       isActive: true,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.formatLocaleRecord(record);
@@ -266,7 +266,7 @@ class I18nService {
     const records = await this.base('Locales')
       .select({
         filterByFormula,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -299,7 +299,7 @@ class I18nService {
       isPluralizable: params.isPluralizable || false,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatTranslationKeyRecord(record);
@@ -319,7 +319,7 @@ class I18nService {
       .select({
         filterByFormula,
         maxRecords: params?.limit || 1000,
-        sort: [{ field: 'key', direction: 'asc' }]
+        sort: [{ field: 'key', direction: 'asc' }],
       })
       .all();
 
@@ -350,7 +350,7 @@ class I18nService {
       context: params.context,
       lastModifiedBy: params.modifiedBy,
       lastModifiedAt: now,
-      createdAt: now
+      createdAt: now,
     });
 
     // Clear cache for this language
@@ -371,7 +371,7 @@ class I18nService {
       value: params.value,
       pluralForms: params.pluralForms ? JSON.stringify(params.pluralForms) : undefined,
       lastModifiedBy: params.modifiedBy,
-      lastModifiedAt: new Date().toISOString()
+      lastModifiedAt: new Date().toISOString(),
     });
 
     // Clear cache
@@ -380,11 +380,7 @@ class I18nService {
     return this.formatTranslationRecord(record);
   }
 
-  async getTranslations(params: {
-    languageCode: string;
-    namespace?: string;
-    keys?: string[];
-  }): Promise<Translation[]> {
+  async getTranslations(params: { languageCode: string; namespace?: string; keys?: string[] }): Promise<Translation[]> {
     // Check cache first
     const cacheKey = `${params.languageCode}:${params.namespace || 'all'}`;
     const cached = this.translationCache.get(cacheKey);
@@ -399,7 +395,7 @@ class I18nService {
 
     const records = await this.base('Translations')
       .select({
-        filterByFormula
+        filterByFormula,
       })
       .all();
 
@@ -494,7 +490,7 @@ class I18nService {
       translatedKeys,
       untranslatedKeys,
       completeness,
-      lastUpdated: new Date().toISOString()
+      lastUpdated: new Date().toISOString(),
     };
   }
 
@@ -505,7 +501,7 @@ class I18nService {
     if (language) {
       await this.base('Languages').update(language.id, {
         completeness: stats.completeness,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     }
   }
@@ -526,7 +522,7 @@ class I18nService {
       format: params.format,
       requestedBy: params.requestedBy,
       requestedAt: new Date().toISOString(),
-      status: 'pending'
+      status: 'pending',
     });
 
     // Simulate async processing
@@ -552,12 +548,12 @@ class I18nService {
       await this.base('TranslationExports').update(exportId, {
         status: 'completed',
         downloadUrl,
-        completedAt: new Date().toISOString()
+        completedAt: new Date().toISOString(),
       });
     } catch (error: any) {
       await this.base('TranslationExports').update(exportId, {
         status: 'failed',
-        error: error.message
+        error: error.message,
       });
     }
   }
@@ -580,7 +576,7 @@ class I18nService {
       keysImported: 0,
       keysUpdated: 0,
       keysFailed: 0,
-      errors: []
+      errors: [],
     });
 
     // Simulate async processing
@@ -592,7 +588,7 @@ class I18nService {
   private async processTranslationImport(importId: string): Promise<void> {
     try {
       await this.base('TranslationImports').update(importId, {
-        status: 'processing'
+        status: 'processing',
       });
 
       // Simulate processing
@@ -606,12 +602,12 @@ class I18nService {
         keysImported,
         keysUpdated,
         keysFailed: 0,
-        completedAt: new Date().toISOString()
+        completedAt: new Date().toISOString(),
       });
     } catch (error: any) {
       await this.base('TranslationImports').update(importId, {
         status: 'failed',
-        errors: [error.message]
+        errors: [error.message],
       });
     }
   }
@@ -622,7 +618,7 @@ class I18nService {
     const records = await this.base('TranslationExports')
       .select({
         filterByFormula,
-        sort: [{ field: 'requestedAt', direction: 'desc' }]
+        sort: [{ field: 'requestedAt', direction: 'desc' }],
       })
       .all();
 
@@ -635,7 +631,7 @@ class I18nService {
     const records = await this.base('TranslationImports')
       .select({
         filterByFormula,
-        sort: [{ field: 'importedAt', direction: 'desc' }]
+        sort: [{ field: 'importedAt', direction: 'desc' }],
       })
       .all();
 
@@ -660,7 +656,7 @@ class I18nService {
     const existing = await this.base('LocalizationSettings')
       .select({
         filterByFormula: `{userId} = '${params.userId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -673,7 +669,7 @@ class I18nService {
       timeFormat: params.timeFormat,
       numberFormat: params.numberFormat,
       currency: params.currency,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     let record;
@@ -690,7 +686,7 @@ class I18nService {
     const records = await this.base('LocalizationSettings')
       .select({
         filterByFormula: `{userId} = '${userId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -726,7 +722,7 @@ class I18nService {
       isDefault: record.fields.isDefault,
       completeness: record.fields.completeness || 0,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -745,7 +741,7 @@ class I18nService {
       firstDayOfWeek: record.fields.firstDayOfWeek,
       timezone: record.fields.timezone,
       isActive: record.fields.isActive,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -761,7 +757,7 @@ class I18nService {
       isPluralizable: record.fields.isPluralizable,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -776,7 +772,7 @@ class I18nService {
       context: record.fields.context,
       lastModifiedBy: record.fields.lastModifiedBy,
       lastModifiedAt: record.fields.lastModifiedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -791,7 +787,7 @@ class I18nService {
       status: record.fields.status,
       downloadUrl: record.fields.downloadUrl,
       completedAt: record.fields.completedAt,
-      error: record.fields.error
+      error: record.fields.error,
     };
   }
 
@@ -809,7 +805,7 @@ class I18nService {
       keysUpdated: record.fields.keysUpdated || 0,
       keysFailed: record.fields.keysFailed || 0,
       errors: record.fields.errors || [],
-      completedAt: record.fields.completedAt
+      completedAt: record.fields.completedAt,
     };
   }
 
@@ -824,7 +820,7 @@ class I18nService {
       timeFormat: record.fields.timeFormat,
       numberFormat: record.fields.numberFormat,
       currency: record.fields.currency,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 }

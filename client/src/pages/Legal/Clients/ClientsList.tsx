@@ -53,12 +53,12 @@ export const ClientsList: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<ClientType | 'all'>('all');
 
-  const filteredClients = mockClients.filter((client) => {
+  const filteredClients = mockClients.filter(client => {
     const matchesSearch =
       searchQuery === '' ||
-      (client.lastName?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (client.businessName?.toLowerCase().includes(searchQuery.toLowerCase())) ||
-      (client.email?.toLowerCase().includes(searchQuery.toLowerCase()));
+      client.lastName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      client.businessName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      client.email?.toLowerCase().includes(searchQuery.toLowerCase());
 
     const matchesType = typeFilter === 'all' || client.clientType === typeFilter;
 
@@ -72,9 +72,7 @@ export const ClientsList: React.FC = () => {
       render: (_, client) => (
         <div>
           <p className="font-medium text-legal-text-primary">
-            {client.clientType === 'individual'
-              ? `${client.firstName} ${client.lastName || ''}`
-              : client.businessName}
+            {client.clientType === 'individual' ? `${client.firstName} ${client.lastName || ''}` : client.businessName}
           </p>
           <p className="text-xs text-legal-text-muted mt-0.5">{client.email}</p>
         </div>
@@ -93,15 +91,13 @@ export const ClientsList: React.FC = () => {
       key: 'activeMattersCount',
       label: 'Active Matters',
       align: 'center',
-      render: (value) => (
-        <span className="text-sm font-semibold text-legal-primary">{value}</span>
-      ),
+      render: value => <span className="text-sm font-semibold text-legal-primary">{value}</span>,
     },
     {
       key: 'trustBalance',
       label: 'Trust Balance',
       align: 'right',
-      render: (value) => (
+      render: value => (
         <span className={`text-sm font-mono ${value > 0 ? 'text-legal-gold' : 'text-legal-text-muted'}`}>
           {formatCurrency(value)}
         </span>
@@ -110,17 +106,13 @@ export const ClientsList: React.FC = () => {
     {
       key: 'lastContact',
       label: 'Last Contact',
-      render: (value) => (
-        <span className="text-sm text-legal-text-muted">
-          {value ? formatDate(value) : 'Never'}
-        </span>
-      ),
+      render: value => <span className="text-sm text-legal-text-muted">{value ? formatDate(value) : 'Never'}</span>,
     },
     {
       key: 'portalAccess',
       label: 'Portal Access',
       align: 'center',
-      render: (value) => (
+      render: value => (
         <LegalBadge variant={value ? 'success' : 'ghost'} size="sm">
           {value ? 'Enabled' : 'Disabled'}
         </LegalBadge>
@@ -132,9 +124,7 @@ export const ClientsList: React.FC = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">
-            Clients
-          </h1>
+          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Clients</h1>
           <p className="text-legal-text-secondary mt-1">
             {filteredClients.length} {filteredClients.length === 1 ? 'client' : 'clients'}
           </p>
@@ -151,14 +141,14 @@ export const ClientsList: React.FC = () => {
             <LegalInput
               placeholder="Search clients..."
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
 
           <LegalSelect
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value as ClientType | 'all')}
+            onChange={e => setTypeFilter(e.target.value as ClientType | 'all')}
             options={[
               { value: 'all', label: 'All Types' },
               { value: 'individual', label: 'Individual' },
@@ -171,7 +161,7 @@ export const ClientsList: React.FC = () => {
       <LegalTable
         columns={columns}
         data={filteredClients}
-        onRowClick={(client) => navigate(`/legal/clients/${client.clientId}`)}
+        onRowClick={client => navigate(`/legal/clients/${client.clientId}`)}
         emptyMessage="No clients found. Add your first client to get started."
       />
     </div>

@@ -61,23 +61,34 @@ const SlackAlertsCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">📆 Alerts Today: <span className="text-[#00FFAA] font-bold text-lg">{metrics.alertsToday}</span></p>
+            <p className="text-sm">
+              📆 Alerts Today: <span className="text-[#00FFAA] font-bold text-lg">{metrics.alertsToday}</span>
+            </p>
             <Progress value={Math.min(metrics.alertsToday, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">❗ Critical Alerts: <span className="text-[#FF3366] font-bold text-lg">{metrics.criticalAlerts}</span></p>
+            <p className="text-sm">
+              ❗ Critical Alerts: <span className="text-[#FF3366] font-bold text-lg">{metrics.criticalAlerts}</span>
+            </p>
             <Progress value={Math.min(metrics.criticalAlerts, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">✅ Resolved Alerts: <span className="text-[#00FF00] font-bold text-lg">{metrics.resolvedAlerts}</span></p>
+            <p className="text-sm">
+              ✅ Resolved Alerts: <span className="text-[#00FF00] font-bold text-lg">{metrics.resolvedAlerts}</span>
+            </p>
             <Progress value={Math.min(metrics.resolvedAlerts, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">⏱️ Avg Response Time: <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgResponseTime} min</span></p>
+            <p className="text-sm">
+              ⏱️ Avg Response Time:{' '}
+              <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgResponseTime} min</span>
+            </p>
             <Progress value={Math.min(metrics.avgResponseTime, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🟡 Open Issues: <span className="text-[#FFFF00] font-bold text-lg">{metrics.openIssues}</span></p>
+            <p className="text-sm">
+              🟡 Open Issues: <span className="text-[#FFFF00] font-bold text-lg">{metrics.openIssues}</span>
+            </p>
             <Progress value={Math.min(metrics.openIssues, 100)} className="mt-1" />
           </div>
         </div>

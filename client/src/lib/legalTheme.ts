@@ -10,19 +10,43 @@ import { PracticeArea, MatterStatus, DeadlineType, EventType } from '@/types/leg
 // ============================================================================
 
 export const LegalColors = {
-  // Primary
-  primary: {
-    DEFAULT: '#0d82da',
-    hover: '#0b6ab5',
-    light: '#3d9ae3',
-    dark: '#0a5a9e',
+  // Navy Scale - Professional legal palette
+  navy: {
+    50: '#f0f4f8',
+    100: '#d9e2ec',
+    200: '#bcccdc',
+    300: '#9fb3c8',
+    400: '#829ab1',
+    500: '#627d98',
+    600: '#486581',
+    700: '#3d72b4',  // Prompt spec: Trust, authority
+    800: '#1e4778',  // Prompt spec: Deep professional
+    900: '#0f2140',  // Prompt spec: Primary dark navy
   },
 
-  // Premium Gold
+  // Primary Navy - Deep professional blue
+  primary: {
+    DEFAULT: '#1e4778',  // Mid navy from prompt
+    hover: '#3d72b4',    // Lighter navy
+    light: '#627d98',    // Soft navy
+    dark: '#0f2140',     // Darkest navy
+    glow: 'rgba(30, 71, 120, 0.5)',
+  },
+
+  // Gold Scale - Premium accent palette
   gold: {
-    DEFAULT: '#f59e0b',
-    light: '#fbbf24',
-    dark: '#d97706',
+    50: '#fffbea',
+    100: '#fff3c4',
+    200: '#fce588',
+    300: '#fadb5f',
+    400: '#e6b422',   // Prompt spec: Warm gold
+    DEFAULT: '#d4a017', // Prompt spec: Primary gold
+    500: '#d4a017',
+    600: '#b8880f',
+    700: '#9c6f0c',
+    800: '#805809',
+    900: '#644006',
+    glow: 'rgba(212, 160, 23, 0.4)',
   },
 
   // Status
@@ -31,6 +55,7 @@ export const LegalColors = {
     closed: '#6b7280',
     pending: '#f59e0b',
     urgent: '#ef4444',
+    archived: '#4b5563',
   },
 
   // Risk
@@ -43,10 +68,12 @@ export const LegalColors = {
 
   // Surfaces
   surface: {
-    DEFAULT: '#1a1a1a',
-    light: '#2a2a2a',
+    DEFAULT: '#0a0a0a',
+    elevated: '#141414',
     glass: 'rgba(26, 26, 26, 0.7)',
+    glassDark: 'rgba(10, 10, 10, 0.9)',
     document: '#1e293b',
+    modal: 'rgba(0, 0, 0, 0.95)',
   },
 
   // Text
@@ -55,6 +82,25 @@ export const LegalColors = {
     secondary: '#d1d5db',
     muted: '#9ca3af',
     legal: '#e5e7eb',
+    inverse: '#1f2937',
+  },
+
+  // Borders
+  border: {
+    DEFAULT: 'rgba(13, 130, 218, 0.3)',
+    light: 'rgba(255, 255, 255, 0.1)',
+    strong: '#0d82da',
+    gold: 'rgba(240, 180, 41, 0.4)',
+  },
+
+  // Accents
+  accent: {
+    blue: '#0d82da',
+    cyan: '#06b6d4',
+    purple: '#a855f7',
+    green: '#10b981',
+    orange: '#f97316',
+    annotation: '#fef3c7',
   },
 } as const;
 
@@ -63,12 +109,12 @@ export const LegalColors = {
 // ============================================================================
 
 export const PracticeAreaConfig: Record<PracticeArea, { icon: string; color: string; label: string }> = {
-  'litigation': {
+  litigation: {
     icon: '⚖️',
     color: '#0d82da',
     label: 'Litigation',
   },
-  'corporate': {
+  corporate: {
     icon: '🏢',
     color: '#10b981',
     label: 'Corporate',
@@ -83,12 +129,12 @@ export const PracticeAreaConfig: Record<PracticeArea, { icon: string; color: str
     color: '#ec4899',
     label: 'Family Law',
   },
-  'criminal': {
+  criminal: {
     icon: '⚠️',
     color: '#ef4444',
     label: 'Criminal',
   },
-  'immigration': {
+  immigration: {
     icon: '✈️',
     color: '#06b6d4',
     label: 'Immigration',
@@ -98,17 +144,17 @@ export const PracticeAreaConfig: Record<PracticeArea, { icon: string; color: str
     color: '#f59e0b',
     label: 'Intellectual Property',
   },
-  'employment': {
+  employment: {
     icon: '💼',
     color: '#6366f1',
     label: 'Employment',
   },
-  'bankruptcy': {
+  bankruptcy: {
     icon: '💰',
     color: '#f97316',
     label: 'Bankruptcy',
   },
-  'tax': {
+  tax: {
     icon: '📊',
     color: '#14b8a6',
     label: 'Tax',
@@ -118,7 +164,7 @@ export const PracticeAreaConfig: Record<PracticeArea, { icon: string; color: str
     color: '#a855f7',
     label: 'Estate Planning',
   },
-  'other': {
+  other: {
     icon: '📁',
     color: '#6b7280',
     label: 'Other',
@@ -130,22 +176,22 @@ export const PracticeAreaConfig: Record<PracticeArea, { icon: string; color: str
 // ============================================================================
 
 export const MatterStatusConfig: Record<MatterStatus, { color: string; label: string; icon: string }> = {
-  'active': {
+  active: {
     color: '#10b981',
     label: 'Active',
     icon: '✓',
   },
-  'pending': {
+  pending: {
     color: '#f59e0b',
     label: 'Pending',
     icon: '○',
   },
-  'closed': {
+  closed: {
     color: '#6b7280',
     label: 'Closed',
     icon: '✕',
   },
-  'archived': {
+  archived: {
     color: '#4b5563',
     label: 'Archived',
     icon: '📦',
@@ -167,22 +213,22 @@ export const DeadlineTypeConfig: Record<DeadlineType, { icon: string; color: str
     color: '#dc2626',
     label: 'Statute of Limitations',
   },
-  'discovery': {
+  discovery: {
     icon: '🔍',
     color: '#f59e0b',
     label: 'Discovery',
   },
-  'hearing': {
+  hearing: {
     icon: '🏛️',
     color: '#ef4444',
     label: 'Hearing',
   },
-  'trial': {
+  trial: {
     icon: '⚖️',
     color: '#dc2626',
     label: 'Trial',
   },
-  'appeal': {
+  appeal: {
     icon: '📝',
     color: '#ef4444',
     label: 'Appeal',
@@ -192,7 +238,7 @@ export const DeadlineTypeConfig: Record<DeadlineType, { icon: string; color: str
     color: '#f59e0b',
     label: 'Response Due',
   },
-  'internal': {
+  internal: {
     icon: '📌',
     color: '#0d82da',
     label: 'Internal',
@@ -214,7 +260,7 @@ export const EventTypeConfig: Record<EventType, { color: string; icon: string; l
     icon: '⚖️',
     label: 'Court Date',
   },
-  'deposition': {
+  deposition: {
     color: '#f59e0b',
     icon: '📝',
     label: 'Deposition',
@@ -229,7 +275,7 @@ export const EventTypeConfig: Record<EventType, { color: string; icon: string; l
     icon: '🏢',
     label: 'Internal Meeting',
   },
-  'deadline': {
+  deadline: {
     color: '#ef4444',
     icon: '⏰',
     label: 'Deadline',
@@ -239,7 +285,7 @@ export const EventTypeConfig: Record<EventType, { color: string; icon: string; l
     icon: '📞',
     label: 'Conference Call',
   },
-  'other': {
+  other: {
     color: '#6b7280',
     icon: '📅',
     label: 'Other',
@@ -255,8 +301,8 @@ export const EventTypeConfig: Record<EventType, { color: string; icon: string; l
  */
 export function getDeadlineUrgencyColor(daysRemaining: number): string {
   if (daysRemaining < 0) return LegalColors.risk.critical; // Overdue
-  if (daysRemaining <= 3) return LegalColors.risk.high;    // Critical
-  if (daysRemaining <= 7) return LegalColors.risk.medium;  // Warning
+  if (daysRemaining <= 3) return LegalColors.risk.high; // Critical
+  if (daysRemaining <= 7) return LegalColors.risk.medium; // Warning
   if (daysRemaining <= 30) return LegalColors.status.pending; // Caution
   return LegalColors.risk.low; // Safe
 }
@@ -376,20 +422,14 @@ export function getInitials(firstName: string, lastName?: string): string {
 /**
  * Generate matter number
  */
-export function generateMatterNumber(
-  year: number = new Date().getFullYear(),
-  sequence: number
-): string {
+export function generateMatterNumber(year: number = new Date().getFullYear(), sequence: number): string {
   return `${year}-${sequence.toString().padStart(4, '0')}`;
 }
 
 /**
  * Generate invoice number
  */
-export function generateInvoiceNumber(
-  year: number = new Date().getFullYear(),
-  sequence: number
-): string {
+export function generateInvoiceNumber(year: number = new Date().getFullYear(), sequence: number): string {
   return `INV-${year}-${sequence.toString().padStart(5, '0')}`;
 }
 
@@ -539,9 +579,15 @@ export const LegalNavigation = [
 
 export const LegalTypography = {
   fonts: {
+    // Body text - highly readable
     sans: "'Inter', system-ui, sans-serif",
-    serif: "'Merriweather', Georgia, serif",
-    display: "'Playfair Display', serif",
+    // Headings - clean sans-serif (per prompt: DM Sans or Source Sans Pro)
+    heading: "'DM Sans', 'Source Sans Pro', system-ui, sans-serif",
+    // Legal documents - professional serif (per prompt: Crimson Pro or Source Serif Pro)
+    serif: "'Crimson Pro', 'Source Serif Pro', 'Merriweather', Georgia, serif",
+    // Display/Logo - elegant serif (per prompt: Playfair Display or Cormorant Garamond)
+    display: "'Playfair Display', 'Cormorant Garamond', serif",
+    // Monospace - case numbers, IDs (per prompt: JetBrains Mono)
     mono: "'JetBrains Mono', 'Consolas', monospace",
   },
   sizes: {
@@ -554,6 +600,57 @@ export const LegalTypography = {
     '3xl': '1.875rem',
     '4xl': '2.25rem',
   },
+  weights: {
+    normal: 400,
+    medium: 500,
+    semibold: 600,
+    bold: 700,
+  },
+} as const;
+
+// ============================================================================
+// SPACING CONSTANTS
+// ============================================================================
+
+export const LegalSpacing = {
+  xs: '0.5rem',    // 8px
+  sm: '0.75rem',   // 12px
+  md: '1rem',      // 16px
+  lg: '1.5rem',    // 24px
+  xl: '2rem',      // 32px
+  '2xl': '3rem',   // 48px
+  '3xl': '4rem',   // 64px
+} as const;
+
+// ============================================================================
+// SHADOW CONSTANTS
+// ============================================================================
+
+export const LegalShadows = {
+  sm: '0 1px 2px rgba(0, 0, 0, 0.05)',
+  md: '0 4px 6px rgba(0, 0, 0, 0.1)',
+  lg: '0 10px 15px rgba(0, 0, 0, 0.15)',
+  xl: '0 20px 25px rgba(0, 0, 0, 0.25)',
+  '2xl': '0 25px 50px rgba(0, 0, 0, 0.35)',
+  glowBlue: '0 0 20px rgba(13, 130, 218, 0.5)',
+  glowBlueSoft: '0 0 15px rgba(13, 130, 218, 0.3)',
+  glowBlueIntense: '0 0 30px rgba(13, 130, 218, 0.8)',
+  glowGold: '0 0 20px rgba(240, 180, 41, 0.4)',
+  glowGoldSoft: '0 0 15px rgba(240, 180, 41, 0.2)',
+  glowGoldIntense: '0 0 30px rgba(240, 180, 41, 0.7)',
+} as const;
+
+// ============================================================================
+// BORDER RADIUS CONSTANTS
+// ============================================================================
+
+export const LegalBorderRadius = {
+  sm: '0.5rem',       // 8px
+  md: '0.75rem',      // 12px
+  lg: '1rem',         // 16px
+  xl: '1.25rem',      // 20px - YoBot standard
+  '2xl': '1.5rem',    // 24px
+  full: '9999px',     // Fully rounded
 } as const;
 
 // ============================================================================

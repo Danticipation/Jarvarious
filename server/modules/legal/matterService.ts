@@ -5,14 +5,7 @@
  * Handles all matter-related CRUD operations
  */
 
-import {
-  fetchRecords,
-  fetchRecord,
-  createRecord,
-  updateRecord,
-  deleteRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, fetchRecord, createRecord, updateRecord, deleteRecord, LEGAL_TABLES } from './legalAirtable';
 
 import {
   LegalMatterFields,
@@ -22,7 +15,7 @@ import {
   AirtableRecord,
   PaginatedResponse,
   LegalSearchParams,
-  MatterStatus
+  MatterStatus,
 } from './types';
 
 // ============================================================================
@@ -37,15 +30,12 @@ export async function createMatter(
 ): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>>> {
   try {
     // Validate client exists
-    const clientExists = await fetchRecord(
-      LEGAL_TABLES.CLIENTS,
-      request.clientId
-    ).catch(() => null);
+    const clientExists = await fetchRecord(LEGAL_TABLES.CLIENTS, request.clientId).catch(() => null);
 
     if (!clientExists) {
       return {
         success: false,
-        error: `Client ${request.clientId} not found`
+        error: `Client ${request.clientId} not found`,
       };
     }
 
@@ -64,25 +54,22 @@ export async function createMatter(
       '👨‍💼 Opposing Counsel': request.opposingCounsel,
       '📅 Open Date': new Date().toISOString().split('T')[0],
       '⏰ Statute of Limitations': request.statuteOfLimitations,
-      '📝 Description': request.description
+      '📝 Description': request.description,
     };
 
-    const record = await createRecord<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      fields
-    );
+    const record = await createRecord<LegalMatterFields>(LEGAL_TABLES.MATTERS, fields);
 
     console.log(`✅ Created legal matter: ${request.name} (${record.id})`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to create legal matter:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -94,24 +81,19 @@ export async function createMatter(
 /**
  * Get matter by ID
  */
-export async function getMatterById(
-  matterId: string
-): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>>> {
+export async function getMatterById(matterId: string): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>>> {
   try {
-    const record = await fetchRecord<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      matterId
-    );
+    const record = await fetchRecord<LegalMatterFields>(LEGAL_TABLES.MATTERS, matterId);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -123,23 +105,20 @@ export async function getMattersByClient(
   clientId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>[]>> {
   try {
-    const result = await fetchRecords<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      {
-        filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
-        sort: [{ field: '📅 Open Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalMatterFields>(LEGAL_TABLES.MATTERS, {
+      filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
+      sort: [{ field: '📅 Open Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get matters for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -175,35 +154,33 @@ export async function getMatters(
       filterParts.push(`FIND("${params.attorneyId}", ARRAYJOIN({👨‍⚖️ Lead Attorney}))`);
     }
 
-    const filterByFormula = filterParts.length > 0
-      ? filterParts.length === 1
-        ? filterParts[0]
-        : `AND(${filterParts.join(', ')})`
-      : undefined;
+    const filterByFormula =
+      filterParts.length > 0
+        ? filterParts.length === 1
+          ? filterParts[0]
+          : `AND(${filterParts.join(', ')})`
+        : undefined;
 
-    const result = await fetchRecords<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      {
-        filterByFormula,
-        maxRecords: params?.limit || 100,
-        offset: params?.offset,
-        sort: [{ field: '📅 Open Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalMatterFields>(LEGAL_TABLES.MATTERS, {
+      filterByFormula,
+      maxRecords: params?.limit || 100,
+      offset: params?.offset,
+      sort: [{ field: '📅 Open Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
       data: {
         records: result.records,
         offset: result.offset,
-        hasMore: !!result.offset
-      }
+        hasMore: !!result.offset,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get matters:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -235,23 +212,19 @@ export async function updateMatter(
     if (request.statuteOfLimitations !== undefined) fields['⏰ Statute of Limitations'] = request.statuteOfLimitations;
     if (request.description !== undefined) fields['📝 Description'] = request.description;
 
-    const record = await updateRecord<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      matterId,
-      fields
-    );
+    const record = await updateRecord<LegalMatterFields>(LEGAL_TABLES.MATTERS, matterId, fields);
 
     console.log(`✅ Updated legal matter: ${matterId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -265,7 +238,7 @@ export async function updateMatterStatus(
 ): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>>> {
   try {
     const fields: Partial<LegalMatterFields> = {
-      '📊 Status': status
+      '📊 Status': status,
     };
 
     // If closing, set close date
@@ -273,23 +246,19 @@ export async function updateMatterStatus(
       fields['📅 Close Date'] = new Date().toISOString().split('T')[0];
     }
 
-    const record = await updateRecord<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      matterId,
-      fields
-    );
+    const record = await updateRecord<LegalMatterFields>(LEGAL_TABLES.MATTERS, matterId, fields);
 
     console.log(`✅ Updated matter ${matterId} status to: ${status}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update matter status ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -304,13 +273,10 @@ export async function closeMatter(
 ): Promise<ServiceResponse<AirtableRecord<LegalMatterFields>>> {
   try {
     // Check for unbilled time
-    const unbilledResult = await fetchRecords(
-      LEGAL_TABLES.TIME_ENTRIES,
-      {
-        filterByFormula: `AND(FIND("${matterId}", ARRAYJOIN({🔗 Matter})), {🧾 Invoice} = BLANK())`,
-        maxRecords: 1
-      }
-    );
+    const unbilledResult = await fetchRecords(LEGAL_TABLES.TIME_ENTRIES, {
+      filterByFormula: `AND(FIND("${matterId}", ARRAYJOIN({🔗 Matter})), {🧾 Invoice} = BLANK())`,
+      maxRecords: 1,
+    });
 
     if (unbilledResult.records.length > 0) {
       console.warn(`⚠️ Matter ${matterId} has unbilled time entries`);
@@ -318,26 +284,22 @@ export async function closeMatter(
 
     const fields: Partial<LegalMatterFields> = {
       '📊 Status': status,
-      '📅 Close Date': closeDate
+      '📅 Close Date': closeDate,
     };
 
-    const record = await updateRecord<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      matterId,
-      fields
-    );
+    const record = await updateRecord<LegalMatterFields>(LEGAL_TABLES.MATTERS, matterId, fields);
 
     console.log(`✅ Closed matter ${matterId} with status: ${status}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to close matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -349,53 +311,33 @@ export async function closeMatter(
 /**
  * Get matter statistics
  */
-export async function getMatterStats(
-  matterId: string
-): Promise<ServiceResponse<MatterStats>> {
+export async function getMatterStats(matterId: string): Promise<ServiceResponse<MatterStats>> {
   try {
     // Get all time entries for this matter
-    const timeEntriesResult = await fetchRecords(
-      LEGAL_TABLES.TIME_ENTRIES,
-      {
-        filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`
-      }
-    );
+    const timeEntriesResult = await fetchRecords(LEGAL_TABLES.TIME_ENTRIES, {
+      filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`,
+    });
 
     const timeEntries = timeEntriesResult.records;
 
-    const totalHours = timeEntries.reduce(
-      (sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0),
-      0
-    );
+    const totalHours = timeEntries.reduce((sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0), 0);
 
-    const totalBilled = timeEntries.reduce(
-      (sum, entry) => sum + (entry.fields['💵 Amount'] || 0),
-      0
-    );
+    const totalBilled = timeEntries.reduce((sum, entry) => sum + (entry.fields['💵 Amount'] || 0), 0);
 
     const unbilledEntries = timeEntries.filter(
       entry => !entry.fields['🧾 Invoice'] || entry.fields['🧾 Invoice'].length === 0
     );
 
-    const unbilledHours = unbilledEntries.reduce(
-      (sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0),
-      0
-    );
+    const unbilledHours = unbilledEntries.reduce((sum, entry) => sum + (entry.fields['⏱️ Hours'] || 0), 0);
 
-    const unbilledAmount = unbilledEntries.reduce(
-      (sum, entry) => sum + (entry.fields['💵 Amount'] || 0),
-      0
-    );
+    const unbilledAmount = unbilledEntries.reduce((sum, entry) => sum + (entry.fields['💵 Amount'] || 0), 0);
 
     // Get upcoming deadlines
     const today = new Date().toISOString().split('T')[0];
-    const deadlinesResult = await fetchRecords(
-      LEGAL_TABLES.DEADLINES,
-      {
-        filterByFormula: `AND(FIND("${matterId}", ARRAYJOIN({🔗 Matter})), {📅 Due Date} >= '${today}', {📊 Status} = 'Pending')`,
-        maxRecords: 100
-      }
-    );
+    const deadlinesResult = await fetchRecords(LEGAL_TABLES.DEADLINES, {
+      filterByFormula: `AND(FIND("${matterId}", ARRAYJOIN({🔗 Matter})), {📅 Due Date} >= '${today}', {📊 Status} = 'Pending')`,
+      maxRecords: 100,
+    });
 
     return {
       success: true,
@@ -405,14 +347,14 @@ export async function getMatterStats(
         totalBilled,
         unbilledHours,
         unbilledAmount,
-        upcomingDeadlines: deadlinesResult.records.length
-      }
+        upcomingDeadlines: deadlinesResult.records.length,
+      },
     };
   } catch (error: any) {
     console.error(`❌ Failed to get stats for matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

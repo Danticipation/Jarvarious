@@ -5,7 +5,16 @@ import Airtable from 'airtable';
 // ============================================================================
 
 export type DocumentStatus = 'draft' | 'published' | 'archived' | 'deleted';
-export type FileType = 'document' | 'spreadsheet' | 'presentation' | 'image' | 'video' | 'audio' | 'pdf' | 'archive' | 'other';
+export type FileType =
+  | 'document'
+  | 'spreadsheet'
+  | 'presentation'
+  | 'image'
+  | 'video'
+  | 'audio'
+  | 'pdf'
+  | 'archive'
+  | 'other';
 export type AccessLevel = 'public' | 'private' | 'restricted';
 export type Permission = 'view' | 'comment' | 'edit' | 'admin';
 
@@ -161,7 +170,7 @@ export class DocumentsService {
       permissions: JSON.stringify([]),
       metadata: JSON.stringify(params.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Create initial version
@@ -172,7 +181,7 @@ export class DocumentsService {
       size: params.size,
       checksum,
       changes: 'Initial version',
-      createdBy: params.uploadedBy
+      createdBy: params.uploadedBy,
     });
 
     return this.formatDocumentRecord(record);
@@ -182,7 +191,7 @@ export class DocumentsService {
     try {
       const record = await this.base('Documents').find(documentId);
       return this.formatDocumentRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -214,15 +223,13 @@ export class DocumentsService {
       filterFormulas.push(`OR(FIND('${params.search}', {name}) > 0, FIND('${params.search}', {description}) > 0)`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('Documents')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'updatedAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -230,25 +237,26 @@ export class DocumentsService {
 
     // Filter by tags if provided
     if (params?.tags && params.tags.length > 0) {
-      documents = documents.filter(d =>
-        params.tags!.some(tag => d.tags.includes(tag))
-      );
+      documents = documents.filter(d => params.tags!.some(tag => d.tags.includes(tag)));
     }
 
     return documents;
   }
 
-  async updateDocument(documentId: string, params: {
-    name?: string;
-    description?: string;
-    folderId?: string;
-    tags?: string[];
-    status?: DocumentStatus;
-    accessLevel?: AccessLevel;
-    metadata?: DocumentMetadata;
-  }): Promise<Document> {
+  async updateDocument(
+    documentId: string,
+    params: {
+      name?: string;
+      description?: string;
+      folderId?: string;
+      tags?: string[];
+      status?: DocumentStatus;
+      accessLevel?: AccessLevel;
+      metadata?: DocumentMetadata;
+    }
+  ): Promise<Document> {
     const updates: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.name !== undefined) updates.name = params.name;
@@ -268,7 +276,7 @@ export class DocumentsService {
       await this.base('Documents').update(documentId, {
         status: 'deleted',
         deletedAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
     } else {
       await this.base('Documents').destroy(documentId);
@@ -278,17 +286,20 @@ export class DocumentsService {
   async moveDocument(documentId: string, targetFolderId: string): Promise<Document> {
     const record = await this.base('Documents').update(documentId, {
       folderId: targetFolderId,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatDocumentRecord(record);
   }
 
-  async copyDocument(documentId: string, params: {
-    name?: string;
-    folderId?: string;
-    uploadedBy: string;
-  }): Promise<Document> {
+  async copyDocument(
+    documentId: string,
+    params: {
+      name?: string;
+      folderId?: string;
+      uploadedBy: string;
+    }
+  ): Promise<Document> {
     const original = await this.getDocument(documentId);
     if (!original) {
       throw new Error('Document not found');
@@ -306,7 +317,7 @@ export class DocumentsService {
       tags: original.tags,
       uploadedBy: params.uploadedBy,
       accessLevel: original.accessLevel,
-      metadata: original.metadata
+      metadata: original.metadata,
     });
   }
 
@@ -345,7 +356,7 @@ export class DocumentsService {
       permissions: JSON.stringify([]),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatFolderRecord(record);
@@ -355,35 +366,36 @@ export class DocumentsService {
     try {
       const record = await this.base('Folders').find(folderId);
       return this.formatFolderRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async listFolders(parentId?: string): Promise<Folder[]> {
-    const filterByFormula = parentId
-      ? `{parentId} = '${parentId}'`
-      : '{parentId} = ""';
+    const filterByFormula = parentId ? `{parentId} = '${parentId}'` : '{parentId} = ""';
 
     const records = await this.base('Folders')
       .select({
         filterByFormula,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
     return records.map(record => this.formatFolderRecord(record));
   }
 
-  async updateFolder(folderId: string, params: {
-    name?: string;
-    description?: string;
-    color?: string;
-    icon?: string;
-    accessLevel?: AccessLevel;
-  }): Promise<Folder> {
+  async updateFolder(
+    folderId: string,
+    params: {
+      name?: string;
+      description?: string;
+      color?: string;
+      icon?: string;
+      accessLevel?: AccessLevel;
+    }
+  ): Promise<Folder> {
     const updates: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.name !== undefined) {
@@ -434,7 +446,7 @@ export class DocumentsService {
       checksum: params.checksum,
       changes: params.changes,
       createdBy: params.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatVersionRecord(record);
@@ -444,7 +456,7 @@ export class DocumentsService {
     const records = await this.base('DocumentVersions')
       .select({
         filterByFormula: `{documentId} = '${documentId}'`,
-        sort: [{ field: 'version', direction: 'desc' }]
+        sort: [{ field: 'version', direction: 'desc' }],
       })
       .all();
 
@@ -474,7 +486,7 @@ export class DocumentsService {
       size: targetVersion.size,
       checksum: targetVersion.checksum,
       changes: `Reverted to version ${versionNumber}`,
-      createdBy: document.uploadedBy
+      createdBy: document.uploadedBy,
     });
 
     // Update document
@@ -483,7 +495,7 @@ export class DocumentsService {
       size: targetVersion.size,
       checksum: targetVersion.checksum,
       version: newVersion,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatDocumentRecord(record);
@@ -493,11 +505,14 @@ export class DocumentsService {
   // Permissions Management
   // ==========================================================================
 
-  async grantPermission(documentId: string, params: {
-    userId: string;
-    permission: Permission;
-    grantedBy: string;
-  }): Promise<Document> {
+  async grantPermission(
+    documentId: string,
+    params: {
+      userId: string;
+      permission: Permission;
+      grantedBy: string;
+    }
+  ): Promise<Document> {
     const document = await this.getDocument(documentId);
     if (!document) {
       throw new Error('Document not found');
@@ -508,7 +523,7 @@ export class DocumentsService {
       userId: params.userId,
       permission: params.permission,
       grantedBy: params.grantedBy,
-      grantedAt: now
+      grantedAt: now,
     };
 
     // Remove existing permission for this user
@@ -517,7 +532,7 @@ export class DocumentsService {
 
     const record = await this.base('Documents').update(documentId, {
       permissions: JSON.stringify(permissions),
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatDocumentRecord(record);
@@ -533,7 +548,7 @@ export class DocumentsService {
 
     const record = await this.base('Documents').update(documentId, {
       permissions: JSON.stringify(permissions),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatDocumentRecord(record);
@@ -561,7 +576,7 @@ export class DocumentsService {
       downloads: 0,
       password: params.password,
       createdBy: params.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatShareLinkRecord(record);
@@ -572,7 +587,7 @@ export class DocumentsService {
       const records = await this.base('ShareLinks')
         .select({
           filterByFormula: `{token} = '${token}'`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -591,7 +606,7 @@ export class DocumentsService {
       }
 
       return shareLink;
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -603,13 +618,13 @@ export class DocumentsService {
     const records = await this.base('ShareLinks')
       .select({
         filterByFormula: `{token} = '${token}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     if (records.length > 0) {
       await this.base('ShareLinks').update(records[0].id, {
-        downloads: shareLink.downloads + 1
+        downloads: shareLink.downloads + 1,
       });
     }
   }
@@ -637,7 +652,7 @@ export class DocumentsService {
       parentId: params.parentId,
       resolved: false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCommentRecord(record);
@@ -655,7 +670,7 @@ export class DocumentsService {
     const records = await this.base('DocumentComments')
       .select({
         filterByFormula,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -669,7 +684,7 @@ export class DocumentsService {
       resolved: true,
       resolvedBy,
       resolvedAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCommentRecord(record);
@@ -704,7 +719,7 @@ export class DocumentsService {
       metadata: JSON.parse(record.fields.metadata || '{}'),
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
-      deletedAt: record.fields.deletedAt
+      deletedAt: record.fields.deletedAt,
     };
   }
 
@@ -721,7 +736,7 @@ export class DocumentsService {
       permissions: JSON.parse(record.fields.permissions || '[]'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -735,7 +750,7 @@ export class DocumentsService {
       checksum: record.fields.checksum,
       changes: record.fields.changes,
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -749,7 +764,7 @@ export class DocumentsService {
       downloads: record.fields.downloads,
       password: record.fields.password,
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -764,7 +779,7 @@ export class DocumentsService {
       resolvedBy: record.fields.resolvedBy,
       resolvedAt: record.fields.resolvedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -773,7 +788,7 @@ export class DocumentsService {
     let hash = 0;
     for (let i = 0; i < data.length; i++) {
       const char = data.charCodeAt(i);
-      hash = ((hash << 5) - hash) + char;
+      hash = (hash << 5) - hash + char;
       hash = hash & hash;
     }
     return Math.abs(hash).toString(16);

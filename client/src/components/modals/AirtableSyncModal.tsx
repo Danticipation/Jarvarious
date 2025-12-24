@@ -20,7 +20,7 @@ export const AirtableSyncModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/sync-airtable-records', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: 'command-center' })
+        body: JSON.stringify({ source: 'command-center' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const AirtableSyncModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">This will push the latest YoBot system data to Airtable for storage, reporting, and automation processing.</p>
+            <p className="text-sm text-gray-300">
+              This will push the latest YoBot system data to Airtable for storage, reporting, and automation processing.
+            </p>
             <Button onClick={handleSync} disabled={loading} className="w-full">
               {loading ? 'Syncing...' : 'Run Airtable Sync'}
             </Button>

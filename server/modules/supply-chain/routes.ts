@@ -24,13 +24,13 @@ router.post('/suppliers', async (req: Request, res: Response) => {
       leadTime,
       minimumOrderValue,
       certifications,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: name'
+        error: 'Missing required field: name',
       });
     }
 
@@ -50,7 +50,7 @@ router.post('/suppliers', async (req: Request, res: Response) => {
       leadTime,
       minimumOrderValue,
       certifications,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, supplier });
@@ -68,7 +68,7 @@ router.get('/suppliers', async (req: Request, res: Response) => {
       status: status as any,
       supplierType: supplierType as any,
       country: country as string,
-      minRating: minRating ? parseFloat(minRating as string) : undefined
+      minRating: minRating ? parseFloat(minRating as string) : undefined,
     });
 
     res.json({ success: true, count: suppliers.length, suppliers });
@@ -108,7 +108,7 @@ router.post('/suppliers/:supplierId/rate', async (req: Request, res: Response) =
     const supplier = await supplyChainService.rateSupplier(req.params.supplierId, {
       rating,
       performanceScore,
-      notes
+      notes,
     });
 
     res.json({ success: true, supplier });
@@ -134,13 +134,13 @@ router.post('/procurement', async (req: Request, res: Response) => {
       preferredSupplierId,
       deliveryLocation,
       requiredDate,
-      metadata
+      metadata,
     } = req.body;
 
     if (!requestedBy || !items || items.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: requestedBy, items'
+        error: 'Missing required fields: requestedBy, items',
       });
     }
 
@@ -156,7 +156,7 @@ router.post('/procurement', async (req: Request, res: Response) => {
       preferredSupplierId,
       deliveryLocation,
       requiredDate,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, procurementRequest });
@@ -174,7 +174,7 @@ router.get('/procurement', async (req: Request, res: Response) => {
       status: status as any,
       urgency: urgency as any,
       requestedBy: requestedBy as string,
-      supplierId: supplierId as string
+      supplierId: supplierId as string,
     });
 
     res.json({ success: true, count: procurementRequests.length, procurementRequests });
@@ -214,7 +214,7 @@ router.post('/procurement/:requestId/approve', async (req: Request, res: Respons
     const procurementRequest = await supplyChainService.approveProcurementRequest(req.params.requestId, {
       approvedBy,
       approvedByName,
-      notes
+      notes,
     });
 
     res.json({ success: true, procurementRequest });
@@ -245,13 +245,13 @@ router.post('/shipments', async (req: Request, res: Response) => {
       totalValue,
       currency,
       insuranceAmount,
-      metadata
+      metadata,
     } = req.body;
 
     if (!supplierId || !mode || !originAddress || !destinationAddress) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: supplierId, mode, originAddress, destinationAddress'
+        error: 'Missing required fields: supplierId, mode, originAddress, destinationAddress',
       });
     }
 
@@ -272,7 +272,7 @@ router.post('/shipments', async (req: Request, res: Response) => {
       totalValue,
       currency,
       insuranceAmount,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, shipment });
@@ -290,7 +290,7 @@ router.get('/shipments', async (req: Request, res: Response) => {
       status: status as any,
       mode: mode as any,
       supplierId: supplierId as string,
-      carrierId: carrierId as string
+      carrierId: carrierId as string,
     });
 
     res.json({ success: true, count: shipments.length, shipments });
@@ -320,7 +320,7 @@ router.post('/shipments/:shipmentId/milestone', async (req: Request, res: Respon
     const shipment = await supplyChainService.addShipmentMilestone(req.params.shipmentId, {
       status,
       location,
-      notes
+      notes,
     });
 
     res.json({ success: true, shipment });
@@ -355,13 +355,13 @@ router.post('/carriers', async (req: Request, res: Response) => {
       website,
       pricingModel,
       rating,
-      metadata
+      metadata,
     } = req.body;
 
     if (!name || !carrierType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, carrierType'
+        error: 'Missing required fields: name, carrierType',
       });
     }
 
@@ -376,7 +376,7 @@ router.post('/carriers', async (req: Request, res: Response) => {
       website,
       pricingModel,
       rating,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, carrier });
@@ -393,7 +393,7 @@ router.get('/carriers', async (req: Request, res: Response) => {
     const carriers = await supplyChainService.listCarriers({
       status: status as any,
       carrierType: carrierType as any,
-      minRating: minRating ? parseFloat(minRating as string) : undefined
+      minRating: minRating ? parseFloat(minRating as string) : undefined,
     });
 
     res.json({ success: true, count: carriers.length, carriers });
@@ -443,13 +443,13 @@ router.post('/forecasts', async (req: Request, res: Response) => {
       safetyStock,
       reorderPoint,
       economicOrderQuantity,
-      metadata
+      metadata,
     } = req.body;
 
     if (!productId || !forecastPeriod || !method || !forecastedDemand) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: productId, forecastPeriod, method, forecastedDemand'
+        error: 'Missing required fields: productId, forecastPeriod, method, forecastedDemand',
       });
     }
 
@@ -466,7 +466,7 @@ router.post('/forecasts', async (req: Request, res: Response) => {
       safetyStock,
       reorderPoint,
       economicOrderQuantity,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, forecast });
@@ -483,7 +483,7 @@ router.get('/forecasts', async (req: Request, res: Response) => {
     const forecasts = await supplyChainService.listDemandForecasts({
       productId: productId as string,
       forecastPeriod: forecastPeriod as any,
-      method: method as any
+      method: method as any,
     });
 
     res.json({ success: true, count: forecasts.length, forecasts });
@@ -535,13 +535,13 @@ router.post('/routes', async (req: Request, res: Response) => {
       estimatedCost,
       currency,
       scheduledDate,
-      metadata
+      metadata,
     } = req.body;
 
     if (!routeName || !startLocation || !endLocation || !stops || stops.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: routeName, startLocation, endLocation, stops'
+        error: 'Missing required fields: routeName, startLocation, endLocation, stops',
       });
     }
 
@@ -560,7 +560,7 @@ router.post('/routes', async (req: Request, res: Response) => {
       estimatedCost,
       currency,
       scheduledDate,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, route });
@@ -577,7 +577,7 @@ router.get('/routes', async (req: Request, res: Response) => {
     const routes = await supplyChainService.listRoutes({
       status: status as any,
       vehicleId: vehicleId as string,
-      driverId: driverId as string
+      driverId: driverId as string,
     });
 
     res.json({ success: true, count: routes.length, routes });
@@ -618,7 +618,7 @@ router.post('/routes/:routeId/complete', async (req: Request, res: Response) => 
       actualDistance,
       actualDuration,
       actualCost,
-      notes
+      notes,
     });
 
     res.json({ success: true, route });
@@ -645,13 +645,13 @@ router.post('/inspections', async (req: Request, res: Response) => {
       acceptanceRate,
       passed,
       notes,
-      metadata
+      metadata,
     } = req.body;
 
     if (!inspectionType || !inspectorId || !checkpoints || checkpoints.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: inspectionType, inspectorId, checkpoints'
+        error: 'Missing required fields: inspectionType, inspectorId, checkpoints',
       });
     }
 
@@ -668,7 +668,7 @@ router.post('/inspections', async (req: Request, res: Response) => {
       acceptanceRate,
       passed,
       notes,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, inspection });
@@ -686,7 +686,7 @@ router.get('/inspections', async (req: Request, res: Response) => {
       shipmentId: shipmentId as string,
       supplierId: supplierId as string,
       inspectionType: inspectionType as any,
-      passed: passed === 'true' ? true : passed === 'false' ? false : undefined
+      passed: passed === 'true' ? true : passed === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: inspections.length, inspections });
@@ -738,13 +738,13 @@ router.post('/risks', async (req: Request, res: Response) => {
       contingencyPlan,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     } = req.body;
 
     if (!riskTitle || !description || !riskCategory || !riskLevel) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: riskTitle, description, riskCategory, riskLevel'
+        error: 'Missing required fields: riskTitle, description, riskCategory, riskLevel',
       });
     }
 
@@ -763,7 +763,7 @@ router.post('/risks', async (req: Request, res: Response) => {
       contingencyPlan,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, risk });
@@ -781,7 +781,7 @@ router.get('/risks', async (req: Request, res: Response) => {
       riskCategory: riskCategory as any,
       riskLevel: riskLevel as any,
       status: status as any,
-      supplierId: supplierId as string
+      supplierId: supplierId as string,
     });
 
     res.json({ success: true, count: risks.length, risks });
@@ -830,13 +830,13 @@ router.post('/metrics', async (req: Request, res: Response) => {
       benchmark,
       trend,
       dimensions,
-      metadata
+      metadata,
     } = req.body;
 
     if (!metricName || !metricCategory || !period || !value) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: metricName, metricCategory, period, value'
+        error: 'Missing required fields: metricName, metricCategory, period, value',
       });
     }
 
@@ -852,7 +852,7 @@ router.post('/metrics', async (req: Request, res: Response) => {
       benchmark,
       trend,
       dimensions,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, metric });
@@ -870,7 +870,7 @@ router.get('/metrics', async (req: Request, res: Response) => {
       metricCategory: metricCategory as any,
       period: period as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, count: metrics.length, metrics });
@@ -913,7 +913,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'supply-chain',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

@@ -9,12 +9,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import { ServiceResponse } from './types';
 
-import {
-  fetchRecords,
-  updateRecord,
-  createRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, updateRecord, createRecord, LEGAL_TABLES } from './legalAirtable';
 
 // ============================================================================
 // CONFIGURATION
@@ -119,7 +114,7 @@ export async function registerUser(
       lastName,
       role: 'client',
       isActive: true,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
 
     // In production, store in Airtable with passwordHash
@@ -127,13 +122,13 @@ export async function registerUser(
 
     return {
       success: true,
-      data: user
+      data: user,
     };
   } catch (error: any) {
     console.error('❌ Failed to register user:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -141,9 +136,7 @@ export async function registerUser(
 /**
  * Authenticate user and generate JWT token
  */
-export async function login(
-  credentials: AuthCredentials
-): Promise<ServiceResponse<AuthResponse>> {
+export async function login(credentials: AuthCredentials): Promise<ServiceResponse<AuthResponse>> {
   try {
     // In production, fetch user from Airtable and verify password
     // For now, create mock user for development
@@ -156,7 +149,7 @@ export async function login(
       role: 'client',
       isActive: true,
       createdAt: new Date().toISOString(),
-      lastLogin: new Date().toISOString()
+      lastLogin: new Date().toISOString(),
     };
 
     // Generate JWT token
@@ -165,7 +158,7 @@ export async function login(
         userId: user.userId,
         clientId: user.clientId,
         email: user.email,
-        role: user.role
+        role: user.role,
       },
       JWT_SECRET,
       { expiresIn: JWT_EXPIRES_IN }
@@ -180,14 +173,14 @@ export async function login(
       data: {
         token,
         user,
-        expiresAt
-      }
+        expiresAt,
+      },
     };
   } catch (error: any) {
     console.error('❌ Login failed:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -210,13 +203,13 @@ export function verifyToken(token: string): ServiceResponse<{
         userId: decoded.userId,
         clientId: decoded.clientId,
         email: decoded.email,
-        role: decoded.role
-      }
+        role: decoded.role,
+      },
     };
   } catch (error: any) {
     return {
       success: false,
-      error: 'Invalid or expired token'
+      error: 'Invalid or expired token',
     };
   }
 }
@@ -233,15 +226,11 @@ export function refreshToken(oldToken: string): ServiceResponse<{
     if (!verified.success || !verified.data) {
       return {
         success: false,
-        error: 'Cannot refresh invalid token'
+        error: 'Cannot refresh invalid token',
       };
     }
 
-    const newToken = jwt.sign(
-      verified.data,
-      JWT_SECRET,
-      { expiresIn: JWT_EXPIRES_IN }
-    );
+    const newToken = jwt.sign(verified.data, JWT_SECRET, { expiresIn: JWT_EXPIRES_IN });
 
     const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
 
@@ -249,13 +238,13 @@ export function refreshToken(oldToken: string): ServiceResponse<{
       success: true,
       data: {
         token: newToken,
-        expiresAt
-      }
+        expiresAt,
+      },
     };
   } catch (error: any) {
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -275,13 +264,13 @@ export async function resetPassword(
     console.log(`✅ Password reset for: ${email}`);
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     console.error('❌ Password reset failed:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -293,9 +282,7 @@ export async function resetPassword(
 /**
  * Get client portal dashboard
  */
-export async function getPortalDashboard(
-  clientId: string
-): Promise<ServiceResponse<PortalDashboard>> {
+export async function getPortalDashboard(clientId: string): Promise<ServiceResponse<PortalDashboard>> {
   try {
     // In production, fetch from Airtable
     const dashboard: PortalDashboard = {
@@ -303,24 +290,24 @@ export async function getPortalDashboard(
         clientId,
         name: 'John Doe',
         email: 'john@example.com',
-        phone: '555-0100'
+        phone: '555-0100',
       },
       matters: [],
       documents: [],
       invoices: [],
       upcomingEvents: [],
-      notifications: []
+      notifications: [],
     };
 
     return {
       success: true,
-      data: dashboard
+      data: dashboard,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get portal dashboard for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -328,28 +315,30 @@ export async function getPortalDashboard(
 /**
  * Get client matters (portal view)
  */
-export async function getClientMatters(
-  clientId: string
-): Promise<ServiceResponse<Array<{
-  matterId: string;
-  matterName: string;
-  status: string;
-  practiceArea: string;
-  openedDate: string;
-  assignedAttorney: string;
-  nextDeadline?: string;
-}>>> {
+export async function getClientMatters(clientId: string): Promise<
+  ServiceResponse<
+    Array<{
+      matterId: string;
+      matterName: string;
+      status: string;
+      practiceArea: string;
+      openedDate: string;
+      assignedAttorney: string;
+      nextDeadline?: string;
+    }>
+  >
+> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get client matters for ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -360,25 +349,29 @@ export async function getClientMatters(
 export async function getClientDocuments(
   clientId: string,
   matterId?: string
-): Promise<ServiceResponse<Array<{
-  documentId: string;
-  fileName: string;
-  documentType: string;
-  uploadedAt: string;
-  matterName: string;
-  downloadUrl?: string;
-}>>> {
+): Promise<
+  ServiceResponse<
+    Array<{
+      documentId: string;
+      fileName: string;
+      documentType: string;
+      uploadedAt: string;
+      matterName: string;
+      downloadUrl?: string;
+    }>
+  >
+> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get client documents for ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -386,31 +379,33 @@ export async function getClientDocuments(
 /**
  * Get client invoices (portal view)
  */
-export async function getClientInvoices(
-  clientId: string
-): Promise<ServiceResponse<Array<{
-  invoiceId: string;
-  invoiceNumber: string;
-  matterName: string;
-  amount: number;
-  amountPaid: number;
-  balance: number;
-  status: string;
-  invoiceDate: string;
-  dueDate: string;
-  downloadUrl?: string;
-}>>> {
+export async function getClientInvoices(clientId: string): Promise<
+  ServiceResponse<
+    Array<{
+      invoiceId: string;
+      invoiceNumber: string;
+      matterName: string;
+      amount: number;
+      amountPaid: number;
+      balance: number;
+      status: string;
+      invoiceDate: string;
+      dueDate: string;
+      downloadUrl?: string;
+    }>
+  >
+> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get client invoices for ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -421,26 +416,30 @@ export async function getClientInvoices(
 export async function getUpcomingEvents(
   clientId: string,
   days: number = 30
-): Promise<ServiceResponse<Array<{
-  eventId: string;
-  eventType: 'deadline' | 'court_date' | 'meeting';
-  title: string;
-  description: string;
-  date: string;
-  location?: string;
-  matterName: string;
-}>>> {
+): Promise<
+  ServiceResponse<
+    Array<{
+      eventId: string;
+      eventType: 'deadline' | 'court_date' | 'meeting';
+      title: string;
+      description: string;
+      date: string;
+      location?: string;
+      matterName: string;
+    }>
+  >
+> {
   try {
     // In production, fetch from deadlines and calendar
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get upcoming events for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -455,25 +454,29 @@ export async function getUpcomingEvents(
 export async function getPortalNotifications(
   clientId: string,
   unreadOnly: boolean = false
-): Promise<ServiceResponse<Array<{
-  notificationId: string;
-  type: string;
-  subject: string;
-  message: string;
-  timestamp: string;
-  isRead: boolean;
-}>>> {
+): Promise<
+  ServiceResponse<
+    Array<{
+      notificationId: string;
+      type: string;
+      subject: string;
+      message: string;
+      timestamp: string;
+      isRead: boolean;
+    }>
+  >
+> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get notifications for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -481,21 +484,19 @@ export async function getPortalNotifications(
 /**
  * Mark notification as read
  */
-export async function markNotificationRead(
-  notificationId: string
-): Promise<ServiceResponse<void>> {
+export async function markNotificationRead(notificationId: string): Promise<ServiceResponse<void>> {
   try {
     // In production, update in Airtable
     console.log(`✅ Notification marked as read: ${notificationId}`);
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     console.error(`❌ Failed to mark notification as read:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -512,10 +513,12 @@ export async function sendMessageToAttorney(
   matterId: string,
   subject: string,
   message: string
-): Promise<ServiceResponse<{
-  messageId: string;
-  sentAt: string;
-}>> {
+): Promise<
+  ServiceResponse<{
+    messageId: string;
+    sentAt: string;
+  }>
+> {
   try {
     const messageId = `msg_${Date.now()}`;
 
@@ -526,14 +529,14 @@ export async function sendMessageToAttorney(
       success: true,
       data: {
         messageId,
-        sentAt: new Date().toISOString()
-      }
+        sentAt: new Date().toISOString(),
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to send message:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -544,26 +547,30 @@ export async function sendMessageToAttorney(
 export async function getMessageThread(
   clientId: string,
   matterId?: string
-): Promise<ServiceResponse<Array<{
-  messageId: string;
-  from: string;
-  to: string;
-  subject: string;
-  message: string;
-  timestamp: string;
-  isRead: boolean;
-}>>> {
+): Promise<
+  ServiceResponse<
+    Array<{
+      messageId: string;
+      from: string;
+      to: string;
+      subject: string;
+      message: string;
+      timestamp: string;
+      isRead: boolean;
+    }>
+  >
+> {
   try {
     // In production, fetch from Airtable
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get message thread for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -583,11 +590,13 @@ export async function processPortalPayment(
     type: 'credit_card' | 'ach';
     token: string; // Payment processor token
   }
-): Promise<ServiceResponse<{
-  paymentId: string;
-  status: 'success' | 'failed' | 'pending';
-  transactionId?: string;
-}>> {
+): Promise<
+  ServiceResponse<{
+    paymentId: string;
+    status: 'success' | 'failed' | 'pending';
+    transactionId?: string;
+  }>
+> {
   try {
     // In production, integrate with payment processor (Stripe, etc.)
     const paymentId = `pay_${Date.now()}`;
@@ -599,14 +608,14 @@ export async function processPortalPayment(
       data: {
         paymentId,
         status: 'success',
-        transactionId: `txn_${Date.now()}`
-      }
+        transactionId: `txn_${Date.now()}`,
+      },
     };
   } catch (error: any) {
     console.error('❌ Payment processing failed:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -620,7 +629,7 @@ export const portalAuth = {
   login,
   verifyToken,
   refreshToken,
-  resetPassword
+  resetPassword,
 };
 
 export const portalData = {
@@ -630,14 +639,14 @@ export const portalData = {
   getClientInvoices,
   getUpcomingEvents,
   getPortalNotifications,
-  markNotificationRead
+  markNotificationRead,
 };
 
 export const portalMessaging = {
   sendMessageToAttorney,
-  getMessageThread
+  getMessageThread,
 };
 
 export const portalPayments = {
-  processPortalPayment
+  processPortalPayment,
 };

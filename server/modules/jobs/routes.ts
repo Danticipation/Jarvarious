@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { jobsService } from "./jobsService.js";
+import { Router, Request, Response } from 'express';
+import { jobsService } from './jobsService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!name || !type || !queueName || !data || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, queueName, data, createdBy'
+        error: 'Missing required fields: name, type, queueName, data, createdBy',
       });
     }
 
@@ -30,7 +30,7 @@ router.post('/', async (req: Request, res: Response) => {
       data,
       maxAttempts,
       scheduledAt,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, job });
@@ -51,7 +51,7 @@ router.get('/', async (req: Request, res: Response) => {
       queueName: queueName as string,
       status: status as any,
       type: type as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: jobs.length, jobs });
@@ -92,7 +92,7 @@ router.patch('/:jobId', async (req: Request, res: Response) => {
       status,
       progress,
       result,
-      error
+      error,
     });
 
     res.json({ success: true, job });
@@ -161,14 +161,14 @@ router.post('/queues', async (req: Request, res: Response) => {
     if (!name) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: name'
+        error: 'Missing required field: name',
       });
     }
 
     const queue = await jobsService.createQueue({
       name,
       description,
-      concurrency
+      concurrency,
     });
 
     res.status(201).json({ success: true, queue });
@@ -254,7 +254,7 @@ router.post('/recurring', async (req: Request, res: Response) => {
     if (!name || !type || !queueName || !schedule || !data || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, queueName, schedule, data, createdBy'
+        error: 'Missing required fields: name, type, queueName, schedule, data, createdBy',
       });
     }
 
@@ -265,7 +265,7 @@ router.post('/recurring', async (req: Request, res: Response) => {
       schedule,
       data,
       timezone,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, recurringJob });
@@ -283,7 +283,7 @@ router.get('/recurring', async (req: Request, res: Response) => {
     const { isActive } = req.query;
 
     const recurringJobs = await jobsService.listRecurringJobs({
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: recurringJobs.length, recurringJobs });
@@ -322,14 +322,14 @@ router.post('/chains', async (req: Request, res: Response) => {
     if (!name || !jobs || !Array.isArray(jobs) || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, jobs (array), createdBy'
+        error: 'Missing required fields: name, jobs (array), createdBy',
       });
     }
 
     const chain = await jobsService.createJobChain({
       name,
       jobs,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, chain });
@@ -387,7 +387,7 @@ router.post('/batch', async (req: Request, res: Response) => {
     if (!name || !type || !items || !Array.isArray(items) || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, items (array), createdBy'
+        error: 'Missing required fields: name, type, items (array), createdBy',
       });
     }
 
@@ -395,7 +395,7 @@ router.post('/batch', async (req: Request, res: Response) => {
       name,
       type,
       items,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, batchJob });
@@ -416,7 +416,7 @@ router.patch('/batch/:batchJobId', async (req: Request, res: Response) => {
     const batchJob = await jobsService.updateBatchJob(batchJobId, {
       processedItems,
       failedItems,
-      status
+      status,
     });
 
     res.json({ success: true, batchJob });
@@ -440,7 +440,7 @@ router.post('/dead-letter', async (req: Request, res: Response) => {
     if (!jobId || !reason) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: jobId, reason'
+        error: 'Missing required fields: jobId, reason',
       });
     }
 
@@ -459,9 +459,7 @@ router.get('/dead-letter', async (req: Request, res: Response) => {
   try {
     const { limit } = req.query;
 
-    const items = await jobsService.listDeadLetterQueue(
-      limit ? parseInt(limit as string) : 100
-    );
+    const items = await jobsService.listDeadLetterQueue(limit ? parseInt(limit as string) : 100);
 
     res.json({ success: true, count: items.length, items });
   } catch (error: any) {
@@ -517,8 +515,8 @@ router.get('/health', (req: Request, res: Response) => {
       recurringJobs: 'available',
       jobChains: 'available',
       batchJobs: 'available',
-      deadLetterQueue: 'available'
-    }
+      deadLetterQueue: 'available',
+    },
   });
 });
 

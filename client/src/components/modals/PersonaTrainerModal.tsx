@@ -1,1 +1,3 @@
-export default function PersonaTrainerModal() { return null; }
+export default function PersonaTrainerModal() {
+  return null;
+}

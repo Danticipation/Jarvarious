@@ -8,12 +8,24 @@ const TopNavBarCard = () => {
       <CardContent className="flex flex-row justify-between items-center">
         <div className="text-lg font-bold text-white">🚀 YoBot® Command Center</div>
         <div className="flex space-x-2">
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">🏠 Dashboard</Button>
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">🛠️ Voice Studio</Button>
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">📁 Projects</Button>
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">🧾 Quotes</Button>
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">📞 Support</Button>
-          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">🧠 RAG Center</Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            🏠 Dashboard
+          </Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            🛠️ Voice Studio
+          </Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            📁 Projects
+          </Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            🧾 Quotes
+          </Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            📞 Support
+          </Button>
+          <Button className="bg-[#0d82da] text-white border border-silver bg-gradient-to-br from-[#0d82da] to-[#3fbfff] hover:shadow-lg hover:shadow-cyan-400/50 font-semibold px-4 py-2 rounded-xl">
+            🧠 RAG Center
+          </Button>
         </div>
       </CardContent>
     </Card>

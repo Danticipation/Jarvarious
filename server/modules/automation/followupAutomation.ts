@@ -5,7 +5,7 @@ export async function sendFollowupSMS(phoneNumber: string, message: string): Pro
   console.log(`[Placeholder] Sending SMS to ${phoneNumber}: "${message}"`);
   // In a real implementation, this would integrate with an SMS service like Twilio
   // For now, simulate success
-  return `SMS_SID_${Date.now()}`; 
+  return `SMS_SID_${Date.now()}`;
 }
 
 // Placeholder for logging a follow-up event

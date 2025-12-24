@@ -20,7 +20,7 @@ export const MetricsPanelModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/fetch-dashboard-metrics', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'refresh' })
+        body: JSON.stringify({ mode: 'refresh' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const MetricsPanelModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Pulls the latest KPIs and performance summaries from Airtable into the Command Center dashboard.</p>
+            <p className="text-sm text-gray-300">
+              Pulls the latest KPIs and performance summaries from Airtable into the Command Center dashboard.
+            </p>
             <Button onClick={handleFetchMetrics} disabled={loading} className="w-full">
               {loading ? 'Loading...' : 'Refresh Metrics'}
             </Button>
@@ -55,4 +57,4 @@ export const MetricsPanelModal = ({ isOpen, onClose }: ModalProps) => {
     </Dialog>
   );
 };
-export default MetricsPanelModal; 
+export default MetricsPanelModal;

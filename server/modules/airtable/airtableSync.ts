@@ -16,9 +16,9 @@ export async function postToAirtable(fields: Record<string, any>) {
       { fields },
       {
         headers: {
-          'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
 
@@ -40,7 +40,7 @@ export async function logDealCreated(contact: any) {
     Company: contact.company,
     Source: 'Business Card Scanner',
     Timestamp: new Date().toISOString(),
-    Status: 'Success'
+    Status: 'Success',
   });
 }
 
@@ -54,7 +54,7 @@ export async function logVoiceEscalation(data: any) {
     Details: `${data.intent} - ${data.sentiment} (${data.confidence}% confidence)`,
     Source: data.source,
     Timestamp: new Date().toISOString(),
-    Status: data.intent === 'cancel' ? 'Critical' : 'Review'
+    Status: data.intent === 'cancel' ? 'Critical' : 'Review',
   });
 }
 
@@ -69,7 +69,7 @@ export async function logBusinessCardScan(contact: any) {
     Company: contact.company,
     Source: 'Business Card Scanner',
     Timestamp: new Date().toISOString(),
-    Status: 'Completed'
+    Status: 'Completed',
   });
 }
 
@@ -80,7 +80,8 @@ export async function logSyncError(contact: any, reason: string) {
       return;
     }
 
-    const contactName = contact?.name || `${contact?.firstName || ''} ${contact?.lastName || ''}`.trim() || 'Unknown Contact';
+    const contactName =
+      contact?.name || `${contact?.firstName || ''} ${contact?.lastName || ''}`.trim() || 'Unknown Contact';
     const traceId = `R-${Math.floor(Math.random() * 10000)}`;
 
     await axios.post(
@@ -94,14 +95,14 @@ export async function logSyncError(contact: any, reason: string) {
           Timestamp: new Date().toISOString(),
           Status: 'Failed',
           Details: reason,
-          TraceID: traceId
-        }
+          TraceID: traceId,
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
 
@@ -122,35 +123,35 @@ export async function runRetryQueue() {
       `https://api.airtable.com/v0/${process.env.AIRTABLE_BASE_ID}/${process.env.AIRTABLE_TABLE_ID}?filterByFormula=Status="Failed"`,
       {
         headers: {
-          'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`
-        }
+          Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+        },
       }
     );
 
     const records = response.data.records || [];
-    
+
     for (const record of records) {
       const fields = record.fields;
-      const contact = { 
+      const contact = {
         email: fields.Email,
         firstName: fields.Contact?.split(' ')[0] || '',
-        lastName: fields.Contact?.split(' ').slice(1).join(' ') || ''
+        lastName: fields.Contact?.split(' ').slice(1).join(' ') || '',
       };
       const reason = fields.Details;
 
       console.log(`🔁 Retrying for ${contact.email}: ${reason}`);
-      
+
       // Update status to retrying
       await axios.patch(
         `https://api.airtable.com/v0/${process.env.AIRTABLE_BASE_ID}/${process.env.AIRTABLE_TABLE_ID}/${record.id}`,
         {
-          fields: { Status: 'Retried' }
+          fields: { Status: 'Retried' },
         },
         {
           headers: {
-            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-            'Content-Type': 'application/json'
-          }
+            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+            'Content-Type': 'application/json',
+          },
         }
       );
     }

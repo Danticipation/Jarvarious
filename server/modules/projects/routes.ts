@@ -10,12 +10,13 @@ const router = Router();
 // POST /api/projects
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { name, description, status, priority, startDate, endDate, budget, currency, ownerId, teamIds, tags } = req.body;
+    const { name, description, status, priority, startDate, endDate, budget, currency, ownerId, teamIds, tags } =
+      req.body;
 
     if (!name || !startDate || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, startDate, ownerId'
+        error: 'Missing required fields: name, startDate, ownerId',
       });
     }
 
@@ -30,7 +31,7 @@ router.post('/', async (req: Request, res: Response) => {
       currency,
       ownerId,
       teamIds,
-      tags
+      tags,
     });
 
     res.status(201).json({ success: true, project });
@@ -50,7 +51,7 @@ router.get('/', async (req: Request, res: Response) => {
       ownerId: ownerId as string,
       teamId: teamId as string,
       tags: tags ? String(tags).split(',') : undefined,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: projects.length, projects });
@@ -116,7 +117,7 @@ router.post('/:projectId/milestones', async (req: Request, res: Response) => {
     if (!name || !dueDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, dueDate'
+        error: 'Missing required fields: name, dueDate',
       });
     }
 
@@ -126,7 +127,7 @@ router.post('/:projectId/milestones', async (req: Request, res: Response) => {
       description,
       dueDate,
       dependencies,
-      deliverables
+      deliverables,
     });
 
     res.status(201).json({ success: true, milestone });
@@ -177,7 +178,7 @@ router.post('/:projectId/sprints', async (req: Request, res: Response) => {
     if (!name || !startDate || !endDate || !capacity) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, startDate, endDate, capacity'
+        error: 'Missing required fields: name, startDate, endDate, capacity',
       });
     }
 
@@ -187,7 +188,7 @@ router.post('/:projectId/sprints', async (req: Request, res: Response) => {
       goal,
       startDate,
       endDate,
-      capacity
+      capacity,
     });
 
     res.status(201).json({ success: true, sprint });
@@ -255,13 +256,13 @@ router.post('/:projectId/tasks', async (req: Request, res: Response) => {
       storyPoints,
       dueDate,
       dependencies,
-      tags
+      tags,
     } = req.body;
 
     if (!title) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: title'
+        error: 'Missing required field: title',
       });
     }
 
@@ -277,7 +278,7 @@ router.post('/:projectId/tasks', async (req: Request, res: Response) => {
       storyPoints,
       dueDate,
       dependencies,
-      tags
+      tags,
     });
 
     res.status(201).json({ success: true, task });
@@ -295,7 +296,7 @@ router.get('/:projectId/tasks', async (req: Request, res: Response) => {
       sprintId: sprintId as string,
       milestoneId: milestoneId as string,
       status: status as any,
-      assigneeId: assigneeId as string
+      assigneeId: assigneeId as string,
     });
 
     res.json({ success: true, count: tasks.length, tasks });
@@ -336,7 +337,7 @@ router.post('/:projectId/resources', async (req: Request, res: Response) => {
     if (!userId || !role || !allocationPercentage || !startDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, role, allocationPercentage, startDate'
+        error: 'Missing required fields: userId, role, allocationPercentage, startDate',
       });
     }
 
@@ -347,7 +348,7 @@ router.post('/:projectId/resources', async (req: Request, res: Response) => {
       allocationPercentage,
       startDate,
       endDate,
-      hourlyRate
+      hourlyRate,
     });
 
     res.status(201).json({ success: true, allocation });
@@ -388,7 +389,7 @@ router.post('/templates', async (req: Request, res: Response) => {
     if (!name || !category || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, category, createdBy'
+        error: 'Missing required fields: name, category, createdBy',
       });
     }
 
@@ -400,7 +401,7 @@ router.post('/templates', async (req: Request, res: Response) => {
       tasks: tasks || [],
       estimatedDuration: estimatedDuration || 30,
       isPublic: isPublic !== false,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -433,14 +434,14 @@ router.post('/templates/:templateId/apply', async (req: Request, res: Response) 
     if (!name || !ownerId || !startDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId, startDate'
+        error: 'Missing required fields: name, ownerId, startDate',
       });
     }
 
     const project = await projectsService.applyTemplate(req.params.templateId, {
       name,
       ownerId,
-      startDate
+      startDate,
     });
 
     res.status(201).json({ success: true, project });
@@ -461,7 +462,7 @@ router.post('/:projectId/time', async (req: Request, res: Response) => {
     if (!userId || !hours || !date) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, hours, date'
+        error: 'Missing required fields: userId, hours, date',
       });
     }
 
@@ -472,7 +473,7 @@ router.post('/:projectId/time', async (req: Request, res: Response) => {
       hours,
       date,
       description,
-      billable
+      billable,
     });
 
     res.status(201).json({ success: true, timeEntry });
@@ -490,7 +491,7 @@ router.get('/:projectId/time', async (req: Request, res: Response) => {
       taskId: taskId as string,
       userId: userId as string,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, count: timeEntries.length, timeEntries });
@@ -511,7 +512,7 @@ router.post('/:projectId/risks', async (req: Request, res: Response) => {
     if (!title || !description || !level || probability === undefined || impact === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, description, level, probability, impact'
+        error: 'Missing required fields: title, description, level, probability, impact',
       });
     }
 
@@ -523,7 +524,7 @@ router.post('/:projectId/risks', async (req: Request, res: Response) => {
       probability,
       impact,
       mitigation,
-      owner
+      owner,
     });
 
     res.status(201).json({ success: true, risk });
@@ -565,7 +566,7 @@ router.post('/:projectId/dependencies', async (req: Request, res: Response) => {
     if (!fromTaskId || !toTaskId || !type) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: fromTaskId, toTaskId, type'
+        error: 'Missing required fields: fromTaskId, toTaskId, type',
       });
     }
 
@@ -574,7 +575,7 @@ router.post('/:projectId/dependencies', async (req: Request, res: Response) => {
       fromTaskId,
       toTaskId,
       type,
-      lag
+      lag,
     });
 
     res.status(201).json({ success: true, dependency });
@@ -603,7 +604,7 @@ router.get('/system/health', (req: Request, res: Response) => {
     success: true,
     module: 'projects',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

@@ -5,14 +5,7 @@
  * Handles deadline tracking, reminders, and court rule calculations
  */
 
-import {
-  fetchRecords,
-  fetchRecord,
-  createRecord,
-  updateRecord,
-  deleteRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, fetchRecord, createRecord, updateRecord, deleteRecord, LEGAL_TABLES } from './legalAirtable';
 
 import {
   LegalDeadlineFields,
@@ -21,7 +14,7 @@ import {
   ServiceResponse,
   AirtableRecord,
   DeadlineStatus,
-  DeadlinePriority
+  DeadlinePriority,
 } from './types';
 
 // ============================================================================
@@ -49,15 +42,12 @@ export async function createDeadline(
 ): Promise<ServiceResponse<AirtableRecord<LegalDeadlineFields>>> {
   try {
     // Validate matter exists
-    const matterExists = await fetchRecord(
-      LEGAL_TABLES.MATTERS,
-      request.matterId
-    ).catch(() => null);
+    const matterExists = await fetchRecord(LEGAL_TABLES.MATTERS, request.matterId).catch(() => null);
 
     if (!matterExists) {
       return {
         success: false,
-        error: `Matter ${request.matterId} not found`
+        error: `Matter ${request.matterId} not found`,
       };
     }
 
@@ -73,25 +63,22 @@ export async function createDeadline(
       '🔔 Reminder Days': request.reminderDays || 7,
       '👤 Assigned To': request.assignedToId ? [request.assignedToId] : undefined,
       '📝 Notes': request.notes,
-      '✅ Completed': false
+      '✅ Completed': false,
     };
 
-    const record = await createRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      fields
-    );
+    const record = await createRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, fields);
 
     console.log(`✅ Created legal deadline: ${request.name} (${record.id})`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to create legal deadline:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -107,20 +94,17 @@ export async function getDeadlineById(
   deadlineId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalDeadlineFields>>> {
   try {
-    const record = await fetchRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      deadlineId
-    );
+    const record = await fetchRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, deadlineId);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get deadline ${deadlineId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -132,23 +116,20 @@ export async function getDeadlinesByMatter(
   matterId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalDeadlineFields>[]>> {
   try {
-    const result = await fetchRecords<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      {
-        filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`,
-        sort: [{ field: '📅 Due Date', direction: 'asc' }]
-      }
-    );
+    const result = await fetchRecords<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, {
+      filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`,
+      sort: [{ field: '📅 Due Date', direction: 'asc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get deadlines for matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -168,11 +149,7 @@ export async function getUpcomingDeadlines(
     const todayStr = today.toISOString().split('T')[0];
     const futureStr = futureDate.toISOString().split('T')[0];
 
-    let filterParts = [
-      `{📅 Due Date} >= '${todayStr}'`,
-      `{📅 Due Date} <= '${futureStr}'`,
-      `{📊 Status} = 'Pending'`
-    ];
+    let filterParts = [`{📅 Due Date} >= '${todayStr}'`, `{📅 Due Date} <= '${futureStr}'`, `{📊 Status} = 'Pending'`];
 
     if (attorneyId) {
       filterParts.push(`FIND("${attorneyId}", ARRAYJOIN({👤 Assigned To}))`);
@@ -180,24 +157,21 @@ export async function getUpcomingDeadlines(
 
     const filterByFormula = `AND(${filterParts.join(', ')})`;
 
-    const result = await fetchRecords<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      {
-        filterByFormula,
-        sort: [{ field: '📅 Due Date', direction: 'asc' }],
-        maxRecords: 100
-      }
-    );
+    const result = await fetchRecords<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, {
+      filterByFormula,
+      sort: [{ field: '📅 Due Date', direction: 'asc' }],
+      maxRecords: 100,
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error('❌ Failed to get upcoming deadlines:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -211,10 +185,7 @@ export async function getOverdueDeadlines(
   try {
     const today = new Date().toISOString().split('T')[0];
 
-    let filterParts = [
-      `{📅 Due Date} < '${today}'`,
-      `{📊 Status} = 'Pending'`
-    ];
+    let filterParts = [`{📅 Due Date} < '${today}'`, `{📊 Status} = 'Pending'`];
 
     if (attorneyId) {
       filterParts.push(`FIND("${attorneyId}", ARRAYJOIN({👤 Assigned To}))`);
@@ -222,14 +193,11 @@ export async function getOverdueDeadlines(
 
     const filterByFormula = `AND(${filterParts.join(', ')})`;
 
-    const result = await fetchRecords<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      {
-        filterByFormula,
-        sort: [{ field: '📅 Due Date', direction: 'asc' }],
-        maxRecords: 100
-      }
-    );
+    const result = await fetchRecords<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, {
+      filterByFormula,
+      sort: [{ field: '📅 Due Date', direction: 'asc' }],
+      maxRecords: 100,
+    });
 
     if (result.records.length > 0) {
       console.warn(`⚠️ CRITICAL: Found ${result.records.length} overdue deadlines!`);
@@ -237,13 +205,13 @@ export async function getOverdueDeadlines(
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error('❌ Failed to get overdue deadlines:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -270,23 +238,19 @@ export async function updateDeadline(
     if (request.assignedToId !== undefined) fields['👤 Assigned To'] = [request.assignedToId];
     if (request.notes !== undefined) fields['📝 Notes'] = request.notes;
 
-    const record = await updateRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      deadlineId,
-      fields
-    );
+    const record = await updateRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, deadlineId, fields);
 
     console.log(`✅ Updated legal deadline: ${deadlineId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update deadline ${deadlineId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -301,26 +265,22 @@ export async function completeDeadline(
     const fields: Partial<LegalDeadlineFields> = {
       '📊 Status': DeadlineStatus.COMPLETED,
       '✅ Completed': true,
-      '📅 Completed Date': new Date().toISOString().split('T')[0]
+      '📅 Completed Date': new Date().toISOString().split('T')[0],
     };
 
-    const record = await updateRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      deadlineId,
-      fields
-    );
+    const record = await updateRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, deadlineId, fields);
 
     console.log(`✅ Completed deadline: ${deadlineId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to complete deadline ${deadlineId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -335,10 +295,7 @@ export async function extendDeadline(
 ): Promise<ServiceResponse<AirtableRecord<LegalDeadlineFields>>> {
   try {
     // Get current deadline to append reason to notes
-    const current = await fetchRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      deadlineId
-    );
+    const current = await fetchRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, deadlineId);
 
     const existingNotes = current.fields['📝 Notes'] || '';
     const extensionNote = `\n[${new Date().toISOString().split('T')[0]}] Extended to ${newDueDate}: ${reason}`;
@@ -346,26 +303,22 @@ export async function extendDeadline(
     const fields: Partial<LegalDeadlineFields> = {
       '📅 Due Date': newDueDate,
       '📊 Status': DeadlineStatus.EXTENDED,
-      '📝 Notes': existingNotes + extensionNote
+      '📝 Notes': existingNotes + extensionNote,
     };
 
-    const record = await updateRecord<LegalDeadlineFields>(
-      LEGAL_TABLES.DEADLINES,
-      deadlineId,
-      fields
-    );
+    const record = await updateRecord<LegalDeadlineFields>(LEGAL_TABLES.DEADLINES, deadlineId, fields);
 
     console.log(`✅ Extended deadline ${deadlineId} to ${newDueDate}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to extend deadline ${deadlineId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -384,10 +337,7 @@ export async function calculateDeadlineFromRule(
 ): Promise<ServiceResponse<{ calculatedDate: string; businessDays: number }>> {
   try {
     // Fetch court rule
-    const rule = await fetchRecord<LegalCourtRuleFields>(
-      LEGAL_TABLES.COURT_RULES,
-      ruleId
-    );
+    const rule = await fetchRecord<LegalCourtRuleFields>(LEGAL_TABLES.COURT_RULES, ruleId);
 
     const days = rule.fields['📊 Days'] || 0;
     const dayType = rule.fields['📁 Day Type'] || 'Calendar';
@@ -434,14 +384,14 @@ export async function calculateDeadlineFromRule(
       success: true,
       data: {
         calculatedDate: calculatedDateStr,
-        businessDays: businessDaysAdded
-      }
+        businessDays: businessDaysAdded,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to calculate deadline from rule:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

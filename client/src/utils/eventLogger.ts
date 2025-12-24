@@ -15,11 +15,11 @@ export function logEvent(category: string, action: string, label?: string): void
     category,
     action,
     label,
-    timestamp
+    timestamp,
   };
-  
+
   console.log(`[EVENT] ${category}:${action}${label ? `:${label}` : ''}`, eventData);
-  
+
   // This could be extended to send events to a backend API
   // Example:
   // fetch('/api/log', {

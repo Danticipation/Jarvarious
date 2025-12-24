@@ -59,13 +59,7 @@ export const LegalSkeleton: React.FC<LegalSkeletonProps> = ({
     );
   }
 
-  return (
-    <div
-      className={cn(baseClasses, variantClasses[variant], className)}
-      style={style}
-      {...props}
-    />
-  );
+  return <div className={cn(baseClasses, variantClasses[variant], className)} style={style} {...props} />;
 };
 
 LegalSkeleton.displayName = 'LegalSkeleton';

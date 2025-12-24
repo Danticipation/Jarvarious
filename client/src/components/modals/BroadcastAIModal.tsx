@@ -57,7 +57,7 @@ export default function BroadcastAIModal({ isOpen, onClose }: { isOpen: boolean;
         <label className="block text-sm mb-1">Platform</label>
         <select
           value={platform}
-          onChange={(e) => setPlatform(e.target.value)}
+          onChange={e => setPlatform(e.target.value)}
           className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 mb-3"
         >
           <option value="email">📧 Email</option>
@@ -68,16 +68,13 @@ export default function BroadcastAIModal({ isOpen, onClose }: { isOpen: boolean;
         <label className="block text-sm mb-1">Message</label>
         <textarea
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={e => setMessage(e.target.value)}
           rows={5}
           className="w-full p-2 rounded bg-gray-800 text-white border border-gray-600 mb-4"
         />
 
         <div className="flex justify-between">
-          <button
-            onClick={onClose}
-            className="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded text-sm"
-          >
+          <button onClick={onClose} className="bg-gray-600 hover:bg-gray-700 px-4 py-2 rounded text-sm">
             Cancel
           </button>
           <button

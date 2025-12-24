@@ -21,35 +21,37 @@ const QuickActionsCard: React.FC = () => {
     }
 
     const base = new Airtable({ apiKey }).base(baseId);
-    base('tblXPB3V1Ky3o3EiT').select({}).eachPage((records, fetchNextPage) => {
-      let scheduled = 0;
-      let executed = 0;
-      let failed = 0;
-      let execTimeTotal = 0;
-      let timeCount = 0;
+    base('tblXPB3V1Ky3o3EiT')
+      .select({})
+      .eachPage((records, fetchNextPage) => {
+        let scheduled = 0;
+        let executed = 0;
+        let failed = 0;
+        let execTimeTotal = 0;
+        let timeCount = 0;
 
-      records.forEach(record => {
-        const status = record.fields['⚙️ Action Status'];
-        const execTime = Number(record.fields['⏱️ Execution Time (s)'] || 0);
+        records.forEach(record => {
+          const status = record.fields['⚙️ Action Status'];
+          const execTime = Number(record.fields['⏱️ Execution Time (s)'] || 0);
 
-        if (status === '✅ Executed') executed++;
-        if (status === '🕒 Scheduled') scheduled++;
-        if (status === '❌ Failed') failed++;
+          if (status === '✅ Executed') executed++;
+          if (status === '🕒 Scheduled') scheduled++;
+          if (status === '❌ Failed') failed++;
 
-        if (execTime > 0) {
-          execTimeTotal += execTime;
-          timeCount++;
-        }
+          if (execTime > 0) {
+            execTimeTotal += execTime;
+            timeCount++;
+          }
+        });
+
+        setScheduledActions(scheduled);
+        setExecutedActions(executed);
+        setFailedActions(failed);
+        setAvgExecTime(timeCount > 0 ? execTimeTotal / timeCount : 0);
+        setCompletionRate((executed / (executed + failed)) * 100 || 0);
+
+        fetchNextPage();
       });
-
-      setScheduledActions(scheduled);
-      setExecutedActions(executed);
-      setFailedActions(failed);
-      setAvgExecTime(timeCount > 0 ? execTimeTotal / timeCount : 0);
-      setCompletionRate((executed / (executed + failed)) * 100 || 0);
-
-      fetchNextPage();
-    });
   }, []);
 
   return (

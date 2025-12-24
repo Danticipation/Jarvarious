@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -140,11 +140,9 @@ class TemplatesService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -166,7 +164,7 @@ class TemplatesService {
     const now = new Date().toISOString();
     const slug = this.generateSlug(data.name);
 
-    const record = await this.base("Templates").create({
+    const record = await this.base('Templates').create({
       name: data.name,
       slug,
       description: data.description,
@@ -182,7 +180,7 @@ class TemplatesService {
       status: data.status || 'draft',
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Create initial version
@@ -192,7 +190,7 @@ class TemplatesService {
       content: data.content,
       variables: data.variables || [],
       changeDescription: 'Initial version',
-      createdBy: data.createdBy
+      createdBy: data.createdBy,
     });
 
     this.templatesCache.clear();
@@ -201,18 +199,18 @@ class TemplatesService {
 
   async getTemplate(templateId: string): Promise<Template | null> {
     try {
-      const record = await this.base("Templates").find(templateId);
+      const record = await this.base('Templates').find(templateId);
       return this.mapRecordToTemplate(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async getTemplateBySlug(slug: string): Promise<Template | null> {
-    const records = await this.base("Templates")
+    const records = await this.base('Templates')
       .select({
         filterByFormula: `{slug} = '${slug}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -266,12 +264,12 @@ class TemplatesService {
     }
 
     const query = formula
-      ? this.base("Templates").select({
+      ? this.base('Templates').select({
           filterByFormula: formula,
-          sort: [{ field: 'usageCount', direction: 'desc' }]
+          sort: [{ field: 'usageCount', direction: 'desc' }],
         })
-      : this.base("Templates").select({
-          sort: [{ field: 'usageCount', direction: 'desc' }]
+      : this.base('Templates').select({
+          sort: [{ field: 'usageCount', direction: 'desc' }],
         });
 
     const records = await query.all();
@@ -281,24 +279,27 @@ class TemplatesService {
     return templates;
   }
 
-  async updateTemplate(templateId: string, updates: {
-    name?: string;
-    description?: string;
-    content?: string;
-    variables?: TemplateVariable[];
-    category?: string;
-    status?: 'draft' | 'active' | 'archived';
-    isPublic?: boolean;
-    changeDescription?: string;
-    updatedBy: string;
-  }): Promise<Template> {
+  async updateTemplate(
+    templateId: string,
+    updates: {
+      name?: string;
+      description?: string;
+      content?: string;
+      variables?: TemplateVariable[];
+      category?: string;
+      status?: 'draft' | 'active' | 'archived';
+      isPublic?: boolean;
+      changeDescription?: string;
+      updatedBy: string;
+    }
+  ): Promise<Template> {
     const template = await this.getTemplate(templateId);
     if (!template) {
       throw new Error('Template not found');
     }
 
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name) {
@@ -328,11 +329,11 @@ class TemplatesService {
         content: updates.content || template.content,
         variables: updates.variables || template.variables,
         changeDescription: updates.changeDescription || 'Updated template',
-        createdBy: updates.updatedBy
+        createdBy: updates.updatedBy,
       });
     }
 
-    const record = await this.base("Templates").update(templateId, updateData);
+    const record = await this.base('Templates').update(templateId, updateData);
     this.templatesCache.clear();
     return this.mapRecordToTemplate(record);
   }
@@ -343,14 +344,17 @@ class TemplatesService {
       throw new Error('Cannot delete system template');
     }
 
-    await this.base("Templates").destroy(templateId);
+    await this.base('Templates').destroy(templateId);
     this.templatesCache.clear();
   }
 
-  async duplicateTemplate(templateId: string, data: {
-    name: string;
-    createdBy: string;
-  }): Promise<Template> {
+  async duplicateTemplate(
+    templateId: string,
+    data: {
+      name: string;
+      createdBy: string;
+    }
+  ): Promise<Template> {
     const original = await this.getTemplate(templateId);
     if (!original) {
       throw new Error('Template not found');
@@ -365,7 +369,7 @@ class TemplatesService {
       variables: original.variables,
       isPublic: false,
       status: 'draft',
-      createdBy: data.createdBy
+      createdBy: data.createdBy,
     });
   }
 
@@ -381,24 +385,24 @@ class TemplatesService {
     changeDescription?: string;
     createdBy: string;
   }): Promise<TemplateVersion> {
-    const record = await this.base("TemplateVersions").create({
+    const record = await this.base('TemplateVersions').create({
       templateId: data.templateId,
       version: data.version,
       content: data.content,
       variables: JSON.stringify(data.variables),
       changeDescription: data.changeDescription,
       createdBy: data.createdBy,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     });
 
     return this.mapRecordToVersion(record);
   }
 
   async getTemplateVersions(templateId: string): Promise<TemplateVersion[]> {
-    const records = await this.base("TemplateVersions")
+    const records = await this.base('TemplateVersions')
       .select({
         filterByFormula: `{templateId} = '${templateId}'`,
-        sort: [{ field: 'version', direction: 'desc' }]
+        sort: [{ field: 'version', direction: 'desc' }],
       })
       .all();
 
@@ -406,10 +410,10 @@ class TemplatesService {
   }
 
   async getTemplateVersion(templateId: string, version: number): Promise<TemplateVersion | null> {
-    const records = await this.base("TemplateVersions")
+    const records = await this.base('TemplateVersions')
       .select({
         filterByFormula: `AND({templateId} = '${templateId}', {version} = ${version})`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -420,21 +424,17 @@ class TemplatesService {
   // Template Categories
   // ============================================================================
 
-  async createCategory(data: {
-    name: string;
-    description?: string;
-    icon?: string;
-  }): Promise<TemplateCategory> {
+  async createCategory(data: { name: string; description?: string; icon?: string }): Promise<TemplateCategory> {
     const now = new Date().toISOString();
     const slug = this.generateSlug(data.name);
 
-    const record = await this.base("TemplateCategories").create({
+    const record = await this.base('TemplateCategories').create({
       name: data.name,
       slug,
       description: data.description,
       icon: data.icon,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.categoriesCache.clear();
@@ -449,7 +449,7 @@ class TemplatesService {
       return cached.data;
     }
 
-    const records = await this.base("TemplateCategories")
+    const records = await this.base('TemplateCategories')
       .select({ sort: [{ field: 'name', direction: 'asc' }] })
       .all();
 
@@ -465,7 +465,7 @@ class TemplatesService {
   }
 
   async deleteCategory(categoryId: string): Promise<void> {
-    await this.base("TemplateCategories").destroy(categoryId);
+    await this.base('TemplateCategories').destroy(categoryId);
     this.categoriesCache.clear();
   }
 
@@ -499,19 +499,19 @@ class TemplatesService {
     }
 
     const now = new Date().toISOString();
-    const record = await this.base("TemplateRenders").create({
+    const record = await this.base('TemplateRenders').create({
       templateId: params.templateId,
       variables: JSON.stringify(params.variables),
       renderedContent,
       format: params.format || 'html',
       metadata: JSON.stringify({}),
       renderedBy: params.renderedBy,
-      renderedAt: now
+      renderedAt: now,
     });
 
     // Increment usage count
-    await this.base("Templates").update(params.templateId, {
-      usageCount: template.usageCount + 1
+    await this.base('Templates').update(params.templateId, {
+      usageCount: template.usageCount + 1,
     });
     this.templatesCache.clear();
 
@@ -520,10 +520,7 @@ class TemplatesService {
     return render;
   }
 
-  async previewTemplate(params: {
-    content: string;
-    variables: Record<string, any>;
-  }): Promise<string> {
+  async previewTemplate(params: { content: string; variables: Record<string, any> }): Promise<string> {
     let renderedContent = params.content;
     for (const [key, value] of Object.entries(params.variables)) {
       const regex = new RegExp(`{{\\s*${key}\\s*}}`, 'g');
@@ -548,25 +545,25 @@ class TemplatesService {
     result?: 'success' | 'error';
     errorMessage?: string;
   }): Promise<TemplateUsage> {
-    const record = await this.base("TemplateUsage").create({
+    const record = await this.base('TemplateUsage').create({
       templateId: data.templateId,
       usedBy: data.usedBy,
       context: data.context ? JSON.stringify(data.context) : undefined,
       variables: JSON.stringify(data.variables),
       result: data.result || 'success',
       errorMessage: data.errorMessage,
-      usedAt: new Date().toISOString()
+      usedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToUsage(record);
   }
 
   async getTemplateUsage(templateId: string, limit = 100): Promise<TemplateUsage[]> {
-    const records = await this.base("TemplateUsage")
+    const records = await this.base('TemplateUsage')
       .select({
         filterByFormula: `{templateId} = '${templateId}'`,
         sort: [{ field: 'usedAt', direction: 'desc' }],
-        maxRecords: limit
+        maxRecords: limit,
       })
       .all();
 
@@ -597,7 +594,7 @@ class TemplatesService {
 
     // Get all templates and usage
     const templates = await this.listTemplates();
-    const allUsage = await this.base("TemplateUsage").select().all();
+    const allUsage = await this.base('TemplateUsage').select().all();
 
     // Filter by template if specified
     const filteredUsage = params.templateId
@@ -624,7 +621,7 @@ class TemplatesService {
         return {
           templateId,
           templateName: template?.name || 'Unknown',
-          count
+          count,
         };
       });
 
@@ -639,7 +636,7 @@ class TemplatesService {
 
     const usageByType = Array.from(typeUsageMap.entries()).map(([type, count]) => ({
       type,
-      count
+      count,
     }));
 
     return {
@@ -654,9 +651,9 @@ class TemplatesService {
         avgUsagePerDay: filteredUsage.length / 30,
         successRate,
         mostUsedTemplates,
-        usageByType
+        usageByType,
       },
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
   }
 
@@ -691,7 +688,7 @@ class TemplatesService {
       status: record.fields.status || 'draft',
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -704,7 +701,7 @@ class TemplatesService {
       variables: record.fields.variables ? JSON.parse(record.fields.variables) : [],
       changeDescription: record.fields.changeDescription,
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -716,7 +713,7 @@ class TemplatesService {
       description: record.fields.description,
       icon: record.fields.icon,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -729,7 +726,7 @@ class TemplatesService {
       format: record.fields.format,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       renderedBy: record.fields.renderedBy,
-      renderedAt: record.fields.renderedAt
+      renderedAt: record.fields.renderedAt,
     };
   }
 
@@ -742,7 +739,7 @@ class TemplatesService {
       variables: record.fields.variables ? JSON.parse(record.fields.variables) : {},
       result: record.fields.result,
       errorMessage: record.fields.errorMessage,
-      usedAt: record.fields.usedAt
+      usedAt: record.fields.usedAt,
     };
   }
 

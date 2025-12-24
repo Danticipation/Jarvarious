@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 import nodemailer from 'nodemailer';
 import type { Transporter } from 'nodemailer';
 
@@ -73,8 +68,8 @@ class EmailService {
         secure: false,
         auth: {
           user: 'apikey',
-          pass: process.env.SENDGRID_API_KEY
-        }
+          pass: process.env.SENDGRID_API_KEY,
+        },
       });
     } else if (provider === 'ses') {
       // AWS SES configuration
@@ -84,8 +79,8 @@ class EmailService {
         secure: false,
         auth: {
           user: process.env.SES_ACCESS_KEY,
-          pass: process.env.SES_SECRET_KEY
-        }
+          pass: process.env.SES_SECRET_KEY,
+        },
       });
     } else {
       // Generic SMTP configuration
@@ -93,10 +88,12 @@ class EmailService {
         host: process.env.SMTP_HOST || 'localhost',
         port: parseInt(process.env.SMTP_PORT || '587'),
         secure: process.env.SMTP_SECURE === 'true',
-        auth: process.env.SMTP_USER ? {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASSWORD
-        } : undefined
+        auth: process.env.SMTP_USER
+          ? {
+              user: process.env.SMTP_USER,
+              pass: process.env.SMTP_PASSWORD,
+            }
+          : undefined,
       });
     }
   }
@@ -130,7 +127,7 @@ class EmailService {
         text: message.text,
         attachments: message.attachments,
         replyTo: message.replyTo,
-        priority: message.priority || 'normal'
+        priority: message.priority || 'normal',
       };
 
       // Send email
@@ -148,14 +145,13 @@ class EmailService {
         sentAt: new Date().toISOString(),
         metadata: {
           templateId: message.templateId,
-          priority: message.priority
-        }
+          priority: message.priority,
+        },
       });
 
       console.log(`Email sent successfully: ${messageId}`);
       return { success: true, messageId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Email send error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
 
@@ -167,7 +163,7 @@ class EmailService {
         status: 'failed',
         provider: process.env.EMAIL_PROVIDER || 'smtp',
         failedAt: new Date().toISOString(),
-        errorMessage
+        errorMessage,
       });
 
       return { success: false, error: errorMessage };
@@ -177,11 +173,14 @@ class EmailService {
   /**
    * Send bulk emails (with rate limiting)
    */
-  async sendBulkEmails(messages: EmailMessage[], delayMs = 100): Promise<{
+  async sendBulkEmails(
+    messages: EmailMessage[],
+    delayMs = 100
+  ): Promise<{
     success: boolean;
     sent: number;
     failed: number;
-    results: { messageId?: string; error?: string }[]
+    results: { messageId?: string; error?: string }[];
   }> {
     const results: { messageId?: string; error?: string }[] = [];
     let sent = 0;
@@ -207,17 +206,21 @@ class EmailService {
       success: failed === 0,
       sent,
       failed,
-      results
+      results,
     };
   }
 
   /**
    * Send template-based email
    */
-  async sendTemplateEmail(to: string | string[], templateId: string, templateData: Record<string, any>): Promise<{
+  async sendTemplateEmail(
+    to: string | string[],
+    templateId: string,
+    templateData: Record<string, any>
+  ): Promise<{
     success: boolean;
     messageId?: string;
-    error?: string
+    error?: string;
   }> {
     // This is a placeholder - you would integrate with your template service
     // For now, we'll just send a basic email
@@ -226,7 +229,7 @@ class EmailService {
       subject: `Template Email: ${templateId}`,
       html: `<p>Template data: ${JSON.stringify(templateData)}</p>`,
       templateId,
-      templateData
+      templateData,
     });
   }
 
@@ -241,10 +244,10 @@ class EmailService {
 
       await this.transporter.verify();
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Connection verification failed'
+        error: error instanceof Error ? error.message : 'Connection verification failed',
       };
     }
   }
@@ -252,11 +255,7 @@ class EmailService {
   /**
    * Get email logs
    */
-  async getEmailLogs(filters?: {
-    status?: EmailStatus;
-    to?: string;
-    limit?: number
-  }): Promise<EmailLog[]> {
+  async getEmailLogs(filters?: { status?: EmailStatus; to?: string; limit?: number }): Promise<EmailLog[]> {
     try {
       const apiKey = getAirtableApiKey();
       if (!apiKey) {
@@ -283,8 +282,8 @@ class EmailService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -294,8 +293,7 @@ class EmailService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToEmailLog(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching email logs:', error);
       return [];
     }
@@ -315,33 +313,35 @@ class EmailService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.EMAIL_LOGS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Message ID': log.messageId || '',
-              'To Addresses': log.to.join(', '),
-              'From Address': log.from,
-              'Subject': log.subject,
-              'Status': log.status,
-              'Provider': log.provider,
-              'Sent At': log.sentAt || '',
-              'Delivered At': log.deliveredAt || '',
-              'Opened At': log.openedAt || '',
-              'Clicked At': log.clickedAt || '',
-              'Failed At': log.failedAt || '',
-              'Error Message': log.errorMessage || '',
-              'Metadata': log.metadata ? JSON.stringify(log.metadata) : '',
-              'Created Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Message ID': log.messageId || '',
+                'To Addresses': log.to.join(', '),
+                'From Address': log.from,
+                Subject: log.subject,
+                Status: log.status,
+                Provider: log.provider,
+                'Sent At': log.sentAt || '',
+                'Delivered At': log.deliveredAt || '',
+                'Opened At': log.openedAt || '',
+                'Clicked At': log.clickedAt || '',
+                'Failed At': log.failedAt || '',
+                'Error Message': log.errorMessage || '',
+                Metadata: log.metadata ? JSON.stringify(log.metadata) : '',
+                'Created Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       return response.ok;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging email to Airtable:', error);
       return false;
     }
@@ -366,7 +366,7 @@ class EmailService {
       clickedAt: fields['Clicked At'],
       failedAt: fields['Failed At'],
       errorMessage: fields['Error Message'],
-      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined
+      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
     };
   }
 }

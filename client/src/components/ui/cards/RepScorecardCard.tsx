@@ -26,10 +26,8 @@ const RepScoreCard = () => {
       headers: {
         Authorization: AIRTABLE_API_KEY,
       },
-    })
-    .then((response: any) => {
-        const records: any[] = response.data.records;
-
+    }).then((response: any) => {
+      const records: any[] = response.data.records;
 
       let callVolume = 0;
       let avgResponseTime = 0;
@@ -63,23 +61,33 @@ const RepScoreCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">📞 Call Volume: <span className="text-[#FF7BE5] font-bold text-lg">{metrics.callVolume}</span></p>
+            <p className="text-sm">
+              📞 Call Volume: <span className="text-[#FF7BE5] font-bold text-lg">{metrics.callVolume}</span>
+            </p>
             <Progress value={Math.min(metrics.callVolume, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">⏱ Avg Response Time: <span className="text-[#73FBD3] font-bold text-lg">{metrics.avgResponseTime}s</span></p>
+            <p className="text-sm">
+              ⏱ Avg Response Time: <span className="text-[#73FBD3] font-bold text-lg">{metrics.avgResponseTime}s</span>
+            </p>
             <Progress value={Math.min(metrics.avgResponseTime, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">💼 Deals Closed: <span className="text-[#E0FF00] font-bold text-lg">{metrics.dealsClosed}</span></p>
+            <p className="text-sm">
+              💼 Deals Closed: <span className="text-[#E0FF00] font-bold text-lg">{metrics.dealsClosed}</span>
+            </p>
             <Progress value={Math.min(metrics.dealsClosed, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">✅ Tickets Resolved: <span className="text-[#A3F3FF] font-bold text-lg">{metrics.ticketsResolved}</span></p>
+            <p className="text-sm">
+              ✅ Tickets Resolved: <span className="text-[#A3F3FF] font-bold text-lg">{metrics.ticketsResolved}</span>
+            </p>
             <Progress value={Math.min(metrics.ticketsResolved, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🌟 Quality Score: <span className="text-[#FFAD5C] font-bold text-lg">{metrics.qualityScore}</span></p>
+            <p className="text-sm">
+              🌟 Quality Score: <span className="text-[#FFAD5C] font-bold text-lg">{metrics.qualityScore}</span>
+            </p>
             <Progress value={Math.min(metrics.qualityScore, 100)} className="mt-1" />
           </div>
         </div>

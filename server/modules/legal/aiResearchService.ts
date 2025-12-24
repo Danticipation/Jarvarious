@@ -8,25 +8,16 @@
 
 import OpenAI from 'openai';
 import axios from 'axios';
-import {
-  createRecord,
-  updateRecord,
-  fetchRecords,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { createRecord, updateRecord, fetchRecords, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  LegalResearchFields,
-  ServiceResponse,
-  AirtableRecord
-} from './types';
+import { LegalResearchFields, ServiceResponse, AirtableRecord } from './types';
 
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || ''
+  apiKey: process.env.OPENAI_API_KEY || '',
 });
 
 const COURTLISTENER_BASE_URL = 'https://www.courtlistener.com/api/rest/v3';
@@ -98,7 +89,7 @@ async function searchCourtListener(
       q: query,
       order_by: 'score desc',
       type: 'o', // Opinions
-      stat_Precedential: 'Published'
+      stat_Precedential: 'Published',
     };
 
     if (options?.maxResults) {
@@ -119,9 +110,9 @@ async function searchCourtListener(
     const response = await axios.get(`${COURTLISTENER_BASE_URL}/search/`, {
       params,
       headers: {
-        'Authorization': `Token ${COURTLISTENER_API_KEY}`
+        Authorization: `Token ${COURTLISTENER_API_KEY}`,
       },
-      timeout: 15000
+      timeout: 15000,
     });
 
     const results: CaseLawResult[] = response.data.results.map((result: any) => ({
@@ -132,7 +123,7 @@ async function searchCourtListener(
       citation: result.citation?.[0] || result.citations?.[0],
       summary: result.snippet || result.text?.substring(0, 500) || 'No summary available',
       relevanceScore: result.score ? Math.round(result.score * 10) : 50,
-      url: result.absolute_url || `https://www.courtlistener.com${result.url}`
+      url: result.absolute_url || `https://www.courtlistener.com${result.url}`,
     }));
 
     console.log(`✅ Found ${results.length} cases from CourtListener`);
@@ -157,7 +148,7 @@ function generateMockCaseLaw(query: string): CaseLawResult[] {
       citation: '123 F.3d 456',
       summary: `Relevant case discussing ${query}. Court held that the plaintiff's claims were valid under federal law.`,
       relevanceScore: 85,
-      url: 'https://www.courtlistener.com/mock-1'
+      url: 'https://www.courtlistener.com/mock-1',
     },
     {
       caseId: 'mock-2',
@@ -167,7 +158,7 @@ function generateMockCaseLaw(query: string): CaseLawResult[] {
       citation: '456 Cal.App.4th 789',
       summary: `Important precedent for ${query}. Established the standard for liability in similar cases.`,
       relevanceScore: 78,
-      url: 'https://www.courtlistener.com/mock-2'
+      url: 'https://www.courtlistener.com/mock-2',
     },
     {
       caseId: 'mock-3',
@@ -177,8 +168,8 @@ function generateMockCaseLaw(query: string): CaseLawResult[] {
       citation: '2024 WL 12345',
       summary: `Recent decision addressing ${query}. District court applied established precedent.`,
       relevanceScore: 72,
-      url: 'https://www.courtlistener.com/mock-3'
-    }
+      url: 'https://www.courtlistener.com/mock-3',
+    },
   ];
 }
 
@@ -190,18 +181,18 @@ function generateMockCaseLaw(query: string): CaseLawResult[] {
  * Conduct legal research on a question
  * Searches case law and provides analysis
  */
-export async function conductResearch(
-  request: ResearchQuery
-): Promise<ServiceResponse<{
-  researchId: string;
-  cases: CaseLawResult[];
-  summary: string;
-}>> {
+export async function conductResearch(request: ResearchQuery): Promise<
+  ServiceResponse<{
+    researchId: string;
+    cases: CaseLawResult[];
+    summary: string;
+  }>
+> {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -209,7 +200,7 @@ export async function conductResearch(
     const cases = await searchCourtListener(request.query, {
       jurisdiction: request.jurisdiction,
       dateRange: request.dateRange,
-      maxResults: request.maxCases || 10
+      maxResults: request.maxCases || 10,
     });
 
     // Generate research summary using AI
@@ -226,10 +217,14 @@ ${request.jurisdiction ? `Jurisdiction: ${request.jurisdiction}` : ''}
 ${request.practiceArea ? `Practice Area: ${request.practiceArea}` : ''}
 
 Found Cases:
-${cases.map((c, i) => `${i + 1}. ${c.caseName} (${c.court}, ${c.dateDecided})
+${cases
+  .map(
+    (c, i) => `${i + 1}. ${c.caseName} (${c.court}, ${c.dateDecided})
    Citation: ${c.citation || 'N/A'}
    Summary: ${c.summary}
-   Relevance: ${c.relevanceScore}%`).join('\n\n')}
+   Relevance: ${c.relevanceScore}%`
+  )
+  .join('\n\n')}
 
 Provide a research summary (3-5 paragraphs).`;
 
@@ -237,10 +232,10 @@ Provide a research summary (3-5 paragraphs).`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 2000,
-      temperature: 0.4
+      temperature: 0.4,
     });
 
     const summary = response.choices[0]?.message?.content || 'Research summary unavailable.';
@@ -254,13 +249,10 @@ Provide a research summary (3-5 paragraphs).`;
       '📊 Practice Area': request.practiceArea,
       '📝 Summary': summary,
       '🔢 Cases Found': cases.length,
-      '📄 Case Citations': cases.map(c => c.citation || c.caseName).join('; ')
+      '📄 Case Citations': cases.map(c => c.citation || c.caseName).join('; '),
     };
 
-    const record = await createRecord<LegalResearchFields>(
-      LEGAL_TABLES.RESEARCH,
-      researchFields
-    );
+    const record = await createRecord<LegalResearchFields>(LEGAL_TABLES.RESEARCH, researchFields);
 
     console.log(`✅ Legal research completed: ${cases.length} cases found for "${request.query}"`);
 
@@ -269,14 +261,14 @@ Provide a research summary (3-5 paragraphs).`;
       data: {
         researchId: record.id,
         cases,
-        summary
-      }
+        summary,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to conduct legal research:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -299,7 +291,7 @@ export async function generateLegalMemo(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -324,9 +316,13 @@ Use proper legal citation format. Be thorough but concise. Return as valid JSON:
 RESEARCH QUESTION: ${query}
 
 RELEVANT CASE LAW:
-${cases.map((c, i) => `${i + 1}. ${c.caseName}, ${c.citation || 'No citation'} (${c.court}, ${c.dateDecided})
+${cases
+  .map(
+    (c, i) => `${i + 1}. ${c.caseName}, ${c.citation || 'No citation'} (${c.court}, ${c.dateDecided})
    Holding: ${c.summary}
-   Relevance: ${c.relevanceScore}%`).join('\n\n')}
+   Relevance: ${c.relevanceScore}%`
+  )
+  .join('\n\n')}
 
 Generate a complete IRAC memo in JSON format.`;
 
@@ -334,18 +330,18 @@ Generate a complete IRAC memo in JSON format.`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 3000,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
       return {
         success: false,
-        error: 'No response from AI model'
+        error: 'No response from AI model',
       };
     }
 
@@ -361,32 +357,28 @@ Generate a complete IRAC memo in JSON format.`;
       conclusion: aiMemo.conclusion || '',
       casesAnalyzed: cases,
       confidence: aiMemo.confidence || 70,
-      generatedAt: new Date().toISOString()
+      generatedAt: new Date().toISOString(),
     };
 
     // Update research record with memo
     const memoText = `ISSUE:\n${memo.issue}\n\nRULE:\n${memo.rule}\n\nANALYSIS:\n${memo.analysis}\n\nCONCLUSION:\n${memo.conclusion}`;
 
-    await updateRecord<LegalResearchFields>(
-      LEGAL_TABLES.RESEARCH,
-      researchId,
-      {
-        '📝 Memo': memoText,
-        '📊 Confidence': memo.confidence
-      }
-    );
+    await updateRecord<LegalResearchFields>(LEGAL_TABLES.RESEARCH, researchId, {
+      '📝 Memo': memoText,
+      '📊 Confidence': memo.confidence,
+    });
 
     console.log(`✅ Legal memo generated in IRAC format (Confidence: ${memo.confidence}%)`);
 
     return {
       success: true,
-      data: memo
+      data: memo,
     };
   } catch (error: any) {
     console.error('❌ Failed to generate legal memo:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -403,11 +395,13 @@ export async function saveResearchSession(
   query: string,
   jurisdiction?: string,
   practiceArea?: string
-): Promise<ServiceResponse<{
-  researchId: string;
-  cases: CaseLawResult[];
-  memo: LegalMemo;
-}>> {
+): Promise<
+  ServiceResponse<{
+    researchId: string;
+    cases: CaseLawResult[];
+    memo: LegalMemo;
+  }>
+> {
   try {
     // Step 1: Conduct research
     const researchResult = await conductResearch({
@@ -415,13 +409,13 @@ export async function saveResearchSession(
       query,
       jurisdiction,
       practiceArea,
-      maxCases: 10
+      maxCases: 10,
     });
 
     if (!researchResult.success || !researchResult.data) {
       return {
         success: false,
-        error: researchResult.error || 'Research failed'
+        error: researchResult.error || 'Research failed',
       };
     }
 
@@ -433,7 +427,7 @@ export async function saveResearchSession(
     if (!memoResult.success || !memoResult.data) {
       return {
         success: false,
-        error: memoResult.error || 'Memo generation failed'
+        error: memoResult.error || 'Memo generation failed',
       };
     }
 
@@ -444,14 +438,14 @@ export async function saveResearchSession(
       data: {
         researchId,
         cases,
-        memo: memoResult.data
-      }
+        memo: memoResult.data,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to save research session:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -467,23 +461,20 @@ export async function getResearchHistory(
   matterId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalResearchFields>[]>> {
   try {
-    const result = await fetchRecords<LegalResearchFields>(
-      LEGAL_TABLES.RESEARCH,
-      {
-        filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`,
-        sort: [{ field: '📅 Research Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalResearchFields>(LEGAL_TABLES.RESEARCH, {
+      filterByFormula: `FIND("${matterId}", ARRAYJOIN({🔗 Matter}))`,
+      sort: [{ field: '📅 Research Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get research history for matter ${matterId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -495,30 +486,27 @@ export async function getSavedResearch(
   researchId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalResearchFields>>> {
   try {
-    const record = await fetchRecords<LegalResearchFields>(
-      LEGAL_TABLES.RESEARCH,
-      {
-        filterByFormula: `RECORD_ID() = '${researchId}'`,
-        maxRecords: 1
-      }
-    );
+    const record = await fetchRecords<LegalResearchFields>(LEGAL_TABLES.RESEARCH, {
+      filterByFormula: `RECORD_ID() = '${researchId}'`,
+      maxRecords: 1,
+    });
 
     if (record.records.length === 0) {
       return {
         success: false,
-        error: 'Research not found'
+        error: 'Research not found',
       };
     }
 
     return {
       success: true,
-      data: record.records[0]
+      data: record.records[0],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get research ${researchId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

@@ -11,40 +11,35 @@
 // • Drag-and-drop updates Airtable via /api/calendar/update.
 // -----------------------------------------------------------------------------
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import FullCalendar from "@fullcalendar/react";
-import dayGridPlugin from "@fullcalendar/daygrid";
-import timeGridPlugin from "@fullcalendar/timegrid";
-import listPlugin from "@fullcalendar/list";
-import interactionPlugin from "@fullcalendar/interaction";
-import {
-  EventClickArg,
-  EventSourceInput,
-  EventDropArg,
-  DatesSetArg,
-} from "@fullcalendar/core";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import FullCalendar from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/daygrid';
+import timeGridPlugin from '@fullcalendar/timegrid';
+import listPlugin from '@fullcalendar/list';
+import interactionPlugin from '@fullcalendar/interaction';
+import { EventClickArg, EventSourceInput, EventDropArg, DatesSetArg } from '@fullcalendar/core';
 
-import "@fullcalendar/common/main.css";
-import "@fullcalendar/daygrid/main.css";
-import "@fullcalendar/timegrid/main.css";
-import "@fullcalendar/list/main.css";
+import '@fullcalendar/common/main.css';
+import '@fullcalendar/daygrid/main.css';
+import '@fullcalendar/timegrid/main.css';
+import '@fullcalendar/list/main.css';
 
 // ──────────────────────────────────────────────────────────────────────────────
 // 🔐  Locked constants – no optional params
 // -----------------------------------------------------------------------------
-const CALENDAR_ENDPOINT = "/api/calendar/events"; // Flask route
-const UPDATE_ENDPOINT = "/api/calendar/update";
+const CALENDAR_ENDPOINT = '/api/calendar/events'; // Flask route
+const UPDATE_ENDPOINT = '/api/calendar/update';
 const AUTO_REFRESH_MS = 60_000; // 60 s
 
 // Owner categories (must match Airtable “Owner” field exactly)
-const OWNER_TYSON = "Tyson";
-const OWNER_DAN = "Dan";
+const OWNER_TYSON = 'Tyson';
+const OWNER_DAN = 'Dan';
 
 // Color palette matches YoBot® brand spec (#0d82da electric blue, silver, neon)
-const COLOR_ELECTRIC_BLUE = "#0d82da"; // Tyson
-const COLOR_SILVER = "#c3c3c3";       // Dan
-const COLOR_NEON_GREEN = "#22c55e";    // Client events
-const COLOR_VIOLET = "#8b5cf6";        // Bot events
+const COLOR_ELECTRIC_BLUE = '#0d82da'; // Tyson
+const COLOR_SILVER = '#c3c3c3'; // Dan
+const COLOR_NEON_GREEN = '#22c55e'; // Client events
+const COLOR_VIOLET = '#8b5cf6'; // Bot events
 
 // -----------------------------------------------------------------------------
 interface CalendarEvent {
@@ -57,10 +52,10 @@ interface CalendarEvent {
 
 const SmartCalendarCard: React.FC = () => {
   // ─── Filters (persisted) ────────────────────────────────────────────────────
-  const [showTyson, setShowTyson] = useState(() => getPersist("tyson", true));
-  const [showDan, setShowDan] = useState(() => getPersist("dan", true));
-  const [showClient, setShowClient] = useState(() => getPersist("client", true));
-  const [showBot, setShowBot] = useState(() => getPersist("bot", true));
+  const [showTyson, setShowTyson] = useState(() => getPersist('tyson', true));
+  const [showDan, setShowDan] = useState(() => getPersist('dan', true));
+  const [showClient, setShowClient] = useState(() => getPersist('client', true));
+  const [showBot, setShowBot] = useState(() => getPersist('bot', true));
 
   const calendarRef = useRef<FullCalendar | null>(null);
 
@@ -68,7 +63,7 @@ const SmartCalendarCard: React.FC = () => {
   function getPersist(key: string, fallback: boolean) {
     try {
       const raw = localStorage.getItem(`yobot-cal-filter-${key}`);
-      return raw === null ? fallback : raw === "true";
+      return raw === null ? fallback : raw === 'true';
     } catch {
       return fallback;
     }
@@ -76,22 +71,36 @@ const SmartCalendarCard: React.FC = () => {
   function setPersist(key: string, val: boolean) {
     try {
       localStorage.setItem(`yobot-cal-filter-${key}`, String(val));
-    } catch {/* quota */}
+    } catch {
+      /* quota */
+    }
   }
 
-  const toggle = (who: "tyson" | "dan" | "client" | "bot") => {
+  const toggle = (who: 'tyson' | 'dan' | 'client' | 'bot') => {
     switch (who) {
-      case "tyson":
-        setShowTyson(v => { setPersist("tyson", !v); return !v; });
+      case 'tyson':
+        setShowTyson(v => {
+          setPersist('tyson', !v);
+          return !v;
+        });
         break;
-      case "dan":
-        setShowDan(v => { setPersist("dan", !v); return !v; });
+      case 'dan':
+        setShowDan(v => {
+          setPersist('dan', !v);
+          return !v;
+        });
         break;
-      case "client":
-        setShowClient(v => { setPersist("client", !v); return !v; });
+      case 'client':
+        setShowClient(v => {
+          setPersist('client', !v);
+          return !v;
+        });
         break;
-      case "bot":
-        setShowBot(v => { setPersist("bot", !v); return !v; });
+      case 'bot':
+        setShowBot(v => {
+          setPersist('bot', !v);
+          return !v;
+        });
         break;
     }
   };
@@ -115,7 +124,7 @@ const SmartCalendarCard: React.FC = () => {
       }));
       setEvents(mapped);
     } catch (err) {
-      console.error("Calendar fetch failed", err);
+      console.error('Calendar fetch failed', err);
     }
   }, []);
 
@@ -136,7 +145,7 @@ const SmartCalendarCard: React.FC = () => {
   // ─── Filtered view ─────────────────────────────────────────────────────────
   const filteredEvents = useMemo(() => {
     return (events as any[]).filter(evt => {
-      const src = (evt.extendedProps?.source || "").toString();
+      const src = (evt.extendedProps?.source || '').toString();
       if (src === OWNER_TYSON && !showTyson) return false;
       if (src === OWNER_DAN && !showDan) return false;
       if (/bot/i.test(src) && !showBot) return false;
@@ -156,14 +165,14 @@ const SmartCalendarCard: React.FC = () => {
 
     try {
       const res = await fetch(UPDATE_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, start_time: start, end_time: end }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      console.info("✅ Event updated in Airtable:", id);
+      console.info('✅ Event updated in Airtable:', id);
     } catch (err) {
-      console.error("❌ Failed to update calendar event:", err);
+      console.error('❌ Failed to update calendar event:', err);
     }
   };
 
@@ -174,11 +183,21 @@ const SmartCalendarCard: React.FC = () => {
       <header className="flex items-center justify-between">
         <h2 className="text-lg font-semibold text-primary">📅 Smart Calendar</h2>
         <div className="flex items-center gap-2">
-          <button className="btn-blue" onClick={fetchEvents}>🔄 Refresh</button>
-          <button className={`btn-blue ${showTyson ? "opacity-100" : "opacity-40"}`} onClick={() => toggle("tyson")}>Tyson</button>
-          <button className={`btn-blue ${showDan ? "opacity-100" : "opacity-40"}`} onClick={() => toggle("dan")}>Dan</button>
-          <button className={`btn-blue ${showClient ? "opacity-100" : "opacity-40"}`} onClick={() => toggle("client")}>Clients</button>
-          <button className={`btn-blue ${showBot ? "opacity-100" : "opacity-40"}`} onClick={() => toggle("bot")}>Bot</button>
+          <button className="btn-blue" onClick={fetchEvents}>
+            🔄 Refresh
+          </button>
+          <button className={`btn-blue ${showTyson ? 'opacity-100' : 'opacity-40'}`} onClick={() => toggle('tyson')}>
+            Tyson
+          </button>
+          <button className={`btn-blue ${showDan ? 'opacity-100' : 'opacity-40'}`} onClick={() => toggle('dan')}>
+            Dan
+          </button>
+          <button className={`btn-blue ${showClient ? 'opacity-100' : 'opacity-40'}`} onClick={() => toggle('client')}>
+            Clients
+          </button>
+          <button className={`btn-blue ${showBot ? 'opacity-100' : 'opacity-40'}`} onClick={() => toggle('bot')}>
+            Bot
+          </button>
         </div>
       </header>
 
@@ -187,13 +206,17 @@ const SmartCalendarCard: React.FC = () => {
         ref={calendarRef as any}
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="timeGridWeek"
-        headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek" }}
+        headerToolbar={{
+          left: 'prev,next today',
+          center: 'title',
+          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
+        }}
         height="auto"
         selectable={false}
         selectMirror={false}
         select={onDateSelect}
         events={filteredEvents}
-        eventTimeFormat={{ hour: "numeric", minute: "2-digit", hour12: false }}
+        eventTimeFormat={{ hour: 'numeric', minute: '2-digit', hour12: false }}
         eventClick={(info: EventClickArg) => info.jsEvent.stopPropagation()}
         eventDrop={onEventDrop}
         nowIndicator
@@ -201,7 +224,7 @@ const SmartCalendarCard: React.FC = () => {
         slotMaxTime="20:00:00"
         dayMaxEvents={3}
         stickyHeaderDates
-        datesSet={(arg: DatesSetArg) => console.debug("Range changed", arg.startStr, arg.endStr)}
+        datesSet={(arg: DatesSetArg) => console.debug('Range changed', arg.startStr, arg.endStr)}
       />
     </section>
   );

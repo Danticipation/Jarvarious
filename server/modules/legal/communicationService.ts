@@ -6,17 +6,9 @@
  */
 
 import { EventEmitter } from 'events';
-import {
-  createRecord,
-  updateRecord,
-  fetchRecords,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { createRecord, updateRecord, fetchRecords, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  ServiceResponse,
-  AirtableRecord
-} from './types';
+import { ServiceResponse, AirtableRecord } from './types';
 
 import * as voiceService from './voiceService';
 
@@ -82,9 +74,7 @@ export interface BulkNotificationRequest {
 /**
  * Get communication preferences for a client
  */
-export async function getPreferences(
-  clientId: string
-): Promise<ServiceResponse<CommunicationPreferences>> {
+export async function getPreferences(clientId: string): Promise<ServiceResponse<CommunicationPreferences>> {
   try {
     // In production, this would fetch from Airtable
     // For now, return default preferences
@@ -97,18 +87,18 @@ export async function getPreferences(
       deadlineReminders: true,
       invoiceNotifications: true,
       documentNotifications: true,
-      courtDateReminders: true
+      courtDateReminders: true,
     };
 
     return {
       success: true,
-      data: preferences
+      data: preferences,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get preferences for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -127,14 +117,14 @@ export async function updatePreferences(
       success: true,
       data: {
         clientId,
-        ...preferences
-      } as CommunicationPreferences
+        ...preferences,
+      } as CommunicationPreferences,
     };
   } catch (error: any) {
     console.error(`❌ Failed to update preferences for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -146,16 +136,14 @@ export async function updatePreferences(
 /**
  * Send notification to client using their preferred method
  */
-export async function sendNotification(
-  request: NotificationRequest
-): Promise<ServiceResponse<CommunicationLog>> {
+export async function sendNotification(request: NotificationRequest): Promise<ServiceResponse<CommunicationLog>> {
   try {
     // Get client preferences
     const prefsResult = await getPreferences(request.clientId);
     if (!prefsResult.success || !prefsResult.data) {
       return {
         success: false,
-        error: 'Failed to get client preferences'
+        error: 'Failed to get client preferences',
       };
     }
 
@@ -166,7 +154,7 @@ export async function sendNotification(
       console.log(`⚠️ Notification type ${request.type} disabled for client ${request.clientId}`);
       return {
         success: false,
-        error: `Notification type ${request.type} is disabled for this client`
+        error: `Notification type ${request.type} is disabled for this client`,
       };
     }
 
@@ -224,24 +212,26 @@ export async function sendNotification(
       message: request.message,
       status,
       sentAt: status === 'sent' ? new Date().toISOString() : undefined,
-      failureReason
+      failureReason,
     };
 
     // Emit event
     communicationEmitter.emit('notification:sent', log);
 
-    console.log(`${status === 'sent' ? '✅' : '❌'} Notification ${status} via ${channel} for client ${request.clientId}`);
+    console.log(
+      `${status === 'sent' ? '✅' : '❌'} Notification ${status} via ${channel} for client ${request.clientId}`
+    );
 
     return {
       success: status === 'sent',
       data: log,
-      error: failureReason
+      error: failureReason,
     };
   } catch (error: any) {
     console.error('❌ Failed to send notification:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -249,13 +239,13 @@ export async function sendNotification(
 /**
  * Send bulk notifications to multiple clients
  */
-export async function sendBulkNotification(
-  request: BulkNotificationRequest
-): Promise<ServiceResponse<{
-  totalSent: number;
-  totalFailed: number;
-  logs: CommunicationLog[];
-}>> {
+export async function sendBulkNotification(request: BulkNotificationRequest): Promise<
+  ServiceResponse<{
+    totalSent: number;
+    totalFailed: number;
+    logs: CommunicationLog[];
+  }>
+> {
   try {
     const logs: CommunicationLog[] = [];
     let totalSent = 0;
@@ -267,7 +257,7 @@ export async function sendBulkNotification(
         type: request.type,
         subject: request.subject,
         message: request.message,
-        priority: request.priority
+        priority: request.priority,
       });
 
       if (result.data) {
@@ -287,14 +277,14 @@ export async function sendBulkNotification(
       data: {
         totalSent,
         totalFailed,
-        logs
-      }
+        logs,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to send bulk notification:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -306,22 +296,18 @@ export async function sendBulkNotification(
 /**
  * Send email (placeholder for email service integration)
  */
-async function sendEmail(
-  to: string,
-  subject: string,
-  body: string
-): Promise<ServiceResponse<void>> {
+async function sendEmail(to: string, subject: string, body: string): Promise<ServiceResponse<void>> {
   try {
     // In production, integrate with email service (SendGrid, AWS SES, etc.)
     console.log(`📧 Email sent to ${to}: ${subject}`);
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -339,12 +325,12 @@ async function sendPortalNotification(
     console.log(`🔔 Portal notification sent to client ${clientId}: ${subject}`);
 
     return {
-      success: true
+      success: true,
     };
   } catch (error: any) {
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -371,7 +357,7 @@ export async function sendDeadlineReminder(
     type: 'deadline',
     subject: `${urgency}: Deadline Reminder - ${deadlineName}`,
     message: `You have a deadline "${deadlineName}" due on ${dueDate} (${daysUntilDue} days from now). Please review and take necessary action.`,
-    priority: daysUntilDue <= 3 ? 'HIGH' : daysUntilDue <= 7 ? 'MEDIUM' : 'LOW'
+    priority: daysUntilDue <= 3 ? 'HIGH' : daysUntilDue <= 7 ? 'MEDIUM' : 'LOW',
   });
 }
 
@@ -391,7 +377,7 @@ export async function sendInvoiceNotification(
     type: 'invoice',
     subject: `Invoice ${invoiceNumber} Ready for Review`,
     message: `Your invoice #${invoiceNumber} for $${amount.toFixed(2)} is ready. Payment is due by ${dueDate}. You can review and pay online through your client portal.`,
-    priority: 'MEDIUM'
+    priority: 'MEDIUM',
   });
 }
 
@@ -410,7 +396,7 @@ export async function sendDocumentNotification(
     type: 'document',
     subject: `New Document Available: ${documentName}`,
     message: `A new ${documentType} document "${documentName}" has been uploaded to your matter. You can review it in your client portal.`,
-    priority: 'LOW'
+    priority: 'LOW',
   });
 }
 
@@ -431,7 +417,7 @@ export async function sendCourtDateReminder(
     type: 'court_date',
     subject: `Court Hearing Reminder: ${hearingType}`,
     message: `Reminder: You have a ${hearingType} scheduled at ${courtName} on ${hearingDate}. Location: ${location}. Please arrive 15 minutes early.`,
-    priority: 'HIGH'
+    priority: 'HIGH',
   });
 }
 
@@ -451,13 +437,13 @@ export async function getCommunicationHistory(
     // For now, return empty array
     return {
       success: true,
-      data: []
+      data: [],
     };
   } catch (error: any) {
     console.error(`❌ Failed to get communication history for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -468,12 +454,14 @@ export async function getCommunicationHistory(
 export async function getCommunicationStats(
   clientId?: string,
   dateRange?: { from: string; to: string }
-): Promise<ServiceResponse<{
-  totalSent: number;
-  totalFailed: number;
-  byChannel: { email: number; sms: number; portal: number; voice: number };
-  byType: Record<string, number>;
-}>> {
+): Promise<
+  ServiceResponse<{
+    totalSent: number;
+    totalFailed: number;
+    byChannel: { email: number; sms: number; portal: number; voice: number };
+    byType: Record<string, number>;
+  }>
+> {
   try {
     // In production, calculate from Airtable
     return {
@@ -482,14 +470,14 @@ export async function getCommunicationStats(
         totalSent: 0,
         totalFailed: 0,
         byChannel: { email: 0, sms: 0, portal: 0, voice: 0 },
-        byType: {}
-      }
+        byType: {},
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to get communication stats:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -501,10 +489,7 @@ export async function getCommunicationStats(
 /**
  * Check if notification type is enabled for client
  */
-function isNotificationTypeEnabled(
-  type: string,
-  prefs: CommunicationPreferences
-): boolean {
+function isNotificationTypeEnabled(type: string, prefs: CommunicationPreferences): boolean {
   switch (type) {
     case 'deadline':
       return prefs.deadlineReminders;

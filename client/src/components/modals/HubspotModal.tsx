@@ -20,7 +20,7 @@ export const HubspotModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/sync-hubspot-data', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type: 'full-sync', source: 'command-center' })
+        body: JSON.stringify({ type: 'full-sync', source: 'command-center' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const HubspotModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Triggers a full sync of deals, contacts, and tickets between HubSpot and the Command Center backend.</p>
+            <p className="text-sm text-gray-300">
+              Triggers a full sync of deals, contacts, and tickets between HubSpot and the Command Center backend.
+            </p>
             <Button onClick={handleSyncHubspot} disabled={loading} className="w-full">
               {loading ? 'Syncing...' : 'Run HubSpot Sync'}
             </Button>

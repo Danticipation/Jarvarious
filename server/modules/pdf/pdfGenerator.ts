@@ -29,13 +29,15 @@ export class PDFGenerator {
     );
 
     oauth2Client.setCredentials({
-      refresh_token: process.env.GOOGLE_REFRESH_TOKEN
+      refresh_token: process.env.GOOGLE_REFRESH_TOKEN,
     });
 
     this.driveService = google.drive({ version: 'v3', auth: oauth2Client });
   }
 
-  async generateQuotePDF(quoteData: QuoteData): Promise<{ success: boolean; filePath?: string; driveLink?: string; error?: string }> {
+  async generateQuotePDF(
+    quoteData: QuoteData
+  ): Promise<{ success: boolean; filePath?: string; driveLink?: string; error?: string }> {
     try {
       const fileName = `YoBot_Quote_${quoteData.companyName.replace(/[^a-zA-Z0-9]/g, '_')}_${Date.now()}.pdf`;
       const filePath = path.join(process.cwd(), 'pdfs', fileName);
@@ -79,34 +81,40 @@ export class PDFGenerator {
       // Pricing Table
       doc.fontSize(16).font('Helvetica-Bold').text('Investment Details:', { underline: true });
       doc.moveDown(0.5);
-      
+
       // Table headers
       const tableTop = doc.y;
       doc.fontSize(12).font('Helvetica-Bold');
       doc.text('Description', 50, tableTop);
       doc.text('Amount', 400, tableTop, { width: 100, align: 'right' });
-      
+
       // Line under headers
-      doc.moveTo(50, tableTop + 20).lineTo(500, tableTop + 20).stroke();
-      
+      doc
+        .moveTo(50, tableTop + 20)
+        .lineTo(500, tableTop + 20)
+        .stroke();
+
       // Table content
       doc.font('Helvetica');
       let currentY = tableTop + 30;
-      
+
       doc.text('Monthly Service Fee', 50, currentY);
       doc.text(`$${quoteData.monthlyFee.toLocaleString()}`, 400, currentY, { width: 100, align: 'right' });
       currentY += 20;
-      
+
       doc.text('Setup & Onboarding Fee', 50, currentY);
       doc.text(`$${quoteData.setupFee.toLocaleString()}`, 400, currentY, { width: 100, align: 'right' });
       currentY += 30;
-      
+
       // Total line
-      doc.moveTo(300, currentY - 10).lineTo(500, currentY - 10).stroke();
+      doc
+        .moveTo(300, currentY - 10)
+        .lineTo(500, currentY - 10)
+        .stroke();
       doc.font('Helvetica-Bold');
       doc.text('First Month Total', 50, currentY);
       doc.text(`$${quoteData.totalFirstMonth.toLocaleString()}`, 400, currentY, { width: 100, align: 'right' });
-      
+
       doc.moveDown(3);
 
       // Terms and Conditions
@@ -118,7 +126,7 @@ export class PDFGenerator {
       doc.text('• 30-day notice required for cancellation');
       doc.text('• All services include 24/7 technical support and monitoring');
       doc.text('• Quote valid for 30 days from issue date');
-      
+
       doc.moveDown(2);
       doc.fontSize(12).font('Helvetica-Bold');
       doc.text(`Quote Date: ${new Date().toLocaleDateString()}`);
@@ -126,8 +134,13 @@ export class PDFGenerator {
 
       // Footer
       doc.fontSize(10).font('Helvetica');
-      doc.text('YoBot® - Transforming Business Communication Through AI', 50, doc.page.height - 100, { align: 'center' });
-      doc.text(`Contact: ${process.env.CONTACT_EMAIL || "sales@yobot.bot"} | Phone: ${process.env.CONTACT_PHONE || "(555) 123-4567"}`, { align: "center" });
+      doc.text('YoBot® - Transforming Business Communication Through AI', 50, doc.page.height - 100, {
+        align: 'center',
+      });
+      doc.text(
+        `Contact: ${process.env.CONTACT_EMAIL || 'sales@yobot.bot'} | Phone: ${process.env.CONTACT_PHONE || '(555) 123-4567'}`,
+        { align: 'center' }
+      );
 
       doc.end();
 
@@ -143,14 +156,13 @@ export class PDFGenerator {
       return {
         success: true,
         filePath,
-        driveLink
+        driveLink,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('PDF generation error:', error);
       return {
         success: false,
-        error: error.message
+        error: error.message,
       };
     }
   }
@@ -159,11 +171,11 @@ export class PDFGenerator {
     try {
       // Your specific Google Drive folder ID
       const parentFolderId = '1-D1Do5bWsHWX1R7YexNEBLsgpBsV7WRh';
-      
+
       // Check if company folder exists, create if not
       const foldersResponse = await this.driveService.files.list({
         q: `mimeType='application/vnd.google-apps.folder' and name='${companyName}' and '${parentFolderId}' in parents`,
-        fields: 'files(id, name)'
+        fields: 'files(id, name)',
       });
 
       let companyFolderId = foldersResponse.data.files?.[0]?.id;
@@ -174,9 +186,9 @@ export class PDFGenerator {
           requestBody: {
             name: companyName,
             mimeType: 'application/vnd.google-apps.folder',
-            parents: [parentFolderId]
+            parents: [parentFolderId],
           },
-          fields: 'id'
+          fields: 'id',
         });
         companyFolderId = folderResponse.data.id;
       }
@@ -185,17 +197,17 @@ export class PDFGenerator {
       const fileResponse = await this.driveService.files.create({
         requestBody: {
           name: fileName,
-          parents: [companyFolderId]
+          parents: [companyFolderId],
         },
         media: {
           mimeType: 'application/pdf',
-          body: fs.createReadStream(filePath)
+          body: fs.createReadStream(filePath),
         },
-        fields: 'id, webViewLink'
+        fields: 'id, webViewLink',
       });
 
       return fileResponse.data.webViewLink;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Google Drive upload error:', error);
       throw new Error(`Failed to upload to Google Drive: ${error.message}`);
     }

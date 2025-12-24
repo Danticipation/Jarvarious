@@ -1,9 +1,7 @@
 import Airtable from 'airtable';
 
 // Initialize Airtable
-const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-  process.env.AIRTABLE_BASE_ID || ''
-);
+const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID || '');
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -236,7 +234,7 @@ class InventoryService {
       leadTime: params.leadTime || 7,
       supplierId: params.supplierId,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatProductRecord(record);
@@ -246,7 +244,7 @@ class InventoryService {
     try {
       const record = await this.base('Products').find(productId);
       return this.formatProductRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -264,7 +262,7 @@ class InventoryService {
       .select({
         filterByFormula: formula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -293,7 +291,7 @@ class InventoryService {
   async getStockLevel(productId: string, warehouseId: string): Promise<StockLevel | null> {
     const records = await this.base('StockLevels')
       .select({
-        filterByFormula: `AND({productId} = '${productId}', {warehouseId} = '${warehouseId}')`
+        filterByFormula: `AND({productId} = '${productId}', {warehouseId} = '${warehouseId}')`,
       })
       .all();
 
@@ -308,7 +306,7 @@ class InventoryService {
     const formula = this.buildStockFilterFormula(filters);
     const records = await this.base('StockLevels')
       .select({
-        filterByFormula: formula || undefined
+        filterByFormula: formula || undefined,
       })
       .all();
 
@@ -335,7 +333,7 @@ class InventoryService {
         availableQuantity,
         status,
         location: params.location || existing.location,
-        updatedAt: now
+        updatedAt: now,
       });
       return this.formatStockLevelRecord(record);
     } else {
@@ -348,7 +346,7 @@ class InventoryService {
         status,
         location: params.location,
         createdAt: now,
-        updatedAt: now
+        updatedAt: now,
       });
       return this.formatStockLevelRecord(record);
     }
@@ -388,7 +386,7 @@ class InventoryService {
       contactEmail: params.contactEmail,
       operatingHours: params.operatingHours,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatWarehouseRecord(record);
@@ -398,7 +396,7 @@ class InventoryService {
     const records = await this.base('Warehouses')
       .select({
         filterByFormula: status ? `{status} = '${status}'` : undefined,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -451,7 +449,7 @@ class InventoryService {
       notes: params.notes,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPurchaseOrderRecord(record);
@@ -461,7 +459,7 @@ class InventoryService {
     try {
       const record = await this.base('PurchaseOrders').find(poId);
       return this.formatPurchaseOrderRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -477,7 +475,7 @@ class InventoryService {
       .select({
         filterByFormula: formula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'orderDate', direction: 'desc' }]
+        sort: [{ field: 'orderDate', direction: 'desc' }],
       })
       .all();
 
@@ -496,7 +494,7 @@ class InventoryService {
     return this.updatePurchaseOrder(poId, {
       status: 'approved',
       approvedBy,
-      approvedDate: new Date().toISOString()
+      approvedDate: new Date().toISOString(),
     } as any);
   }
 
@@ -516,7 +514,7 @@ class InventoryService {
       await this.updateStockLevel({
         productId: item.productId,
         warehouseId: po.warehouseId,
-        quantity: newQuantity
+        quantity: newQuantity,
       });
 
       // Record transaction
@@ -528,14 +526,14 @@ class InventoryService {
         referenceType: 'purchase-order',
         referenceId: params.poId,
         performedBy: params.performedBy,
-        transactionDate: new Date().toISOString()
+        transactionDate: new Date().toISOString(),
       });
     }
 
     // Update PO status
     return this.updatePurchaseOrder(params.poId, {
       status: 'received',
-      actualDeliveryDate: new Date().toISOString()
+      actualDeliveryDate: new Date().toISOString(),
     } as any);
   }
 
@@ -570,7 +568,7 @@ class InventoryService {
       notes: params.notes,
       performedBy: params.performedBy,
       transactionDate: params.transactionDate,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatTransactionRecord(record);
@@ -589,7 +587,7 @@ class InventoryService {
       .select({
         filterByFormula: formula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'transactionDate', direction: 'desc' }]
+        sort: [{ field: 'transactionDate', direction: 'desc' }],
       })
       .all();
 
@@ -625,7 +623,7 @@ class InventoryService {
       rating: params.rating,
       isActive: true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatSupplierRecord(record);
@@ -635,7 +633,7 @@ class InventoryService {
     const records = await this.base('Suppliers')
       .select({
         filterByFormula: isActive !== undefined ? `{isActive} = ${isActive ? 1 : 0}` : undefined,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -682,14 +680,14 @@ class InventoryService {
       approvedBy: params.approvedBy,
       performedBy: params.performedBy,
       adjustmentDate: now,
-      createdAt: now
+      createdAt: now,
     });
 
     // Update stock level
     await this.updateStockLevel({
       productId: params.productId,
       warehouseId: params.warehouseId,
-      quantity: params.quantityAfter
+      quantity: params.quantityAfter,
     });
 
     // Record transaction
@@ -700,7 +698,7 @@ class InventoryService {
       quantity: Math.abs(difference),
       notes: params.reason,
       performedBy: params.performedBy,
-      transactionDate: now
+      transactionDate: now,
     });
 
     return this.formatAdjustmentRecord(record);
@@ -727,7 +725,7 @@ class InventoryService {
     const records = await this.base('StockAdjustments')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'adjustmentDate', direction: 'desc' }]
+        sort: [{ field: 'adjustmentDate', direction: 'desc' }],
       })
       .all();
 
@@ -758,17 +756,13 @@ class InventoryService {
       severity: params.severity,
       message: params.message,
       isResolved: false,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatAlertRecord(record);
   }
 
-  async listAlerts(filters?: {
-    productId?: string;
-    type?: string;
-    isResolved?: boolean;
-  }): Promise<InventoryAlert[]> {
+  async listAlerts(filters?: { productId?: string; type?: string; isResolved?: boolean }): Promise<InventoryAlert[]> {
     let formula = '';
     const conditions: string[] = [];
 
@@ -785,7 +779,7 @@ class InventoryService {
     const records = await this.base('InventoryAlerts')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -795,7 +789,7 @@ class InventoryService {
   async resolveAlert(alertId: string): Promise<InventoryAlert> {
     const record = await this.base('InventoryAlerts').update(alertId, {
       isResolved: true,
-      resolvedDate: new Date().toISOString()
+      resolvedDate: new Date().toISOString(),
     });
 
     return this.formatAlertRecord(record);
@@ -815,7 +809,7 @@ class InventoryService {
           currentQuantity: 0,
           thresholdQuantity: product.reorderPoint,
           severity: 'critical',
-          message: `Product ${product.name} is out of stock`
+          message: `Product ${product.name} is out of stock`,
         });
         alerts.push(alert);
       } else if (totalStock <= product.reorderPoint) {
@@ -825,7 +819,7 @@ class InventoryService {
           currentQuantity: totalStock,
           thresholdQuantity: product.reorderPoint,
           severity: 'high',
-          message: `Product ${product.name} is below reorder point (${totalStock} units remaining)`
+          message: `Product ${product.name} is below reorder point (${totalStock} units remaining)`,
         });
         alerts.push(alert);
       }
@@ -860,7 +854,7 @@ class InventoryService {
       leadTime: record.fields.leadTime,
       supplierId: record.fields.supplierId,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -876,7 +870,7 @@ class InventoryService {
       location: record.fields.location,
       lastCountDate: record.fields.lastCountDate,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -894,7 +888,7 @@ class InventoryService {
       contactEmail: record.fields.contactEmail,
       operatingHours: record.fields.operatingHours,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -919,7 +913,7 @@ class InventoryService {
       approvedDate: record.fields.approvedDate,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -937,7 +931,7 @@ class InventoryService {
       notes: record.fields.notes,
       performedBy: record.fields.performedBy,
       transactionDate: record.fields.transactionDate,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -956,7 +950,7 @@ class InventoryService {
       isActive: record.fields.isActive,
       notes: record.fields.notes,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -973,7 +967,7 @@ class InventoryService {
       approvedBy: record.fields.approvedBy,
       performedBy: record.fields.performedBy,
       adjustmentDate: record.fields.adjustmentDate,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -989,7 +983,7 @@ class InventoryService {
       message: record.fields.message,
       isResolved: record.fields.isResolved,
       resolvedDate: record.fields.resolvedDate,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -1055,7 +1049,9 @@ class InventoryService {
 
   private generatePONumber(): string {
     const timestamp = Date.now();
-    const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+    const random = Math.floor(Math.random() * 1000)
+      .toString()
+      .padStart(3, '0');
     return `PO-${timestamp}-${random}`;
   }
 }

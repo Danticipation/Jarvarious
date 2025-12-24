@@ -20,7 +20,7 @@ export const CalendarModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/sync-calendar', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ calendar: 'tyson' })
+        body: JSON.stringify({ calendar: 'tyson' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const CalendarModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">This will pull your current calendar events and sync them into the Smart Calendar tracker for real-time availability updates.</p>
+            <p className="text-sm text-gray-300">
+              This will pull your current calendar events and sync them into the Smart Calendar tracker for real-time
+              availability updates.
+            </p>
             <Button onClick={handleSyncCalendar} disabled={loading} className="w-full">
               {loading ? 'Syncing...' : 'Start Calendar Sync'}
             </Button>

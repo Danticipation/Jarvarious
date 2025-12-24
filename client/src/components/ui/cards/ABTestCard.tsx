@@ -12,12 +12,15 @@ const ABTestCard = () => {
 
     base('tbl6Ak4SpT8dug61Yr') // 🧾 Call Script A/B Test Log
       .select({ view: 'Grid view' })
-      .eachPage((partialRecords, fetchNextPage) => {
-        fetchedRecords.push(...partialRecords);
-        fetchNextPage();
-      }, () => {
-        setRecords(fetchedRecords);
-      });
+      .eachPage(
+        (partialRecords, fetchNextPage) => {
+          fetchedRecords.push(...partialRecords);
+          fetchNextPage();
+        },
+        () => {
+          setRecords(fetchedRecords);
+        }
+      );
   }, []);
 
   const totalTests = records.length;
@@ -26,7 +29,9 @@ const ABTestCard = () => {
   const bConversions = records.map(r => parseFloat(r.fields['🅱️ Conversion Rate B'] || 0)).filter(x => !isNaN(x));
   const aConversionAvg = aConversions.reduce((a, b) => a + b, 0) / (aConversions.length || 1);
   const bConversionAvg = bConversions.reduce((a, b) => a + b, 0) / (bConversions.length || 1);
-  const winningCount = records.filter(r => r.fields['✅ Winning Variant'] === 'A' || r.fields['✅ Winning Variant'] === 'B').length;
+  const winningCount = records.filter(
+    r => r.fields['✅ Winning Variant'] === 'A' || r.fields['✅ Winning Variant'] === 'B'
+  ).length;
 
   return (
     <Card className="bg-gradient-to-b from-[#1a1a1a] to-[#0d0d0d] text-white border-2 border-[#0d82da] shadow-lg rounded-2xl p-4">

@@ -1,8 +1,8 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
-import tsconfigPaths from "vite-tsconfig-paths";
-import path from "path";
-import dotenv from "dotenv";
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tsconfigPaths from 'vite-tsconfig-paths';
+import path from 'path';
+import dotenv from 'dotenv';
 
 dotenv.config();
 
@@ -13,55 +13,52 @@ dotenv.config();
  * • Server/HMR tuned for concurrent Express backend on :3001
  */
 export default defineConfig({
-  plugins: [
-    react(),
-    tsconfigPaths(),
-  ],
+  plugins: [react(), tsconfigPaths()],
 
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "src"),                       // point @ to client/src
-      "@components": path.resolve(__dirname, "src/components"), // Components folder under src
-      "@assets": path.resolve(__dirname, "src/assets"),         // Assets folder under src
-      "@backend": path.resolve(__dirname, "src/backend"),       // Backend utils under src
-      "@server": path.resolve(__dirname, "../server"),          // Express backend
-      "@shared": path.resolve(__dirname, "../shared")           // Shared libs / DTOs
-    }
+      '@': path.resolve(__dirname, 'src'), // point @ to client/src
+      '@components': path.resolve(__dirname, 'src/components'), // Components folder under src
+      '@assets': path.resolve(__dirname, 'src/assets'), // Assets folder under src
+      '@backend': path.resolve(__dirname, 'src/backend'), // Backend utils under src
+      '@server': path.resolve(__dirname, '../server'), // Express backend
+      '@shared': path.resolve(__dirname, '../shared'), // Shared libs / DTOs
+    },
   },
 
-  root: path.resolve(__dirname),                           // index.html lives here (client/)
+  root: path.resolve(__dirname), // index.html lives here (client/)
 
   server: {
     port: 5177,
-    strictPort: false,                                      // Allow fallback ports
+    strictPort: false, // Allow fallback ports
     hmr: {
-      protocol: "ws",
-      host: "localhost",
-      overlay: true                                         // Show Vite overlay for FE errors
+      protocol: 'ws',
+      host: 'localhost',
+      overlay: true, // Show Vite overlay for FE errors
     },
     proxy: {
       // Proxy API calls to Express backend during dev
-      "/api": {
-        target: "http://localhost:3001",
+      '/api': {
+        target: 'http://localhost:3001',
         changeOrigin: true,
-        secure: false
-      }
-    }
+        secure: false,
+      },
+    },
   },
 
   build: {
-    outDir: path.resolve(__dirname, "dist"),                // Build to client/dist
+    outDir: path.resolve(__dirname, 'dist'), // Build to client/dist
     emptyOutDir: true,
-    sourcemap: process.env.NODE_ENV === "development",      // Dev: easier debugging
+    sourcemap: process.env.NODE_ENV === 'development', // Dev: easier debugging
     rollupOptions: {
       output: {
-        manualChunks: undefined                             // Let Vite handle chunking
-      }
-    }
+        manualChunks: undefined, // Let Vite handle chunking
+      },
+    },
   },
 
   // OptimizeDeps ensures faster cold starts / CI builds
   optimizeDeps: {
-    include: ["react", "react-dom", "clsx"]
-  }
+    include: ['react', 'react-dom', 'clsx'],
+  },
 });

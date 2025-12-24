@@ -74,7 +74,7 @@ class DispatchService {
         // OPEN state
         try {
           client.ws.send(message);
-        } catch (error) {
+        } catch (error: any) {
           console.error(`Error broadcasting to client ${client.id}:`, error);
         }
       }
@@ -104,9 +104,7 @@ class DispatchService {
       // Filter by trade if specified
       let filteredTechnicians = technicians;
       if (filters?.trade) {
-        filteredTechnicians = technicians.filter((tech) =>
-          tech['Trades']?.includes(filters.trade as any)
-        );
+        filteredTechnicians = technicians.filter(tech => tech['Trades']?.includes(filters.trade as any));
       }
 
       // Fetch jobs for the date
@@ -147,40 +145,23 @@ class DispatchService {
       for (const technician of filteredTechnicians) {
         // Get jobs for this technician
         const techJobs = jobs.filter(
-          (job) =>
-            job['Technician'] &&
-            job['Technician'].length > 0 &&
-            job['Technician'][0] === technician.id
+          job => job['Technician'] && job['Technician'].length > 0 && job['Technician'][0] === technician.id
         );
 
         // Get schedule events for this technician
         const techEvents = scheduleEvents.filter(
-          (event) =>
-            event['Technician'] &&
-            event['Technician'].length > 0 &&
-            event['Technician'][0] === technician.id
+          event => event['Technician'] && event['Technician'].length > 0 && event['Technician'][0] === technician.id
         );
 
         // Calculate available slots
-        const availableSlots = this.calculateAvailableSlots(
-          technician,
-          techJobs,
-          techEvents,
-          date
-        );
+        const availableSlots = this.calculateAvailableSlots(technician, techJobs, techEvents, date);
 
         // Calculate metrics
-        const completedJobs = techJobs.filter((job) => job['Status'] === 'completed');
+        const completedJobs = techJobs.filter(job => job['Status'] === 'completed');
         const revenueToday = techJobs.reduce((sum, job) => sum + (job['Total'] || 0), 0);
-        const totalMinutesScheduled = techJobs.reduce(
-          (sum, job) => sum + (job['Estimated Duration Minutes'] || 60),
-          0
-        );
+        const totalMinutesScheduled = techJobs.reduce((sum, job) => sum + (job['Estimated Duration Minutes'] || 60), 0);
         const workdayMinutes =
-          this.calculateWorkdayMinutes(
-            technician['Default Start Time'],
-            technician['Default End Time']
-          ) || 480; // Default 8 hours
+          this.calculateWorkdayMinutes(technician['Default Start Time'], technician['Default End Time']) || 480; // Default 8 hours
 
         technicianSchedules.push({
           technician,
@@ -199,17 +180,14 @@ class DispatchService {
       // Calculate overall stats
       const stats: DispatchStats = {
         totalJobs: jobs.length,
-        scheduledJobs: jobs.filter((job) => job['Status'] === 'scheduled').length,
+        scheduledJobs: jobs.filter(job => job['Status'] === 'scheduled').length,
         unassignedJobs: unassignedJobs.length,
-        inProgressJobs: jobs.filter((job) =>
+        inProgressJobs: jobs.filter(job =>
           ['dispatched', 'en_route', 'on_site', 'in_progress'].includes(job['Status'] as string)
         ).length,
-        completedJobs: jobs.filter((job) => job['Status'] === 'completed').length,
+        completedJobs: jobs.filter(job => job['Status'] === 'completed').length,
         totalRevenue: jobs.reduce((sum, job) => sum + (job['Total'] || 0), 0),
-        averageTicket:
-          jobs.length > 0
-            ? jobs.reduce((sum, job) => sum + (job['Total'] || 0), 0) / jobs.length
-            : 0,
+        averageTicket: jobs.length > 0 ? jobs.reduce((sum, job) => sum + (job['Total'] || 0), 0) / jobs.length : 0,
       };
 
       return {
@@ -358,7 +336,7 @@ class DispatchService {
       if (scheduleEvents.length > 0) {
         const event = scheduleEvents[0];
         await updateRecord(Tables.SCHEDULE_EVENTS, event.id, {
-          'Date': newDate,
+          Date: newDate,
           'Start Time': newStartTime || event['Start Time'],
           'End Time': newEndTime || event['End Time'],
         });
@@ -455,10 +433,7 @@ class DispatchService {
   /**
    * Calculate workday minutes from start/end times
    */
-  private calculateWorkdayMinutes(
-    startTime?: string,
-    endTime?: string
-  ): number | null {
+  private calculateWorkdayMinutes(startTime?: string, endTime?: string): number | null {
     if (!startTime || !endTime) {
       return null;
     }

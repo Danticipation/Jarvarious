@@ -7,13 +7,7 @@
  */
 
 import { EventEmitter } from 'events';
-import {
-  fetchRecords,
-  fetchRecord,
-  createRecord,
-  updateRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, fetchRecord, createRecord, updateRecord, LEGAL_TABLES } from './legalAirtable';
 
 import {
   LegalClientFields,
@@ -21,7 +15,7 @@ import {
   LegalConflictCheckFields,
   ServiceResponse,
   AirtableRecord,
-  ConflictStatus
+  ConflictStatus,
 } from './types';
 
 // ============================================================================
@@ -106,11 +100,13 @@ function levenshteinDistance(str1: string, str2: string): number {
       if (str1[i - 1] === str2[j - 1]) {
         dp[i][j] = dp[i - 1][j - 1]; // No operation needed
       } else {
-        dp[i][j] = 1 + Math.min(
-          dp[i - 1][j],     // Deletion
-          dp[i][j - 1],     // Insertion
-          dp[i - 1][j - 1]  // Substitution
-        );
+        dp[i][j] =
+          1 +
+          Math.min(
+            dp[i - 1][j], // Deletion
+            dp[i][j - 1], // Insertion
+            dp[i - 1][j - 1] // Substitution
+          );
       }
     }
   }
@@ -140,7 +136,7 @@ function calculateSimilarity(str1: string, str2: string): number {
   if (maxLen === 0) return 100; // Both empty strings
 
   const distance = levenshteinDistance(s1, s2);
-  const similarity = ((1 - distance / maxLen) * 100);
+  const similarity = (1 - distance / maxLen) * 100;
 
   return Math.round(similarity);
 }
@@ -167,12 +163,12 @@ function normalizeName(name: string): string {
  * Run comprehensive conflict check
  * Searches: existing clients, opposing parties in matters, matter parties
  */
-export async function runConflictCheck(
-  request: ConflictCheckRequest
-): Promise<ServiceResponse<{
-  conflictCheckId: string;
-  result: ConflictCheckResult;
-}>> {
+export async function runConflictCheck(request: ConflictCheckRequest): Promise<
+  ServiceResponse<{
+    conflictCheckId: string;
+    result: ConflictCheckResult;
+  }>
+> {
   try {
     const matches: ConflictMatch[] = [];
 
@@ -188,10 +184,7 @@ export async function runConflictCheck(
     // STEP 1: Check against existing clients
     // ========================================================================
 
-    const allClients = await fetchRecords<LegalClientFields>(
-      LEGAL_TABLES.CLIENTS,
-      {}
-    );
+    const allClients = await fetchRecords<LegalClientFields>(LEGAL_TABLES.CLIENTS, {});
 
     for (const client of allClients.records) {
       const clientName = client.fields['👤 Client Name'];
@@ -199,10 +192,7 @@ export async function runConflictCheck(
       const clientEmail = client.fields['📧 Email'];
 
       // Check name similarity
-      const nameSimilarity = calculateSimilarity(
-        normalizedProposedName,
-        normalizeName(clientName)
-      );
+      const nameSimilarity = calculateSimilarity(normalizedProposedName, normalizeName(clientName));
 
       if (nameSimilarity >= LOW_RISK_THRESHOLD) {
         matches.push({
@@ -212,7 +202,7 @@ export async function runConflictCheck(
           similarity: nameSimilarity,
           clientId: client.id,
           clientName: clientName,
-          additionalInfo: `Existing client`
+          additionalInfo: `Existing client`,
         });
       }
 
@@ -231,7 +221,7 @@ export async function runConflictCheck(
             similarity: companySimilarity,
             clientId: client.id,
             clientName: clientName,
-            additionalInfo: `Existing client company match`
+            additionalInfo: `Existing client company match`,
           });
         }
       }
@@ -246,7 +236,7 @@ export async function runConflictCheck(
             similarity: 100,
             clientId: client.id,
             clientName: clientName,
-            additionalInfo: `Exact email match`
+            additionalInfo: `Exact email match`,
           });
         }
       }
@@ -257,29 +247,22 @@ export async function runConflictCheck(
     // (If we previously represented someone AGAINST this proposed client)
     // ========================================================================
 
-    const allMatters = await fetchRecords<LegalMatterFields>(
-      LEGAL_TABLES.MATTERS,
-      {}
-    );
+    const allMatters = await fetchRecords<LegalMatterFields>(LEGAL_TABLES.MATTERS, {});
 
     for (const matter of allMatters.records) {
       const opposingParties = matter.fields['⚖️ Opposing Party Names']?.split(',') || [];
 
       for (const opposingParty of opposingParties) {
-        const partySimilarity = calculateSimilarity(
-          normalizedProposedName,
-          normalizeName(opposingParty.trim())
-        );
+        const partySimilarity = calculateSimilarity(normalizedProposedName, normalizeName(opposingParty.trim()));
 
         if (partySimilarity >= LOW_RISK_THRESHOLD) {
           // Get client name for this matter
           const matterClientIds = matter.fields['🔗 Client'] || [];
           let matterClientName = 'Unknown Client';
           if (matterClientIds.length > 0) {
-            const matterClient = await fetchRecord<LegalClientFields>(
-              LEGAL_TABLES.CLIENTS,
-              matterClientIds[0]
-            ).catch(() => null);
+            const matterClient = await fetchRecord<LegalClientFields>(LEGAL_TABLES.CLIENTS, matterClientIds[0]).catch(
+              () => null
+            );
             if (matterClient) {
               matterClientName = matterClient.fields['👤 Client Name'];
             }
@@ -294,7 +277,7 @@ export async function runConflictCheck(
             clientName: matterClientName,
             matterId: matter.id,
             matterName: matter.fields['📋 Matter Name'],
-            additionalInfo: `Previously represented ${matterClientName} AGAINST this party`
+            additionalInfo: `Previously represented ${matterClientName} AGAINST this party`,
           });
         }
       }
@@ -311,10 +294,7 @@ export async function runConflictCheck(
 
         for (const client of allClients.records) {
           const clientName = client.fields['👤 Client Name'];
-          const similarity = calculateSimilarity(
-            normalizedOpposingName,
-            normalizeName(clientName)
-          );
+          const similarity = calculateSimilarity(normalizedOpposingName, normalizeName(clientName));
 
           if (similarity >= LOW_RISK_THRESHOLD) {
             matches.push({
@@ -324,7 +304,7 @@ export async function runConflictCheck(
               similarity: similarity,
               clientId: client.id,
               clientName: clientName,
-              additionalInfo: `CROSS-CONFLICT: Opposing party "${opposingPartyName}" matches existing client`
+              additionalInfo: `CROSS-CONFLICT: Opposing party "${opposingPartyName}" matches existing client`,
             });
           }
         }
@@ -336,8 +316,12 @@ export async function runConflictCheck(
     // ========================================================================
 
     const highRiskMatches = matches.filter(m => m.similarity >= HIGH_RISK_THRESHOLD);
-    const mediumRiskMatches = matches.filter(m => m.similarity >= MEDIUM_RISK_THRESHOLD && m.similarity < HIGH_RISK_THRESHOLD);
-    const lowRiskMatches = matches.filter(m => m.similarity >= LOW_RISK_THRESHOLD && m.similarity < MEDIUM_RISK_THRESHOLD);
+    const mediumRiskMatches = matches.filter(
+      m => m.similarity >= MEDIUM_RISK_THRESHOLD && m.similarity < HIGH_RISK_THRESHOLD
+    );
+    const lowRiskMatches = matches.filter(
+      m => m.similarity >= LOW_RISK_THRESHOLD && m.similarity < MEDIUM_RISK_THRESHOLD
+    );
 
     let riskLevel: 'HIGH' | 'MEDIUM' | 'LOW' | 'NONE' = 'NONE';
     if (highRiskMatches.length > 0) riskLevel = 'HIGH';
@@ -366,12 +350,16 @@ export async function runConflictCheck(
     // Add specific recommendations based on match types
     const crossConflicts = matches.filter(m => m.additionalInfo?.includes('CROSS-CONFLICT'));
     if (crossConflicts.length > 0) {
-      recommendations.push(`🚨 CRITICAL: Found ${crossConflicts.length} cross-conflict(s) - cannot represent client against existing client`);
+      recommendations.push(
+        `🚨 CRITICAL: Found ${crossConflicts.length} cross-conflict(s) - cannot represent client against existing client`
+      );
     }
 
     const opposingPartyMatches = matches.filter(m => m.recordType === 'opposing_party');
     if (opposingPartyMatches.length > 0) {
-      recommendations.push(`⚠️ Proposed client was previously an opposing party in ${opposingPartyMatches.length} matter(s)`);
+      recommendations.push(
+        `⚠️ Proposed client was previously an opposing party in ${opposingPartyMatches.length} matter(s)`
+      );
     }
 
     // ========================================================================
@@ -391,7 +379,7 @@ export async function runConflictCheck(
       '✅ Has Conflicts': matches.length > 0,
       '📋 Recommendations': recommendations.join('\n'),
       '📊 Status': matches.length > 0 ? ConflictStatus.PENDING : ConflictStatus.CLEARED,
-      '🔍 Match Details': JSON.stringify(matches, null, 2)
+      '🔍 Match Details': JSON.stringify(matches, null, 2),
     };
 
     const conflictCheckRecord = await createRecord<LegalConflictCheckFields>(
@@ -405,11 +393,13 @@ export async function runConflictCheck(
         conflictCheckId: conflictCheckRecord.id,
         proposedClientName: request.proposedClientName,
         riskLevel,
-        matchCount: matches.length
+        matchCount: matches.length,
       });
     }
 
-    console.log(`✅ Conflict check completed: ${request.proposedClientName} - Risk: ${riskLevel}, Matches: ${matches.length}`);
+    console.log(
+      `✅ Conflict check completed: ${request.proposedClientName} - Risk: ${riskLevel}, Matches: ${matches.length}`
+    );
 
     return {
       success: true,
@@ -419,15 +409,15 @@ export async function runConflictCheck(
           hasConflicts: matches.length > 0,
           matches,
           riskLevel,
-          recommendations
-        }
-      }
+          recommendations,
+        },
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to run conflict check:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -446,26 +436,22 @@ export async function linkConflictCheckToClient(
 ): Promise<ServiceResponse<AirtableRecord<LegalConflictCheckFields>>> {
   try {
     const fields: Partial<LegalConflictCheckFields> = {
-      '🔗 Client': [clientId]
+      '🔗 Client': [clientId],
     };
 
-    const record = await updateRecord<LegalConflictCheckFields>(
-      LEGAL_TABLES.CONFLICT_CHECKS,
-      conflictCheckId,
-      fields
-    );
+    const record = await updateRecord<LegalConflictCheckFields>(LEGAL_TABLES.CONFLICT_CHECKS, conflictCheckId, fields);
 
     console.log(`✅ Linked conflict check ${conflictCheckId} to client ${clientId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error(`❌ Failed to link conflict check to client:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -491,7 +477,7 @@ export async function recordConflictWaiver(
     if (conflictCheck.fields['📊 Status'] === ConflictStatus.CLEARED) {
       return {
         success: false,
-        error: 'Conflict check already cleared - waiver not needed'
+        error: 'Conflict check already cleared - waiver not needed',
       };
     }
 
@@ -501,7 +487,7 @@ export async function recordConflictWaiver(
       '📋 Waiver Reason': request.waiverReason,
       '👤 Approved By': [request.approvedById],
       '📅 Waiver Date': new Date().toISOString().split('T')[0],
-      '📄 Waiver Document': request.waiverDocumentId ? [request.waiverDocumentId] : undefined
+      '📄 Waiver Document': request.waiverDocumentId ? [request.waiverDocumentId] : undefined,
     };
 
     const record = await updateRecord<LegalConflictCheckFields>(
@@ -511,31 +497,27 @@ export async function recordConflictWaiver(
     );
 
     // Update client conflict status
-    await updateRecord<LegalClientFields>(
-      LEGAL_TABLES.CLIENTS,
-      request.clientId,
-      {
-        '⚠️ Conflict Status': ConflictStatus.WAIVED
-      }
-    );
+    await updateRecord<LegalClientFields>(LEGAL_TABLES.CLIENTS, request.clientId, {
+      '⚠️ Conflict Status': ConflictStatus.WAIVED,
+    });
 
     conflictEvents.emit('conflict:waived', {
       conflictCheckId: request.conflictCheckId,
       clientId: request.clientId,
-      approvedById: request.approvedById
+      approvedById: request.approvedById,
     });
 
     console.log(`✅ Conflict waiver recorded for conflict check ${request.conflictCheckId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to record conflict waiver:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -557,43 +539,35 @@ export async function clearConflict(
       '📊 Status': ConflictStatus.CLEARED,
       '📋 Clearance Reason': clearanceReason,
       '👤 Cleared By': [clearedById],
-      '📅 Clearance Date': new Date().toISOString().split('T')[0]
+      '📅 Clearance Date': new Date().toISOString().split('T')[0],
     };
 
-    const record = await updateRecord<LegalConflictCheckFields>(
-      LEGAL_TABLES.CONFLICT_CHECKS,
-      conflictCheckId,
-      fields
-    );
+    const record = await updateRecord<LegalConflictCheckFields>(LEGAL_TABLES.CONFLICT_CHECKS, conflictCheckId, fields);
 
     // Update linked client if exists
     const clientIds = record.fields['🔗 Client'];
     if (clientIds && clientIds.length > 0) {
-      await updateRecord<LegalClientFields>(
-        LEGAL_TABLES.CLIENTS,
-        clientIds[0],
-        {
-          '⚠️ Conflict Status': ConflictStatus.CLEARED
-        }
-      );
+      await updateRecord<LegalClientFields>(LEGAL_TABLES.CLIENTS, clientIds[0], {
+        '⚠️ Conflict Status': ConflictStatus.CLEARED,
+      });
     }
 
     conflictEvents.emit('conflict:cleared', {
       conflictCheckId,
-      clearedById
+      clearedById,
     });
 
     console.log(`✅ Conflict cleared for conflict check ${conflictCheckId}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to clear conflict:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -609,23 +583,20 @@ export async function getClientConflictHistory(
   clientId: string
 ): Promise<ServiceResponse<AirtableRecord<LegalConflictCheckFields>[]>> {
   try {
-    const result = await fetchRecords<LegalConflictCheckFields>(
-      LEGAL_TABLES.CONFLICT_CHECKS,
-      {
-        filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
-        sort: [{ field: '📅 Check Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalConflictCheckFields>(LEGAL_TABLES.CONFLICT_CHECKS, {
+      filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
+      sort: [{ field: '📅 Check Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get conflict history for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -633,18 +604,17 @@ export async function getClientConflictHistory(
 /**
  * Get all pending conflict reviews (require manual review)
  */
-export async function getPendingConflictReviews(): Promise<ServiceResponse<AirtableRecord<LegalConflictCheckFields>[]>> {
+export async function getPendingConflictReviews(): Promise<
+  ServiceResponse<AirtableRecord<LegalConflictCheckFields>[]>
+> {
   try {
-    const result = await fetchRecords<LegalConflictCheckFields>(
-      LEGAL_TABLES.CONFLICT_CHECKS,
-      {
-        filterByFormula: `{📊 Status} = '${ConflictStatus.PENDING}'`,
-        sort: [
-          { field: '📊 Risk Level', direction: 'desc' },
-          { field: '📅 Check Date', direction: 'asc' }
-        ]
-      }
-    );
+    const result = await fetchRecords<LegalConflictCheckFields>(LEGAL_TABLES.CONFLICT_CHECKS, {
+      filterByFormula: `{📊 Status} = '${ConflictStatus.PENDING}'`,
+      sort: [
+        { field: '📊 Risk Level', direction: 'desc' },
+        { field: '📅 Check Date', direction: 'asc' },
+      ],
+    });
 
     if (result.records.length > 0) {
       console.warn(`⚠️ Found ${result.records.length} pending conflict reviews requiring attention`);
@@ -652,13 +622,13 @@ export async function getPendingConflictReviews(): Promise<ServiceResponse<Airta
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error('❌ Failed to get pending conflict reviews:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

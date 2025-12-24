@@ -3,7 +3,16 @@ import Airtable from 'airtable';
 const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID!);
 
 // Types
-export type DataSourceType = 'database' | 'api' | 'file' | 'cloud-storage' | 'crm' | 'erp' | 'web-analytics' | 'marketing' | 'other';
+export type DataSourceType =
+  | 'database'
+  | 'api'
+  | 'file'
+  | 'cloud-storage'
+  | 'crm'
+  | 'erp'
+  | 'web-analytics'
+  | 'marketing'
+  | 'other';
 export type DataSourceStatus = 'active' | 'inactive' | 'error' | 'syncing';
 export type ETLStatus = 'pending' | 'running' | 'completed' | 'failed' | 'cancelled';
 export type ETLFrequency = 'real-time' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'on-demand';
@@ -387,7 +396,7 @@ class BIService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -395,7 +404,7 @@ class BIService {
       name: record.fields.name as string,
       type: record.fields.type as DataSourceType,
       status: record.fields.status as DataSourceStatus,
-      connectionConfig: JSON.parse(record.fields.connectionConfig as string || '{}'),
+      connectionConfig: JSON.parse((record.fields.connectionConfig as string) || '{}'),
       refreshInterval: record.fields.refreshInterval as number | undefined,
       lastSyncAt: record.fields.lastSyncAt as string | undefined,
       recordCount: record.fields.recordCount as number | undefined,
@@ -405,7 +414,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -427,17 +436,19 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_DataSources').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_DataSources')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
       name: record.fields.name as string,
       type: record.fields.type as DataSourceType,
       status: record.fields.status as DataSourceStatus,
-      connectionConfig: JSON.parse(record.fields.connectionConfig as string || '{}'),
+      connectionConfig: JSON.parse((record.fields.connectionConfig as string) || '{}'),
       refreshInterval: record.fields.refreshInterval as number | undefined,
       lastSyncAt: record.fields.lastSyncAt as string | undefined,
       recordCount: record.fields.recordCount as number | undefined,
@@ -447,18 +458,19 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
   async updateDataSource(sourceId: string, updates: Partial<DataSource>): Promise<DataSource> {
     const updateFields: Record<string, any> = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateFields.name = updates.name;
     if (updates.status !== undefined) updateFields.status = updates.status;
-    if (updates.connectionConfig !== undefined) updateFields.connectionConfig = JSON.stringify(updates.connectionConfig);
+    if (updates.connectionConfig !== undefined)
+      updateFields.connectionConfig = JSON.stringify(updates.connectionConfig);
     if (updates.refreshInterval !== undefined) updateFields.refreshInterval = updates.refreshInterval;
     if (updates.lastSyncAt !== undefined) updateFields.lastSyncAt = updates.lastSyncAt;
     if (updates.recordCount !== undefined) updateFields.recordCount = updates.recordCount;
@@ -473,7 +485,7 @@ class BIService {
       name: record.fields.name as string,
       type: record.fields.type as DataSourceType,
       status: record.fields.status as DataSourceStatus,
-      connectionConfig: JSON.parse(record.fields.connectionConfig as string || '{}'),
+      connectionConfig: JSON.parse((record.fields.connectionConfig as string) || '{}'),
       refreshInterval: record.fields.refreshInterval as number | undefined,
       lastSyncAt: record.fields.lastSyncAt as string | undefined,
       recordCount: record.fields.recordCount as number | undefined,
@@ -483,7 +495,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -492,7 +504,7 @@ class BIService {
     return {
       success: true,
       message: 'Connection successful',
-      recordCount: Math.floor(Math.random() * 10000)
+      recordCount: Math.floor(Math.random() * 10000),
     };
   }
 
@@ -526,7 +538,7 @@ class BIService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -553,7 +565,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -575,10 +587,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_ETLJobs').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_ETLJobs')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -604,7 +618,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -626,7 +640,7 @@ class BIService {
       recordsProcessed,
       recordsSucceeded,
       recordsFailed,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -653,7 +667,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -679,7 +693,7 @@ class BIService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -694,14 +708,11 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
-  async listDimensions(filters?: {
-    type?: DimensionType;
-    isActive?: boolean;
-  }): Promise<Dimension[]> {
+  async listDimensions(filters?: { type?: DimensionType; isActive?: boolean }): Promise<Dimension[]> {
     let filterFormula = '';
     const conditions: string[] = [];
 
@@ -712,10 +723,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_Dimensions').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'name', direction: 'asc' }]
-    }).all();
+    const records = await base('BI_Dimensions')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'name', direction: 'asc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -729,7 +742,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -753,7 +766,7 @@ class BIService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -769,7 +782,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -779,10 +792,12 @@ class BIService {
       filterFormula = `{isActive} = ${filters.isActive ? 1 : 0}`;
     }
 
-    const records = await base('BI_FactTables').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'name', direction: 'asc' }]
-    }).all();
+    const records = await base('BI_FactTables')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'name', direction: 'asc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -797,7 +812,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -826,7 +841,7 @@ class BIService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -845,7 +860,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -860,10 +875,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_DataCubes').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'name', direction: 'asc' }]
-    }).all();
+    const records = await base('BI_DataCubes')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'name', direction: 'asc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -881,14 +898,14 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
   async refreshDataCube(cubeId: string): Promise<DataCube> {
     const record = await base('BI_DataCubes').update(cubeId, {
       lastRefreshed: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -907,7 +924,7 @@ class BIService {
       isActive: record.fields.isActive as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -955,7 +972,7 @@ class BIService {
       isPublic: params.isPublic || false,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -982,7 +999,7 @@ class BIService {
       isPublic: record.fields.isPublic as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -1044,11 +1061,7 @@ class BIService {
     return sql;
   }
 
-  async listQueries(filters?: {
-    cubeId?: string;
-    ownerId?: string;
-    isPublic?: boolean;
-  }): Promise<QueryBuilder[]> {
+  async listQueries(filters?: { cubeId?: string; ownerId?: string; isPublic?: boolean }): Promise<QueryBuilder[]> {
     let filterFormula = '';
     const conditions: string[] = [];
 
@@ -1060,10 +1073,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_Queries').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_Queries')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -1089,7 +1104,7 @@ class BIService {
       isPublic: record.fields.isPublic as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -1101,7 +1116,7 @@ class BIService {
       id: i + 1,
       value: Math.random() * 1000,
       category: ['A', 'B', 'C'][Math.floor(Math.random() * 3)],
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     }));
 
     const executionTime = Date.now() - startTime;
@@ -1110,13 +1125,13 @@ class BIService {
       lastExecutedAt: new Date().toISOString(),
       executionTime,
       resultCount: mockData.length,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
       data: mockData,
       executionTime,
-      resultCount: mockData.length
+      resultCount: mockData.length,
     };
   }
 
@@ -1153,7 +1168,7 @@ class BIService {
       isPublic: params.isPublic || false,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1174,7 +1189,7 @@ class BIService {
       isPublic: record.fields.isPublic as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -1194,10 +1209,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_Visualizations').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_Visualizations')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -1217,7 +1234,7 @@ class BIService {
       isPublic: record.fields.isPublic as boolean,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -1253,7 +1270,7 @@ class BIService {
       tags: params.tags ? JSON.stringify(params.tags) : undefined,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1275,7 +1292,7 @@ class BIService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
       updatedAt: record.fields.updatedAt as string,
-      publishedAt: record.fields.publishedAt as string | undefined
+      publishedAt: record.fields.publishedAt as string | undefined,
     };
   }
 
@@ -1296,10 +1313,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_Dashboards').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_Dashboards')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -1320,7 +1339,7 @@ class BIService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
       updatedAt: record.fields.updatedAt as string,
-      publishedAt: record.fields.publishedAt as string | undefined
+      publishedAt: record.fields.publishedAt as string | undefined,
     }));
   }
 
@@ -1328,7 +1347,7 @@ class BIService {
     const record = await base('BI_Dashboards').update(dashboardId, {
       status: 'published',
       publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1350,7 +1369,7 @@ class BIService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
       updatedAt: record.fields.updatedAt as string,
-      publishedAt: record.fields.publishedAt as string | undefined
+      publishedAt: record.fields.publishedAt as string | undefined,
     };
   }
 
@@ -1377,16 +1396,16 @@ class BIService {
         metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
         createdAt: record.fields.createdAt as string,
         updatedAt: record.fields.updatedAt as string,
-        publishedAt: record.fields.publishedAt as string | undefined
+        publishedAt: record.fields.publishedAt as string | undefined,
       };
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async updateDashboard(dashboardId: string, updates: Partial<BIDashboard>): Promise<BIDashboard> {
     const updateFields: Record<string, any> = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateFields.name = updates.name;
@@ -1421,7 +1440,7 @@ class BIService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
       updatedAt: record.fields.updatedAt as string,
-      publishedAt: record.fields.publishedAt as string | undefined
+      publishedAt: record.fields.publishedAt as string | undefined,
     };
   }
 
@@ -1463,7 +1482,7 @@ class BIService {
       ownerName: params.ownerName,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1489,7 +1508,7 @@ class BIService {
       ownerName: record.fields.ownerName as string | undefined,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -1509,10 +1528,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_ScheduledReports').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_ScheduledReports')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -1537,7 +1558,7 @@ class BIService {
       ownerName: record.fields.ownerName as string | undefined,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -1577,7 +1598,7 @@ class BIService {
       notificationEmails: params.notificationEmails ? JSON.stringify(params.notificationEmails) : undefined,
       metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1599,10 +1620,12 @@ class BIService {
       issuesFound: record.fields.issuesFound as number | undefined,
       isActive: record.fields.isActive as boolean,
       notifyOnFailure: record.fields.notifyOnFailure as boolean,
-      notificationEmails: record.fields.notificationEmails ? JSON.parse(record.fields.notificationEmails as string) : undefined,
+      notificationEmails: record.fields.notificationEmails
+        ? JSON.parse(record.fields.notificationEmails as string)
+        : undefined,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 
@@ -1622,10 +1645,12 @@ class BIService {
       filterFormula = `AND(${conditions.join(', ')})`;
     }
 
-    const records = await base('BI_DataQualityChecks').select({
-      filterByFormula: filterFormula || undefined,
-      sort: [{ field: 'createdAt', direction: 'desc' }]
-    }).all();
+    const records = await base('BI_DataQualityChecks')
+      .select({
+        filterByFormula: filterFormula || undefined,
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+      })
+      .all();
 
     return records.map(record => ({
       id: record.id,
@@ -1646,10 +1671,12 @@ class BIService {
       issuesFound: record.fields.issuesFound as number | undefined,
       isActive: record.fields.isActive as boolean,
       notifyOnFailure: record.fields.notifyOnFailure as boolean,
-      notificationEmails: record.fields.notificationEmails ? JSON.parse(record.fields.notificationEmails as string) : undefined,
+      notificationEmails: record.fields.notificationEmails
+        ? JSON.parse(record.fields.notificationEmails as string)
+        : undefined,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     }));
   }
 
@@ -1664,7 +1691,7 @@ class BIService {
       status,
       score,
       issuesFound,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return {
@@ -1686,10 +1713,12 @@ class BIService {
       issuesFound: record.fields.issuesFound as number | undefined,
       isActive: record.fields.isActive as boolean,
       notifyOnFailure: record.fields.notifyOnFailure as boolean,
-      notificationEmails: record.fields.notificationEmails ? JSON.parse(record.fields.notificationEmails as string) : undefined,
+      notificationEmails: record.fields.notificationEmails
+        ? JSON.parse(record.fields.notificationEmails as string)
+        : undefined,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata as string) : undefined,
       createdAt: record.fields.createdAt as string,
-      updatedAt: record.fields.updatedAt as string
+      updatedAt: record.fields.updatedAt as string,
     };
   }
 }

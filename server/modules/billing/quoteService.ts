@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 import { PDFGenerator, QuoteData as BasicQuoteData } from '../pdf/pdfGenerator.js';
 
 // Extended quote interface for comprehensive billing
@@ -75,7 +70,9 @@ class QuoteService {
   /**
    * Create a new quote
    */
-  async createQuote(request: CreateQuoteRequest): Promise<{ success: boolean; quoteId?: string; quoteNumber?: string; error?: string }> {
+  async createQuote(
+    request: CreateQuoteRequest
+  ): Promise<{ success: boolean; quoteId?: string; quoteNumber?: string; error?: string }> {
     try {
       const apiKey = getAirtableApiKey();
       if (!apiKey) {
@@ -88,7 +85,7 @@ class QuoteService {
 
       // Calculate totals
       const subtotal = request.lineItems.reduce((sum, item) => sum + item.total, 0);
-      const discountAmount = request.discountPercent ? (subtotal * request.discountPercent / 100) : 0;
+      const discountAmount = request.discountPercent ? (subtotal * request.discountPercent) / 100 : 0;
       const subtotalAfterDiscount = subtotal - discountAmount;
       const taxRate = request.taxRate || 0;
       const taxAmount = subtotalAfterDiscount * (taxRate / 100);
@@ -108,38 +105,40 @@ class QuoteService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.QUOTES_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Quote Number': quoteNumber,
-              'Quote ID': quoteId,
-              'Company Name': request.companyName,
-              'Contact Name': request.contactName,
-              'Email': request.email,
-              'Phone': request.phone || '',
-              'Service Type': request.serviceType,
-              'Status': 'draft',
-              'Subtotal': subtotal,
-              'Discount %': request.discountPercent || 0,
-              'Discount Amount': discountAmount,
-              'Tax Rate %': taxRate,
-              'Tax Amount': taxAmount,
-              'Total Amount': totalAmount,
-              'Setup Fee': setupFee,
-              'Monthly Fee': monthlyFee,
-              'Line Items': JSON.stringify(request.lineItems),
-              'Terms': request.terms || this.getDefaultTerms(),
-              'Notes': request.notes || '',
-              'Created By': request.createdBy || 'YoBot System',
-              'Created Date': timestamp,
-              'Valid Until': expiresAt.toISOString(),
-              'Expires At': expiresAt.toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Quote Number': quoteNumber,
+                'Quote ID': quoteId,
+                'Company Name': request.companyName,
+                'Contact Name': request.contactName,
+                Email: request.email,
+                Phone: request.phone || '',
+                'Service Type': request.serviceType,
+                Status: 'draft',
+                Subtotal: subtotal,
+                'Discount %': request.discountPercent || 0,
+                'Discount Amount': discountAmount,
+                'Tax Rate %': taxRate,
+                'Tax Amount': taxAmount,
+                'Total Amount': totalAmount,
+                'Setup Fee': setupFee,
+                'Monthly Fee': monthlyFee,
+                'Line Items': JSON.stringify(request.lineItems),
+                Terms: request.terms || this.getDefaultTerms(),
+                Notes: request.notes || '',
+                'Created By': request.createdBy || 'YoBot System',
+                'Created Date': timestamp,
+                'Valid Until': expiresAt.toISOString(),
+                'Expires At': expiresAt.toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
@@ -156,14 +155,13 @@ class QuoteService {
       return {
         success: true,
         quoteId: airtableRecordId,
-        quoteNumber
+        quoteNumber,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating quote:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error creating quote'
+        error: error instanceof Error ? error.message : 'Unknown error creating quote',
       };
     }
   }
@@ -171,7 +169,9 @@ class QuoteService {
   /**
    * Generate PDF for an existing quote
    */
-  async generateQuotePDF(quoteId: string): Promise<{ success: boolean; filePath?: string; driveLink?: string; error?: string }> {
+  async generateQuotePDF(
+    quoteId: string
+  ): Promise<{ success: boolean; filePath?: string; driveLink?: string; error?: string }> {
     try {
       // Fetch quote from Airtable
       const quote = await this.getQuote(quoteId);
@@ -188,7 +188,7 @@ class QuoteService {
         serviceType: quote.serviceType,
         monthlyFee: quote.monthlyFee || 0,
         setupFee: quote.setupFee || 0,
-        totalFirstMonth: (quote.setupFee || 0) + (quote.monthlyFee || 0)
+        totalFirstMonth: (quote.setupFee || 0) + (quote.monthlyFee || 0),
       };
 
       // Generate PDF using existing generator
@@ -200,12 +200,11 @@ class QuoteService {
       }
 
       return result;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error generating quote PDF:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error generating PDF'
+        error: error instanceof Error ? error.message : 'Unknown error generating PDF',
       };
     }
   }
@@ -223,8 +222,8 @@ class QuoteService {
 
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.QUOTES_TABLE)}/${quoteId}`, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -234,8 +233,7 @@ class QuoteService {
 
       const result = await response.json();
       return this.transformAirtableToQuote(result);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching quote:', error);
       return null;
     }
@@ -268,8 +266,8 @@ class QuoteService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -279,8 +277,7 @@ class QuoteService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToQuote(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing quotes:', error);
       return [];
     }
@@ -297,7 +294,7 @@ class QuoteService {
       }
 
       const fields: any = {
-        'Updated Date': new Date().toISOString()
+        'Updated Date': new Date().toISOString(),
       };
 
       if (request.status) {
@@ -340,10 +337,10 @@ class QuoteService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.QUOTES_TABLE)}/${request.quoteId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ fields })
+        body: JSON.stringify({ fields }),
       });
 
       if (!response.ok) {
@@ -353,12 +350,11 @@ class QuoteService {
       }
 
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating quote:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error updating quote'
+        error: error instanceof Error ? error.message : 'Unknown error updating quote',
       };
     }
   }
@@ -404,8 +400,7 @@ class QuoteService {
       }
 
       return { expiredCount };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error marking expired quotes:', error);
       return { expiredCount: 0 };
     }
@@ -424,8 +419,8 @@ class QuoteService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.QUOTES_TABLE)}/${quoteId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -434,12 +429,11 @@ class QuoteService {
       }
 
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting quote:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Unknown error deleting quote'
+        error: error instanceof Error ? error.message : 'Unknown error deleting quote',
       };
     }
   }
@@ -455,17 +449,17 @@ class QuoteService {
       await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.QUOTES_TABLE)}/${quoteId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           fields: {
             'PDF URL': pdfUrl,
-            'PDF Generated Date': new Date().toISOString()
-          }
-        })
+            'PDF Generated Date': new Date().toISOString(),
+          },
+        }),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating quote PDF URL:', error);
     }
   }
@@ -504,7 +498,7 @@ class QuoteService {
       expiresAt: fields['Expires At'],
       validUntil: fields['Valid Until'],
       pdfUrl: fields['PDF URL'],
-      driveLink: fields['PDF URL']
+      driveLink: fields['PDF URL'],
     };
   }
 

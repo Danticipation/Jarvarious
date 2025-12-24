@@ -16,10 +16,10 @@
     "jsx": "react-jsx",
     "baseUrl": ".",
     "paths": {
-      "@/*":           ["src/*"],
+      "@/*": ["src/*"],
       "@components/*": ["src/components/*"],
-      "@assets/*":     ["src/assets/*"],
-      "@backend/*":    ["src/backend/*"]
+      "@assets/*": ["src/assets/*"],
+      "@backend/*": ["src/backend/*"]
     }
   },
   "include": ["src"],

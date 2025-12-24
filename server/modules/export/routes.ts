@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { exportService } from "./exportService.js";
+import { Router, Request, Response } from 'express';
+import { exportService } from './exportService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/jobs', async (req: Request, res: Response) => {
     if (!name || !type || !format || !source || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, format, source, createdBy'
+        error: 'Missing required fields: name, type, format, source, createdBy',
       });
     }
 
@@ -29,7 +29,7 @@ router.post('/jobs', async (req: Request, res: Response) => {
       source,
       filters,
       columns,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, job });
@@ -50,7 +50,7 @@ router.get('/jobs', async (req: Request, res: Response) => {
       status: status as any,
       format: format as any,
       createdBy: createdBy as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: jobs.length, jobs });
@@ -108,7 +108,7 @@ router.post('/import/jobs', async (req: Request, res: Response) => {
     if (!name || !format || !destination || !fileUrl || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, format, destination, fileUrl, createdBy'
+        error: 'Missing required fields: name, format, destination, fileUrl, createdBy',
       });
     }
 
@@ -119,7 +119,7 @@ router.post('/import/jobs', async (req: Request, res: Response) => {
       mapping,
       validationRules,
       fileUrl,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, job });
@@ -139,7 +139,7 @@ router.get('/import/jobs', async (req: Request, res: Response) => {
     const jobs = await exportService.listImportJobs({
       status: status as any,
       createdBy: createdBy as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: jobs.length, jobs });
@@ -177,22 +177,12 @@ router.get('/import/jobs/:jobId', async (req: Request, res: Response) => {
  */
 router.post('/templates', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      description,
-      source,
-      format,
-      columns,
-      filters,
-      sorting,
-      isPublic,
-      createdBy
-    } = req.body;
+    const { name, description, source, format, columns, filters, sorting, isPublic, createdBy } = req.body;
 
     if (!name || !source || !format || !columns || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, source, format, columns, createdBy'
+        error: 'Missing required fields: name, source, format, columns, createdBy',
       });
     }
 
@@ -205,7 +195,7 @@ router.post('/templates', async (req: Request, res: Response) => {
       filters,
       sorting,
       isPublic,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, template });
@@ -224,7 +214,7 @@ router.get('/templates', async (req: Request, res: Response) => {
 
     const templates = await exportService.listTemplates({
       isPublic: isPublic === 'true',
-      createdBy: createdBy as string
+      createdBy: createdBy as string,
     });
 
     res.json({ success: true, count: templates.length, templates });
@@ -260,7 +250,7 @@ router.post('/templates/:templateId/export', async (req: Request, res: Response)
     if (!createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: createdBy'
+        error: 'Missing required field: createdBy',
       });
     }
 
@@ -286,7 +276,7 @@ router.post('/scheduled', async (req: Request, res: Response) => {
     if (!name || !source || !format || !schedule || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, source, format, schedule, createdBy'
+        error: 'Missing required fields: name, source, format, schedule, createdBy',
       });
     }
 
@@ -297,7 +287,7 @@ router.post('/scheduled', async (req: Request, res: Response) => {
       format,
       schedule,
       recipients,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, scheduledExport });
@@ -315,7 +305,7 @@ router.get('/scheduled', async (req: Request, res: Response) => {
     const { isActive } = req.query;
 
     const scheduledExports = await exportService.listScheduledExports({
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: scheduledExports.length, scheduledExports });
@@ -349,21 +339,13 @@ router.delete('/scheduled/:scheduledExportId', async (req: Request, res: Respons
  */
 router.post('/import/mappings', async (req: Request, res: Response) => {
   try {
-    const {
-      name,
-      description,
-      sourceFormat,
-      destination,
-      fieldMappings,
-      validationRules,
-      isPublic,
-      createdBy
-    } = req.body;
+    const { name, description, sourceFormat, destination, fieldMappings, validationRules, isPublic, createdBy } =
+      req.body;
 
     if (!name || !sourceFormat || !destination || !fieldMappings || !validationRules || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, sourceFormat, destination, fieldMappings, validationRules, createdBy'
+        error: 'Missing required fields: name, sourceFormat, destination, fieldMappings, validationRules, createdBy',
       });
     }
 
@@ -375,7 +357,7 @@ router.post('/import/mappings', async (req: Request, res: Response) => {
       fieldMappings,
       validationRules,
       isPublic,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, mapping });
@@ -393,7 +375,7 @@ router.get('/import/mappings', async (req: Request, res: Response) => {
     const { isPublic } = req.query;
 
     const mappings = await exportService.listImportMappings({
-      isPublic: isPublic === 'true'
+      isPublic: isPublic === 'true',
     });
 
     res.json({ success: true, count: mappings.length, mappings });
@@ -417,14 +399,14 @@ router.post('/preview', async (req: Request, res: Response) => {
     if (!source) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: source'
+        error: 'Missing required field: source',
       });
     }
 
     const preview = await exportService.previewData({
       source,
       filters,
-      limit
+      limit,
     });
 
     res.json({ success: true, preview });
@@ -466,8 +448,8 @@ router.get('/health', (req: Request, res: Response) => {
       templates: 'available',
       scheduledExports: 'available',
       importMappings: 'available',
-      dataPreview: 'available'
-    }
+      dataPreview: 'available',
+    },
   });
 });
 

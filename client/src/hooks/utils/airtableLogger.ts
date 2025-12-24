@@ -12,27 +12,18 @@ import axios from 'axios';
 const { AIRTABLE_API_KEY, AIRTABLE_BASE_ID, AIRTABLE_LOG_TABLE } = process.env;
 
 if (!AIRTABLE_API_KEY || !AIRTABLE_BASE_ID || !AIRTABLE_LOG_TABLE) {
-  throw new Error(
-    '❌ Missing Airtable env vars (AIRTABLE_API_KEY, AIRTABLE_BASE_ID, AIRTABLE_LOG_TABLE)'
-  );
+  throw new Error('❌ Missing Airtable env vars (AIRTABLE_API_KEY, AIRTABLE_BASE_ID, AIRTABLE_LOG_TABLE)');
 }
 
-const airtableURL = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(
-  AIRTABLE_LOG_TABLE
-)}`;
+const airtableURL = `https://api.airtable.com/v0/${AIRTABLE_BASE_ID}/${encodeURIComponent(AIRTABLE_LOG_TABLE)}`;
 
 interface AirtableResponse {
   id: string;
 }
 
-export async function logToAirtable(
-  fields: Record<string, unknown>,
-  attempt = 1
-): Promise<AirtableResponse> {
+export async function logToAirtable(fields: Record<string, unknown>, attempt = 1): Promise<AirtableResponse> {
   // 1 — remove undefined / null
-  const cleaned = Object.fromEntries(
-    Object.entries(fields).filter(([, v]) => v !== undefined && v !== null)
-  );
+  const cleaned = Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined && v !== null));
 
   // 2 — basic validation
   if (!cleaned['🧾 Dedupe Key']) {
@@ -60,9 +51,7 @@ export async function logToAirtable(
       return logToAirtable(fields, 2);
     }
     throw new Error(
-      `Airtable logging failed [${ae.response?.status || 'no-status'}]: ${
-        ae.response?.data || ae.message
-      }`
+      `Airtable logging failed [${ae.response?.status || 'no-status'}]: ${ae.response?.data || ae.message}`
     );
   }
 }

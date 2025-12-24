@@ -61,11 +61,11 @@ const AIChatAgentPanel = () => {
       });
 
       const data = await res.json();
-      setMessages((prev) => [...prev, `🤖 YoBot: ${data.reply}`]);
+      setMessages(prev => [...prev, `🤖 YoBot: ${data.reply}`]);
       speakResponse(data.reply);
     } catch (error) {
       console.error('❌ AI Chat Error:', error);
-      setMessages((prev) => [...prev, '🚨 Error: AI agent failed.']);
+      setMessages(prev => [...prev, '🚨 Error: AI agent failed.']);
     } finally {
       setInput('');
       setLoading(false);
@@ -75,7 +75,7 @@ const AIChatAgentPanel = () => {
   const speakResponse = (text: string) => {
     const synth = window.speechSynthesis;
     const utter = new SpeechSynthesisUtterance(text);
-    utter.voice = synth.getVoices().find((v) => v.name.includes('Google') || v.default) || synth.getVoices()[0];
+    utter.voice = synth.getVoices().find(v => v.name.includes('Google') || v.default) || synth.getVoices()[0];
     synth.speak(utter);
   };
 
@@ -85,7 +85,9 @@ const AIChatAgentPanel = () => {
         <h3 className="text-2xl font-bold mb-2">🧠 YoBot® AI Assistant</h3>
         <div className="max-h-[250px] overflow-y-auto space-y-2 text-sm bg-[#222] p-3 rounded-xl">
           {messages.map((msg, i) => (
-            <div key={i} className="whitespace-pre-wrap">{msg}</div>
+            <div key={i} className="whitespace-pre-wrap">
+              {msg}
+            </div>
           ))}
         </div>
         <div className="flex gap-2">
@@ -93,7 +95,7 @@ const AIChatAgentPanel = () => {
             className="flex-1 text-black"
             placeholder="Ask YoBot anything..."
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={e => setInput(e.target.value)}
             rows={2}
           />
           <Button onClick={() => handleSubmit()} disabled={loading || !input.trim()}>

@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import crypto from "crypto";
+import Airtable from 'airtable';
+import crypto from 'crypto';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -47,13 +47,7 @@ export type FileCategory =
   | 'code'
   | 'other';
 
-export type FileStatus =
-  | 'uploading'
-  | 'processing'
-  | 'available'
-  | 'quarantine'
-  | 'deleted'
-  | 'expired';
+export type FileStatus = 'uploading' | 'processing' | 'available' | 'quarantine' | 'deleted' | 'expired';
 
 export interface EncryptionInfo {
   algorithm: string;
@@ -172,11 +166,9 @@ class FilesService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -204,7 +196,7 @@ class FilesService {
     expiresAt?: string;
   }): Promise<File> {
     const now = new Date().toISOString();
-    const record = await this.base("Files").create({
+    const record = await this.base('Files').create({
       name: data.name,
       originalName: data.originalName,
       mimeType: data.mimeType,
@@ -229,7 +221,7 @@ class FilesService {
       metadata: JSON.stringify(data.metadata || {}),
       expiresAt: data.expiresAt,
       uploadedAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('files');
@@ -238,9 +230,9 @@ class FilesService {
 
   async getFile(fileId: string): Promise<File | null> {
     try {
-      const record = await this.base("Files").find(fileId);
+      const record = await this.base('Files').find(fileId);
       return this.mapRecordToFile(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -266,10 +258,10 @@ class FilesService {
     if (filters?.status) filterFormulas.push(`{status} = '${filters.status}'`);
     if (filters?.visibility) filterFormulas.push(`{visibility} = '${filters.visibility}'`);
 
-    const records = await this.base("Files")
+    const records = await this.base('Files')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "uploadedAt", direction: "desc" }]
+        sort: [{ field: 'uploadedAt', direction: 'desc' }],
       })
       .all();
 
@@ -277,9 +269,7 @@ class FilesService {
 
     // Tag filtering (post-query)
     if (filters?.tags && filters.tags.length > 0) {
-      files = files.filter(file =>
-        filters.tags!.some(tag => file.tags?.includes(tag))
-      );
+      files = files.filter(file => filters.tags!.some(tag => file.tags?.includes(tag)));
     }
 
     this.filesCache.set(cacheKey, { data: files, timestamp: Date.now() });
@@ -288,7 +278,7 @@ class FilesService {
 
   async updateFile(fileId: string, updates: Partial<File>): Promise<File> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateData.name = updates.name;
@@ -301,7 +291,7 @@ class FilesService {
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
     if (updates.lastAccessedAt !== undefined) updateData.lastAccessedAt = updates.lastAccessedAt;
 
-    const record = await this.base("Files").update(fileId, updateData);
+    const record = await this.base('Files').update(fileId, updateData);
     this.invalidateCache('files');
     return this.mapRecordToFile(record);
   }
@@ -310,7 +300,7 @@ class FilesService {
     if (soft) {
       await this.updateFile(fileId, { status: 'deleted' });
     } else {
-      await this.base("Files").destroy(fileId);
+      await this.base('Files').destroy(fileId);
     }
     this.invalidateCache('files');
   }
@@ -321,7 +311,7 @@ class FilesService {
 
     return this.updateFile(fileId, {
       downloads: file.downloads + 1,
-      lastAccessedAt: new Date().toISOString()
+      lastAccessedAt: new Date().toISOString(),
     });
   }
 
@@ -331,7 +321,7 @@ class FilesService {
 
     return this.updateFile(fileId, {
       views: file.views + 1,
-      lastAccessedAt: new Date().toISOString()
+      lastAccessedAt: new Date().toISOString(),
     });
   }
 
@@ -352,7 +342,7 @@ class FilesService {
     const path = await this.buildFolderPath(data.parentId, data.name);
     const now = new Date().toISOString();
 
-    const record = await this.base("Folders").create({
+    const record = await this.base('Folders').create({
       name: data.name,
       parentId: data.parentId,
       ownerId: data.ownerId,
@@ -363,7 +353,7 @@ class FilesService {
       icon: data.icon,
       metadata: JSON.stringify(data.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('folders');
@@ -372,18 +362,14 @@ class FilesService {
 
   async getFolder(folderId: string): Promise<Folder | null> {
     try {
-      const record = await this.base("Folders").find(folderId);
+      const record = await this.base('Folders').find(folderId);
       return this.mapRecordToFolder(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listFolders(filters?: {
-    ownerId?: string;
-    parentId?: string;
-    visibility?: string;
-  }): Promise<Folder[]> {
+  async listFolders(filters?: { ownerId?: string; parentId?: string; visibility?: string }): Promise<Folder[]> {
     const cacheKey = `folders-${JSON.stringify(filters)}`;
     const cached = this.foldersCache.get(cacheKey);
     if (cached && Date.now() - cached.timestamp < this.CACHE_TTL) {
@@ -395,10 +381,10 @@ class FilesService {
     if (filters?.parentId) filterFormulas.push(`{parentId} = '${filters.parentId}'`);
     if (filters?.visibility) filterFormulas.push(`{visibility} = '${filters.visibility}'`);
 
-    const records = await this.base("Folders")
+    const records = await this.base('Folders')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "name", direction: "asc" }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -409,7 +395,7 @@ class FilesService {
 
   async updateFolder(folderId: string, updates: Partial<Folder>): Promise<Folder> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) {
@@ -427,13 +413,13 @@ class FilesService {
     if (updates.icon !== undefined) updateData.icon = updates.icon;
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("Folders").update(folderId, updateData);
+    const record = await this.base('Folders').update(folderId, updateData);
     this.invalidateCache('folders');
     return this.mapRecordToFolder(record);
   }
 
   async deleteFolder(folderId: string): Promise<void> {
-    await this.base("Folders").destroy(folderId);
+    await this.base('Folders').destroy(folderId);
     this.invalidateCache('folders');
   }
 
@@ -451,7 +437,7 @@ class FilesService {
     expiresAt?: string;
   }): Promise<FileShare> {
     const now = new Date().toISOString();
-    const record = await this.base("FileShares").create({
+    const record = await this.base('FileShares').create({
       fileId: data.fileId,
       sharedBy: data.sharedBy,
       sharedWith: JSON.stringify(data.sharedWith || []),
@@ -460,7 +446,7 @@ class FilesService {
       permissions: JSON.stringify(data.permissions),
       expiresAt: data.expiresAt,
       accessCount: 0,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapRecordToFileShare(record);
@@ -468,18 +454,18 @@ class FilesService {
 
   async getFileShare(shareId: string): Promise<FileShare | null> {
     try {
-      const record = await this.base("FileShares").find(shareId);
+      const record = await this.base('FileShares').find(shareId);
       return this.mapRecordToFileShare(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async getFileShareByLink(shareLink: string): Promise<FileShare | null> {
-    const records = await this.base("FileShares")
+    const records = await this.base('FileShares')
       .select({
         filterByFormula: `{shareLink} = '${shareLink}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -487,10 +473,10 @@ class FilesService {
   }
 
   async listFileShares(fileId: string): Promise<FileShare[]> {
-    const records = await this.base("FileShares")
+    const records = await this.base('FileShares')
       .select({
         filterByFormula: `{fileId} = '${fileId}'`,
-        sort: [{ field: "createdAt", direction: "desc" }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -498,7 +484,7 @@ class FilesService {
   }
 
   async revokeFileShare(shareId: string): Promise<void> {
-    await this.base("FileShares").destroy(shareId);
+    await this.base('FileShares').destroy(shareId);
   }
 
   // ============================================================================
@@ -514,24 +500,24 @@ class FilesService {
     changeDescription?: string;
   }): Promise<FileVersion> {
     const now = new Date().toISOString();
-    const record = await this.base("FileVersions").create({
+    const record = await this.base('FileVersions').create({
       fileId: data.fileId,
       version: data.version,
       size: data.size,
       checksum: data.checksum,
       uploadedBy: data.uploadedBy,
       changeDescription: data.changeDescription,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapRecordToFileVersion(record);
   }
 
   async listFileVersions(fileId: string): Promise<FileVersion[]> {
-    const records = await this.base("FileVersions")
+    const records = await this.base('FileVersions')
       .select({
         filterByFormula: `{fileId} = '${fileId}'`,
-        sort: [{ field: "version", direction: "desc" }]
+        sort: [{ field: 'version', direction: 'desc' }],
       })
       .all();
 
@@ -551,25 +537,25 @@ class FilesService {
     userAgent?: string;
   }): Promise<FileActivity> {
     const now = new Date().toISOString();
-    const record = await this.base("FileActivities").create({
+    const record = await this.base('FileActivities').create({
       fileId: data.fileId,
       userId: data.userId,
       action: data.action,
       details: JSON.stringify(data.details || {}),
       ipAddress: data.ipAddress,
       userAgent: data.userAgent,
-      timestamp: now
+      timestamp: now,
     });
 
     return this.mapRecordToFileActivity(record);
   }
 
   async getFileActivities(fileId: string, limit = 50): Promise<FileActivity[]> {
-    const records = await this.base("FileActivities")
+    const records = await this.base('FileActivities')
       .select({
         filterByFormula: `{fileId} = '${fileId}'`,
-        sort: [{ field: "timestamp", direction: "desc" }],
-        maxRecords: limit
+        sort: [{ field: 'timestamp', direction: 'desc' }],
+        maxRecords: limit,
       })
       .all();
 
@@ -591,7 +577,7 @@ class FilesService {
       totalQuota: 10 * 1024 * 1024 * 1024, // 10GB default
       usedSpace,
       fileCount,
-      lastCalculated: new Date().toISOString()
+      lastCalculated: new Date().toISOString(),
     };
   }
 
@@ -599,10 +585,13 @@ class FilesService {
   // File Search
   // ============================================================================
 
-  async searchFiles(query: string, filters?: {
-    ownerId?: string;
-    category?: FileCategory;
-  }): Promise<FileSearchResult[]> {
+  async searchFiles(
+    query: string,
+    filters?: {
+      ownerId?: string;
+      category?: FileCategory;
+    }
+  ): Promise<FileSearchResult[]> {
     const allFiles = await this.listFiles(filters);
 
     const results = allFiles
@@ -713,7 +702,7 @@ class FilesService {
       expiresAt: record.fields.expiresAt,
       uploadedAt: record.fields.uploadedAt,
       updatedAt: record.fields.updatedAt,
-      lastAccessedAt: record.fields.lastAccessedAt
+      lastAccessedAt: record.fields.lastAccessedAt,
     };
   }
 
@@ -730,7 +719,7 @@ class FilesService {
       icon: record.fields.icon,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -746,7 +735,7 @@ class FilesService {
       expiresAt: record.fields.expiresAt,
       accessCount: record.fields.accessCount ?? 0,
       lastAccessedAt: record.fields.lastAccessedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -759,7 +748,7 @@ class FilesService {
       checksum: record.fields.checksum,
       uploadedBy: record.fields.uploadedBy,
       changeDescription: record.fields.changeDescription,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -772,7 +761,7 @@ class FilesService {
       details: record.fields.details ? JSON.parse(record.fields.details) : {},
       ipAddress: record.fields.ipAddress,
       userAgent: record.fields.userAgent,
-      timestamp: record.fields.timestamp
+      timestamp: record.fields.timestamp,
     };
   }
 }

@@ -1,13 +1,7 @@
 // Field Service Module - AI Service
 // Handles AI-powered features: job recommendations, dispatch optimization, estimate generation
 
-import type {
-  AIJobRecommendation,
-  AIDispatchSuggestion,
-  Technician,
-  Job,
-  ServiceResponse,
-} from '../types';
+import type { AIJobRecommendation, AIDispatchSuggestion, Technician, Job, ServiceResponse } from '../types';
 
 // Note: OpenAI integration would go here. For now, providing structured AI-like responses
 // TODO: Install openai package and implement actual AI calls when API key is available
@@ -34,12 +28,14 @@ class AIService {
     trade: string;
     customerReportedIssue?: string;
     equipmentInfo?: any;
-  }): Promise<ServiceResponse<{
-    recommendations: AIJobRecommendation[];
-    upsellSuggestions: string[];
-    estimatedComplexity: 'low' | 'medium' | 'high';
-    estimatedTimeMinutes: number;
-  }>> {
+  }): Promise<
+    ServiceResponse<{
+      recommendations: AIJobRecommendation[];
+      upsellSuggestions: string[];
+      estimatedComplexity: 'low' | 'medium' | 'high';
+      estimatedTimeMinutes: number;
+    }>
+  > {
     try {
       // If OpenAI is available, use it for enhanced recommendations
       if (this.openaiAvailable) {
@@ -187,12 +183,14 @@ class AIService {
     trade: string;
     customerReportedIssue?: string;
     equipmentInfo?: any;
-  }): Promise<ServiceResponse<{
-    recommendations: AIJobRecommendation[];
-    upsellSuggestions: string[];
-    estimatedComplexity: 'low' | 'medium' | 'high';
-    estimatedTimeMinutes: number;
-  }>> {
+  }): Promise<
+    ServiceResponse<{
+      recommendations: AIJobRecommendation[];
+      upsellSuggestions: string[];
+      estimatedComplexity: 'low' | 'medium' | 'high';
+      estimatedTimeMinutes: number;
+    }>
+  > {
     try {
       // TODO: Implement OpenAI API call when package is installed
       // const OpenAI = require('openai');
@@ -245,10 +243,7 @@ Respond in JSON format.
   /**
    * Score technicians for optimal job assignment
    */
-  async scoreTechniciansForJob(
-    job: Job,
-    technicians: Technician[]
-  ): Promise<AIDispatchSuggestion[]> {
+  async scoreTechniciansForJob(job: Job, technicians: Technician[]): Promise<AIDispatchSuggestion[]> {
     const suggestions: AIDispatchSuggestion[] = [];
 
     for (const tech of technicians) {
@@ -336,11 +331,13 @@ Respond in JSON format.
     trade: string;
     equipmentInfo?: any;
     customerBudget?: number;
-  }): Promise<ServiceResponse<{
-    estimatedCost: number;
-    breakdown: Array<{ item: string; quantity: number; unitPrice: number }>;
-    notes: string;
-  }>> {
+  }): Promise<
+    ServiceResponse<{
+      estimatedCost: number;
+      breakdown: Array<{ item: string; quantity: number; unitPrice: number }>;
+      notes: string;
+    }>
+  > {
     try {
       // Rule-based estimate generation
       const breakdown: Array<{ item: string; quantity: number; unitPrice: number }> = [];
@@ -426,40 +423,68 @@ Respond in JSON format.
   /**
    * Analyze call transcript and extract job information
    */
-  async analyzeCallTranscript(
-    transcript: string
-  ): Promise<ServiceResponse<{
-    customerIssue: string;
-    urgency: 'emergency' | 'high' | 'medium' | 'low';
-    suggestedTrade: string;
-    equipment?: string;
-    preferredDate?: string;
-    customerSentiment: 'positive' | 'neutral' | 'negative';
-  }>> {
+  async analyzeCallTranscript(transcript: string): Promise<
+    ServiceResponse<{
+      customerIssue: string;
+      urgency: 'emergency' | 'high' | 'medium' | 'low';
+      suggestedTrade: string;
+      equipment?: string;
+      preferredDate?: string;
+      customerSentiment: 'positive' | 'neutral' | 'negative';
+    }>
+  > {
     try {
       // Simple keyword-based analysis (can be enhanced with OpenAI)
       const lowerTranscript = transcript.toLowerCase();
 
       let suggestedTrade = 'general';
-      if (lowerTranscript.includes('hvac') || lowerTranscript.includes('air condition') || lowerTranscript.includes('furnace') || lowerTranscript.includes('heat')) {
+      if (
+        lowerTranscript.includes('hvac') ||
+        lowerTranscript.includes('air condition') ||
+        lowerTranscript.includes('furnace') ||
+        lowerTranscript.includes('heat')
+      ) {
         suggestedTrade = 'hvac';
-      } else if (lowerTranscript.includes('plumb') || lowerTranscript.includes('leak') || lowerTranscript.includes('water') || lowerTranscript.includes('drain')) {
+      } else if (
+        lowerTranscript.includes('plumb') ||
+        lowerTranscript.includes('leak') ||
+        lowerTranscript.includes('water') ||
+        lowerTranscript.includes('drain')
+      ) {
         suggestedTrade = 'plumbing';
-      } else if (lowerTranscript.includes('electric') || lowerTranscript.includes('outlet') || lowerTranscript.includes('breaker') || lowerTranscript.includes('wiring')) {
+      } else if (
+        lowerTranscript.includes('electric') ||
+        lowerTranscript.includes('outlet') ||
+        lowerTranscript.includes('breaker') ||
+        lowerTranscript.includes('wiring')
+      ) {
         suggestedTrade = 'electrical';
       }
 
       let urgency: 'emergency' | 'high' | 'medium' | 'low' = 'medium';
-      if (lowerTranscript.includes('emergency') || lowerTranscript.includes('urgent') || lowerTranscript.includes('asap') || lowerTranscript.includes('flooding')) {
+      if (
+        lowerTranscript.includes('emergency') ||
+        lowerTranscript.includes('urgent') ||
+        lowerTranscript.includes('asap') ||
+        lowerTranscript.includes('flooding')
+      ) {
         urgency = 'emergency';
       } else if (lowerTranscript.includes('soon') || lowerTranscript.includes('today')) {
         urgency = 'high';
       }
 
       let customerSentiment: 'positive' | 'neutral' | 'negative' = 'neutral';
-      if (lowerTranscript.includes('thank') || lowerTranscript.includes('great') || lowerTranscript.includes('appreciate')) {
+      if (
+        lowerTranscript.includes('thank') ||
+        lowerTranscript.includes('great') ||
+        lowerTranscript.includes('appreciate')
+      ) {
         customerSentiment = 'positive';
-      } else if (lowerTranscript.includes('angry') || lowerTranscript.includes('frustrated') || lowerTranscript.includes('upset')) {
+      } else if (
+        lowerTranscript.includes('angry') ||
+        lowerTranscript.includes('frustrated') ||
+        lowerTranscript.includes('upset')
+      ) {
         customerSentiment = 'negative';
       }
 

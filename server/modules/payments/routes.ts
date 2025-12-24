@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { paymentsService } from "./paymentsService.js";
+import { Router, Request, Response } from 'express';
+import { paymentsService } from './paymentsService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/customers', async (req: Request, res: Response) => {
     if (!email || !name) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: email, name'
+        error: 'Missing required fields: email, name',
       });
     }
 
@@ -28,7 +28,7 @@ router.post('/customers', async (req: Request, res: Response) => {
       phone,
       description,
       currency,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, customer });
@@ -47,7 +47,7 @@ router.get('/customers', async (req: Request, res: Response) => {
 
     const customers = await paymentsService.listCustomers({
       email: email as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: customers.length, customers });
@@ -90,7 +90,7 @@ router.patch('/customers/:customerId', async (req: Request, res: Response) => {
       phone,
       description,
       defaultPaymentMethod,
-      metadata
+      metadata,
     });
 
     res.json({ success: true, customer });
@@ -130,7 +130,7 @@ router.post('/customers/:customerId/payment-methods', async (req: Request, res: 
     if (!type || !details || !billing) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: type, details, billing'
+        error: 'Missing required fields: type, details, billing',
       });
     }
 
@@ -139,7 +139,7 @@ router.post('/customers/:customerId/payment-methods', async (req: Request, res: 
       type,
       details,
       billing,
-      isDefault
+      isDefault,
     });
 
     res.status(201).json({ success: true, paymentMethod });
@@ -208,7 +208,7 @@ router.post('/charges', async (req: Request, res: Response) => {
     if (!amount || !currency || !customerId || !method) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: amount, currency, customerId, method'
+        error: 'Missing required fields: amount, currency, customerId, method',
       });
     }
 
@@ -218,7 +218,7 @@ router.post('/charges', async (req: Request, res: Response) => {
       customerId,
       method,
       description,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, payment });
@@ -240,7 +240,7 @@ router.get('/charges', async (req: Request, res: Response) => {
       status: status as any,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: payments.length, payments });
@@ -283,7 +283,7 @@ router.post('/subscriptions', async (req: Request, res: Response) => {
     if (!customerId || !planId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: customerId, planId'
+        error: 'Missing required fields: customerId, planId',
       });
     }
 
@@ -291,7 +291,7 @@ router.post('/subscriptions', async (req: Request, res: Response) => {
       customerId,
       planId,
       trialPeriodDays,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, subscription });
@@ -311,7 +311,7 @@ router.get('/subscriptions', async (req: Request, res: Response) => {
     const subscriptions = await paymentsService.listSubscriptions({
       customerId: customerId as string,
       status: status as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: subscriptions.length, subscriptions });
@@ -348,10 +348,7 @@ router.delete('/subscriptions/:subscriptionId', async (req: Request, res: Respon
     const { subscriptionId } = req.params;
     const { cancelAtPeriodEnd } = req.body;
 
-    const subscription = await paymentsService.cancelSubscription(
-      subscriptionId,
-      cancelAtPeriodEnd !== false
-    );
+    const subscription = await paymentsService.cancelSubscription(subscriptionId, cancelAtPeriodEnd !== false);
 
     res.json({ success: true, subscription });
   } catch (error: any) {
@@ -374,7 +371,7 @@ router.post('/plans', async (req: Request, res: Response) => {
     if (!name || !amount || !currency || !interval || !intervalCount) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, amount, currency, interval, intervalCount'
+        error: 'Missing required fields: name, amount, currency, interval, intervalCount',
       });
     }
 
@@ -386,7 +383,7 @@ router.post('/plans', async (req: Request, res: Response) => {
       interval,
       intervalCount,
       trialPeriodDays,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, plan });
@@ -403,9 +400,7 @@ router.get('/plans', async (req: Request, res: Response) => {
   try {
     const { activeOnly } = req.query;
 
-    const plans = await paymentsService.listSubscriptionPlans(
-      activeOnly !== 'false'
-    );
+    const plans = await paymentsService.listSubscriptionPlans(activeOnly !== 'false');
 
     res.json({ success: true, count: plans.length, plans });
   } catch (error: any) {
@@ -447,7 +442,7 @@ router.post('/invoices', async (req: Request, res: Response) => {
     if (!customerId || !lineItems || !Array.isArray(lineItems)) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: customerId, lineItems'
+        error: 'Missing required fields: customerId, lineItems',
       });
     }
 
@@ -458,7 +453,7 @@ router.post('/invoices', async (req: Request, res: Response) => {
       tax,
       discount,
       dueDate,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, invoice });
@@ -478,7 +473,7 @@ router.get('/invoices', async (req: Request, res: Response) => {
     const invoices = await paymentsService.listInvoices({
       customerId: customerId as string,
       status: status as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: invoices.length, invoices });
@@ -536,7 +531,7 @@ router.post('/refunds', async (req: Request, res: Response) => {
     if (!paymentId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: paymentId'
+        error: 'Missing required field: paymentId',
       });
     }
 
@@ -544,7 +539,7 @@ router.post('/refunds', async (req: Request, res: Response) => {
       paymentId,
       amount,
       reason,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, refund });
@@ -606,8 +601,8 @@ router.get('/health', (req: Request, res: Response) => {
       payments: 'available',
       subscriptions: 'available',
       invoices: 'available',
-      refunds: 'available'
-    }
+      refunds: 'available',
+    },
   });
 });
 

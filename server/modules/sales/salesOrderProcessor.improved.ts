@@ -13,7 +13,7 @@ import {
 } from '@shared/airtableConfig';
 
 // --- Constants and Configuration ---
-const DEFAULT_GOOGLE_FOLDER_ID = "1-D1Do5bWsHWX1R7YexNEBLsgpBsV7WRh";
+const DEFAULT_GOOGLE_FOLDER_ID = '1-D1Do5bWsHWX1R7YexNEBLsgpBsV7WRh';
 const DEFAULT_AIRTABLE_API_KEY = getAirtableApiKey() as string;
 const DEFAULT_BASE_ID = COMMAND_CENTER_BASE_ID;
 const DEFAULT_TABLE_NAME = SCRAPED_LEADS_TABLE_NAME;
@@ -42,37 +42,43 @@ class EnhancedLogger {
 
   static info(message: string, context?: LogContext) {
     const timestamp = new Date().toISOString();
-    console.log(JSON.stringify({
-      level: 'INFO',
-      timestamp,
-      message,
-      ...context
-    }));
+    console.log(
+      JSON.stringify({
+        level: 'INFO',
+        timestamp,
+        message,
+        ...context,
+      })
+    );
   }
 
   static warn(message: string, context?: LogContext) {
     const timestamp = new Date().toISOString();
-    console.warn(JSON.stringify({
-      level: 'WARN',
-      timestamp,
-      message,
-      ...context
-    }));
+    console.warn(
+      JSON.stringify({
+        level: 'WARN',
+        timestamp,
+        message,
+        ...context,
+      })
+    );
   }
 
   static error(message: string, error: any, context?: LogContext) {
     const timestamp = new Date().toISOString();
-    console.error(JSON.stringify({
-      level: 'ERROR',
-      timestamp,
-      message,
-      error: {
-        message: error?.message,
-        stack: error?.stack,
-        code: error?.code
-      },
-      ...context
-    }));
+    console.error(
+      JSON.stringify({
+        level: 'ERROR',
+        timestamp,
+        message,
+        error: {
+          message: error?.message,
+          stack: error?.stack,
+          code: error?.code,
+        },
+        ...context,
+      })
+    );
   }
 }
 
@@ -102,19 +108,19 @@ const validateFormData = (formData: FormData): void => {
   if (!formData['Contact Name'] || formData['Contact Name'].length > 100) {
     errors.push('Contact Name is required and must be less than 100 characters');
   }
-  
+
   if (!formData['Company Name'] || formData['Company Name'].length > 100) {
     errors.push('Company Name is required and must be less than 100 characters');
   }
-  
+
   if (!validateEmail(formData['Email'])) {
     errors.push('Invalid email format');
   }
-  
+
   if (!validatePhone(formData['Phone Number'])) {
     errors.push('Invalid phone number format');
   }
-  
+
   if (formData.Website && formData.Website !== '' && !validateUrl(formData.Website)) {
     errors.push('Invalid website URL');
   }
@@ -153,9 +159,9 @@ interface AirtablePayloadFields {
 interface FormData {
   'Contact Name': string;
   'Company Name': string;
-  'Email': string;
+  Email: string;
   'Phone Number': string;
-  'Website'?: string;
+  Website?: string;
 }
 
 interface PipelineResult {
@@ -169,14 +175,21 @@ interface PipelineResult {
 
 // --- Custom Error Classes ---
 class ValidationError extends Error {
-  constructor(message: string, public details: any) {
+  constructor(
+    message: string,
+    public details: any
+  ) {
     super(message);
     this.name = 'ValidationError';
   }
 }
 
 class ServiceError extends Error {
-  constructor(message: string, public service: string, public originalError?: any) {
+  constructor(
+    message: string,
+    public service: string,
+    public originalError?: any
+  ) {
     super(message);
     this.name = 'ServiceError';
   }
@@ -203,7 +216,7 @@ class ServiceHealthMonitor {
   static isHealthy(service: string): boolean {
     const failures = this.failures.get(service) || 0;
     const lastFailureTime = this.lastFailure.get(service) || 0;
-    
+
     if (failures >= this.FAILURE_THRESHOLD) {
       // Check if enough time has passed for recovery
       if (Date.now() - lastFailureTime > this.RECOVERY_TIME) {
@@ -213,7 +226,7 @@ class ServiceHealthMonitor {
       }
       return false;
     }
-    
+
     return true;
   }
 }
@@ -224,27 +237,24 @@ async function retryWithBackoff<T>(
   options: { retries: number; minTimeout: number; maxTimeout: number }
 ): Promise<T> {
   let lastError: any;
-  
+
   for (let attempt = 1; attempt <= options.retries; attempt++) {
     try {
       return await fn();
-    } catch (error) {
+    } catch (error: any) {
       lastError = error;
-      
+
       if (attempt === options.retries) {
         throw lastError;
       }
-      
-      const timeout = Math.min(
-        options.minTimeout * Math.pow(2, attempt - 1),
-        options.maxTimeout
-      );
-      
+
+      const timeout = Math.min(options.minTimeout * Math.pow(2, attempt - 1), options.maxTimeout);
+
       console.log(`Attempt ${attempt} failed. Retrying in ${timeout}ms...`);
       await new Promise(resolve => setTimeout(resolve, timeout));
     }
   }
-  
+
   throw lastError;
 }
 
@@ -264,7 +274,7 @@ class RateLimiter {
         try {
           const result = await fn();
           resolve(result);
-        } catch (error) {
+        } catch (error: any) {
           reject(error);
         }
       });
@@ -279,7 +289,7 @@ class RateLimiter {
 
     this.running++;
     const task = this.queue.shift();
-    
+
     if (task) {
       try {
         await task();
@@ -332,13 +342,19 @@ export class EnhancedSalesOrderProcessor {
    */
   private validateConfig(config: Partial<SalesOrderProcessorConfig>): void {
     const requiredFields = [
-      'googleClientId', 'googleClientSecret', 'googleRefreshToken',
-      'googleFolderId', 'airtableApiKey', 'airtableBaseId',
-      'airtableTableName', 'emailAppPassword', 'senderEmail'
+      'googleClientId',
+      'googleClientSecret',
+      'googleRefreshToken',
+      'googleFolderId',
+      'airtableApiKey',
+      'airtableBaseId',
+      'airtableTableName',
+      'emailAppPassword',
+      'senderEmail',
     ];
 
     const missingFields = requiredFields.filter(field => !config[field as keyof SalesOrderProcessorConfig]);
-    
+
     if (missingFields.length > 0) {
       throw new ValidationError('Missing required configuration fields', missingFields);
     }
@@ -359,10 +375,7 @@ export class EnhancedSalesOrderProcessor {
    * Initialize all services with proper error handling
    */
   private async initializeServices() {
-    await Promise.all([
-      this.initializeGoogleDrive(),
-      this.initializeEmailTransporter()
-    ]);
+    await Promise.all([this.initializeGoogleDrive(), this.initializeEmailTransporter()]);
   }
 
   /**
@@ -370,32 +383,29 @@ export class EnhancedSalesOrderProcessor {
    */
   private async initializeGoogleDrive() {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     try {
       const { googleClientId, googleClientSecret, googleRefreshToken } = this.config;
 
-      const auth = new google.auth.OAuth2(
-        googleClientId,
-        googleClientSecret
-      );
+      const auth = new google.auth.OAuth2(googleClientId, googleClientSecret);
 
       auth.setCredentials({
-        refresh_token: googleRefreshToken
+        refresh_token: googleRefreshToken,
       });
 
       // Test the credentials
       await auth.getAccessToken();
 
       this.driveService = google.drive({ version: 'v3', auth });
-      
+
       EnhancedLogger.info('Google Drive service initialized successfully', {
         correlationId,
-        operation: 'initializeGoogleDrive'
+        operation: 'initializeGoogleDrive',
       });
-    } catch (error) {
+    } catch (error: any) {
       EnhancedLogger.error('Google Drive initialization failed', error, {
         correlationId,
-        operation: 'initializeGoogleDrive'
+        operation: 'initializeGoogleDrive',
       });
       throw new ServiceError('Failed to initialize Google Drive', 'GoogleDrive', error);
     }
@@ -406,25 +416,25 @@ export class EnhancedSalesOrderProcessor {
    */
   private async initializeEmailTransporter() {
     const { emailAppPassword, senderEmail } = this.config;
-    
+
     this.emailTransporter = nodemailer.createTransport({
       service: 'gmail',
       auth: {
         user: senderEmail,
-        pass: emailAppPassword
+        pass: emailAppPassword,
       },
       pool: true,
       maxConnections: 5,
-      maxMessages: 100
+      maxMessages: 100,
     });
 
     // Verify transporter
     try {
       await this.emailTransporter!.verify();
       EnhancedLogger.info('Email transporter initialized successfully');
-    } catch (error) {
+    } catch (error: any) {
       EnhancedLogger.error('Email transporter verification failed', error, {
-        operation: 'initializeEmailTransporter'
+        operation: 'initializeEmailTransporter',
       });
       throw new ServiceError('Failed to initialize email transporter', 'Email', error);
     }
@@ -437,11 +447,11 @@ export class EnhancedSalesOrderProcessor {
     try {
       await fs.promises.access(filePath, fs.constants.R_OK);
       const stats = await fs.promises.stat(filePath);
-      
+
       if (!stats.isFile()) {
         throw new Error('Path is not a file');
       }
-      
+
       if (stats.size === 0) {
         throw new Error('File is empty');
       }
@@ -451,7 +461,7 @@ export class EnhancedSalesOrderProcessor {
       if (ext !== '.pdf') {
         throw new Error(`Invalid file type: ${ext}. Expected .pdf`);
       }
-    } catch (error) {
+    } catch (error: any) {
       throw new ValidationError(`File validation failed for ${filePath}`, error);
     }
   }
@@ -473,7 +483,7 @@ export class EnhancedSalesOrderProcessor {
    */
   async uploadToDrive(pdfPath: string, companyName: string): Promise<string> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     if (!ServiceHealthMonitor.isHealthy('GoogleDrive')) {
       throw new ServiceError('Google Drive service is currently unavailable', 'GoogleDrive');
     }
@@ -492,7 +502,7 @@ export class EnhancedSalesOrderProcessor {
           EnhancedLogger.info(`Starting Google Drive upload`, {
             correlationId,
             operation: 'uploadToDrive',
-            metadata: { companyName: sanitizedCompanyName }
+            metadata: { companyName: sanitizedCompanyName },
           });
 
           // Check/create company folder
@@ -501,16 +511,16 @@ export class EnhancedSalesOrderProcessor {
           // Upload file
           const media = {
             mimeType: 'application/pdf',
-            body: fs.createReadStream(pdfPath)
+            body: fs.createReadStream(pdfPath),
           };
 
           const fileResponse = await this.driveService!.files.create({
             requestBody: {
               name: `${path.basename(pdfPath, '.pdf')}_${Date.now()}.pdf`,
-              parents: [folderId]
+              parents: [folderId],
             },
             media: media,
-            fields: 'id,webViewLink,webContentLink'
+            fields: 'id,webViewLink,webContentLink',
           });
 
           if (!fileResponse.data.webViewLink) {
@@ -522,29 +532,29 @@ export class EnhancedSalesOrderProcessor {
             fileId: fileResponse.data.id!,
             requestBody: {
               role: 'reader',
-              type: 'anyone'
-            }
+              type: 'anyone',
+            },
           });
 
           ServiceHealthMonitor.recordSuccess('GoogleDrive');
-          
+
           EnhancedLogger.info('PDF uploaded successfully', {
             correlationId,
             operation: 'uploadToDrive',
             metadata: {
               fileId: fileResponse.data.id,
-              link: fileResponse.data.webViewLink
-            }
+              link: fileResponse.data.webViewLink,
+            },
           });
 
           return fileResponse.data.webViewLink;
         });
       }, RETRY_OPTIONS);
-    } catch (error) {
+    } catch (error: any) {
       ServiceHealthMonitor.recordFailure('GoogleDrive');
       EnhancedLogger.error('Google Drive upload failed', error, {
         correlationId,
-        operation: 'uploadToDrive'
+        operation: 'uploadToDrive',
       });
       throw error;
     }
@@ -558,7 +568,7 @@ export class EnhancedSalesOrderProcessor {
     const foldersResponse = await this.driveService!.files.list({
       q: `mimeType='application/vnd.google-apps.folder' and name='${folderName}' and '${this.config.googleFolderId}' in parents and trashed=false`,
       fields: 'files(id, name)',
-      pageSize: 1
+      pageSize: 1,
     });
 
     if (foldersResponse.data.files && foldersResponse.data.files.length > 0) {
@@ -570,15 +580,15 @@ export class EnhancedSalesOrderProcessor {
       requestBody: {
         name: folderName,
         mimeType: 'application/vnd.google-apps.folder',
-        parents: [this.config.googleFolderId]
+        parents: [this.config.googleFolderId],
       },
-      fields: 'id'
+      fields: 'id',
     });
 
     EnhancedLogger.info('Created new folder', {
       correlationId,
       operation: 'getOrCreateFolder',
-      metadata: { folderName, folderId: folderResponse.data.id }
+      metadata: { folderName, folderId: folderResponse.data.id },
     });
 
     return folderResponse.data.id!;
@@ -589,7 +599,7 @@ export class EnhancedSalesOrderProcessor {
    */
   async sendEmail(toEmails: string[], subject: string, body: string, attachmentPath: string): Promise<void> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     if (!ServiceHealthMonitor.isHealthy('Email')) {
       throw new ServiceError('Email service is currently unavailable', 'Email');
     }
@@ -616,28 +626,30 @@ export class EnhancedSalesOrderProcessor {
           subject: subject,
           text: body,
           html: this.createEmailHtml(body),
-          attachments: [{
-            filename: path.basename(attachmentPath),
-            path: attachmentPath,
-            contentType: 'application/pdf'
-          }]
+          attachments: [
+            {
+              filename: path.basename(attachmentPath),
+              path: attachmentPath,
+              contentType: 'application/pdf',
+            },
+          ],
         };
 
         await this.emailTransporter!.sendMail(mailOptions);
-        
+
         ServiceHealthMonitor.recordSuccess('Email');
-        
+
         EnhancedLogger.info('Email sent successfully', {
           correlationId,
           operation: 'sendEmail',
-          metadata: { recipients: validEmails.length }
+          metadata: { recipients: validEmails.length },
         });
       }, RETRY_OPTIONS);
-    } catch (error) {
+    } catch (error: any) {
       ServiceHealthMonitor.recordFailure('Email');
       EnhancedLogger.error('Email sending failed', error, {
         correlationId,
-        operation: 'sendEmail'
+        operation: 'sendEmail',
       });
       throw error;
     }
@@ -681,7 +693,7 @@ export class EnhancedSalesOrderProcessor {
    */
   async sendSlackAlert(webhookUrl: string, companyName: string, quoteUrl: string): Promise<void> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     if (!ServiceHealthMonitor.isHealthy('Slack')) {
       EnhancedLogger.warn('Slack service is currently unavailable, skipping', { correlationId });
       return;
@@ -691,65 +703,68 @@ export class EnhancedSalesOrderProcessor {
       const message = {
         blocks: [
           {
-            type: "header",
+            type: 'header',
             text: {
-              type: "plain_text",
-              text: "📩 New Quote Generated"
-            }
+              type: 'plain_text',
+              text: '📩 New Quote Generated',
+            },
           },
           {
-            type: "section",
+            type: 'section',
             text: {
-              type: "mrkdwn",
-              text: `*Company:* ${companyName}\n*Time:* ${new Date().toLocaleString()}`
-            }
+              type: 'mrkdwn',
+              text: `*Company:* ${companyName}\n*Time:* ${new Date().toLocaleString()}`,
+            },
           },
-          { type: "divider" },
+          { type: 'divider' },
           {
-            type: "section",
+            type: 'section',
             text: {
-              type: "mrkdwn",
-              text: `📎 <${quoteUrl}|*View Quote PDF*>`
-            }
+              type: 'mrkdwn',
+              text: `📎 <${quoteUrl}|*View Quote PDF*>`,
+            },
           },
           {
-            type: "actions",
+            type: 'actions',
             elements: [
               {
-                type: "button",
+                type: 'button',
                 text: {
-                  type: "plain_text",
-                  text: "View in Drive"
+                  type: 'plain_text',
+                  text: 'View in Drive',
                 },
                 url: quoteUrl,
-                style: "primary"
-              }
-            ]
-          }
-        ]
+                style: 'primary',
+              },
+            ],
+          },
+        ],
       };
 
-      await retryWithBackoff(async () => {
-        await apiRateLimiter.run(async () => {
-          await axios.post(webhookUrl, message, {
-            timeout: 5000,
-            validateStatus: (status) => status < 500
+      await retryWithBackoff(
+        async () => {
+          await apiRateLimiter.run(async () => {
+            await axios.post(webhookUrl, message, {
+              timeout: 5000,
+              validateStatus: status => status < 500,
+            });
           });
-        });
-      }, { ...RETRY_OPTIONS, retries: 2 }); // Less retries for non-critical service
+        },
+        { ...RETRY_OPTIONS, retries: 2 }
+      ); // Less retries for non-critical service
 
       ServiceHealthMonitor.recordSuccess('Slack');
-      
+
       EnhancedLogger.info('Slack alert sent', {
         correlationId,
-        operation: 'sendSlackAlert'
+        operation: 'sendSlackAlert',
       });
-    } catch (error) {
+    } catch (error: any) {
       ServiceHealthMonitor.recordFailure('Slack');
       EnhancedLogger.warn('Slack alert failed (non-critical)', {
         correlationId,
         operation: 'sendSlackAlert',
-        metadata: { error: (error as Error).message }
+        metadata: { error: (error as Error).message },
       });
     }
   }
@@ -757,9 +772,14 @@ export class EnhancedSalesOrderProcessor {
   /**
    * Send DocuSign with proper error handling
    */
-  async sendDocuSignSignature(templateId: string, signerEmail: string, signerName: string, companyName: string): Promise<void> {
+  async sendDocuSignSignature(
+    templateId: string,
+    signerEmail: string,
+    signerName: string,
+    companyName: string
+  ): Promise<void> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     try {
       // Validate inputs
       if (!validateEmail(signerEmail)) {
@@ -773,16 +793,16 @@ export class EnhancedSalesOrderProcessor {
       EnhancedLogger.info('DocuSign request queued', {
         correlationId,
         operation: 'sendDocuSignSignature',
-        metadata: { templateId, signerEmail, companyName }
+        metadata: { templateId, signerEmail, companyName },
       });
 
       // TODO: Implement DocuSign API integration
       // For now, just log the request
-    } catch (error) {
+    } catch (error: any) {
       EnhancedLogger.warn('DocuSign request failed (non-critical)', {
         correlationId,
         operation: 'sendDocuSignSignature',
-        metadata: { error: (error as Error).message }
+        metadata: { error: (error as Error).message },
       });
     }
   }
@@ -792,7 +812,7 @@ export class EnhancedSalesOrderProcessor {
    */
   async insertScrapedLead(formData: FormData): Promise<string | null> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     if (!ServiceHealthMonitor.isHealthy('Airtable')) {
       throw new ServiceError('Airtable service is currently unavailable', 'Airtable');
     }
@@ -802,8 +822,8 @@ export class EnhancedSalesOrderProcessor {
       const airtableUrl = tableUrl(airtableBaseId, airtableTableName);
 
       const headers = {
-        'Authorization': `Bearer ${airtableApiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${airtableApiKey}`,
+        'Content-Type': 'application/json',
       };
 
       const payload: { fields: AirtablePayloadFields } = {
@@ -814,39 +834,39 @@ export class EnhancedSalesOrderProcessor {
           '☎️ Phone': formData['Phone Number'].substring(0, 50),
           '🌐 Website': formData.Website || '',
           '✅ Synced to HubSpot': false, // Will be updated after HubSpot sync
-          '📅 Date Added': new Date().toISOString().split('T')[0]
-        }
+          '📅 Date Added': new Date().toISOString().split('T')[0],
+        },
       };
 
       const response = await retryWithBackoff(async () => {
         return await apiRateLimiter.run(async () => {
-          return await axios.post(airtableUrl, payload, { 
+          return await axios.post(airtableUrl, payload, {
             headers,
             timeout: 10000,
-            validateStatus: (status) => status < 500
+            validateStatus: status => status < 500,
           });
         });
       }, RETRY_OPTIONS);
 
       ServiceHealthMonitor.recordSuccess('Airtable');
-      
+
       EnhancedLogger.info('Lead added to Airtable', {
         correlationId,
         operation: 'insertScrapedLead',
-        metadata: { recordId: response.data.id }
+        metadata: { recordId: response.data.id },
       });
 
       return response.data.id;
-    } catch (error) {
+    } catch (error: any) {
       ServiceHealthMonitor.recordFailure('Airtable');
-      
+
       if (axios.isAxiosError(error) && error.response?.status === 422) {
         throw new ValidationError('Invalid data for Airtable', error.response.data);
       }
-      
+
       EnhancedLogger.error('Airtable insertion failed', error, {
         correlationId,
-        operation: 'insertScrapedLead'
+        operation: 'insertScrapedLead',
       });
       throw error;
     }
@@ -863,24 +883,28 @@ export class EnhancedSalesOrderProcessor {
       const airtableUrl = `${tableUrl(airtableBaseId, airtableTableName)}/${recordId}`;
 
       const headers = {
-        'Authorization': `Bearer ${airtableApiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${airtableApiKey}`,
+        'Content-Type': 'application/json',
       };
 
-      await axios.patch(airtableUrl, {
-        fields: {
-          '✅ Synced to HubSpot': synced
-        }
-      }, { headers });
+      await axios.patch(
+        airtableUrl,
+        {
+          fields: {
+            '✅ Synced to HubSpot': synced,
+          },
+        },
+        { headers }
+      );
 
       EnhancedLogger.info('Updated Airtable HubSpot sync status', {
         operation: 'updateAirtableHubSpotStatus',
-        metadata: { recordId, synced }
+        metadata: { recordId, synced },
       });
-    } catch (error) {
+    } catch (error: any) {
       EnhancedLogger.warn('Failed to update Airtable HubSpot status', {
         operation: 'updateAirtableHubSpotStatus',
-        metadata: { error: (error as Error).message }
+        metadata: { error: (error as Error).message },
       });
     }
   }
@@ -890,24 +914,24 @@ export class EnhancedSalesOrderProcessor {
    */
   async sendToHubSpot(formData: FormData, airtableRecordId?: string | null): Promise<void> {
     const correlationId = EnhancedLogger.generateCorrelationId();
-    
+
     try {
       // TODO: Implement HubSpot API integration
       EnhancedLogger.info('HubSpot sync queued', {
         correlationId,
         operation: 'sendToHubSpot',
-        metadata: { email: formData['Email'] }
+        metadata: { email: formData['Email'] },
       });
 
       // Update Airtable to mark as synced
       if (airtableRecordId) {
         await this.updateAirtableHubSpotStatus(airtableRecordId, true);
       }
-    } catch (error) {
+    } catch (error: any) {
       EnhancedLogger.warn('HubSpot sync failed (non-critical)', {
         correlationId,
         operation: 'sendToHubSpot',
-        metadata: { error: (error as Error).message }
+        metadata: { error: (error as Error).message },
       });
     }
   }
@@ -919,11 +943,11 @@ export class EnhancedSalesOrderProcessor {
     const correlationId = EnhancedLogger.generateCorrelationId();
     const completedSteps: string[] = [];
     const failedSteps: string[] = [];
-    
+
     EnhancedLogger.info('Starting sales order pipeline', {
       correlationId,
       operation: 'runSalesOrderPipeline',
-      metadata: { companyName: formData['Company Name'] }
+      metadata: { companyName: formData['Company Name'] },
     });
 
     let uploadedFileId: string | null = null;
@@ -951,8 +975,9 @@ export class EnhancedSalesOrderProcessor {
           `📎 Quote Ready – ${formData['Company Name']}`,
           `The quote has been created for ${formData['Company Name']}\n\nView: ${quoteLink}`,
           pdfPath
-        ).then(() => completedSteps.push('Email Notification'))
-          .catch((error) => {
+        )
+          .then(() => completedSteps.push('Email Notification'))
+          .catch(error => {
             failedSteps.push('Email Notification');
             EnhancedLogger.error('Email failed', error, { correlationId });
           })
@@ -974,23 +999,24 @@ export class EnhancedSalesOrderProcessor {
           formData['Email'],
           formData['Contact Name'],
           formData['Company Name']
-        ).then(() => completedSteps.push('DocuSign Request'))
+        )
+          .then(() => completedSteps.push('DocuSign Request'))
           .catch(() => failedSteps.push('DocuSign Request'))
       );
 
       // Airtable (semi-critical - needed for HubSpot)
       parallelOperations.push(
         this.insertScrapedLead(formData)
-          .then((recordId) => {
+          .then(recordId => {
             airtableRecordId = recordId;
             completedSteps.push('Airtable Insert');
-            
+
             // HubSpot sync after Airtable
             return this.sendToHubSpot(formData, recordId)
               .then(() => completedSteps.push('HubSpot Sync'))
               .catch(() => failedSteps.push('HubSpot Sync'));
           })
-          .catch((error) => {
+          .catch(error => {
             failedSteps.push('Airtable Insert');
             failedSteps.push('HubSpot Sync');
             EnhancedLogger.error('Airtable operation failed', error, { correlationId });
@@ -1011,8 +1037,8 @@ export class EnhancedSalesOrderProcessor {
           success,
           completedSteps,
           failedSteps,
-          company: formData['Company Name']
-        }
+          company: formData['Company Name'],
+        },
       });
 
       return {
@@ -1020,10 +1046,9 @@ export class EnhancedSalesOrderProcessor {
         quoteLink,
         correlationId,
         completedSteps,
-        failedSteps: failedSteps.length > 0 ? failedSteps : undefined
+        failedSteps: failedSteps.length > 0 ? failedSteps : undefined,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       // Cleanup on critical failure
       if (uploadedFileId && this.driveService) {
         try {
@@ -1032,7 +1057,7 @@ export class EnhancedSalesOrderProcessor {
         } catch (cleanupError) {
           EnhancedLogger.warn('Failed to cleanup uploaded file', {
             correlationId,
-            metadata: { error: (cleanupError as Error).message }
+            metadata: { error: (cleanupError as Error).message },
           });
         }
       }
@@ -1043,8 +1068,8 @@ export class EnhancedSalesOrderProcessor {
         metadata: {
           completedSteps,
           failedSteps,
-          company: formData['Company Name']
-        }
+          company: formData['Company Name'],
+        },
       });
 
       return {
@@ -1052,7 +1077,7 @@ export class EnhancedSalesOrderProcessor {
         error: error instanceof Error ? error.message : 'Unknown error',
         correlationId,
         completedSteps: completedSteps.length > 0 ? completedSteps : undefined,
-        failedSteps: failedSteps.length > 0 ? failedSteps : undefined
+        failedSteps: failedSteps.length > 0 ? failedSteps : undefined,
       };
     }
   }

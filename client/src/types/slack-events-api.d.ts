@@ -1,1 +1,1 @@
-declare module "@slack/events-api";
+declare module '@slack/events-api';

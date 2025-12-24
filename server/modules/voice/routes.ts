@@ -2,11 +2,7 @@ import { Router } from 'express';
 import voiceControlRouter from './voiceControl';
 import voiceBotCallbackRouter from './voiceBotCallback';
 import speakRouter from './speak';
-import {
-  generateVoiceResponse,
-  triggerEscalationByCommand,
-  testVoiceSynthesis
-} from './voiceAutomation';
+import { generateVoiceResponse, triggerEscalationByCommand, testVoiceSynthesis } from './voiceAutomation';
 import {
   triggerVoiceCallback,
   trackResponse,
@@ -14,17 +10,10 @@ import {
   logFollowupEventByPhone,
   retryFollowup,
   statusMonitor,
-  dailySummaryPush
+  dailySummaryPush,
 } from './voiceCallbackSystem';
-import {
-  handleVoiceBotEscalation,
-  processVoiceBotWebhook
-} from './voiceBotEscalation';
-import {
-  generateVoiceReply,
-  testElevenLabsConnection,
-  getAvailableVoices
-} from './voiceGeneration';
+import { handleVoiceBotEscalation, processVoiceBotWebhook } from './voiceBotEscalation';
+import { generateVoiceReply, testElevenLabsConnection, getAvailableVoices } from './voiceGeneration';
 
 const router = Router();
 
@@ -87,7 +76,7 @@ router.post('/trigger-callback', async (req, res) => {
     if (!phoneNumber || !callId) {
       return res.status(400).json({
         success: false,
-        error: 'phoneNumber and callId are required'
+        error: 'phoneNumber and callId are required',
       });
     }
 
@@ -96,7 +85,7 @@ router.post('/trigger-callback', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -109,7 +98,7 @@ router.post('/track-response', async (req, res) => {
     if (!message || !phone) {
       return res.status(400).json({
         success: false,
-        error: 'message and phone are required'
+        error: 'message and phone are required',
       });
     }
 
@@ -118,7 +107,7 @@ router.post('/track-response', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -131,7 +120,7 @@ router.post('/close-followup', async (req, res) => {
     if (!phone) {
       return res.status(400).json({
         success: false,
-        error: 'phone is required'
+        error: 'phone is required',
       });
     }
 
@@ -140,7 +129,7 @@ router.post('/close-followup', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -153,7 +142,7 @@ router.post('/log-followup', async (req, res) => {
     if (!phone || !method || !outcome) {
       return res.status(400).json({
         success: false,
-        error: 'phone, method, and outcome are required'
+        error: 'phone, method, and outcome are required',
       });
     }
 
@@ -162,7 +151,7 @@ router.post('/log-followup', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -175,7 +164,7 @@ router.post('/retry-followup', async (req, res) => {
     if (!callId || !phone) {
       return res.status(400).json({
         success: false,
-        error: 'callId and phone are required'
+        error: 'callId and phone are required',
       });
     }
 
@@ -184,7 +173,7 @@ router.post('/retry-followup', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -197,7 +186,7 @@ router.get('/status-monitor', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -210,7 +199,7 @@ router.get('/daily-summary', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -227,7 +216,7 @@ router.post('/handle-escalation', async (req, res) => {
     if (!escalationData.callId || !escalationData.customerName) {
       return res.status(400).json({
         success: false,
-        error: 'callId and customerName are required'
+        error: 'callId and customerName are required',
       });
     }
 
@@ -236,7 +225,7 @@ router.post('/handle-escalation', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -250,7 +239,7 @@ router.post('/webhook/escalation', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -267,7 +256,7 @@ router.post('/generate-reply', async (req, res) => {
     if (!text) {
       return res.status(400).json({
         success: false,
-        error: 'text is required'
+        error: 'text is required',
       });
     }
 
@@ -276,7 +265,7 @@ router.post('/generate-reply', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -289,7 +278,7 @@ router.get('/test-connection', async (req, res) => {
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -301,12 +290,12 @@ router.get('/voices', async (req, res) => {
     res.json({
       success: true,
       voices,
-      count: voices.length
+      count: voices.length,
     });
   } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -325,7 +314,7 @@ router.get('/health', (req, res) => {
       voicebotCallback: !!(process.env.VOICEBOT_TRIGGER_URL && process.env.VOICEBOT_API_KEY),
       elevenLabsTTS: !!process.env.ELEVENLABS_API_KEY,
       twilioSMS: !!process.env.TWILIO_AUTH_TOKEN,
-      slackNotifications: !!process.env.SLACK_WEBHOOK_URL
+      slackNotifications: !!process.env.SLACK_WEBHOOK_URL,
     },
     endpoints: {
       control: '/api/voice/control',
@@ -335,8 +324,8 @@ router.get('/health', (req, res) => {
       escalate: '/api/voice/escalate',
       triggerCallback: '/api/voice/trigger-callback',
       statusMonitor: '/api/voice/status-monitor',
-      voices: '/api/voice/voices'
-    }
+      voices: '/api/voice/voices',
+    },
   });
 });
 

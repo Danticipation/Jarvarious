@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 /// <reference types="vite/client" />
 
 interface ImportMetaEnv {
@@ -45,19 +44,6 @@ interface SpeechRecognition extends EventTarget {
 
 interface Window {
   webkitSpeechRecognition: {
-    new(): SpeechRecognition;
+    new (): SpeechRecognition;
   };
 }
-=======
-/// <reference types="vite/client" />
-
-interface ImportMetaEnv {
-  readonly AIRTABLE_API_KEY: string;
-  readonly SLACK_BOT_TOKEN: string;
-  readonly SLACK_ALERTS_CHANNEL?: string;
-}
-
-interface ImportMeta {
-  readonly env: ImportMetaEnv;
-}
->>>>>>> origin/main

@@ -1,4 +1,4 @@
-import { storage } from "./storage";
+import { storage } from './storage';
 
 export interface ClientToggleConfig {
   client_id: string;
@@ -51,13 +51,13 @@ class ControlCenterConfigManager {
       admin_overrides: {
         force_disable_all: false,
         maintenance_mode: false,
-        emergency_shutdown: false
+        emergency_shutdown: false,
       },
       system_limits: {
         max_calls_per_hour: 100,
         max_sms_per_day: 500,
-        max_scrape_requests: 1000
-      }
+        max_scrape_requests: 1000,
+      },
     };
   }
 
@@ -79,7 +79,7 @@ class ControlCenterConfigManager {
         show_scrape_button: true,
         show_call_panel: true,
         show_revenue_forecast: false,
-        show_debug_logs: true
+        show_debug_logs: true,
       },
       metrics: {
         last_call: new Date().toISOString(),
@@ -87,8 +87,8 @@ class ControlCenterConfigManager {
         last_webhook: new Date().toISOString(),
         error_count_24h: 0,
         api_usage_pct: 0,
-        uptime_pct: 100
-      }
+        uptime_pct: 100,
+      },
     };
   }
 
@@ -103,7 +103,11 @@ class ControlCenterConfigManager {
     return config;
   }
 
-  async updateClientToggle(client_id: string, toggleKey: keyof ClientToggleConfig['toggles'], value: boolean): Promise<void> {
+  async updateClientToggle(
+    client_id: string,
+    toggleKey: keyof ClientToggleConfig['toggles'],
+    value: boolean
+  ): Promise<void> {
     const config = await this.getClientConfig(client_id);
     config.toggles[toggleKey] = value;
     this.configs.set(client_id, config);
@@ -117,9 +121,11 @@ class ControlCenterConfigManager {
 
   async isFeatureEnabled(client_id: string, feature: keyof ClientToggleConfig['toggles']): Promise<boolean> {
     // Check global overrides first
-    if (this.globalConfig.admin_overrides.force_disable_all || 
-        this.globalConfig.admin_overrides.maintenance_mode ||
-        this.globalConfig.admin_overrides.emergency_shutdown) {
+    if (
+      this.globalConfig.admin_overrides.force_disable_all ||
+      this.globalConfig.admin_overrides.maintenance_mode ||
+      this.globalConfig.admin_overrides.emergency_shutdown
+    ) {
       return false;
     }
 
@@ -140,27 +146,31 @@ class ControlCenterConfigManager {
   }
 
   async exportConfigsAsJSON(): Promise<string> {
-    return JSON.stringify({
-      global_config: this.globalConfig,
-      client_configs: Array.from(this.configs.values())
-    }, null, 2);
+    return JSON.stringify(
+      {
+        global_config: this.globalConfig,
+        client_configs: Array.from(this.configs.values()),
+      },
+      null,
+      2
+    );
   }
 
   async importConfigsFromJSON(jsonData: string): Promise<void> {
     try {
       const data = JSON.parse(jsonData);
-      
+
       if (data.global_config) {
         this.globalConfig = data.global_config;
       }
-      
+
       if (data.client_configs) {
         this.configs.clear();
         for (const config of data.client_configs) {
           this.configs.set(config.client_id, config);
         }
       }
-    } catch (error) {
+    } catch (error: any) {
       throw new Error('Invalid configuration JSON format');
     }
   }

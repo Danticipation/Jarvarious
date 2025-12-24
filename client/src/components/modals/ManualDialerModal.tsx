@@ -23,7 +23,7 @@ export default function ManualDialerModal({ onClose }: { onClose: () => void }) 
       const response = await fetch('/api/manual-dialer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phoneNumber, notes, outcome })
+        body: JSON.stringify({ phoneNumber, notes, outcome }),
       });
 
       if (!response.ok) {
@@ -36,8 +36,8 @@ export default function ManualDialerModal({ onClose }: { onClose: () => void }) 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: `📞 Manual call made to *${phoneNumber}*\n📝 Notes: _${notes}_\n📊 Outcome: ${outcome || 'N/A'}`
-        })
+          text: `📞 Manual call made to *${phoneNumber}*\n📝 Notes: _${notes}_\n📊 Outcome: ${outcome || 'N/A'}`,
+        }),
       });
 
       setStatus('logged');
@@ -57,8 +57,8 @@ export default function ManualDialerModal({ onClose }: { onClose: () => void }) 
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          text: `❌ Manual dial failed for ${phoneNumber}: ${err instanceof Error ? err.message : 'Unknown error'}`
-        })
+          text: `❌ Manual dial failed for ${phoneNumber}: ${err instanceof Error ? err.message : 'Unknown error'}`,
+        }),
       });
     }
   };
@@ -72,13 +72,13 @@ export default function ManualDialerModal({ onClose }: { onClose: () => void }) 
           type="tel"
           placeholder="Enter phone number"
           value={phoneNumber}
-          onChange={(e) => setPhoneNumber(e.target.value)}
+          onChange={e => setPhoneNumber(e.target.value)}
           className="w-full mb-4 p-2 rounded text-black"
         />
 
         <select
           value={outcome}
-          onChange={(e) => setOutcome(e.target.value)}
+          onChange={e => setOutcome(e.target.value)}
           className="w-full mb-4 p-2 rounded text-black"
         >
           <option value="">Select call outcome</option>
@@ -91,15 +91,12 @@ export default function ManualDialerModal({ onClose }: { onClose: () => void }) 
         <textarea
           placeholder="Call notes (optional)"
           value={notes}
-          onChange={(e) => setNotes(e.target.value)}
+          onChange={e => setNotes(e.target.value)}
           className="w-full mb-4 p-2 rounded text-black"
         />
 
         <div className="flex justify-between">
-          <button
-            onClick={onClose}
-            className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded"
-          >
+          <button onClick={onClose} className="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded">
             Cancel
           </button>
           <button

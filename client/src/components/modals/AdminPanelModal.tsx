@@ -21,7 +21,7 @@ const AdminPanelModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/update-bot-behavior', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'admin' })
+        body: JSON.stringify({ mode: 'admin' }),
       });
 
       const data = await response.json();
@@ -46,7 +46,9 @@ const AdminPanelModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">This will push a full behavior refresh to the YoBot backend using admin override mode.</p>
+            <p className="text-sm text-gray-300">
+              This will push a full behavior refresh to the YoBot backend using admin override mode.
+            </p>
             <Button onClick={handleUpdateBot} disabled={loading} className="w-full">
               {loading ? 'Processing...' : 'Run Admin Override Update'}
             </Button>

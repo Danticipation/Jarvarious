@@ -20,7 +20,7 @@ export const BehaviorTuningModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/tune-behavior-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ profile: 'performance-optimized' })
+        body: JSON.stringify({ profile: 'performance-optimized' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const BehaviorTuningModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Applies AI fine-tuning to behavior profiles based on system activity, sentiment logs, and dynamic rule sets.</p>
+            <p className="text-sm text-gray-300">
+              Applies AI fine-tuning to behavior profiles based on system activity, sentiment logs, and dynamic rule
+              sets.
+            </p>
             <Button onClick={handleTuneBehavior} disabled={loading} className="w-full">
               {loading ? 'Tuning...' : 'Optimize Bot Behavior'}
             </Button>

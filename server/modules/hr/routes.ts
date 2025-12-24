@@ -6,11 +6,57 @@ const router = Router();
 // POST /api/hr/employees
 router.post('/employees', async (req: Request, res: Response) => {
   try {
-    const { firstName, lastName, email, phone, dateOfBirth, hireDate, employmentType, department, position, managerId, salary, currency, workLocation, emergencyContact, address, skills, certifications } = req.body;
-    if (!firstName || !lastName || !email || !hireDate || !employmentType || !department || !position || salary === undefined || !workLocation) {
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      dateOfBirth,
+      hireDate,
+      employmentType,
+      department,
+      position,
+      managerId,
+      salary,
+      currency,
+      workLocation,
+      emergencyContact,
+      address,
+      skills,
+      certifications,
+    } = req.body;
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !hireDate ||
+      !employmentType ||
+      !department ||
+      !position ||
+      salary === undefined ||
+      !workLocation
+    ) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const employee = await hrService.createEmployee({ firstName, lastName, email, phone, dateOfBirth, hireDate, employmentType, department, position, managerId, salary, currency, workLocation, emergencyContact, address, skills, certifications });
+    const employee = await hrService.createEmployee({
+      firstName,
+      lastName,
+      email,
+      phone,
+      dateOfBirth,
+      hireDate,
+      employmentType,
+      department,
+      position,
+      managerId,
+      salary,
+      currency,
+      workLocation,
+      emergencyContact,
+      address,
+      skills,
+      certifications,
+    });
     res.status(201).json({ success: true, employee });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -27,7 +73,7 @@ router.get('/employees', async (req: Request, res: Response) => {
       position: position as string,
       managerId: managerId as string,
       employmentType: employmentType as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
     res.json({ success: true, count: employees.length, employees });
   } catch (error: any) {
@@ -71,7 +117,9 @@ router.post('/leave-requests', async (req: Request, res: Response) => {
   try {
     const { employeeId, leaveType, startDate, endDate, reason } = req.body;
     if (!employeeId || !leaveType || !startDate || !endDate) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: employeeId, leaveType, startDate, endDate' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: employeeId, leaveType, startDate, endDate' });
     }
     const leaveRequest = await hrService.createLeaveRequest({ employeeId, leaveType, startDate, endDate, reason });
     res.status(201).json({ success: true, leaveRequest });
@@ -89,7 +137,7 @@ router.get('/leave-requests', async (req: Request, res: Response) => {
       status: status as any,
       leaveType: leaveType as any,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
     res.json({ success: true, count: leaveRequests.length, leaveRequests });
   } catch (error: any) {
@@ -128,7 +176,15 @@ router.post('/attendance', async (req: Request, res: Response) => {
     if (!employeeId || !date || !status) {
       return res.status(400).json({ success: false, error: 'Missing required fields: employeeId, date, status' });
     }
-    const attendance = await hrService.recordAttendance({ employeeId, date, status, checkInTime, checkOutTime, notes, location });
+    const attendance = await hrService.recordAttendance({
+      employeeId,
+      date,
+      status,
+      checkInTime,
+      checkOutTime,
+      notes,
+      location,
+    });
     res.status(201).json({ success: true, attendance });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -143,7 +199,7 @@ router.get('/attendance', async (req: Request, res: Response) => {
       employeeId: employeeId as string,
       startDate: startDate as string,
       endDate: endDate as string,
-      status: status as any
+      status: status as any,
     });
     res.json({ success: true, count: attendance.length, attendance });
   } catch (error: any) {
@@ -156,9 +212,17 @@ router.post('/performance-reviews', async (req: Request, res: Response) => {
   try {
     const { employeeId, reviewerId, reviewCycle, reviewPeriod, scheduledDate } = req.body;
     if (!employeeId || !reviewerId || !reviewCycle || !reviewPeriod) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: employeeId, reviewerId, reviewCycle, reviewPeriod' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: employeeId, reviewerId, reviewCycle, reviewPeriod' });
     }
-    const review = await hrService.createPerformanceReview({ employeeId, reviewerId, reviewCycle, reviewPeriod, scheduledDate });
+    const review = await hrService.createPerformanceReview({
+      employeeId,
+      reviewerId,
+      reviewCycle,
+      reviewPeriod,
+      scheduledDate,
+    });
     res.status(201).json({ success: true, review });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -173,7 +237,7 @@ router.get('/performance-reviews', async (req: Request, res: Response) => {
       employeeId: employeeId as string,
       reviewerId: reviewerId as string,
       status: status as any,
-      reviewCycle: reviewCycle as any
+      reviewCycle: reviewCycle as any,
     });
     res.json({ success: true, count: reviews.length, reviews });
   } catch (error: any) {
@@ -195,10 +259,26 @@ router.patch('/performance-reviews/:reviewId', async (req: Request, res: Respons
 router.post('/performance-reviews/:reviewId/complete', async (req: Request, res: Response) => {
   try {
     const { overallRating, competencies, goals, strengths, areasForImprovement, feedback, actionItems } = req.body;
-    if (overallRating === undefined || !competencies || !goals || !strengths || !areasForImprovement || !feedback || !actionItems) {
+    if (
+      overallRating === undefined ||
+      !competencies ||
+      !goals ||
+      !strengths ||
+      !areasForImprovement ||
+      !feedback ||
+      !actionItems
+    ) {
       return res.status(400).json({ success: false, error: 'Missing required fields for review completion' });
     }
-    const review = await hrService.completePerformanceReview(req.params.reviewId, { overallRating, competencies, goals, strengths, areasForImprovement, feedback, actionItems });
+    const review = await hrService.completePerformanceReview(req.params.reviewId, {
+      overallRating,
+      competencies,
+      goals,
+      strengths,
+      areasForImprovement,
+      feedback,
+      actionItems,
+    });
     res.json({ success: true, review });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -208,11 +288,37 @@ router.post('/performance-reviews/:reviewId/complete', async (req: Request, res:
 // POST /api/hr/trainings
 router.post('/trainings', async (req: Request, res: Response) => {
   try {
-    const { title, description, trainer, startDate, endDate, location, isOnline, maxParticipants, materials, cost, currency } = req.body;
+    const {
+      title,
+      description,
+      trainer,
+      startDate,
+      endDate,
+      location,
+      isOnline,
+      maxParticipants,
+      materials,
+      cost,
+      currency,
+    } = req.body;
     if (!title || !description || !startDate || !endDate || isOnline === undefined) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: title, description, startDate, endDate, isOnline' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: title, description, startDate, endDate, isOnline' });
     }
-    const training = await hrService.createTraining({ title, description, trainer, startDate, endDate, location, isOnline, maxParticipants, materials, cost, currency });
+    const training = await hrService.createTraining({
+      title,
+      description,
+      trainer,
+      startDate,
+      endDate,
+      location,
+      isOnline,
+      maxParticipants,
+      materials,
+      cost,
+      currency,
+    });
     res.status(201).json({ success: true, training });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -227,7 +333,7 @@ router.get('/trainings', async (req: Request, res: Response) => {
       status: status as any,
       isOnline: isOnline === 'true',
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
     res.json({ success: true, count: trainings.length, trainings });
   } catch (error: any) {
@@ -262,11 +368,24 @@ router.post('/trainings/:trainingId/complete', async (req: Request, res: Respons
 // POST /api/hr/payrolls
 router.post('/payrolls', async (req: Request, res: Response) => {
   try {
-    const { employeeId, periodStart, periodEnd, baseSalary, bonuses, deductions, taxes, currency, breakdown } = req.body;
+    const { employeeId, periodStart, periodEnd, baseSalary, bonuses, deductions, taxes, currency, breakdown } =
+      req.body;
     if (!employeeId || !periodStart || !periodEnd || baseSalary === undefined) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: employeeId, periodStart, periodEnd, baseSalary' });
+      return res
+        .status(400)
+        .json({ success: false, error: 'Missing required fields: employeeId, periodStart, periodEnd, baseSalary' });
     }
-    const payroll = await hrService.createPayroll({ employeeId, periodStart, periodEnd, baseSalary, bonuses, deductions, taxes, currency, breakdown });
+    const payroll = await hrService.createPayroll({
+      employeeId,
+      periodStart,
+      periodEnd,
+      baseSalary,
+      bonuses,
+      deductions,
+      taxes,
+      currency,
+      breakdown,
+    });
     res.status(201).json({ success: true, payroll });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -281,7 +400,7 @@ router.get('/payrolls', async (req: Request, res: Response) => {
       employeeId: employeeId as string,
       status: status as string,
       periodStart: periodStart as string,
-      periodEnd: periodEnd as string
+      periodEnd: periodEnd as string,
     });
     res.json({ success: true, count: payrolls.length, payrolls });
   } catch (error: any) {
@@ -306,11 +425,28 @@ router.post('/payrolls/:payrollId/process', async (req: Request, res: Response) 
 // POST /api/hr/benefits
 router.post('/benefits', async (req: Request, res: Response) => {
   try {
-    const { name, description, type, provider, monthlyCost, employeeContribution, employerContribution, currency } = req.body;
-    if (!name || !description || !type || monthlyCost === undefined || employeeContribution === undefined || employerContribution === undefined) {
+    const { name, description, type, provider, monthlyCost, employeeContribution, employerContribution, currency } =
+      req.body;
+    if (
+      !name ||
+      !description ||
+      !type ||
+      monthlyCost === undefined ||
+      employeeContribution === undefined ||
+      employerContribution === undefined
+    ) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const benefit = await hrService.createBenefit({ name, description, type, provider, monthlyCost, employeeContribution, employerContribution, currency });
+    const benefit = await hrService.createBenefit({
+      name,
+      description,
+      type,
+      provider,
+      monthlyCost,
+      employeeContribution,
+      employerContribution,
+      currency,
+    });
     res.status(201).json({ success: true, benefit });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -323,7 +459,7 @@ router.get('/benefits', async (req: Request, res: Response) => {
     const { isActive, type } = req.query;
     const benefits = await hrService.listBenefits({
       isActive: isActive === 'true',
-      type: type as any
+      type: type as any,
     });
     res.json({ success: true, count: benefits.length, benefits });
   } catch (error: any) {
@@ -348,9 +484,19 @@ router.post('/onboardings', async (req: Request, res: Response) => {
   try {
     const { employeeId, startDate, buddyId, tasks, documentsRequired, equipmentProvided } = req.body;
     if (!employeeId || !startDate || !tasks || !documentsRequired || !equipmentProvided) {
-      return res.status(400).json({ success: false, error: 'Missing required fields: employeeId, startDate, tasks, documentsRequired, equipmentProvided' });
+      return res.status(400).json({
+        success: false,
+        error: 'Missing required fields: employeeId, startDate, tasks, documentsRequired, equipmentProvided',
+      });
     }
-    const onboarding = await hrService.createOnboarding({ employeeId, startDate, buddyId, tasks, documentsRequired, equipmentProvided });
+    const onboarding = await hrService.createOnboarding({
+      employeeId,
+      startDate,
+      buddyId,
+      tasks,
+      documentsRequired,
+      equipmentProvided,
+    });
     res.status(201).json({ success: true, onboarding });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -363,7 +509,7 @@ router.get('/onboardings', async (req: Request, res: Response) => {
     const { status, employeeId } = req.query;
     const onboardings = await hrService.listOnboardings({
       status: status as string,
-      employeeId: employeeId as string
+      employeeId: employeeId as string,
     });
     res.json({ success: true, count: onboardings.length, onboardings });
   } catch (error: any) {

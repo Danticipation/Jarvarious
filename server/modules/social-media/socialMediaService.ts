@@ -277,7 +277,7 @@ export class SocialMediaService {
       lastSyncAt: now,
       organizationId: params.organizationId,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAccountRecord(record);
@@ -300,14 +300,12 @@ export class SocialMediaService {
       filterFormulas.push(`{organizationId} = '${params.organizationId}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('SocialAccounts')
       .select({
         filterByFormula: filterByFormula || undefined,
-        sort: [{ field: 'connectedAt', direction: 'desc' }]
+        sort: [{ field: 'connectedAt', direction: 'desc' }],
       })
       .all();
 
@@ -318,38 +316,44 @@ export class SocialMediaService {
     try {
       const record = await this.base('SocialAccounts').find(accountId);
       return this.formatAccountRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async refreshAccountToken(accountId: string, params: {
-    accessToken: string;
-    refreshToken?: string;
-    tokenExpiresAt?: string;
-  }): Promise<SocialAccount> {
+  async refreshAccountToken(
+    accountId: string,
+    params: {
+      accessToken: string;
+      refreshToken?: string;
+      tokenExpiresAt?: string;
+    }
+  ): Promise<SocialAccount> {
     const record = await this.base('SocialAccounts').update(accountId, {
       accessToken: params.accessToken,
       refreshToken: params.refreshToken,
       tokenExpiresAt: params.tokenExpiresAt,
       status: 'connected',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatAccountRecord(record);
   }
 
-  async syncAccountMetrics(accountId: string, params: {
-    followers: number;
-    following: number;
-  }): Promise<SocialAccount> {
+  async syncAccountMetrics(
+    accountId: string,
+    params: {
+      followers: number;
+      following: number;
+    }
+  ): Promise<SocialAccount> {
     const now = new Date().toISOString();
 
     const record = await this.base('SocialAccounts').update(accountId, {
       followers: params.followers,
       following: params.following,
       lastSyncAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAccountRecord(record);
@@ -358,7 +362,7 @@ export class SocialMediaService {
   async disconnectAccount(accountId: string): Promise<void> {
     await this.base('SocialAccounts').update(accountId, {
       status: 'disconnected',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
   }
 
@@ -385,7 +389,7 @@ export class SocialMediaService {
       enableComments: true,
       enableSharing: true,
       pinned: false,
-      ...params.settings
+      ...params.settings,
     };
 
     const emptyMetrics: PostMetrics = {
@@ -397,7 +401,7 @@ export class SocialMediaService {
       shares: 0,
       saves: 0,
       clicks: 0,
-      engagementRate: 0
+      engagementRate: 0,
     };
 
     const record = await this.base('SocialPosts').create({
@@ -416,7 +420,7 @@ export class SocialMediaService {
       metrics: JSON.stringify(emptyMetrics),
       author: params.author,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPostRecord(record);
@@ -449,15 +453,13 @@ export class SocialMediaService {
       filterFormulas.push(`{createdAt} <= '${params.endDate}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('SocialPosts')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -475,22 +477,25 @@ export class SocialMediaService {
     try {
       const record = await this.base('SocialPosts').find(postId);
       return this.formatPostRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async updatePost(postId: string, params: {
-    content?: string;
-    media?: MediaAsset[];
-    scheduledAt?: string;
-    hashtags?: string[];
-    mentions?: string[];
-    location?: Location;
-    settings?: Partial<PostSettings>;
-  }): Promise<SocialPost> {
+  async updatePost(
+    postId: string,
+    params: {
+      content?: string;
+      media?: MediaAsset[];
+      scheduledAt?: string;
+      hashtags?: string[];
+      mentions?: string[];
+      location?: Location;
+      settings?: Partial<PostSettings>;
+    }
+  ): Promise<SocialPost> {
     const updates: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.content !== undefined) updates.content = params.content;
@@ -522,14 +527,14 @@ export class SocialMediaService {
       facebook: `https://facebook.com/post/${postId}`,
       twitter: `https://twitter.com/user/status/${postId}`,
       instagram: `https://instagram.com/p/${postId}`,
-      linkedin: `https://linkedin.com/posts/${postId}`
+      linkedin: `https://linkedin.com/posts/${postId}`,
     };
 
     const record = await this.base('SocialPosts').update(postId, {
       status: 'published',
       publishedAt: now,
       publishedUrls: JSON.stringify(publishedUrls),
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatPostRecord(record);
@@ -539,7 +544,7 @@ export class SocialMediaService {
     const record = await this.base('SocialPosts').update(postId, {
       status: 'scheduled',
       scheduledAt,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatPostRecord(record);
@@ -555,15 +560,14 @@ export class SocialMediaService {
 
     // Calculate engagement rate
     if (updatedMetrics.reach > 0) {
-      updatedMetrics.engagementRate =
-        (updatedMetrics.engagement / updatedMetrics.reach) * 100;
+      updatedMetrics.engagementRate = (updatedMetrics.engagement / updatedMetrics.reach) * 100;
     }
 
     updatedMetrics.lastUpdated = new Date().toISOString();
 
     const record = await this.base('SocialPosts').update(postId, {
       metrics: JSON.stringify(updatedMetrics),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatPostRecord(record);
@@ -595,15 +599,13 @@ export class SocialMediaService {
       filterFormulas.push(`{isReply} = FALSE()`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('SocialComments')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params.limit || 100
+        maxRecords: params.limit || 100,
       })
       .all();
 
@@ -626,7 +628,7 @@ export class SocialMediaService {
         username: 'YoBot',
         displayName: 'YoBot Official',
         profileUrl: '',
-        isVerified: true
+        isVerified: true,
       }),
       content: params.content,
       parentCommentId: params.commentId,
@@ -635,7 +637,7 @@ export class SocialMediaService {
       isHidden: false,
       isReply: true,
       repliedAt: now,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatCommentRecord(record);
@@ -643,7 +645,7 @@ export class SocialMediaService {
 
   async hideComment(commentId: string): Promise<Comment> {
     const record = await this.base('SocialComments').update(commentId, {
-      isHidden: true
+      isHidden: true,
     });
 
     return this.formatCommentRecord(record);
@@ -674,7 +676,7 @@ export class SocialMediaService {
       color: params.color,
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCalendarRecord(record);
@@ -683,7 +685,7 @@ export class SocialMediaService {
   async listCalendars(): Promise<ContentCalendar[]> {
     const records = await this.base('ContentCalendars')
       .select({
-        sort: [{ field: 'startDate', direction: 'desc' }]
+        sort: [{ field: 'startDate', direction: 'desc' }],
       })
       .all();
 
@@ -700,7 +702,7 @@ export class SocialMediaService {
 
     const record = await this.base('ContentCalendars').update(calendarId, {
       posts: JSON.stringify(posts),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatCalendarRecord(record);
@@ -710,7 +712,7 @@ export class SocialMediaService {
     try {
       const record = await this.base('ContentCalendars').find(calendarId);
       return this.formatCalendarRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -733,7 +735,7 @@ export class SocialMediaService {
     // Fetch posts in date range
     const posts = await this.listPosts({
       startDate: params.startDate,
-      endDate: params.endDate
+      endDate: params.endDate,
     });
 
     // Calculate metrics
@@ -742,15 +744,13 @@ export class SocialMediaService {
       totalImpressions: posts.reduce((sum, p) => sum + p.metrics.impressions, 0),
       totalReach: posts.reduce((sum, p) => sum + p.metrics.reach, 0),
       totalEngagement: posts.reduce((sum, p) => sum + p.metrics.engagement, 0),
-      averageEngagementRate: posts.length > 0
-        ? posts.reduce((sum, p) => sum + p.metrics.engagementRate, 0) / posts.length
-        : 0,
+      averageEngagementRate:
+        posts.length > 0 ? posts.reduce((sum, p) => sum + p.metrics.engagementRate, 0) / posts.length : 0,
       followerGrowth: 0, // Would be calculated from historical data
-      topPerformingPost: posts.length > 0
-        ? posts.sort((a, b) => b.metrics.engagement - a.metrics.engagement)[0].id
-        : undefined,
+      topPerformingPost:
+        posts.length > 0 ? posts.sort((a, b) => b.metrics.engagement - a.metrics.engagement)[0].id : undefined,
       topHashtag: undefined,
-      bestPostTime: undefined
+      bestPostTime: undefined,
     };
 
     // Generate sample charts
@@ -759,21 +759,25 @@ export class SocialMediaService {
         type: 'line',
         title: 'Engagement Over Time',
         labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-        datasets: [{
-          label: 'Engagement',
-          data: [120, 150, 180, 220, 200, 250, 280],
-          color: '#3B82F6'
-        }]
+        datasets: [
+          {
+            label: 'Engagement',
+            data: [120, 150, 180, 220, 200, 250, 280],
+            color: '#3B82F6',
+          },
+        ],
       },
       {
         type: 'bar',
         title: 'Platform Performance',
         labels: params.platforms,
-        datasets: [{
-          label: 'Posts',
-          data: params.platforms.map(() => Math.floor(Math.random() * 50) + 10)
-        }]
-      }
+        datasets: [
+          {
+            label: 'Posts',
+            data: params.platforms.map(() => Math.floor(Math.random() * 50) + 10),
+          },
+        ],
+      },
     ];
 
     // Generate insights
@@ -783,7 +787,7 @@ export class SocialMediaService {
         title: 'Engagement Increasing',
         description: 'Your engagement rate has increased by 15% compared to the previous period.',
         severity: 'low',
-        actionable: false
+        actionable: false,
       },
       {
         type: 'recommendation',
@@ -791,8 +795,8 @@ export class SocialMediaService {
         description: 'Video posts have 2x higher engagement than image posts. Consider creating more video content.',
         severity: 'medium',
         actionable: true,
-        action: 'Create video content'
-      }
+        action: 'Create video content',
+      },
     ];
 
     const record = await this.base('AnalyticsReports').create({
@@ -805,25 +809,20 @@ export class SocialMediaService {
       charts: JSON.stringify(charts),
       insights: JSON.stringify(insights),
       generatedAt: now,
-      createdBy: params.createdBy
+      createdBy: params.createdBy,
     });
 
     return this.formatReportRecord(record);
   }
 
-  async listReports(params?: {
-    type?: string;
-    limit?: number;
-  }): Promise<AnalyticsReport[]> {
-    const filterByFormula = params?.type
-      ? `{type} = '${params.type}'`
-      : '';
+  async listReports(params?: { type?: string; limit?: number }): Promise<AnalyticsReport[]> {
+    const filterByFormula = params?.type ? `{type} = '${params.type}'` : '';
 
     const records = await this.base('AnalyticsReports')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'generatedAt', direction: 'desc' }],
-        maxRecords: params?.limit || 50
+        maxRecords: params?.limit || 50,
       })
       .all();
 
@@ -840,26 +839,32 @@ export class SocialMediaService {
       usageCount: relevantPosts.length,
       totalReach: relevantPosts.reduce((sum, p) => sum + p.metrics.reach, 0),
       totalEngagement: relevantPosts.reduce((sum, p) => sum + p.metrics.engagement, 0),
-      averageEngagementRate: relevantPosts.length > 0
-        ? relevantPosts.reduce((sum, p) => sum + p.metrics.engagementRate, 0) / relevantPosts.length
-        : 0,
+      averageEngagementRate:
+        relevantPosts.length > 0
+          ? relevantPosts.reduce((sum, p) => sum + p.metrics.engagementRate, 0) / relevantPosts.length
+          : 0,
       platforms: Array.from(new Set(relevantPosts.flatMap(p => p.platforms))) as Platform[],
-      trending: relevantPosts.length > 10 && relevantPosts.some(p => {
-        const postDate = new Date(p.createdAt);
-        const daysSince = (Date.now() - postDate.getTime()) / (1000 * 60 * 60 * 24);
-        return daysSince <= 7;
-      }),
-      relatedHashtags: []
+      trending:
+        relevantPosts.length > 10 &&
+        relevantPosts.some(p => {
+          const postDate = new Date(p.createdAt);
+          const daysSince = (Date.now() - postDate.getTime()) / (1000 * 60 * 60 * 24);
+          return daysSince <= 7;
+        }),
+      relatedHashtags: [],
     };
 
     // Find related hashtags
     const allHashtags = relevantPosts.flatMap(p => p.hashtags);
-    const hashtagCounts = allHashtags.reduce((acc, h) => {
-      if (h !== hashtag) {
-        acc[h] = (acc[h] || 0) + 1;
-      }
-      return acc;
-    }, {} as Record<string, number>);
+    const hashtagCounts = allHashtags.reduce(
+      (acc, h) => {
+        if (h !== hashtag) {
+          acc[h] = (acc[h] || 0) + 1;
+        }
+        return acc;
+      },
+      {} as Record<string, number>
+    );
 
     analytics.relatedHashtags = Object.entries(hashtagCounts)
       .sort((a, b) => b[1] - a[1])
@@ -892,24 +897,22 @@ export class SocialMediaService {
         image: 40,
         video: 30,
         carousel: 20,
-        text: 10
+        text: 10,
       }),
       lastAnalyzedAt: now,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatCompetitorRecord(record);
   }
 
   async listCompetitors(platform?: Platform): Promise<CompetitorAnalysis[]> {
-    const filterByFormula = platform
-      ? `{platform} = '${platform}'`
-      : '';
+    const filterByFormula = platform ? `{platform} = '${platform}'` : '';
 
     const records = await this.base('CompetitorAnalysis')
       .select({
         filterByFormula: filterByFormula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -939,7 +942,7 @@ export class SocialMediaService {
       lastSyncAt: record.fields.lastSyncAt,
       organizationId: record.fields.organizationId,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -962,7 +965,7 @@ export class SocialMediaService {
       metrics: JSON.parse(record.fields.metrics || '{}'),
       author: record.fields.author,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -980,7 +983,7 @@ export class SocialMediaService {
       isHidden: record.fields.isHidden,
       isReply: record.fields.isReply,
       repliedAt: record.fields.repliedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -996,7 +999,7 @@ export class SocialMediaService {
       color: record.fields.color,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -1012,7 +1015,7 @@ export class SocialMediaService {
       charts: JSON.parse(record.fields.charts || '[]'),
       insights: JSON.parse(record.fields.insights || '[]'),
       generatedAt: record.fields.generatedAt,
-      createdBy: record.fields.createdBy
+      createdBy: record.fields.createdBy,
     };
   }
 
@@ -1030,7 +1033,7 @@ export class SocialMediaService {
       topHashtags: JSON.parse(record.fields.topHashtags || '[]'),
       contentTypes: JSON.parse(record.fields.contentTypes || '{}'),
       lastAnalyzedAt: record.fields.lastAnalyzedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 }

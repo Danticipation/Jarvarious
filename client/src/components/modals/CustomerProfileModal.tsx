@@ -49,29 +49,28 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
     }
   }, [isOpen]);
 
-  const filteredCustomers = customers.filter(customer => 
-    customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    customer.industry.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredCustomers = customers.filter(
+    customer =>
+      customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      customer.industry.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const renderStatusBadge = (status: 'Pending' | 'Configured' | 'Live') => {
     const statusClasses: Record<'Pending' | 'Configured' | 'Live', string> = {
-      'Pending': 'bg-yellow-500',
-      'Configured': 'bg-blue-500',
-      'Live': 'bg-green-500'
+      Pending: 'bg-yellow-500',
+      Configured: 'bg-blue-500',
+      Live: 'bg-green-500',
     };
-    
-    return (
-      <span className={`status-badge ${statusClasses[status]}`}>
-        {status}
-      </span>
-    );
+
+    return <span className={`status-badge ${statusClasses[status]}`}>{status}</span>;
   };
 
   const renderSyncState = (isSync: boolean) => {
-    return isSync ? 
-      <span className="sync-badge sync-success">✅</span> : 
-      <span className="sync-badge sync-failed">❌</span>;
+    return isSync ? (
+      <span className="sync-badge sync-success">✅</span>
+    ) : (
+      <span className="sync-badge sync-failed">❌</span>
+    );
   };
 
   const handleCustomerSelect = (customer: CustomerProfile) => {
@@ -85,11 +84,11 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
           type="text"
           placeholder="Search customers..."
           value={searchTerm}
-          onChange={(e) => setSearchTerm(e.target.value)}
+          onChange={e => setSearchTerm(e.target.value)}
           className="search-input"
         />
       </div>
-      
+
       <div className="customer-table-container">
         <table className="customer-table">
           <thead>
@@ -127,7 +126,7 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
 
   const renderCustomerDetail = () => {
     if (!selectedCustomer) return null;
-    
+
     return (
       <div className="customer-detail">
         <div className="detail-header">
@@ -136,7 +135,7 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
             Back to List
           </button>
         </div>
-        
+
         <div className="detail-content">
           <div className="detail-section">
             <h4>Basic Information</h4>
@@ -157,7 +156,7 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
               <span className="detail-value">{renderStatusBadge(selectedCustomer.onboardingStatus)}</span>
             </div>
           </div>
-          
+
           <div className="detail-section">
             <h4>Template & Configuration</h4>
             <div className="detail-row">
@@ -182,7 +181,7 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
               </div>
             </div>
           </div>
-          
+
           <div className="detail-section">
             <h4>Integration Status</h4>
             <div className="detail-row">
@@ -194,7 +193,7 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
               <span className="detail-value">{renderSyncState(selectedCustomer.syncState.airtable)}</span>
             </div>
           </div>
-          
+
           <div className="detail-actions">
             <button className="btn-edit">Edit Profile</button>
             <button className="btn-sync">Sync Integrations</button>
@@ -206,21 +205,14 @@ export const CustomerProfileModal = ({ isOpen, onClose }: CustomerProfileModalPr
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="👤 Customer Profiles"
-      size="xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="👤 Customer Profiles" size="xl">
       {isLoading ? (
         <div className="loading-container">
           <div className="loading-spinner"></div>
           <div className="loading-text">Loading customer profiles...</div>
         </div>
       ) : (
-        <div className="customer-profile-modal">
-          {selectedCustomer ? renderCustomerDetail() : renderCustomerList()}
-        </div>
+        <div className="customer-profile-modal">{selectedCustomer ? renderCustomerDetail() : renderCustomerList()}</div>
       )}
     </Modal>
   );

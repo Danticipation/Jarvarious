@@ -326,13 +326,13 @@ export class FormsService {
       showProgressBar: true,
       randomizeQuestions: false,
       limitResponses: false,
-      ...params.settings
+      ...params.settings,
     };
 
     const defaultDesign: FormDesign = {
       theme: 'light',
       buttonStyle: 'rounded',
-      ...params.design
+      ...params.design,
     };
 
     const emptyStats: FormStats = {
@@ -340,7 +340,7 @@ export class FormsService {
       totalStarted: 0,
       totalCompleted: 0,
       completionRate: 0,
-      averageTimeToComplete: 0
+      averageTimeToComplete: 0,
     };
 
     const record = await this.base('Forms').create({
@@ -354,13 +354,13 @@ export class FormsService {
       notifications: JSON.stringify({
         emailOnResponse: false,
         emailRecipients: [],
-        webhookEvents: []
+        webhookEvents: [],
       }),
       integrations: JSON.stringify({}),
       stats: JSON.stringify(emptyStats),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatFormRecord(record);
@@ -384,15 +384,13 @@ export class FormsService {
       filterFormulas.push(`OR(FIND('${params.search}', {title}) > 0, FIND('${params.search}', {description}) > 0)`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('Forms')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params?.limit || 100
+        maxRecords: params?.limit || 100,
       })
       .all();
 
@@ -403,28 +401,31 @@ export class FormsService {
     try {
       const record = await this.base('Forms').find(formId);
       return this.formatFormRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async updateForm(formId: string, params: {
-    title?: string;
-    description?: string;
-    questions?: Question[];
-    settings?: Partial<FormSettings>;
-    design?: Partial<FormDesign>;
-    logic?: LogicRule[];
-    notifications?: Partial<NotificationSettings>;
-    integrations?: Partial<IntegrationSettings>;
-  }): Promise<Form> {
+  async updateForm(
+    formId: string,
+    params: {
+      title?: string;
+      description?: string;
+      questions?: Question[];
+      settings?: Partial<FormSettings>;
+      design?: Partial<FormDesign>;
+      logic?: LogicRule[];
+      notifications?: Partial<NotificationSettings>;
+      integrations?: Partial<IntegrationSettings>;
+    }
+  ): Promise<Form> {
     const form = await this.getForm(formId);
     if (!form) {
       throw new Error('Form not found');
     }
 
     const updates: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (params.title !== undefined) updates.title = params.title;
@@ -464,7 +465,7 @@ export class FormsService {
       questions: original.questions,
       settings: original.settings,
       design: original.design,
-      createdBy
+      createdBy,
     });
   }
 
@@ -474,7 +475,7 @@ export class FormsService {
     const record = await this.base('Forms').update(formId, {
       status: 'published',
       publishedAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatFormRecord(record);
@@ -486,7 +487,7 @@ export class FormsService {
     const record = await this.base('Forms').update(formId, {
       status: 'closed',
       closedAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatFormRecord(record);
@@ -502,13 +503,12 @@ export class FormsService {
 
     // Calculate completion rate
     if (updatedStats.totalStarted > 0) {
-      updatedStats.completionRate =
-        (updatedStats.totalCompleted / updatedStats.totalStarted) * 100;
+      updatedStats.completionRate = (updatedStats.totalCompleted / updatedStats.totalStarted) * 100;
     }
 
     const record = await this.base('Forms').update(formId, {
       stats: JSON.stringify(updatedStats),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.formatFormRecord(record);
@@ -534,7 +534,7 @@ export class FormsService {
       metadata: JSON.stringify(params.metadata),
       submittedAt: now,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Update form stats
@@ -543,9 +543,11 @@ export class FormsService {
       await this.updateFormStats(params.formId, {
         totalCompleted: form.stats.totalCompleted + 1,
         lastResponseAt: now,
-        averageTimeToComplete: form.stats.totalCompleted > 0
-          ? (form.stats.averageTimeToComplete * form.stats.totalCompleted + params.metadata.duration) / (form.stats.totalCompleted + 1)
-          : params.metadata.duration
+        averageTimeToComplete:
+          form.stats.totalCompleted > 0
+            ? (form.stats.averageTimeToComplete * form.stats.totalCompleted + params.metadata.duration) /
+              (form.stats.totalCompleted + 1)
+            : params.metadata.duration,
       });
     }
 
@@ -567,7 +569,7 @@ export class FormsService {
       respondent: JSON.stringify(params.respondent),
       metadata: JSON.stringify(params.metadata),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatResponseRecord(record);
@@ -595,15 +597,13 @@ export class FormsService {
       filterFormulas.push(`{createdAt} <= '${params.endDate}'`);
     }
 
-    const filterByFormula = filterFormulas.length > 0
-      ? `AND(${filterFormulas.join(', ')})`
-      : '';
+    const filterByFormula = filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '';
 
     const records = await this.base('FormResponses')
       .select({
         filterByFormula: filterByFormula || undefined,
         sort: [{ field: 'createdAt', direction: 'desc' }],
-        maxRecords: params.limit || 1000
+        maxRecords: params.limit || 1000,
       })
       .all();
 
@@ -614,7 +614,7 @@ export class FormsService {
     try {
       const record = await this.base('FormResponses').find(responseId);
       return this.formatResponseRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -635,14 +635,14 @@ export class FormsService {
     const exportData = responses.map(response => {
       const row: any = {
         'Response ID': response.id,
-        'Status': response.status,
+        Status: response.status,
         'Submitted At': response.submittedAt || 'Not submitted',
         'Duration (seconds)': response.metadata.duration,
-        'Email': response.respondent.email || 'Anonymous',
-        'Name': response.respondent.name || 'Anonymous',
+        Email: response.respondent.email || 'Anonymous',
+        Name: response.respondent.name || 'Anonymous',
         'IP Address': response.respondent.ipAddress,
-        'Device': response.metadata.device.type,
-        'Source': response.metadata.source
+        Device: response.metadata.device.type,
+        Source: response.metadata.source,
       };
 
       // Add answer columns
@@ -659,7 +659,7 @@ export class FormsService {
     return {
       format,
       data: exportData,
-      fileName: `${form.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_responses_${new Date().toISOString().split('T')[0]}.${format}`
+      fileName: `${form.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}_responses_${new Date().toISOString().split('T')[0]}.${format}`,
     };
   }
 
@@ -690,31 +690,32 @@ export class FormsService {
       isPublic: params.isPublic,
       usageCount: 0,
       createdBy: params.createdBy,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatTemplateRecord(record);
   }
 
   async listTemplates(category?: string): Promise<FormTemplate[]> {
-    const filterByFormula = category
-      ? `{category} = '${category}'`
-      : '';
+    const filterByFormula = category ? `{category} = '${category}'` : '';
 
     const records = await this.base('FormTemplates')
       .select({
         filterByFormula: filterByFormula || undefined,
-        sort: [{ field: 'usageCount', direction: 'desc' }]
+        sort: [{ field: 'usageCount', direction: 'desc' }],
       })
       .all();
 
     return records.map(record => this.formatTemplateRecord(record));
   }
 
-  async createFormFromTemplate(templateId: string, params: {
-    title: string;
-    createdBy: string;
-  }): Promise<Form> {
+  async createFormFromTemplate(
+    templateId: string,
+    params: {
+      title: string;
+      createdBy: string;
+    }
+  ): Promise<Form> {
     const template = await this.getTemplate(templateId);
     if (!template) {
       throw new Error('Template not found');
@@ -722,7 +723,7 @@ export class FormsService {
 
     // Increment usage count
     await this.base('FormTemplates').update(templateId, {
-      usageCount: template.usageCount + 1
+      usageCount: template.usageCount + 1,
     });
 
     return this.createForm({
@@ -731,7 +732,7 @@ export class FormsService {
       questions: template.questions,
       settings: template.settings,
       design: template.design,
-      createdBy: params.createdBy
+      createdBy: params.createdBy,
     });
   }
 
@@ -739,7 +740,7 @@ export class FormsService {
     try {
       const record = await this.base('FormTemplates').find(templateId);
       return this.formatTemplateRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -748,10 +749,13 @@ export class FormsService {
   // Analytics
   // ==========================================================================
 
-  async getFormAnalytics(formId: string, params: {
-    startDate: string;
-    endDate: string;
-  }): Promise<FormAnalytics> {
+  async getFormAnalytics(
+    formId: string,
+    params: {
+      startDate: string;
+      endDate: string;
+    }
+  ): Promise<FormAnalytics> {
     const form = await this.getForm(formId);
     if (!form) {
       throw new Error('Form not found');
@@ -760,7 +764,7 @@ export class FormsService {
     const responses = await this.listResponses({
       formId,
       startDate: params.startDate,
-      endDate: params.endDate
+      endDate: params.endDate,
     });
 
     const completedResponses = responses.filter(r => r.status === 'completed');
@@ -771,13 +775,9 @@ export class FormsService {
       totalViews: form.stats.totalViews,
       totalStarted: form.stats.totalStarted,
       totalCompleted: completedResponses.length,
-      completionRate: form.stats.totalStarted > 0
-        ? (completedResponses.length / form.stats.totalStarted) * 100
-        : 0,
-      abandonmentRate: form.stats.totalStarted > 0
-        ? (abandonedResponses.length / form.stats.totalStarted) * 100
-        : 0,
-      averageTimeToComplete: form.stats.averageTimeToComplete
+      completionRate: form.stats.totalStarted > 0 ? (completedResponses.length / form.stats.totalStarted) * 100 : 0,
+      abandonmentRate: form.stats.totalStarted > 0 ? (abandonedResponses.length / form.stats.totalStarted) * 100 : 0,
+      averageTimeToComplete: form.stats.averageTimeToComplete,
     };
 
     // Calculate question analytics
@@ -787,13 +787,13 @@ export class FormsService {
         .filter(a => a !== undefined);
 
       const totalResponses = questionResponses.length;
-      const skipRate = completedResponses.length > 0
-        ? ((completedResponses.length - totalResponses) / completedResponses.length) * 100
-        : 0;
+      const skipRate =
+        completedResponses.length > 0
+          ? ((completedResponses.length - totalResponses) / completedResponses.length) * 100
+          : 0;
 
-      const averageTimeToAnswer = totalResponses > 0
-        ? questionResponses.reduce((sum, a) => sum + (a?.timeToAnswer || 0), 0) / totalResponses
-        : 0;
+      const averageTimeToAnswer =
+        totalResponses > 0 ? questionResponses.reduce((sum, a) => sum + (a?.timeToAnswer || 0), 0) / totalResponses : 0;
 
       // Calculate answer distribution for choice questions
       let answerDistribution: AnswerDistribution[] | undefined;
@@ -807,7 +807,7 @@ export class FormsService {
         answerDistribution = Object.entries(answerCounts).map(([value, count]) => ({
           value,
           count,
-          percentage: (count / totalResponses) * 100
+          percentage: (count / totalResponses) * 100,
         }));
       }
 
@@ -818,7 +818,7 @@ export class FormsService {
         totalResponses,
         skipRate,
         averageTimeToAnswer,
-        answerDistribution
+        answerDistribution,
       };
     });
 
@@ -835,7 +835,7 @@ export class FormsService {
         date: date.toISOString().split('T')[0],
         views: Math.floor(Math.random() * 100),
         started: Math.floor(Math.random() * 80),
-        completed: Math.floor(Math.random() * 60)
+        completed: Math.floor(Math.random() * 60),
       });
     }
 
@@ -844,9 +844,7 @@ export class FormsService {
     let previousCount = completedResponses.length;
 
     form.questions.forEach((question, index) => {
-      const answeredCount = completedResponses.filter(r =>
-        r.answers.some(a => a.questionId === question.id)
-      ).length;
+      const answeredCount = completedResponses.filter(r => r.answers.some(a => a.questionId === question.id)).length;
 
       const dropoffCount = previousCount - answeredCount;
       if (dropoffCount > 0) {
@@ -854,7 +852,7 @@ export class FormsService {
           questionId: question.id,
           questionTitle: question.title,
           dropoffRate: (dropoffCount / previousCount) * 100,
-          dropoffCount
+          dropoffCount,
         });
       }
 
@@ -865,12 +863,12 @@ export class FormsService {
       formId,
       period: {
         startDate: params.startDate,
-        endDate: params.endDate
+        endDate: params.endDate,
       },
       overview,
       questionAnalytics,
       trends,
-      dropoffPoints
+      dropoffPoints,
     };
   }
 
@@ -895,7 +893,7 @@ export class FormsService {
       createdAt: record.fields.createdAt,
       updatedAt: record.fields.updatedAt,
       publishedAt: record.fields.publishedAt,
-      closedAt: record.fields.closedAt
+      closedAt: record.fields.closedAt,
     };
   }
 
@@ -909,7 +907,7 @@ export class FormsService {
       metadata: JSON.parse(record.fields.metadata || '{}'),
       submittedAt: record.fields.submittedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -926,7 +924,7 @@ export class FormsService {
       isPublic: record.fields.isPublic,
       usageCount: record.fields.usageCount,
       createdBy: record.fields.createdBy,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 }

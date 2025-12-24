@@ -25,7 +25,7 @@ export async function generateAIResponse(request: AIResponseRequest): Promise<AI
   console.log('[AI Support] Generating response for:', {
     ticketId: request.ticketId,
     clientName: request.clientName,
-    topic: request.topic
+    topic: request.topic,
   });
 
   // TODO: Implement actual AI response generation using OpenAI or other LLM
@@ -34,6 +34,6 @@ export async function generateAIResponse(request: AIResponseRequest): Promise<AI
   return {
     reply: `Thank you for contacting us regarding ${request.topic}. A human agent will review your request and get back to you shortly.`,
     sentiment: 'neutral',
-    confidence: 0.85
+    confidence: 0.85,
   };
 }

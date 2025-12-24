@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 import twilio from 'twilio';
 import type { Twilio } from 'twilio';
 
@@ -62,7 +57,7 @@ class SMSService {
     try {
       this.twilioClient = twilio(accountSid, authToken);
       console.log('Twilio SMS client initialized successfully');
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to initialize Twilio client:', error);
       this.twilioClient = null;
     }
@@ -93,7 +88,7 @@ class SMSService {
       const messageOptions: any = {
         from: message.from || this.defaultFrom,
         to: recipient,
-        body: message.body
+        body: message.body,
       };
 
       // Add media URL if provided
@@ -117,13 +112,12 @@ class SMSService {
         segments: twilioMessage.numSegments ? parseInt(twilioMessage.numSegments) : 1,
         price: twilioMessage.price ? parseFloat(twilioMessage.price) : undefined,
         priceUnit: twilioMessage.priceUnit || undefined,
-        metadata: message.metadata
+        metadata: message.metadata,
       });
 
       console.log(`SMS sent successfully: ${messageId} to ${recipient}`);
       return { success: true, messageId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('SMS send error:', error);
       const errorMessage = error instanceof Error ? error.message : 'Unknown error';
 
@@ -136,7 +130,7 @@ class SMSService {
         status: 'failed',
         provider: 'twilio',
         failedAt: new Date().toISOString(),
-        errorMessage
+        errorMessage,
       });
 
       return { success: false, error: errorMessage };
@@ -146,11 +140,14 @@ class SMSService {
   /**
    * Send bulk SMS messages (with rate limiting)
    */
-  async sendBulkSMS(messages: SMSMessage[], delayMs = 250): Promise<{
+  async sendBulkSMS(
+    messages: SMSMessage[],
+    delayMs = 250
+  ): Promise<{
     success: boolean;
     sent: number;
     failed: number;
-    results: { to: string; messageId?: string; error?: string }[]
+    results: { to: string; messageId?: string; error?: string }[];
   }> {
     const results: { to: string; messageId?: string; error?: string }[] = [];
     let sent = 0;
@@ -163,7 +160,7 @@ class SMSService {
       results.push({
         to: recipient,
         messageId: result.messageId,
-        error: result.error
+        error: result.error,
       });
 
       if (result.success) {
@@ -182,7 +179,7 @@ class SMSService {
       success: failed === 0,
       sent,
       failed,
-      results
+      results,
     };
   }
 
@@ -197,14 +194,14 @@ class SMSService {
     success: boolean;
     sent: number;
     failed: number;
-    results: { to: string; messageId?: string; error?: string }[]
+    results: { to: string; messageId?: string; error?: string }[];
   }> {
     const messages: SMSMessage[] = recipients.map(recipient => ({
       to: recipient,
       body,
       from: options?.from,
       mediaUrl: options?.mediaUrl,
-      metadata: options?.metadata
+      metadata: options?.metadata,
     }));
 
     return this.sendBulkSMS(messages);
@@ -218,7 +215,7 @@ class SMSService {
     status?: SMSStatus;
     segments?: number;
     price?: number;
-    error?: string
+    error?: string;
   }> {
     try {
       if (!this.twilioClient) {
@@ -231,12 +228,12 @@ class SMSService {
         success: true,
         status: message.status as SMSStatus,
         segments: message.numSegments ? parseInt(message.numSegments) : undefined,
-        price: message.price ? parseFloat(message.price) : undefined
+        price: message.price ? parseFloat(message.price) : undefined,
       };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch SMS status'
+        error: error instanceof Error ? error.message : 'Failed to fetch SMS status',
       };
     }
   }
@@ -267,8 +264,8 @@ class SMSService {
 
       const findResponse = await fetch(findUrl.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!findResponse.ok) {
@@ -286,7 +283,7 @@ class SMSService {
 
       // Update the record
       const updateFields: any = {
-        'Status': status
+        Status: status,
       };
 
       if (options?.deliveredAt) {
@@ -302,16 +299,16 @@ class SMSService {
       const updateResponse = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.SMS_LOGS_TABLE)}/${recordId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       return updateResponse.ok;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating SMS status in Airtable:', error);
       return false;
     }
@@ -320,11 +317,7 @@ class SMSService {
   /**
    * Get SMS logs
    */
-  async getSMSLogs(filters?: {
-    status?: SMSStatus;
-    to?: string;
-    limit?: number
-  }): Promise<SMSLog[]> {
+  async getSMSLogs(filters?: { status?: SMSStatus; to?: string; limit?: number }): Promise<SMSLog[]> {
     try {
       const apiKey = getAirtableApiKey();
       if (!apiKey) {
@@ -353,8 +346,8 @@ class SMSService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -364,8 +357,7 @@ class SMSService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToSMSLog(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching SMS logs:', error);
       return [];
     }
@@ -383,10 +375,10 @@ class SMSService {
       // Try to fetch account details to verify connection
       const account = await this.twilioClient.api.accounts.list({ limit: 1 });
       return { success: true };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Connection verification failed'
+        error: error instanceof Error ? error.message : 'Connection verification failed',
       };
     }
   }
@@ -404,10 +396,10 @@ class SMSService {
       const numbers = incomingNumbers.map(num => num.phoneNumber);
 
       return { success: true, numbers };
-    } catch (error) {
+    } catch (error: any) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to fetch phone numbers'
+        error: error instanceof Error ? error.message : 'Failed to fetch phone numbers',
       };
     }
   }
@@ -426,34 +418,36 @@ class SMSService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.SMS_LOGS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Message ID': log.messageId || '',
-              'To Number': log.to,
-              'From Number': log.from,
-              'Body': log.body,
-              'Status': log.status,
-              'Provider': log.provider,
-              'Sent At': log.sentAt || '',
-              'Delivered At': log.deliveredAt || '',
-              'Failed At': log.failedAt || '',
-              'Error Message': log.errorMessage || '',
-              'Segments': log.segments || 1,
-              'Price': log.price || 0,
-              'Price Unit': log.priceUnit || 'USD',
-              'Metadata': log.metadata ? JSON.stringify(log.metadata) : '',
-              'Created Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Message ID': log.messageId || '',
+                'To Number': log.to,
+                'From Number': log.from,
+                Body: log.body,
+                Status: log.status,
+                Provider: log.provider,
+                'Sent At': log.sentAt || '',
+                'Delivered At': log.deliveredAt || '',
+                'Failed At': log.failedAt || '',
+                'Error Message': log.errorMessage || '',
+                Segments: log.segments || 1,
+                Price: log.price || 0,
+                'Price Unit': log.priceUnit || 'USD',
+                Metadata: log.metadata ? JSON.stringify(log.metadata) : '',
+                'Created Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       return response.ok;
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging SMS to Airtable:', error);
       return false;
     }
@@ -479,7 +473,7 @@ class SMSService {
       segments: fields['Segments'],
       price: fields['Price'],
       priceUnit: fields['Price Unit'],
-      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined
+      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
     };
   }
 }

@@ -1,14 +1,8 @@
-import type { Express } from "express";
-import {
-  LEAD_ENGINE_BASE_ID,
-  TABLE_NAMES,
-  SCRAPED_LEADS_TABLE,
-  tableUrl,
-} from "../../../shared/airtableConfig.js";
+import type { Express } from 'express';
+import { LEAD_ENGINE_BASE_ID, TABLE_NAMES, SCRAPED_LEADS_TABLE, tableUrl } from '../../../shared/airtableConfig.js';
 
 const AIRTABLE_BASE_ID = LEAD_ENGINE_BASE_ID; // YoBot Lead Engine
 const SCRAPED_LEADS_TABLE_NAME = TABLE_NAMES.SCRAPED_LEADS;
-
 
 interface ScrapedLead {
   fullName: string;
@@ -35,29 +29,29 @@ export async function storeLeadsInAirtable(leads: ScrapedLead[], scrapeTool: str
 
   try {
     const timestamp = new Date().toISOString();
-    
+
     // Transform leads to match Airtable field structure
     const airtableRecords = leads.map(lead => ({
       fields: {
         'Full Name': lead.fullName,
-        'Email': lead.email || '',
-        'Company': lead.company || '',
+        Email: lead.email || '',
+        Company: lead.company || '',
         'Job Title': lead.title || '',
-        'Location': lead.location || '',
-        'Phone': lead.phone || '',
-        'Industry': lead.industry || '',
+        Location: lead.location || '',
+        Phone: lead.phone || '',
+        Industry: lead.industry || '',
         'Source Tool': scrapeTool,
         'Source Tag': lead.sourceTag,
         'Scrape Session ID': lead.scrapeSessionId,
         'Date Added': timestamp,
-        'Status': 'New',
+        Status: 'New',
         'LinkedIn URL': lead.linkedin || '',
-        'Rating': lead.rating?.toString() || '',
+        Rating: lead.rating?.toString() || '',
         'Review Count': lead.reviewCount?.toString() || '',
         'Connection Degree': lead.connectionDegree || '',
         'Lead Quality Score': calculateLeadQuality(lead).toString(),
-        'Notes': `Auto-scraped via ${scrapeTool} on ${new Date().toLocaleDateString()}`
-      }
+        Notes: `Auto-scraped via ${scrapeTool} on ${new Date().toLocaleDateString()}`,
+      },
     }));
 
     // Split into batches of 10 (Airtable limit)
@@ -67,17 +61,17 @@ export async function storeLeadsInAirtable(leads: ScrapedLead[], scrapeTool: str
     }
 
     let totalStored = 0;
-    
+
     for (const batch of batches) {
       const response = await fetch(tableUrl(LEAD_ENGINE_BASE_ID, SCRAPED_LEADS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: batch
-        })
+          records: batch,
+        }),
       });
 
       if (response.ok) {
@@ -97,8 +91,7 @@ export async function storeLeadsInAirtable(leads: ScrapedLead[], scrapeTool: str
 
     console.log(`Successfully stored ${totalStored} leads in Airtable Scraped Leads (Universal) table`);
     return totalStored > 0;
-
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error storing leads in Airtable:', error);
     return false;
   }
@@ -106,10 +99,10 @@ export async function storeLeadsInAirtable(leads: ScrapedLead[], scrapeTool: str
 
 function calculateLeadQuality(lead: ScrapedLead): number {
   let score = 0;
-  
+
   // Email presence and quality
   if (lead.email && lead.email.includes('@') && !lead.email.includes('example')) score += 30;
-  
+
   // Job title indicates decision maker
   if (lead.title) {
     const decisionMakerTitles = ['ceo', 'cto', 'founder', 'director', 'vp', 'manager', 'head'];
@@ -119,16 +112,16 @@ function calculateLeadQuality(lead: ScrapedLead): number {
       score += 15;
     }
   }
-  
+
   // Company information
   if (lead.company && lead.company.length > 2) score += 20;
-  
+
   // Phone number
   if (lead.phone) score += 15;
-  
+
   // LinkedIn profile
   if (lead.linkedin) score += 10;
-  
+
   return Math.min(score, 100);
 }
 
@@ -137,31 +130,33 @@ export async function logScrapingCampaign(tool: string, filters: any, leadCount:
 
   try {
     const timestamp = new Date().toISOString();
-    
+
     await fetch(tableUrl(LEAD_ENGINE_BASE_ID, 'Scraping Campaigns Table'), {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        records: [{
-          fields: {
-            'Campaign Name': `${tool.toUpperCase()} - ${new Date().toLocaleDateString()}`,
-            'Scraping Tool': tool,
-            'Date Started': timestamp,
-            'Status': leadCount > 0 ? 'Completed' : 'Failed',
-            'Leads Found': leadCount,
-            'Mode': mode.toUpperCase(),
-            'Filters Applied': JSON.stringify(filters),
-            'Session ID': `${tool}-${Date.now()}`
-          }
-        }]
-      })
+        records: [
+          {
+            fields: {
+              'Campaign Name': `${tool.toUpperCase()} - ${new Date().toLocaleDateString()}`,
+              'Scraping Tool': tool,
+              'Date Started': timestamp,
+              Status: leadCount > 0 ? 'Completed' : 'Failed',
+              'Leads Found': leadCount,
+              Mode: mode.toUpperCase(),
+              'Filters Applied': JSON.stringify(filters),
+              'Session ID': `${tool}-${Date.now()}`,
+            },
+          },
+        ],
+      }),
     });
-    
+
     console.log(`Logged scraping campaign for ${tool} in Airtable`);
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error logging scraping campaign:', error);
   }
 }

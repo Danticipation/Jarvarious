@@ -4,8 +4,23 @@ import type { FieldSet, Records } from 'airtable';
 const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID!);
 
 // Types and Interfaces
-export type AppointmentStatus = 'scheduled' | 'confirmed' | 'in-progress' | 'completed' | 'cancelled' | 'no-show' | 'rescheduled';
-export type AppointmentType = 'consultation' | 'meeting' | 'service' | 'interview' | 'demo' | 'training' | 'follow-up' | 'other';
+export type AppointmentStatus =
+  | 'scheduled'
+  | 'confirmed'
+  | 'in-progress'
+  | 'completed'
+  | 'cancelled'
+  | 'no-show'
+  | 'rescheduled';
+export type AppointmentType =
+  | 'consultation'
+  | 'meeting'
+  | 'service'
+  | 'interview'
+  | 'demo'
+  | 'training'
+  | 'follow-up'
+  | 'other';
 export type RecurrencePattern = 'none' | 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 export type ReminderType = 'email' | 'sms' | 'push' | 'in-app';
 export type BookingSource = 'web' | 'mobile' | 'phone' | 'walk-in' | 'api' | 'staff';
@@ -190,7 +205,7 @@ class AppointmentsService {
       completedAt: fields['Completed At'],
       metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -210,7 +225,7 @@ class AppointmentsService {
       location: fields['Location'],
       isActive: fields['Is Active'] !== false,
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -233,7 +248,7 @@ class AppointmentsService {
       notifiedAt: fields['Notified At'],
       expiresAt: fields['Expires At'],
       createdAt: fields['Created At'] || new Date().toISOString(),
-      updatedAt: fields['Updated At'] || new Date().toISOString()
+      updatedAt: fields['Updated At'] || new Date().toISOString(),
     };
   }
 
@@ -270,10 +285,10 @@ class AppointmentsService {
 
     const record = await this.base('Appointments').create({
       'Appointment Number': appointmentNumber,
-      'Title': params.title,
-      'Description': params.description,
-      'Type': params.type,
-      'Status': 'scheduled',
+      Title: params.title,
+      Description: params.description,
+      Type: params.type,
+      Status: 'scheduled',
       'Customer ID': params.customerId,
       'Customer Name': params.customerName,
       'Customer Email': params.customerEmail,
@@ -282,20 +297,20 @@ class AppointmentsService {
       'Assigned To Name': params.assignedToName,
       'Start Time': params.startTime,
       'End Time': params.endTime,
-      'Duration': duration,
-      'Timezone': params.timezone || 'UTC',
-      'Location': params.location,
+      Duration: duration,
+      Timezone: params.timezone || 'UTC',
+      Location: params.location,
       'Location Details': params.locationDetails ? JSON.stringify(params.locationDetails) : undefined,
-      'Recurrence': params.recurrence ? JSON.stringify(params.recurrence) : undefined,
-      'Resources': params.resources ? JSON.stringify(params.resources) : undefined,
-      'Notes': params.notes,
+      Recurrence: params.recurrence ? JSON.stringify(params.recurrence) : undefined,
+      Resources: params.resources ? JSON.stringify(params.resources) : undefined,
+      Notes: params.notes,
       'Internal Notes': params.internalNotes,
       'Booking Source': params.bookingSource || 'web',
       'Booking Date': now,
       'Booked By': params.bookedBy,
-      'Metadata': params.metadata ? JSON.stringify(params.metadata) : undefined,
+      Metadata: params.metadata ? JSON.stringify(params.metadata) : undefined,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     // Create recurring appointments if needed
@@ -330,10 +345,10 @@ class AppointmentsService {
 
       await this.base('Appointments').create({
         'Appointment Number': this.generateAppointmentNumber(),
-        'Title': baseParams.title,
-        'Description': baseParams.description,
-        'Type': baseParams.type,
-        'Status': 'scheduled',
+        Title: baseParams.title,
+        Description: baseParams.description,
+        Type: baseParams.type,
+        Status: 'scheduled',
         'Customer ID': baseParams.customerId,
         'Customer Name': baseParams.customerName,
         'Customer Email': baseParams.customerEmail,
@@ -342,17 +357,17 @@ class AppointmentsService {
         'Assigned To Name': baseParams.assignedToName,
         'Start Time': nextStart,
         'End Time': nextEnd,
-        'Duration': this.calculateDuration(nextStart, nextEnd),
-        'Timezone': baseParams.timezone || 'UTC',
-        'Location': baseParams.location,
+        Duration: this.calculateDuration(nextStart, nextEnd),
+        Timezone: baseParams.timezone || 'UTC',
+        Location: baseParams.location,
         'Parent Appointment ID': parentId,
-        'Resources': baseParams.resources ? JSON.stringify(baseParams.resources) : undefined,
-        'Notes': baseParams.notes,
+        Resources: baseParams.resources ? JSON.stringify(baseParams.resources) : undefined,
+        Notes: baseParams.notes,
         'Internal Notes': baseParams.internalNotes,
         'Booking Source': baseParams.bookingSource || 'web',
         'Booking Date': now,
         'Created At': now,
-        'Updated At': now
+        'Updated At': now,
       });
     }
   }
@@ -366,10 +381,10 @@ class AppointmentsService {
         date.setDate(date.getDate() + multiplier);
         break;
       case 'weekly':
-        date.setDate(date.getDate() + (7 * multiplier));
+        date.setDate(date.getDate() + 7 * multiplier);
         break;
       case 'biweekly':
-        date.setDate(date.getDate() + (14 * multiplier));
+        date.setDate(date.getDate() + 14 * multiplier);
         break;
       case 'monthly':
         date.setMonth(date.getMonth() + multiplier);
@@ -389,7 +404,7 @@ class AppointmentsService {
     try {
       const record = await this.base('Appointments').find(appointmentId);
       return this.formatAppointmentRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -438,7 +453,7 @@ class AppointmentsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'Start Time', direction: 'asc' }]
+        sort: [{ field: 'Start Time', direction: 'asc' }],
       })
       .all();
 
@@ -448,7 +463,7 @@ class AppointmentsService {
   // Update appointment
   async updateAppointment(appointmentId: string, updates: Partial<Appointment>): Promise<Appointment> {
     const updateFields: any = {
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     if (updates.title !== undefined) updateFields['Title'] = updates.title;
@@ -461,7 +476,8 @@ class AppointmentsService {
     if (updates.endTime !== undefined) updateFields['End Time'] = updates.endTime;
     if (updates.duration !== undefined) updateFields['Duration'] = updates.duration;
     if (updates.location !== undefined) updateFields['Location'] = updates.location;
-    if (updates.locationDetails !== undefined) updateFields['Location Details'] = JSON.stringify(updates.locationDetails);
+    if (updates.locationDetails !== undefined)
+      updateFields['Location Details'] = JSON.stringify(updates.locationDetails);
     if (updates.notes !== undefined) updateFields['Notes'] = updates.notes;
     if (updates.internalNotes !== undefined) updateFields['Internal Notes'] = updates.internalNotes;
     if (updates.metadata !== undefined) updateFields['Metadata'] = JSON.stringify(updates.metadata);
@@ -474,16 +490,16 @@ class AppointmentsService {
   async confirmAppointment(appointmentId: string, confirmedBy?: string): Promise<Appointment> {
     return this.updateAppointment(appointmentId, {
       status: 'confirmed',
-      metadata: { confirmedBy, confirmedAt: new Date().toISOString() }
+      metadata: { confirmedBy, confirmedAt: new Date().toISOString() },
     });
   }
 
   // Check in for appointment
   async checkInAppointment(appointmentId: string): Promise<Appointment> {
     const updateFields = {
-      'Status': 'in-progress',
+      Status: 'in-progress',
       'Checked In At': new Date().toISOString(),
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     const record = await this.base('Appointments').update(appointmentId, updateFields);
@@ -494,9 +510,9 @@ class AppointmentsService {
   async completeAppointment(appointmentId: string, notes?: string): Promise<Appointment> {
     const now = new Date().toISOString();
     const updateFields: any = {
-      'Status': 'completed',
+      Status: 'completed',
       'Completed At': now,
-      'Updated At': now
+      'Updated At': now,
     };
 
     if (notes) {
@@ -508,18 +524,21 @@ class AppointmentsService {
   }
 
   // Cancel appointment
-  async cancelAppointment(appointmentId: string, params: {
-    reason: string;
-    cancelledBy: string;
-    notifyCustomer?: boolean;
-  }): Promise<Appointment> {
+  async cancelAppointment(
+    appointmentId: string,
+    params: {
+      reason: string;
+      cancelledBy: string;
+      notifyCustomer?: boolean;
+    }
+  ): Promise<Appointment> {
     const now = new Date().toISOString();
     const updateFields = {
-      'Status': 'cancelled' as AppointmentStatus,
+      Status: 'cancelled' as AppointmentStatus,
       'Cancellation Reason': params.reason,
       'Cancelled By': params.cancelledBy,
       'Cancelled At': now,
-      'Updated At': now
+      'Updated At': now,
     };
 
     const record = await this.base('Appointments').update(appointmentId, updateFields);
@@ -533,12 +552,15 @@ class AppointmentsService {
   }
 
   // Reschedule appointment
-  async rescheduleAppointment(appointmentId: string, params: {
-    newStartTime: string;
-    newEndTime: string;
-    reason?: string;
-    rescheduledBy?: string;
-  }): Promise<Appointment> {
+  async rescheduleAppointment(
+    appointmentId: string,
+    params: {
+      newStartTime: string;
+      newEndTime: string;
+      reason?: string;
+      rescheduledBy?: string;
+    }
+  ): Promise<Appointment> {
     const originalAppointment = await this.getAppointment(appointmentId);
     if (!originalAppointment) {
       throw new Error('Appointment not found');
@@ -546,8 +568,8 @@ class AppointmentsService {
 
     // Mark original as rescheduled
     await this.base('Appointments').update(appointmentId, {
-      'Status': 'rescheduled',
-      'Updated At': new Date().toISOString()
+      Status: 'rescheduled',
+      'Updated At': new Date().toISOString(),
     });
 
     // Create new appointment
@@ -559,8 +581,8 @@ class AppointmentsService {
         ...originalAppointment.metadata,
         rescheduledFrom: appointmentId,
         rescheduleReason: params.reason,
-        rescheduledBy: params.rescheduledBy
-      }
+        rescheduledBy: params.rescheduledBy,
+      },
     });
 
     return newAppointment;
@@ -569,9 +591,9 @@ class AppointmentsService {
   // Mark as no-show
   async markNoShow(appointmentId: string, reason?: string): Promise<Appointment> {
     const updateFields = {
-      'Status': 'no-show' as AppointmentStatus,
+      Status: 'no-show' as AppointmentStatus,
       'No Show Reason': reason,
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     const record = await this.base('Appointments').update(appointmentId, updateFields);
@@ -608,10 +630,10 @@ class AppointmentsService {
       'Max Bookings': params.maxBookings || 1,
       'Is Recurring': params.isRecurring !== false,
       'Specific Date': params.specificDate,
-      'Location': params.location,
+      Location: params.location,
       'Is Active': true,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     return this.formatAvailabilityRecord(record);
@@ -623,7 +645,7 @@ class AppointmentsService {
     dayOfWeek?: number;
     location?: string;
   }): Promise<AvailabilitySlot[]> {
-    const conditions: string[] = ["{Is Active} = TRUE()"];
+    const conditions: string[] = ['{Is Active} = TRUE()'];
 
     if (params.providerId) {
       conditions.push(`{Provider ID} = '${params.providerId}'`);
@@ -637,9 +659,7 @@ class AppointmentsService {
 
     const filterFormula = `AND(${conditions.join(', ')})`;
 
-    const records = await this.base('Availability Slots')
-      .select({ filterByFormula })
-      .all();
+    const records = await this.base('Availability Slots').select({ filterByFormula: filterFormula }).all();
 
     return records.map(record => this.formatAvailabilityRecord(record));
   }
@@ -658,22 +678,22 @@ class AppointmentsService {
       'Provider ID': params.providerId,
       'Start Time': params.startTime,
       'End Time': params.endTime,
-      'Reason': params.reason,
+      Reason: params.reason,
       'Is Recurring': params.isRecurring || false,
       'Recurrence Pattern': params.recurrencePattern,
-      'Created At': now
+      'Created At': now,
     });
 
-    const fields = record.fields;
+    const fields = record.fields as any;
     return {
       id: record.id,
-      providerId: fields['Provider ID'] || '',
-      startTime: fields['Start Time'] || '',
-      endTime: fields['End Time'] || '',
-      reason: fields['Reason'] || '',
-      isRecurring: fields['Is Recurring'] || false,
-      recurrencePattern: fields['Recurrence Pattern'],
-      createdAt: fields['Created At'] || now
+      providerId: (fields['Provider ID'] || '') as string,
+      startTime: (fields['Start Time'] || '') as string,
+      endTime: (fields['End Time'] || '') as string,
+      reason: (fields['Reason'] || '') as string,
+      isRecurring: (fields['Is Recurring'] || false) as boolean,
+      recurrencePattern: fields['Recurrence Pattern'] as any,
+      createdAt: (fields['Created At'] || now) as string,
     };
   }
 
@@ -702,13 +722,13 @@ class AppointmentsService {
       'Preferred Provider ID': params.preferredProviderId,
       'Preferred Time Slots': params.preferredTimeSlots ? JSON.stringify(params.preferredTimeSlots) : undefined,
       'Requested Date': params.requestedDate,
-      'Priority': params.priority || 0,
-      'Status': 'active',
-      'Notes': params.notes,
+      Priority: params.priority || 0,
+      Status: 'active',
+      Notes: params.notes,
       'Added At': now,
       'Expires At': params.expiresAt,
       'Created At': now,
-      'Updated At': now
+      'Updated At': now,
     });
 
     return this.formatWaitlistRecord(record);
@@ -735,8 +755,11 @@ class AppointmentsService {
 
     const records = await this.base('Waitlist')
       .select({
-        filterByFormula,
-        sort: [{ field: 'Priority', direction: 'desc' }, { field: 'Added At', direction: 'asc' }]
+        filterByFormula: filterFormula,
+        sort: [
+          { field: 'Priority', direction: 'desc' },
+          { field: 'Added At', direction: 'asc' },
+        ],
       })
       .all();
 
@@ -745,9 +768,9 @@ class AppointmentsService {
 
   async notifyWaitlistEntry(entryId: string): Promise<WaitlistEntry> {
     const updateFields = {
-      'Status': 'notified',
+      Status: 'notified',
       'Notified At': new Date().toISOString(),
-      'Updated At': new Date().toISOString()
+      'Updated At': new Date().toISOString(),
     };
 
     const record = await this.base('Waitlist').update(entryId, updateFields);
@@ -766,25 +789,25 @@ class AppointmentsService {
 
     const record = await this.base('Reminders').create({
       'Appointment ID': params.appointmentId,
-      'Type': params.type,
+      Type: params.type,
       'Scheduled Time': params.scheduledTime,
-      'Status': 'pending',
-      'Recipient': params.recipient,
-      'Message': params.message,
-      'Created At': now
+      Status: 'pending',
+      Recipient: params.recipient,
+      Message: params.message,
+      'Created At': now,
     });
 
-    const fields = record.fields;
+    const fields = record.fields as any;
     return {
       id: record.id,
-      appointmentId: fields['Appointment ID'] || '',
-      type: fields['Type'] || 'email',
-      scheduledTime: fields['Scheduled Time'] || '',
-      sentAt: fields['Sent At'],
-      status: fields['Status'] || 'pending',
-      recipient: fields['Recipient'] || '',
-      message: fields['Message'],
-      createdAt: fields['Created At'] || now
+      appointmentId: (fields['Appointment ID'] || '') as string,
+      type: (fields['Type'] || 'email') as ReminderType,
+      scheduledTime: (fields['Scheduled Time'] || '') as string,
+      sentAt: fields['Sent At'] as string | undefined,
+      status: (fields['Status'] || 'pending') as 'pending' | 'sent' | 'failed',
+      recipient: (fields['Recipient'] || '') as string,
+      message: fields['Message'] as string | undefined,
+      createdAt: (fields['Created At'] || now) as string,
     };
   }
 
@@ -793,8 +816,8 @@ class AppointmentsService {
 
     const records = await this.base('Reminders')
       .select({
-        filterByFormula,
-        sort: [{ field: 'Scheduled Time', direction: 'asc' }]
+        filterByFormula: filterFormula,
+        sort: [{ field: 'Scheduled Time', direction: 'asc' }],
       })
       .all();
 
@@ -809,7 +832,7 @@ class AppointmentsService {
         status: fields['Status'] || 'pending',
         recipient: fields['Recipient'] || '',
         message: fields['Message'],
-        createdAt: fields['Created At'] || new Date().toISOString()
+        createdAt: fields['Created At'] || new Date().toISOString(),
       };
     });
   }
@@ -834,31 +857,29 @@ class AppointmentsService {
 
     const filterFormula = conditions.length > 0 ? `AND(${conditions.join(', ')})` : undefined;
 
-    const records = await this.base('Appointments')
-      .select({ filterByFormula })
-      .all();
+    const records = await this.base('Appointments').select({ filterByFormula: filterFormula }).all();
 
     const appointments = records.map(record => this.formatAppointmentRecord(record));
 
     const byStatus: Record<AppointmentStatus, number> = {
-      'scheduled': 0,
-      'confirmed': 0,
+      scheduled: 0,
+      confirmed: 0,
       'in-progress': 0,
-      'completed': 0,
-      'cancelled': 0,
+      completed: 0,
+      cancelled: 0,
       'no-show': 0,
-      'rescheduled': 0
+      rescheduled: 0,
     };
 
     const byType: Record<AppointmentType, number> = {
-      'consultation': 0,
-      'meeting': 0,
-      'service': 0,
-      'interview': 0,
-      'demo': 0,
-      'training': 0,
+      consultation: 0,
+      meeting: 0,
+      service: 0,
+      interview: 0,
+      demo: 0,
+      training: 0,
       'follow-up': 0,
-      'other': 0
+      other: 0,
     };
 
     let totalDuration = 0;
@@ -894,7 +915,7 @@ class AppointmentsService {
       cancellationRate,
       averageDuration,
       upcomingAppointments,
-      completedToday
+      completedToday,
     };
   }
 }

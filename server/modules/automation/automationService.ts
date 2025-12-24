@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 
 export interface Automation {
   automationId?: string;
@@ -128,26 +123,28 @@ class AutomationService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.AUTOMATIONS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Automation Name': automation.name,
-              'Description': automation.description || '',
-              'Trigger Type': automation.trigger.type,
-              'Trigger Config': JSON.stringify(automation.trigger.config),
-              'Conditions': automation.conditions ? JSON.stringify(automation.conditions) : '',
-              'Actions': JSON.stringify(automation.actions),
-              'Is Active': automation.isActive !== false,
-              'Priority': automation.priority || 5,
-              'Run Count': 0,
-              'Metadata': automation.metadata ? JSON.stringify(automation.metadata) : '',
-              'Created Date': new Date().toISOString()
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Automation Name': automation.name,
+                Description: automation.description || '',
+                'Trigger Type': automation.trigger.type,
+                'Trigger Config': JSON.stringify(automation.trigger.config),
+                Conditions: automation.conditions ? JSON.stringify(automation.conditions) : '',
+                Actions: JSON.stringify(automation.actions),
+                'Is Active': automation.isActive !== false,
+                Priority: automation.priority || 5,
+                'Run Count': 0,
+                Metadata: automation.metadata ? JSON.stringify(automation.metadata) : '',
+                'Created Date': new Date().toISOString(),
+              },
+            },
+          ],
+        }),
       });
 
       if (!response.ok) {
@@ -163,12 +160,11 @@ class AutomationService {
 
       console.log(`Automation created successfully: ${automationId}`);
       return { success: true, automationId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating automation:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create automation'
+        error: error instanceof Error ? error.message : 'Failed to create automation',
       };
     }
   }
@@ -192,8 +188,8 @@ class AutomationService {
     try {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.AUTOMATIONS_TABLE)}/${automationId}`, {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -209,8 +205,7 @@ class AutomationService {
       this.lastCacheUpdate = Date.now();
 
       return automation;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching automation:', error);
       return null;
     }
@@ -222,7 +217,7 @@ class AutomationService {
   async listAutomations(filters?: {
     triggerType?: TriggerType;
     isActive?: boolean;
-    limit?: number
+    limit?: number;
   }): Promise<Automation[]> {
     const apiKey = getAirtableApiKey();
     if (!apiKey) {
@@ -257,8 +252,8 @@ class AutomationService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -268,8 +263,7 @@ class AutomationService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToAutomation(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching automations:', error);
       return [];
     }
@@ -307,12 +301,12 @@ class AutomationService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.AUTOMATIONS_TABLE)}/${automationId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       if (!response.ok) {
@@ -325,12 +319,11 @@ class AutomationService {
 
       console.log(`Automation updated successfully: ${automationId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating automation:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update automation'
+        error: error instanceof Error ? error.message : 'Failed to update automation',
       };
     }
   }
@@ -348,8 +341,8 @@ class AutomationService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.AUTOMATIONS_TABLE)}/${automationId}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -361,12 +354,11 @@ class AutomationService {
 
       console.log(`Automation deleted successfully: ${automationId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting automation:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete automation'
+        error: error instanceof Error ? error.message : 'Failed to delete automation',
       };
     }
   }
@@ -384,7 +376,7 @@ class AutomationService {
   async getExecutions(filters?: {
     automationId?: string;
     status?: ExecutionStatus;
-    limit?: number
+    limit?: number;
   }): Promise<AutomationExecution[]> {
     const apiKey = getAirtableApiKey();
     if (!apiKey) {
@@ -419,8 +411,8 @@ class AutomationService {
 
       const response = await fetch(url.toString(), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -430,8 +422,7 @@ class AutomationService {
 
       const result = await response.json();
       return result.records.map((record: any) => this.transformAirtableToExecution(record));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching executions:', error);
       return [];
     }
@@ -451,28 +442,30 @@ class AutomationService {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.EXECUTIONS_TABLE), {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          records: [{
-            fields: {
-              'Automation ID': execution.automationId,
-              'Automation Name': execution.automationName || '',
-              'Status': execution.status,
-              'Triggered By': execution.triggeredBy || 'system',
-              'Trigger Data': execution.triggerData ? JSON.stringify(execution.triggerData) : '',
-              'Started At': execution.startedAt || new Date().toISOString(),
-              'Completed At': execution.completedAt || '',
-              'Execution Time': execution.executionTime || 0,
-              'Actions Executed': execution.actionsExecuted || 0,
-              'Actions Succeeded': execution.actionsSucceeded || 0,
-              'Actions Failed': execution.actionsFailed || 0,
-              'Error Message': execution.errorMessage || '',
-              'Logs': execution.logs ? JSON.stringify(execution.logs) : ''
-            }
-          }]
-        })
+          records: [
+            {
+              fields: {
+                'Automation ID': execution.automationId,
+                'Automation Name': execution.automationName || '',
+                Status: execution.status,
+                'Triggered By': execution.triggeredBy || 'system',
+                'Trigger Data': execution.triggerData ? JSON.stringify(execution.triggerData) : '',
+                'Started At': execution.startedAt || new Date().toISOString(),
+                'Completed At': execution.completedAt || '',
+                'Execution Time': execution.executionTime || 0,
+                'Actions Executed': execution.actionsExecuted || 0,
+                'Actions Succeeded': execution.actionsSucceeded || 0,
+                'Actions Failed': execution.actionsFailed || 0,
+                'Error Message': execution.errorMessage || '',
+                Logs: execution.logs ? JSON.stringify(execution.logs) : '',
+              },
+            },
+          ],
+        }),
       });
 
       if (response.ok) {
@@ -480,8 +473,7 @@ class AutomationService {
         return result.records[0].id;
       }
       return null;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging execution:', error);
       return null;
     }
@@ -490,10 +482,7 @@ class AutomationService {
   /**
    * Update execution status
    */
-  async updateExecution(
-    executionId: string,
-    updates: Partial<AutomationExecution>
-  ): Promise<boolean> {
+  async updateExecution(executionId: string, updates: Partial<AutomationExecution>): Promise<boolean> {
     const apiKey = getAirtableApiKey();
     if (!apiKey) {
       console.warn('Airtable API key not configured');
@@ -515,17 +504,16 @@ class AutomationService {
       const response = await fetch(`${tableUrl(COMMAND_CENTER_BASE_ID, this.EXECUTIONS_TABLE)}/${executionId}`, {
         method: 'PATCH',
         headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          fields: updateFields
-        })
+          fields: updateFields,
+        }),
       });
 
       return response.ok;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating execution:', error);
       return false;
     }
@@ -541,7 +529,7 @@ class AutomationService {
     const runCount = (automation.runCount || 0) + 1;
     await this.updateAutomation(automationId, {
       runCount,
-      lastRunAt: new Date().toISOString()
+      lastRunAt: new Date().toISOString(),
     });
   }
 
@@ -564,7 +552,7 @@ class AutomationService {
       description: fields['Description'] || undefined,
       trigger: {
         type: fields['Trigger Type'] as TriggerType,
-        config: fields['Trigger Config'] ? JSON.parse(fields['Trigger Config']) : {}
+        config: fields['Trigger Config'] ? JSON.parse(fields['Trigger Config']) : {},
       },
       conditions: fields['Conditions'] ? JSON.parse(fields['Conditions']) : undefined,
       actions: fields['Actions'] ? JSON.parse(fields['Actions']) : [],
@@ -574,7 +562,7 @@ class AutomationService {
       updatedAt: fields['Updated Date'],
       lastRunAt: fields['Last Run At'],
       runCount: fields['Run Count'] || 0,
-      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined
+      metadata: fields['Metadata'] ? JSON.parse(fields['Metadata']) : undefined,
     };
   }
 
@@ -597,7 +585,7 @@ class AutomationService {
       actionsSucceeded: fields['Actions Succeeded'],
       actionsFailed: fields['Actions Failed'],
       errorMessage: fields['Error Message'],
-      logs: fields['Logs'] ? JSON.parse(fields['Logs']) : undefined
+      logs: fields['Logs'] ? JSON.parse(fields['Logs']) : undefined,
     };
   }
 }

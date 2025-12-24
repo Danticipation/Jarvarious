@@ -1,1 +1,3 @@
-export default function AlertCenterModal() { return null; }
+export default function AlertCenterModal() {
+  return null;
+}

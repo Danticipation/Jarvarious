@@ -112,21 +112,20 @@ class AnalyticsService {
             period_end: metric.periodEnd || metric.timestamp,
             dimensions: JSON.stringify(metric.dimensions || {}),
             metadata: JSON.stringify(metric.metadata || {}),
-            created_at: new Date().toISOString()
-          }
-        }
+            created_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       const metricId = record[0].id;
       console.log(`Metric recorded: ${metric.name} = ${metric.value} ${metric.unit || ''}`);
 
       return { success: true, metricId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error recording metric:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to record metric'
+        error: error instanceof Error ? error.message : 'Failed to record metric',
       };
     }
   }
@@ -147,8 +146,8 @@ class AnalyticsService {
           period_end: metric.periodEnd || metric.timestamp,
           dimensions: JSON.stringify(metric.dimensions || {}),
           metadata: JSON.stringify(metric.metadata || {}),
-          created_at: new Date().toISOString()
-        }
+          created_at: new Date().toISOString(),
+        },
       }));
 
       // Airtable batch limit is 10 records
@@ -169,12 +168,11 @@ class AnalyticsService {
 
       console.log(`Batch recorded ${totalCreated} metrics`);
       return { success: true, count: totalCreated };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error recording metrics batch:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to record metrics batch'
+        error: error instanceof Error ? error.message : 'Failed to record metrics batch',
       };
     }
   }
@@ -221,13 +219,12 @@ class AnalyticsService {
         revenue: revenueMetrics,
         automations: automationMetrics,
         communications: communicationMetrics,
-        system: systemMetrics
+        system: systemMetrics,
       };
 
       this.metricsCache.set(cacheKey, { data: metrics, timestamp: Date.now() });
       return metrics;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching dashboard metrics:', error);
       // Return default metrics on error
       return this.getDefaultDashboardMetrics();
@@ -242,18 +239,18 @@ class AnalyticsService {
       const records = await base('Voice_Call_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const totalCalls = records.length;
       const activeCalls = records.filter(r => r.get('call_status') === 'in-progress').length;
       const completedCalls = records.filter(r => r.get('call_status') === 'completed').length;
-      const failedCalls = records.filter(r => ['failed', 'busy', 'no-answer', 'canceled'].includes(r.get('call_status') as string)).length;
+      const failedCalls = records.filter(r =>
+        ['failed', 'busy', 'no-answer', 'canceled'].includes(r.get('call_status') as string)
+      ).length;
 
-      const durations = records
-        .filter(r => r.get('duration'))
-        .map(r => parseInt(r.get('duration') as string) || 0);
+      const durations = records.filter(r => r.get('duration')).map(r => parseInt(r.get('duration') as string) || 0);
       const avgDuration = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
 
       const successRate = totalCalls > 0 ? (completedCalls / totalCalls) * 100 : 0;
@@ -265,9 +262,9 @@ class AnalyticsService {
         failedCalls,
         avgDuration,
         avgDurationFormatted: this.formatDuration(avgDuration),
-        successRate: Math.round(successRate * 10) / 10
+        successRate: Math.round(successRate * 10) / 10,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching call metrics:', error);
       return {
         totalCalls: 0,
@@ -276,7 +273,7 @@ class AnalyticsService {
         failedCalls: 0,
         avgDuration: 0,
         avgDurationFormatted: '0m 0s',
-        successRate: 0
+        successRate: 0,
       };
     }
   }
@@ -284,12 +281,16 @@ class AnalyticsService {
   /**
    * Get lead metrics
    */
-  private async getLeadMetrics(todayStart: string, weekStart: string, monthStart: string): Promise<DashboardMetrics['leads']> {
+  private async getLeadMetrics(
+    todayStart: string,
+    weekStart: string,
+    monthStart: string
+  ): Promise<DashboardMetrics['leads']> {
     try {
       const records = await base('Leads')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -318,9 +319,9 @@ class AnalyticsService {
         qualifiedLeads,
         conversionRate: Math.round(conversionRate * 10) / 10,
         leadsThisWeek,
-        leadsThisMonth
+        leadsThisMonth,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching lead metrics:', error);
       return {
         totalLeads: 0,
@@ -328,7 +329,7 @@ class AnalyticsService {
         qualifiedLeads: 0,
         conversionRate: 0,
         leadsThisWeek: 0,
-        leadsThisMonth: 0
+        leadsThisMonth: 0,
       };
     }
   }
@@ -341,7 +342,7 @@ class AnalyticsService {
       const invoices = await base('Billing_Invoices')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -377,9 +378,9 @@ class AnalyticsService {
         revenueThisQuarter: Math.round(revenueThisQuarter * 100) / 100,
         mrr: Math.round(mrr * 100) / 100,
         arr: Math.round(arr * 100) / 100,
-        outstandingInvoices: Math.round(outstandingInvoices * 100) / 100
+        outstandingInvoices: Math.round(outstandingInvoices * 100) / 100,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching revenue metrics:', error);
       return {
         totalRevenue: 0,
@@ -387,7 +388,7 @@ class AnalyticsService {
         revenueThisQuarter: 0,
         mrr: 0,
         arr: 0,
-        outstandingInvoices: 0
+        outstandingInvoices: 0,
       };
     }
   }
@@ -400,14 +401,14 @@ class AnalyticsService {
       const automations = await base('Automation_Automations')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const executions = await base('Automation_Executions')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -430,9 +431,8 @@ class AnalyticsService {
       const executionTimes = executions
         .filter(e => e.get('execution_time'))
         .map(e => parseInt(e.get('execution_time') as string) || 0);
-      const avgExecutionTime = executionTimes.length > 0
-        ? executionTimes.reduce((a, b) => a + b, 0) / executionTimes.length
-        : 0;
+      const avgExecutionTime =
+        executionTimes.length > 0 ? executionTimes.reduce((a, b) => a + b, 0) / executionTimes.length : 0;
 
       return {
         totalAutomations,
@@ -440,9 +440,9 @@ class AnalyticsService {
         executionsToday,
         executionsThisWeek,
         successRate: Math.round(successRate * 10) / 10,
-        avgExecutionTime: Math.round(avgExecutionTime)
+        avgExecutionTime: Math.round(avgExecutionTime),
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching automation metrics:', error);
       return {
         totalAutomations: 0,
@@ -450,7 +450,7 @@ class AnalyticsService {
         executionsToday: 0,
         executionsThisWeek: 0,
         successRate: 0,
-        avgExecutionTime: 0
+        avgExecutionTime: 0,
       };
     }
   }
@@ -463,14 +463,14 @@ class AnalyticsService {
       const emails = await base('Communications_Email_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
       const sms = await base('Communications_SMS_Logs')
         .select({
           maxRecords: 1000,
-          view: 'Grid view'
+          view: 'Grid view',
         })
         .all();
 
@@ -499,9 +499,9 @@ class AnalyticsService {
         emailsToday,
         smsToday,
         emailDeliveryRate: Math.round(emailDeliveryRate * 10) / 10,
-        smsDeliveryRate: Math.round(smsDeliveryRate * 10) / 10
+        smsDeliveryRate: Math.round(smsDeliveryRate * 10) / 10,
       };
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching communication metrics:', error);
       return {
         emailsSent: 0,
@@ -509,7 +509,7 @@ class AnalyticsService {
         emailsToday: 0,
         smsToday: 0,
         emailDeliveryRate: 0,
-        smsDeliveryRate: 0
+        smsDeliveryRate: 0,
       };
     }
   }
@@ -532,17 +532,14 @@ class AnalyticsService {
       uptimeFormatted,
       responseTime,
       errorRate,
-      activeUsers
+      activeUsers,
     };
   }
 
   /**
    * Get time series data for a metric
    */
-  async getTimeSeriesData(
-    metricName: string,
-    options: AggregationOptions = {}
-  ): Promise<TimeSeriesData[]> {
+  async getTimeSeriesData(metricName: string, options: AggregationOptions = {}): Promise<TimeSeriesData[]> {
     try {
       const formula = this.buildFilterFormula(metricName, options);
 
@@ -550,14 +547,14 @@ class AnalyticsService {
         .select({
           maxRecords: 1000,
           filterByFormula: formula,
-          sort: [{ field: 'timestamp', direction: 'asc' }]
+          sort: [{ field: 'timestamp', direction: 'asc' }],
         })
         .all();
 
       const data: TimeSeriesData[] = records.map(record => ({
         timestamp: record.get('timestamp') as string,
         value: parseFloat(record.get('value') as string) || 0,
-        label: record.get('name') as string
+        label: record.get('name') as string,
       }));
 
       // Group by if specified
@@ -566,8 +563,7 @@ class AnalyticsService {
       }
 
       return data;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching time series data:', error);
       return [];
     }
@@ -610,8 +606,7 @@ class AnalyticsService {
       }
 
       return { value, count: data.length };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error aggregating metrics:', error);
       return { value: 0, count: 0 };
     }
@@ -717,7 +712,7 @@ class AnalyticsService {
         failedCalls: 0,
         avgDuration: 0,
         avgDurationFormatted: '0m 0s',
-        successRate: 0
+        successRate: 0,
       },
       leads: {
         totalLeads: 0,
@@ -725,7 +720,7 @@ class AnalyticsService {
         qualifiedLeads: 0,
         conversionRate: 0,
         leadsThisWeek: 0,
-        leadsThisMonth: 0
+        leadsThisMonth: 0,
       },
       revenue: {
         totalRevenue: 0,
@@ -733,7 +728,7 @@ class AnalyticsService {
         revenueThisQuarter: 0,
         mrr: 0,
         arr: 0,
-        outstandingInvoices: 0
+        outstandingInvoices: 0,
       },
       automations: {
         totalAutomations: 0,
@@ -741,7 +736,7 @@ class AnalyticsService {
         executionsToday: 0,
         executionsThisWeek: 0,
         successRate: 0,
-        avgExecutionTime: 0
+        avgExecutionTime: 0,
       },
       communications: {
         emailsSent: 0,
@@ -749,15 +744,15 @@ class AnalyticsService {
         emailsToday: 0,
         smsToday: 0,
         emailDeliveryRate: 0,
-        smsDeliveryRate: 0
+        smsDeliveryRate: 0,
       },
       system: {
         uptime: 0,
         uptimeFormatted: '0m',
         responseTime: 0,
         errorRate: 0,
-        activeUsers: 0
-      }
+        activeUsers: 0,
+      },
     };
   }
 }

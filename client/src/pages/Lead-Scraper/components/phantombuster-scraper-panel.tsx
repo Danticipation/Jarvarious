@@ -1,16 +1,16 @@
 // ✅ phantombuster-scraper-panel.tsx
-import React, { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import React, { useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 const PhantomBusterScraperPanel = () => {
-  const [apiKey, setApiKey] = useState("");
+  const [apiKey, setApiKey] = useState('');
 
   const handleSave = async () => {
-    await fetch("/api/store/phantombuster-key", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key: apiKey })
+    await fetch('/api/store/phantombuster-key', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key: apiKey }),
     });
     location.reload();
   };
@@ -23,11 +23,13 @@ const PhantomBusterScraperPanel = () => {
         <input
           type="text"
           value={apiKey}
-          onChange={(e) => setApiKey(e.target.value)}
+          onChange={e => setApiKey(e.target.value)}
           className="w-full p-2 rounded bg-[#1e1e1e] border border-[#0d82da] text-white placeholder:text-[#888] mb-4"
           placeholder="PhantomBuster API Key"
         />
-        <Button onClick={handleSave} className="bg-[#0d82da] hover:brightness-125 text-white w-full">Save & Return</Button>
+        <Button onClick={handleSave} className="bg-[#0d82da] hover:brightness-125 text-white w-full">
+          Save & Return
+        </Button>
       </CardContent>
     </Card>
   );

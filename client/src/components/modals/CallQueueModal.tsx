@@ -20,7 +20,7 @@ export const CallQueueModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/refresh-call-queue', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: 'hubspot' })
+        body: JSON.stringify({ source: 'hubspot' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,9 @@ export const CallQueueModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Loads the latest verified leads from HubSpot and places them into the YoBot call queue.</p>
+            <p className="text-sm text-gray-300">
+              Loads the latest verified leads from HubSpot and places them into the YoBot call queue.
+            </p>
             <Button onClick={handleQueueSync} disabled={loading} className="w-full">
               {loading ? 'Syncing...' : 'Load Call Queue'}
             </Button>

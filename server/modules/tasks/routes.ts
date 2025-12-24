@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!task.title || !task.taskType || !task.status || !task.priority) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, taskType, status, priority'
+        error: 'Missing required fields: title, taskType, status, priority',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         taskId: result.taskId,
-        message: 'Task created successfully'
+        message: 'Task created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create task'
+      error: error instanceof Error ? error.message : 'Failed to create task',
     });
   }
 });
@@ -56,18 +56,18 @@ router.get('/:taskId', async (req: Request, res: Response) => {
     if (task) {
       res.json({
         success: true,
-        task
+        task,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Task not found'
+        error: 'Task not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch task'
+      error: error instanceof Error ? error.message : 'Failed to fetch task',
     });
   }
 });
@@ -110,12 +110,12 @@ router.get('/', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: tasks.length,
-      tasks
+      tasks,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list tasks'
+      error: error instanceof Error ? error.message : 'Failed to list tasks',
     });
   }
 });
@@ -134,18 +134,18 @@ router.patch('/:taskId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Task updated successfully'
+        message: 'Task updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update task'
+      error: error instanceof Error ? error.message : 'Failed to update task',
     });
   }
 });
@@ -162,18 +162,18 @@ router.delete('/:taskId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Task deleted successfully'
+        message: 'Task deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete task'
+      error: error instanceof Error ? error.message : 'Failed to delete task',
     });
   }
 });
@@ -189,7 +189,7 @@ router.post('/bulk', async (req: Request, res: Response) => {
     if (!Array.isArray(tasks) || tasks.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'tasks must be a non-empty array'
+        error: 'tasks must be a non-empty array',
       });
     }
 
@@ -199,18 +199,18 @@ router.post('/bulk', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         count: result.count,
-        message: 'Tasks created successfully'
+        message: 'Tasks created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to bulk create tasks'
+      error: error instanceof Error ? error.message : 'Failed to bulk create tasks',
     });
   }
 });
@@ -241,12 +241,12 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -267,7 +267,7 @@ router.post('/:taskId/comments', async (req: Request, res: Response) => {
     if (!userId || !comment) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, comment'
+        error: 'Missing required fields: userId, comment',
       });
     }
 
@@ -277,18 +277,18 @@ router.post('/:taskId/comments', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         commentId: result.commentId,
-        message: 'Comment added successfully'
+        message: 'Comment added successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to add comment'
+      error: error instanceof Error ? error.message : 'Failed to add comment',
     });
   }
 });
@@ -305,12 +305,12 @@ router.get('/:taskId/comments', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: comments.length,
-      comments
+      comments,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch comments'
+      error: error instanceof Error ? error.message : 'Failed to fetch comments',
     });
   }
 });
@@ -328,12 +328,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     taskService.clearCache();
     res.json({
       success: true,
-      message: 'Tasks cache cleared successfully'
+      message: 'Tasks cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -350,8 +350,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       taskManagement: 'available',
       comments: 'available',
-      statistics: 'available'
-    }
+      statistics: 'available',
+    },
   });
 });
 

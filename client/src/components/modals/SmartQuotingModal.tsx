@@ -20,7 +20,7 @@ export const SmartQuotingModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/generate-smart-quote', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ auto_discovery: true })
+        body: JSON.stringify({ auto_discovery: true }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const SmartQuotingModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Creates a fully customized quote based on discovered needs, add-ons, and pricing rules in your Airtable system.</p>
+            <p className="text-sm text-gray-300">
+              Creates a fully customized quote based on discovered needs, add-ons, and pricing rules in your Airtable
+              system.
+            </p>
             <Button onClick={handleGenerateQuote} disabled={loading} className="w-full">
               {loading ? 'Generating...' : 'Generate Smart Quote'}
             </Button>

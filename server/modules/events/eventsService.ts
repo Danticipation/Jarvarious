@@ -3,8 +3,26 @@ import Airtable from 'airtable';
 const base = new Airtable({ apiKey: process.env.AIRTABLE_PAT }).base(process.env.AIRTABLE_BASE_ID!);
 
 // Type definitions
-export type EventType = 'conference' | 'webinar' | 'workshop' | 'seminar' | 'networking' | 'trade-show' | 'product-launch' | 'training' | 'fundraiser' | 'other';
-export type EventStatus = 'draft' | 'published' | 'registration-open' | 'registration-closed' | 'in-progress' | 'completed' | 'cancelled' | 'postponed';
+export type EventType =
+  | 'conference'
+  | 'webinar'
+  | 'workshop'
+  | 'seminar'
+  | 'networking'
+  | 'trade-show'
+  | 'product-launch'
+  | 'training'
+  | 'fundraiser'
+  | 'other';
+export type EventStatus =
+  | 'draft'
+  | 'published'
+  | 'registration-open'
+  | 'registration-closed'
+  | 'in-progress'
+  | 'completed'
+  | 'cancelled'
+  | 'postponed';
 export type EventFormat = 'in-person' | 'virtual' | 'hybrid';
 export type RegistrationStatus = 'pending' | 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no-show';
 export type TicketType = 'free' | 'paid' | 'donation' | 'vip' | 'early-bird' | 'group' | 'student' | 'member';
@@ -436,7 +454,7 @@ class EventsService {
       totalRevenue: 0,
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapEventRecord(record);
@@ -485,7 +503,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'startDate', direction: 'desc' }]
+        sort: [{ field: 'startDate', direction: 'desc' }],
       })
       .all();
 
@@ -496,7 +514,7 @@ class EventsService {
     try {
       const record = await this.eventsTable.find(eventId);
       return this.mapEventRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -504,7 +522,7 @@ class EventsService {
   async updateEvent(eventId: string, updates: Partial<Event>): Promise<Event> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.tags) {
@@ -522,7 +540,7 @@ class EventsService {
     const record = await this.eventsTable.update(eventId, {
       status: 'published',
       publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
     return this.mapEventRecord(record);
   }
@@ -532,7 +550,7 @@ class EventsService {
       status: 'cancelled',
       cancelReason: reason,
       cancelledAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
     return this.mapEventRecord(record);
   }
@@ -594,17 +612,13 @@ class EventsService {
       isActive: true,
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapVenueRecord(record);
   }
 
-  async listVenues(filters?: {
-    venueType?: VenueType;
-    isActive?: boolean;
-    limit?: number;
-  }): Promise<Venue[]> {
+  async listVenues(filters?: { venueType?: VenueType; isActive?: boolean; limit?: number }): Promise<Venue[]> {
     let filterFormula = '';
     const conditions: string[] = [];
 
@@ -623,7 +637,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -633,7 +647,7 @@ class EventsService {
   async updateVenue(venueId: string, updates: Partial<Venue>): Promise<Venue> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.address) {
@@ -690,7 +704,7 @@ class EventsService {
     const quantity = params.quantity || 1;
     const ticketPrice = params.ticketPrice || 0;
     const discountAmount = params.discountAmount || 0;
-    const totalAmount = (ticketPrice * quantity) - discountAmount;
+    const totalAmount = ticketPrice * quantity - discountAmount;
 
     const record = await this.registrationsTable.create({
       registrationNumber,
@@ -723,14 +737,14 @@ class EventsService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Update event registration count
     const event = await this.getEvent(params.eventId);
     if (event) {
       await this.updateEvent(params.eventId, {
-        registrationCount: (event.registrationCount || 0) + 1
+        registrationCount: (event.registrationCount || 0) + 1,
       });
     }
 
@@ -772,7 +786,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -782,7 +796,7 @@ class EventsService {
   async updateRegistration(registrationId: string, updates: Partial<Registration>): Promise<Registration> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.customFields) {
@@ -804,7 +818,7 @@ class EventsService {
       status: 'cancelled',
       cancelReason: reason,
       cancelledAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     // Update event registration count
@@ -812,7 +826,7 @@ class EventsService {
     const event = await this.getEvent(registration.eventId);
     if (event && event.registrationCount && event.registrationCount > 0) {
       await this.updateEvent(registration.eventId, {
-        registrationCount: event.registrationCount - 1
+        registrationCount: event.registrationCount - 1,
       });
     }
 
@@ -882,7 +896,7 @@ class EventsService {
       isFull: false,
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapSessionRecord(record);
@@ -924,7 +938,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'startTime', direction: 'asc' }]
+        sort: [{ field: 'startTime', direction: 'asc' }],
       })
       .all();
 
@@ -934,7 +948,7 @@ class EventsService {
   async updateSession(sessionId: string, updates: Partial<Session>): Promise<Session> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.speakerIds) {
@@ -1007,21 +1021,17 @@ class EventsService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapSpeakerRecord(record);
   }
 
-  async listSpeakers(filters?: {
-    eventId?: string;
-    expertise?: string;
-    limit?: number;
-  }): Promise<Speaker[]> {
+  async listSpeakers(filters?: { eventId?: string; expertise?: string; limit?: number }): Promise<Speaker[]> {
     const records = await this.speakersTable
       .select({
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'name', direction: 'asc' }]
+        sort: [{ field: 'name', direction: 'asc' }],
       })
       .all();
 
@@ -1031,7 +1041,7 @@ class EventsService {
   async updateSpeaker(speakerId: string, updates: Partial<Speaker>): Promise<Speaker> {
     const updateFields: any = {
       ...updates,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.expertise) {
@@ -1091,7 +1101,7 @@ class EventsService {
       includesBenefits: params.includesBenefits ? JSON.stringify(params.includesBenefits) : '[]',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapTicketRecord(record);
@@ -1124,7 +1134,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'price', direction: 'asc' }]
+        sort: [{ field: 'price', direction: 'asc' }],
       })
       .all();
 
@@ -1153,7 +1163,7 @@ class EventsService {
     // Update registration check-in status
     await this.updateRegistration(params.registrationId, {
       checkInStatus: 'checked-in',
-      checkInTime: now
+      checkInTime: now,
     });
 
     const record = await this.checkInsTable.create({
@@ -1172,14 +1182,14 @@ class EventsService {
       materialsDistributed: params.materialsDistributed ? JSON.stringify(params.materialsDistributed) : '[]',
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
-      createdAt: now
+      createdAt: now,
     });
 
     // Update event attendee count
     const event = await this.getEvent(params.eventId);
     if (event) {
       await this.updateEvent(params.eventId, {
-        attendeeCount: (event.attendeeCount || 0) + 1
+        attendeeCount: (event.attendeeCount || 0) + 1,
       });
     }
 
@@ -1213,7 +1223,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'checkInTime', direction: 'desc' }]
+        sort: [{ field: 'checkInTime', direction: 'desc' }],
       })
       .all();
 
@@ -1265,7 +1275,7 @@ class EventsService {
       customResponses: params.customResponses ? JSON.stringify(params.customResponses) : '{}',
       submittedAt: now,
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapFeedbackRecord(record);
@@ -1298,7 +1308,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'submittedAt', direction: 'desc' }]
+        sort: [{ field: 'submittedAt', direction: 'desc' }],
       })
       .all();
 
@@ -1335,17 +1345,13 @@ class EventsService {
       notes: params.notes || '',
       metadata: params.metadata ? JSON.stringify(params.metadata) : '{}',
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapScheduleRecord(record);
   }
 
-  async listSchedules(filters?: {
-    eventId?: string;
-    date?: string;
-    limit?: number;
-  }): Promise<EventSchedule[]> {
+  async listSchedules(filters?: { eventId?: string; date?: string; limit?: number }): Promise<EventSchedule[]> {
     let filterFormula = '';
     const conditions: string[] = [];
 
@@ -1364,7 +1370,7 @@ class EventsService {
       .select({
         filterByFormula: filterFormula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'date', direction: 'asc' }]
+        sort: [{ field: 'date', direction: 'asc' }],
       })
       .all();
 
@@ -1402,14 +1408,11 @@ class EventsService {
     const averageTicketPrice = confirmedRegistrations > 0 ? totalRevenue / confirmedRegistrations : 0;
 
     const sessionsCount = sessions.length;
-    const speakersCount = new Set(
-      sessions.flatMap(s => s.speakerIds || [])
-    ).size;
+    const speakersCount = new Set(sessions.flatMap(s => s.speakerIds || [])).size;
 
     const feedbackCount = feedback.length;
-    const averageRating = feedbackCount > 0
-      ? feedback.reduce((sum, f) => sum + (f.overallRating || 0), 0) / feedbackCount
-      : 0;
+    const averageRating =
+      feedbackCount > 0 ? feedback.reduce((sum, f) => sum + (f.overallRating || 0), 0) / feedbackCount : 0;
 
     return {
       totalRegistrations,
@@ -1422,7 +1425,7 @@ class EventsService {
       sessionsCount,
       speakersCount,
       feedbackCount,
-      averageRating: Math.round(averageRating * 100) / 100
+      averageRating: Math.round(averageRating * 100) / 100,
     };
   }
 
@@ -1465,7 +1468,7 @@ class EventsService {
       updatedAt: record.fields.updatedAt || '',
       publishedAt: record.fields.publishedAt || '',
       cancelledAt: record.fields.cancelledAt || '',
-      cancelReason: record.fields.cancelReason || ''
+      cancelReason: record.fields.cancelReason || '',
     };
   }
 
@@ -1492,7 +1495,7 @@ class EventsService {
       isActive: record.fields.isActive ?? true,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1534,7 +1537,7 @@ class EventsService {
       createdAt: record.fields.createdAt || '',
       updatedAt: record.fields.updatedAt || '',
       cancelledAt: record.fields.cancelledAt || '',
-      cancelReason: record.fields.cancelReason || ''
+      cancelReason: record.fields.cancelReason || '',
     };
   }
 
@@ -1570,7 +1573,7 @@ class EventsService {
       isFull: record.fields.isFull ?? false,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1601,7 +1604,7 @@ class EventsService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1627,7 +1630,7 @@ class EventsService {
       includesBenefits: record.fields.includesBenefits ? JSON.parse(record.fields.includesBenefits) : [],
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 
@@ -1654,7 +1657,7 @@ class EventsService {
       customResponses: record.fields.customResponses ? JSON.parse(record.fields.customResponses) : {},
       submittedAt: record.fields.submittedAt || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
-      createdAt: record.fields.createdAt || ''
+      createdAt: record.fields.createdAt || '',
     };
   }
 
@@ -1678,7 +1681,7 @@ class EventsService {
       materialsDistributed: record.fields.materialsDistributed ? JSON.parse(record.fields.materialsDistributed) : [],
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
-      createdAt: record.fields.createdAt || ''
+      createdAt: record.fields.createdAt || '',
     };
   }
 
@@ -1693,7 +1696,7 @@ class EventsService {
       notes: record.fields.notes || '',
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt || '',
-      updatedAt: record.fields.updatedAt || ''
+      updatedAt: record.fields.updatedAt || '',
     };
   }
 }

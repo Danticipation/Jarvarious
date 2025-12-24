@@ -18,7 +18,7 @@ router.post('/', async (req: Request, res: Response) => {
     if (!notification.userId || !notification.title || !notification.message) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, title, message'
+        error: 'Missing required fields: userId, title, message',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         notificationId: result.notificationId,
-        message: 'Notification created successfully'
+        message: 'Notification created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create notification'
+      error: error instanceof Error ? error.message : 'Failed to create notification',
     });
   }
 });
@@ -56,18 +56,18 @@ router.get('/:notificationId', async (req: Request, res: Response) => {
     if (notification) {
       res.json({
         success: true,
-        notification
+        notification,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Notification not found'
+        error: 'Notification not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch notification'
+      error: error instanceof Error ? error.message : 'Failed to fetch notification',
     });
   }
 });
@@ -110,12 +110,12 @@ router.get('/', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: notifications.length,
-      notifications
+      notifications,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list notifications'
+      error: error instanceof Error ? error.message : 'Failed to list notifications',
     });
   }
 });
@@ -132,18 +132,18 @@ router.patch('/:notificationId/read', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Notification marked as read'
+        message: 'Notification marked as read',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to mark notification as read'
+      error: error instanceof Error ? error.message : 'Failed to mark notification as read',
     });
   }
 });
@@ -159,7 +159,7 @@ router.post('/mark-all-read', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'userId is required'
+        error: 'userId is required',
       });
     }
 
@@ -169,18 +169,18 @@ router.post('/mark-all-read', async (req: Request, res: Response) => {
       res.json({
         success: true,
         count: result.count,
-        message: `${result.count} notifications marked as read`
+        message: `${result.count} notifications marked as read`,
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to mark all notifications as read'
+      error: error instanceof Error ? error.message : 'Failed to mark all notifications as read',
     });
   }
 });
@@ -197,18 +197,18 @@ router.delete('/:notificationId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Notification deleted successfully'
+        message: 'Notification deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete notification'
+      error: error instanceof Error ? error.message : 'Failed to delete notification',
     });
   }
 });
@@ -224,7 +224,7 @@ router.get('/unread-count', async (req: Request, res: Response) => {
     if (!userId) {
       return res.status(400).json({
         success: false,
-        error: 'userId is required'
+        error: 'userId is required',
       });
     }
 
@@ -232,12 +232,12 @@ router.get('/unread-count', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      count
+      count,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get unread count'
+      error: error instanceof Error ? error.message : 'Failed to get unread count',
     });
   }
 });
@@ -268,12 +268,12 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -291,12 +291,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     notificationService.clearCache();
     res.json({
       success: true,
-      message: 'Notifications cache cleared successfully'
+      message: 'Notifications cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -313,8 +313,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       notifications: 'available',
       channels: 'available',
-      statistics: 'available'
-    }
+      statistics: 'available',
+    },
   });
 });
 

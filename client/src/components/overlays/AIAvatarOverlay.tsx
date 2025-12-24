@@ -1,1 +1,2 @@
-const AIAvatarOverlay = () => <div>AIAvatarOverlay Loaded</div>; export default AIAvatarOverlay;
+const AIAvatarOverlay = () => <div>AIAvatarOverlay Loaded</div>;
+export default AIAvatarOverlay;

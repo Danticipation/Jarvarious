@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -36,12 +36,7 @@ export interface Recommendation {
   createdAt: string;
 }
 
-export type RecommendationType =
-  | 'product'
-  | 'content'
-  | 'connection'
-  | 'action'
-  | 'automation';
+export type RecommendationType = 'product' | 'content' | 'connection' | 'action' | 'automation';
 
 export interface SentimentResult {
   text: string;
@@ -110,15 +105,7 @@ export interface Entity {
   metadata?: Record<string, any>;
 }
 
-export type EntityType =
-  | 'person'
-  | 'organization'
-  | 'location'
-  | 'date'
-  | 'email'
-  | 'phone'
-  | 'url'
-  | 'product';
+export type EntityType = 'person' | 'organization' | 'location' | 'date' | 'email' | 'phone' | 'url' | 'product';
 
 export interface Forecast {
   id: string;
@@ -196,11 +183,9 @@ class AIService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -232,13 +217,13 @@ class AIService {
         confidence = 0.5;
     }
 
-    const record = await this.base("Predictions").create({
+    const record = await this.base('Predictions').create({
       modelType,
       inputData: JSON.stringify(inputData),
       prediction: JSON.stringify(prediction),
       confidence,
       metadata: JSON.stringify({}),
-      createdAt: now
+      createdAt: now,
     });
 
     return this.mapRecordToPrediction(record);
@@ -248,11 +233,7 @@ class AIService {
   // Recommendations
   // ============================================================================
 
-  async getRecommendations(
-    userId: string,
-    type: RecommendationType,
-    limit = 10
-  ): Promise<Recommendation[]> {
+  async getRecommendations(userId: string, type: RecommendationType, limit = 10): Promise<Recommendation[]> {
     // Simulate recommendation generation
     const recommendations: Recommendation[] = [];
 
@@ -265,7 +246,7 @@ class AIService {
         itemType: type,
         score: Math.random(),
         reason: `Based on your ${type} preferences`,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       });
     }
 
@@ -281,11 +262,12 @@ class AIService {
     const sentiments = ['positive', 'negative', 'neutral'] as const;
     const sentiment = sentiments[Math.floor(Math.random() * sentiments.length)];
 
-    const score = sentiment === 'positive'
-      ? 0.3 + Math.random() * 0.7
-      : sentiment === 'negative'
-      ? -0.3 - Math.random() * 0.7
-      : -0.2 + Math.random() * 0.4;
+    const score =
+      sentiment === 'positive'
+        ? 0.3 + Math.random() * 0.7
+        : sentiment === 'negative'
+          ? -0.3 - Math.random() * 0.7
+          : -0.2 + Math.random() * 0.4;
 
     return {
       text,
@@ -296,9 +278,9 @@ class AIService {
         sadness: Math.random(),
         anger: Math.random(),
         fear: Math.random(),
-        surprise: Math.random()
+        surprise: Math.random(),
       },
-      keywords: this.extractKeywords(text)
+      keywords: this.extractKeywords(text),
     };
   }
 
@@ -320,7 +302,7 @@ class AIService {
       topics,
       language: 'en',
       readability: 50 + Math.random() * 50,
-      summary: text.substring(0, 100) + '...'
+      summary: text.substring(0, 100) + '...',
     };
   }
 
@@ -338,9 +320,7 @@ class AIService {
     // Simple anomaly detection using z-score
     const values = data.map(d => d.value);
     const mean = values.reduce((a, b) => a + b, 0) / values.length;
-    const stdDev = Math.sqrt(
-      values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length
-    );
+    const stdDev = Math.sqrt(values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / values.length);
 
     data.forEach(point => {
       const zScore = Math.abs((point.value - mean) / stdDev);
@@ -357,7 +337,7 @@ class AIService {
           expectedValue: mean,
           deviation: zScore,
           severity,
-          description: `Value ${point.value} is ${zScore.toFixed(2)} standard deviations from mean`
+          description: `Value ${point.value} is ${zScore.toFixed(2)} standard deviations from mean`,
         });
       }
     });
@@ -367,7 +347,7 @@ class AIService {
       dataSource,
       anomalies,
       threshold,
-      detectedAt: new Date().toISOString()
+      detectedAt: new Date().toISOString(),
     };
   }
 
@@ -388,7 +368,7 @@ class AIService {
     const trend = (historicalData[n - 1].value - historicalData[0].value) / n;
 
     for (let i = 1; i <= periodsAhead; i++) {
-      const predictedValue = lastValue + (trend * i);
+      const predictedValue = lastValue + trend * i;
       const uncertainty = i * 0.1; // Uncertainty increases with time
 
       predictions.push({
@@ -396,7 +376,7 @@ class AIService {
         value: predictedValue,
         lowerBound: predictedValue * (1 - uncertainty),
         upperBound: predictedValue * (1 + uncertainty),
-        confidence: Math.max(0.5, 1 - (i * 0.05))
+        confidence: Math.max(0.5, 1 - i * 0.05),
       });
     }
 
@@ -405,12 +385,12 @@ class AIService {
       metric,
       timeRange: {
         start: new Date().toISOString(),
-        end: predictions[predictions.length - 1].timestamp
+        end: predictions[predictions.length - 1].timestamp,
       },
       predictions,
       confidence: 0.75,
       methodology: 'linear_regression',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
   }
 
@@ -418,11 +398,7 @@ class AIService {
   // Clustering
   // ============================================================================
 
-  async cluster(
-    dataSource: string,
-    data: any[],
-    numClusters: number
-  ): Promise<ClusteringResult> {
+  async cluster(dataSource: string, data: any[], numClusters: number): Promise<ClusteringResult> {
     // Simulate clustering (in production, use actual clustering algorithm)
     const clusters: Cluster[] = [];
 
@@ -437,8 +413,8 @@ class AIService {
         size: members.length,
         characteristics: {
           avgValue: Math.random() * 100,
-          variance: Math.random() * 10
-        }
+          variance: Math.random() * 10,
+        },
       });
     }
 
@@ -447,7 +423,7 @@ class AIService {
       dataSource,
       clusters,
       algorithm: 'kmeans',
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
   }
 
@@ -462,13 +438,13 @@ class AIService {
       labels: [
         { label: 'document', confidence: 0.95 },
         { label: 'text', confidence: 0.89 },
-        { label: 'paper', confidence: 0.76 }
+        { label: 'paper', confidence: 0.76 },
       ],
       objects: [],
       metadata: {
         dimensions: '1920x1080',
-        format: 'jpeg'
-      }
+        format: 'jpeg',
+      },
     };
   }
 
@@ -483,26 +459,26 @@ class AIService {
     config?: Record<string, any>;
   }): Promise<AutoMLJob> {
     const now = new Date().toISOString();
-    const record = await this.base("AutoMLJobs").create({
+    const record = await this.base('AutoMLJobs').create({
       name: data.name,
       type: data.type,
       status: 'pending',
       progress: 0,
       datasetId: data.datasetId,
       config: JSON.stringify(data.config || {}),
-      createdAt: now
+      createdAt: now,
     });
 
     // Simulate training process
     setTimeout(async () => {
-      await this.base("AutoMLJobs").update(record.id, {
+      await this.base('AutoMLJobs').update(record.id, {
         status: 'running',
         progress: 50,
-        startedAt: new Date().toISOString()
+        startedAt: new Date().toISOString(),
       });
 
       setTimeout(async () => {
-        await this.base("AutoMLJobs").update(record.id, {
+        await this.base('AutoMLJobs').update(record.id, {
           status: 'completed',
           progress: 100,
           results: JSON.stringify({
@@ -511,10 +487,10 @@ class AIService {
             metrics: {
               precision: 0.87,
               recall: 0.83,
-              f1Score: 0.85
-            }
+              f1Score: 0.85,
+            },
           }),
-          completedAt: new Date().toISOString()
+          completedAt: new Date().toISOString(),
         });
       }, 5000);
     }, 2000);
@@ -524,9 +500,9 @@ class AIService {
 
   async getAutoMLJob(jobId: string): Promise<AutoMLJob | null> {
     try {
-      const record = await this.base("AutoMLJobs").find(jobId);
+      const record = await this.base('AutoMLJobs').find(jobId);
       return this.mapRecordToAutoMLJob(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -537,7 +513,10 @@ class AIService {
 
   private extractKeywords(text: string): string[] {
     // Simple keyword extraction
-    const words = text.toLowerCase().split(/\W+/).filter(w => w.length > 4);
+    const words = text
+      .toLowerCase()
+      .split(/\W+/)
+      .filter(w => w.length > 4);
     return [...new Set(words)].slice(0, 10);
   }
 
@@ -575,7 +554,7 @@ class AIService {
       prediction: record.fields.prediction ? JSON.parse(record.fields.prediction) : {},
       confidence: record.fields.confidence ?? 0,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -592,7 +571,7 @@ class AIService {
       error: record.fields.error,
       startedAt: record.fields.startedAt,
       completedAt: record.fields.completedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 

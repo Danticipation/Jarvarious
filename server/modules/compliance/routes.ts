@@ -11,7 +11,7 @@ router.post('/frameworks', async (req: Request, res: Response) => {
     if (!name || !framework) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, framework'
+        error: 'Missing required fields: name, framework',
       });
     }
 
@@ -23,7 +23,7 @@ router.post('/frameworks', async (req: Request, res: Response) => {
       applicableRegions,
       ownerId,
       ownerName,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, framework: complianceFramework });
@@ -41,7 +41,7 @@ router.get('/frameworks', async (req: Request, res: Response) => {
       framework: framework as any,
       status: status as any,
       ownerId: ownerId as string,
-      isActive: isActive === 'true'
+      isActive: isActive === 'true',
     });
 
     res.json({ success: true, count: frameworks.length, frameworks });
@@ -87,13 +87,13 @@ router.post('/controls', async (req: Request, res: Response) => {
       priority,
       ownerId,
       ownerName,
-      testingFrequency
+      testingFrequency,
     } = req.body;
 
     if (!controlId || !frameworkId || !framework || !title) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: controlId, frameworkId, framework, title'
+        error: 'Missing required fields: controlId, frameworkId, framework, title',
       });
     }
 
@@ -108,7 +108,7 @@ router.post('/controls', async (req: Request, res: Response) => {
       priority,
       ownerId,
       ownerName,
-      testingFrequency
+      testingFrequency,
     });
 
     res.status(201).json({ success: true, control });
@@ -127,7 +127,7 @@ router.get('/controls', async (req: Request, res: Response) => {
       framework: framework as any,
       status: status as any,
       priority: priority as any,
-      ownerId: ownerId as string
+      ownerId: ownerId as string,
     });
 
     res.json({ success: true, count: controls.length, controls });
@@ -159,13 +159,13 @@ router.post('/audits', async (req: Request, res: Response) => {
       auditorOrganization,
       scope,
       scheduledDate,
-      assignedTo
+      assignedTo,
     } = req.body;
 
     if (!title || !auditType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, auditType'
+        error: 'Missing required fields: title, auditType',
       });
     }
 
@@ -179,7 +179,7 @@ router.post('/audits', async (req: Request, res: Response) => {
       auditorOrganization,
       scope,
       scheduledDate,
-      assignedTo
+      assignedTo,
     });
 
     res.status(201).json({ success: true, audit });
@@ -196,7 +196,7 @@ router.get('/audits', async (req: Request, res: Response) => {
     const audits = await complianceService.listAudits({
       frameworkId: frameworkId as string,
       auditType: auditType as string,
-      status: status as any
+      status: status as any,
     });
 
     res.json({ success: true, count: audits.length, audits });
@@ -216,7 +216,7 @@ router.post('/audits/:auditId/complete', async (req: Request, res: Response) => 
       passed,
       reportUrl,
       certificateUrl,
-      nextAuditDate
+      nextAuditDate,
     });
 
     res.json({ success: true, audit });
@@ -238,13 +238,13 @@ router.post('/incidents', async (req: Request, res: Response) => {
       detectedDate,
       reportedBy,
       assignedTo,
-      metadata
+      metadata,
     } = req.body;
 
     if (!title || !description || !severity || !detectedDate || !reportedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, description, severity, detectedDate, reportedBy'
+        error: 'Missing required fields: title, description, severity, detectedDate, reportedBy',
       });
     }
 
@@ -258,7 +258,7 @@ router.post('/incidents', async (req: Request, res: Response) => {
       detectedDate,
       reportedBy,
       assignedTo,
-      metadata
+      metadata,
     });
 
     res.status(201).json({ success: true, incident });
@@ -276,7 +276,7 @@ router.get('/incidents', async (req: Request, res: Response) => {
       frameworkId: frameworkId as string,
       severity: severity as any,
       status: status as any,
-      assignedTo: assignedTo as string
+      assignedTo: assignedTo as string,
     });
 
     res.json({ success: true, count: incidents.length, incidents });
@@ -298,22 +298,12 @@ router.patch('/incidents/:incidentId', async (req: Request, res: Response) => {
 // POST /api/compliance/remediations
 router.post('/remediations', async (req: Request, res: Response) => {
   try {
-    const {
-      title,
-      description,
-      relatedTo,
-      relatedId,
-      priority,
-      assignedTo,
-      assignedToName,
-      dueDate,
-      steps
-    } = req.body;
+    const { title, description, relatedTo, relatedId, priority, assignedTo, assignedToName, dueDate, steps } = req.body;
 
     if (!title || !description || !relatedTo || !relatedId || !priority) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, description, relatedTo, relatedId, priority'
+        error: 'Missing required fields: title, description, relatedTo, relatedId, priority',
       });
     }
 
@@ -326,7 +316,7 @@ router.post('/remediations', async (req: Request, res: Response) => {
       assignedTo,
       assignedToName,
       dueDate,
-      steps
+      steps,
     });
 
     res.status(201).json({ success: true, remediation });
@@ -345,7 +335,7 @@ router.get('/remediations', async (req: Request, res: Response) => {
       relatedId: relatedId as string,
       status: status as any,
       priority: priority as any,
-      assignedTo: assignedTo as string
+      assignedTo: assignedTo as string,
     });
 
     res.json({ success: true, count: remediations.length, remediations });
@@ -370,7 +360,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'compliance',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

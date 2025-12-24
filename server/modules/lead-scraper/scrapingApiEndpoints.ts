@@ -22,7 +22,7 @@ export function registerScrapingEndpoints(app: Express) {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${process.env.AIRTABLE_VALID_TOKEN}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({
             fields: {
@@ -36,10 +36,9 @@ export function registerScrapingEndpoints(app: Express) {
               '🔁 Retry Attempted?': false,
               '⚙️ Module Type': 'Scraper',
 
-              '🔗 Related Scenario Link': 'N/A'
-
-            }
-          })
+              '🔗 Related Scenario Link': 'N/A',
+            },
+          }),
         });
       } catch {
         console.log('Airtable logging fallback for scraper test');
@@ -51,8 +50,8 @@ export function registerScrapingEndpoints(app: Express) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-              text: `✅ ${leadCount} leads scraped with *${tool}*\n📥 Saved to Airtable · 🔗 <${req.headers.origin}/scrapers|View Results>`
-            })
+              text: `✅ ${leadCount} leads scraped with *${tool}*\n📥 Saved to Airtable · 🔗 <${req.headers.origin}/scrapers|View Results>`,
+            }),
           });
         }
       } catch {
@@ -65,7 +64,7 @@ export function registerScrapingEndpoints(app: Express) {
             method: 'POST',
             headers: {
               Authorization: `Bearer ${process.env.AIRTABLE_VALID_TOKEN}`,
-              'Content-Type': 'application/json'
+              'Content-Type': 'application/json',
             },
             body: JSON.stringify({
               fields: {
@@ -78,9 +77,9 @@ export function registerScrapingEndpoints(app: Express) {
                 '🏭 Industry': lead.industry,
                 '🔖 Source Tag': `${tool} - ${new Date().toLocaleDateString()}`,
                 '🆔 Scrape Session ID': sessionId,
-                '🕒 Scraped Timestamp': timestamp
-              }
-            })
+                '🕒 Scraped Timestamp': timestamp,
+              },
+            }),
           });
         } catch {
           console.log(`Failed to sync lead ${lead.fullName} to CRM`);
@@ -88,7 +87,7 @@ export function registerScrapingEndpoints(app: Express) {
       }
 
       res.json({ success: true, leadCount, leads, sessionId, timestamp });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Scraper launch error:', error);
       res.status(500).json({ success: false, error: 'Failed to launch scraper' });
     }
@@ -102,7 +101,7 @@ export function registerScrapingEndpoints(app: Express) {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${process.env.AIRTABLE_VALID_TOKEN}`,
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
         body: JSON.stringify({
           fields: {
@@ -115,8 +114,8 @@ export function registerScrapingEndpoints(app: Express) {
             '📁 Record Created?': true,
             '🔁 Retry Attempted?': false,
             '⚙️ Module Type': 'Preset',
-          }
-        })
+          },
+        }),
       });
       res.json({ success: true, message: 'Preset saved successfully' });
     } catch {
@@ -144,7 +143,7 @@ export function registerScrapingEndpoints(app: Express) {
           method: 'POST',
           headers: {
             Authorization: `Bearer ${process.env.AIRTABLE_VALID_TOKEN}`,
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
           },
           body: JSON.stringify({
             fields: {
@@ -157,8 +156,8 @@ export function registerScrapingEndpoints(app: Express) {
               '📁 Record Created?': true,
               '🔁 Retry Attempted?': false,
               '⚙️ Module Type': 'CSV Export',
-            }
-          })
+            },
+          }),
         });
       } catch {
         console.log('Airtable logging fallback for CSV export');
@@ -167,7 +166,7 @@ export function registerScrapingEndpoints(app: Express) {
       res.setHeader('Content-Type', 'text/csv');
       res.setHeader('Content-Disposition', `attachment; filename="${source}-leads-${Date.now()}.csv"`);
       res.send(csvContent);
-    } catch (error) {
+    } catch (error: any) {
       console.error('CSV export error:', error);
       res.status(500).json({ success: false, error: 'Failed to export CSV' });
     }

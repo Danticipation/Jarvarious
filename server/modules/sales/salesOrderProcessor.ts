@@ -13,7 +13,7 @@ import {
 } from '@shared/airtableConfig';
 
 // --- Constants and Configuration ---
-const DEFAULT_GOOGLE_FOLDER_ID = "1-D1Do5bWsHWX1R7YexNEBLsgpBsV7WRh";
+const DEFAULT_GOOGLE_FOLDER_ID = '1-D1Do5bWsHWX1R7YexNEBLsgpBsV7WRh';
 const DEFAULT_AIRTABLE_API_KEY = getAirtableApiKey() as string;
 const DEFAULT_BASE_ID = COMMAND_CENTER_BASE_ID;
 const DEFAULT_TABLE_NAME = SCRAPED_LEADS_TABLE_NAME;
@@ -65,9 +65,9 @@ interface AirtablePayloadFields {
 interface FormData {
   'Contact Name': string;
   'Company Name': string;
-  'Email': string;
+  Email: string;
   'Phone Number': string;
-  'Website'?: string;
+  Website?: string;
 }
 
 /**
@@ -123,21 +123,20 @@ export class SalesOrderProcessor {
       const { googleClientId, googleClientSecret, googleRefreshToken } = this.config;
 
       if (!googleClientId || !googleClientSecret || !googleRefreshToken) {
-        throw new Error('Missing Google API credentials. Ensure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN are set in environment variables or provided in config.');
+        throw new Error(
+          'Missing Google API credentials. Ensure GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN are set in environment variables or provided in config.'
+        );
       }
 
-      const auth = new google.auth.OAuth2(
-        googleClientId,
-        googleClientSecret
-      );
+      const auth = new google.auth.OAuth2(googleClientId, googleClientSecret);
 
       auth.setCredentials({
-        refresh_token: googleRefreshToken
+        refresh_token: googleRefreshToken,
       });
 
       this.driveService = google.drive({ version: 'v3', auth });
       Logger.info('Google Drive service initialized successfully.');
-    } catch (error) {
+    } catch (error: any) {
       Logger.error('Google Drive initialization failed:', error);
       throw error;
     }
@@ -160,7 +159,7 @@ export class SalesOrderProcessor {
       // Check if company folder exists
       const foldersResponse = await this.driveService.files.list({
         q: `mimeType='application/vnd.google-apps.folder' and name='${companyName}' and '${this.config.googleFolderId}' in parents`,
-        fields: 'files(id, name)'
+        fields: 'files(id, name)',
       });
 
       Logger.info(`🔁 Folder search returned: ${JSON.stringify(foldersResponse.data.files)}`);
@@ -174,9 +173,9 @@ export class SalesOrderProcessor {
           requestBody: {
             name: companyName,
             mimeType: 'application/vnd.google-apps.folder',
-            parents: [this.config.googleFolderId]
+            parents: [this.config.googleFolderId],
           },
-          fields: 'id'
+          fields: 'id',
         });
         folderId = folderResponse.data.id;
         Logger.info(`📂 Folder created: ${folderId}`);
@@ -187,37 +186,36 @@ export class SalesOrderProcessor {
       // Upload PDF to company folder
       const media = {
         mimeType: 'application/pdf',
-        body: fs.createReadStream(pdfPath)
+        body: fs.createReadStream(pdfPath),
       };
 
-    // Check if folderId is defined before using it
-    if (!folderId) {
-      throw new Error('Failed to create or find folder for company');
-    }
+      // Check if folderId is defined before using it
+      if (!folderId) {
+        throw new Error('Failed to create or find folder for company');
+      }
 
-    const fileResponse = await this.driveService.files.create({
-      requestBody: {
-        name: path.basename(pdfPath),
-        parents: [folderId]
-      },
-      media: {
-        mimeType: 'application/pdf',
-        body: fs.createReadStream(pdfPath)
-      },
-      fields: 'id,webViewLink'
-    });
+      const fileResponse = await this.driveService.files.create({
+        requestBody: {
+          name: path.basename(pdfPath),
+          parents: [folderId],
+        },
+        media: {
+          mimeType: 'application/pdf',
+          body: fs.createReadStream(pdfPath),
+        },
+        fields: 'id,webViewLink',
+      });
 
       console.log('fileResponse:', fileResponse);
       console.log('fileResponse type:', typeof fileResponse);
-      
+
       if (!fileResponse.data.webViewLink) {
         throw new Error('Failed to get webViewLink from Google Drive upload');
       }
-      
+
       Logger.info(`PDF uploaded to Google Drive: ${fileResponse.data.webViewLink}`);
       return fileResponse.data.webViewLink;
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.error('Google Drive upload failed:', error);
       throw error;
     }
@@ -235,7 +233,9 @@ export class SalesOrderProcessor {
     try {
       const { emailAppPassword, senderEmail } = this.config;
       if (!emailAppPassword) {
-        throw new Error('EMAIL_APP_PASSWORD must be set in environment variables or provided in config for sending emails.');
+        throw new Error(
+          'EMAIL_APP_PASSWORD must be set in environment variables or provided in config for sending emails.'
+        );
       }
 
       if (!this.emailTransporter) {
@@ -248,16 +248,17 @@ export class SalesOrderProcessor {
         to: toEmails.join(', '),
         subject: subject,
         text: body,
-        attachments: [{
-          filename: path.basename(attachmentPath),
-          path: attachmentPath
-        }]
+        attachments: [
+          {
+            filename: path.basename(attachmentPath),
+            path: attachmentPath,
+          },
+        ],
       };
 
       await transporter.sendMail(mailOptions);
       Logger.info(`Email sent to: ${toEmails.join(', ')}`);
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.error('Email sending failed:', error);
       throw error;
     }
@@ -275,27 +276,26 @@ export class SalesOrderProcessor {
       const message = {
         blocks: [
           {
-            type: "section",
+            type: 'section',
             text: {
-              type: "mrkdwn",
-              text: `📩 *New Quote Generated for* *${companyName}*`
-            }
+              type: 'mrkdwn',
+              text: `📩 *New Quote Generated for* *${companyName}*`,
+            },
           },
-          { type: "divider" },
+          { type: 'divider' },
           {
-            type: "section",
+            type: 'section',
             text: {
-              type: "mrkdwn",
-              text: `📎 <${quoteUrl}|*Click here to view the PDF quote*>\n✅ Ready for client signature.`
-            }
-          }
-        ]
+              type: 'mrkdwn',
+              text: `📎 <${quoteUrl}|*Click here to view the PDF quote*>\n✅ Ready for client signature.`,
+            },
+          },
+        ],
       };
 
       await axios.post(webhookUrl, message);
       Logger.info(`Slack alert sent for ${companyName}`);
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.warn('Slack alert failed (non-critical):', error);
     }
   }
@@ -308,16 +308,22 @@ export class SalesOrderProcessor {
    * @param {string} companyName - The name of the company associated with the quote.
    * @returns {Promise<void>} A promise that resolves when the DocuSign request is queued.
    */
-  async sendDocuSignSignature(templateId: string, signerEmail: string, signerName: string, companyName: string): Promise<void> {
+  async sendDocuSignSignature(
+    templateId: string,
+    signerEmail: string,
+    signerName: string,
+    companyName: string
+  ): Promise<void> {
     try {
-      Logger.info(`📩 Sending DocuSign to ${signerName} <${signerEmail}> using template ${templateId} for ${companyName}`);
+      Logger.info(
+        `📩 Sending DocuSign to ${signerName} <${signerEmail}> using template ${templateId} for ${companyName}`
+      );
 
       // TODO: Implement DocuSign API integration when credentials are available
       // This would use the DocuSign eSignature API to send the template for signature
 
       Logger.info('DocuSign signature request queued');
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.warn('DocuSign signature request failed (non-critical):', error);
     }
   }
@@ -337,8 +343,8 @@ export class SalesOrderProcessor {
       const airtableUrl = tableUrl(airtableBaseId, airtableTableName);
 
       const headers = {
-        'Authorization': `Bearer ${airtableApiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${airtableApiKey}`,
+        'Content-Type': 'application/json',
       };
 
       const payload: { fields: AirtablePayloadFields } = {
@@ -349,14 +355,13 @@ export class SalesOrderProcessor {
           '☎️ Phone': formData['Phone Number'],
           '🌐 Website': formData.Website || '',
           '✅ Synced to HubSpot': true,
-          '📅 Date Added': new Date().toISOString().split('T')[0]
-        }
+          '📅 Date Added': new Date().toISOString().split('T')[0],
+        },
       };
 
       const response = await axios.post(airtableUrl, payload, { headers });
       Logger.info('✅ Lead added to Airtable:', response.data.id);
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.error('Airtable insertion failed:', error);
       throw error;
     }
@@ -375,8 +380,7 @@ export class SalesOrderProcessor {
       // This would use the HubSpot Contacts API to create or update the contact
 
       Logger.info('HubSpot contact sync queued');
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.warn('HubSpot sync failed (non-critical):', error);
     }
   }
@@ -389,7 +393,10 @@ export class SalesOrderProcessor {
    * @param {string} pdfPath - The local path to the generated PDF quote.
    * @returns {Promise<{ success: boolean; quoteLink?: string; error?: string; }>} A promise that resolves with the success status and quote link, or an error.
    */
-  async runSalesOrderPipeline(formData: FormData, pdfPath: string): Promise<{
+  async runSalesOrderPipeline(
+    formData: FormData,
+    pdfPath: string
+  ): Promise<{
     success: boolean;
     quoteLink?: string;
     error?: string;
@@ -434,14 +441,13 @@ export class SalesOrderProcessor {
 
       return {
         success: true,
-        quoteLink: quoteLink
+        quoteLink: quoteLink,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       Logger.error('Sales order pipeline failed:', error);
       return {
         success: false,
-        error: (error as any).message
+        error: (error as any).message,
       };
     }
   }

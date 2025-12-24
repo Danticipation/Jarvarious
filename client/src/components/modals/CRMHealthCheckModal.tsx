@@ -1,1 +1,3 @@
-export default function CRMHealthCheckModal() { return null; }
+export default function CRMHealthCheckModal() {
+  return null;
+}

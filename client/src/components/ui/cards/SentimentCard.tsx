@@ -61,23 +61,34 @@ const SentimentCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">😊 Positive: <span className="text-[#00FFAA] font-bold text-lg">{metrics.positiveSentiment}</span></p>
+            <p className="text-sm">
+              😊 Positive: <span className="text-[#00FFAA] font-bold text-lg">{metrics.positiveSentiment}</span>
+            </p>
             <Progress value={Math.min(metrics.positiveSentiment, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">😠 Negative: <span className="text-[#FF3366] font-bold text-lg">{metrics.negativeSentiment}</span></p>
+            <p className="text-sm">
+              😠 Negative: <span className="text-[#FF3366] font-bold text-lg">{metrics.negativeSentiment}</span>
+            </p>
             <Progress value={Math.min(metrics.negativeSentiment, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">😐 Neutral: <span className="text-[#CCCC00] font-bold text-lg">{metrics.neutralSentiment}</span></p>
+            <p className="text-sm">
+              😐 Neutral: <span className="text-[#CCCC00] font-bold text-lg">{metrics.neutralSentiment}</span>
+            </p>
             <Progress value={Math.min(metrics.neutralSentiment, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📊 Avg Sentiment Score: <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgSentimentScore}</span></p>
+            <p className="text-sm">
+              📊 Avg Sentiment Score:{' '}
+              <span className="text-[#FF00FF] font-bold text-lg">{metrics.avgSentimentScore}</span>
+            </p>
             <Progress value={Math.min(metrics.avgSentimentScore, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🚩 Flagged Calls: <span className="text-[#FF6600] font-bold text-lg">{metrics.flaggedCalls}</span></p>
+            <p className="text-sm">
+              🚩 Flagged Calls: <span className="text-[#FF6600] font-bold text-lg">{metrics.flaggedCalls}</span>
+            </p>
             <Progress value={Math.min(metrics.flaggedCalls, 100)} className="mt-1" />
           </div>
         </div>

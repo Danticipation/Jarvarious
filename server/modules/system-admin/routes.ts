@@ -18,7 +18,7 @@ router.post('/audit/log', async (req: Request, res: Response) => {
     if (!auditLog.action || !auditLog.resourceType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: action, resourceType'
+        error: 'Missing required fields: action, resourceType',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/audit/log', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         logId: result.logId,
-        message: 'Audit event logged successfully'
+        message: 'Audit event logged successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to log audit event'
+      error: error instanceof Error ? error.message : 'Failed to log audit event',
     });
   }
 });
@@ -79,12 +79,12 @@ router.get('/audit/log', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: logs.length,
-      data: logs
+      data: logs,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch audit logs'
+      error: error instanceof Error ? error.message : 'Failed to fetch audit logs',
     });
   }
 });
@@ -112,7 +112,7 @@ router.post('/system/log-event', async (req: Request, res: Response) => {
     if (!module) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: module'
+        error: 'Missing required field: module',
       });
     }
 
@@ -120,7 +120,7 @@ router.post('/system/log-event', async (req: Request, res: Response) => {
       module,
       eventType: 'manual_trigger',
       trigger,
-      data: req.body
+      data: req.body,
     };
 
     const result = await systemAdminService.logSystemEvent(event);
@@ -130,18 +130,18 @@ router.post('/system/log-event', async (req: Request, res: Response) => {
         success: true,
         eventId: result.eventId,
         message: 'Event logged successfully',
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to log system event'
+      error: error instanceof Error ? error.message : 'Failed to log system event',
     });
   }
 });
@@ -162,12 +162,12 @@ router.get('/dashboard-metrics', async (req: Request, res: Response) => {
       success: true,
       data: metrics,
       mode: 'live',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch dashboard metrics'
+      error: error instanceof Error ? error.message : 'Failed to fetch dashboard metrics',
     });
   }
 });
@@ -183,12 +183,12 @@ router.get('/live-activity', async (req: Request, res: Response) => {
     res.json({
       success: true,
       data: activity,
-      mode: 'live'
+      mode: 'live',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch live activity'
+      error: error instanceof Error ? error.message : 'Failed to fetch live activity',
     });
   }
 });
@@ -205,14 +205,14 @@ router.get('/system-health', async (req: Request, res: Response) => {
 
     res.status(statusCode).json({
       success: health.status !== 'unhealthy',
-      ...health
+      ...health,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(503).json({
       success: false,
       status: 'unhealthy',
       error: error instanceof Error ? error.message : 'System health check failed',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   }
 });
@@ -228,12 +228,12 @@ router.get('/automation-performance', async (req: Request, res: Response) => {
     res.json({
       success: true,
       data: performance,
-      mode: 'live'
+      mode: 'live',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch automation performance'
+      error: error instanceof Error ? error.message : 'Failed to fetch automation performance',
     });
   }
 });
@@ -252,12 +252,12 @@ router.get('/memory/activity', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      data: memoryActivity
+      data: memoryActivity,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch memory activity'
+      error: error instanceof Error ? error.message : 'Failed to fetch memory activity',
     });
   }
 });
@@ -275,12 +275,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     systemAdminService.clearCache();
     res.json({
       success: true,
-      message: 'System admin cache cleared successfully'
+      message: 'System admin cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -298,8 +298,8 @@ router.get('/health', (req: Request, res: Response) => {
       audit: 'available',
       dashboard: 'available',
       monitoring: 'available',
-      memory: 'available'
-    }
+      memory: 'available',
+    },
   });
 });
 

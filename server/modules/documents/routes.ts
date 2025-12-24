@@ -1,16 +1,42 @@
-import { Router, Request, Response } from "express";
-import { documentsService } from "./documentsService.js";
+import { Router, Request, Response } from 'express';
+import { documentsService } from './documentsService.js';
 
 const router = Router();
 
 // POST /api/documents
 router.post('/', async (req: Request, res: Response) => {
   try {
-    const { name, description, fileType, mimeType, size, url, thumbnailUrl, folderId, tags, uploadedBy, accessLevel, metadata } = req.body;
+    const {
+      name,
+      description,
+      fileType,
+      mimeType,
+      size,
+      url,
+      thumbnailUrl,
+      folderId,
+      tags,
+      uploadedBy,
+      accessLevel,
+      metadata,
+    } = req.body;
     if (!name || !fileType || !mimeType || !size || !url || !uploadedBy) {
       return res.status(400).json({ success: false, error: 'Missing required fields' });
     }
-    const document = await documentsService.createDocument({ name, description, fileType, mimeType, size, url, thumbnailUrl, folderId, tags, uploadedBy, accessLevel, metadata });
+    const document = await documentsService.createDocument({
+      name,
+      description,
+      fileType,
+      mimeType,
+      size,
+      url,
+      thumbnailUrl,
+      folderId,
+      tags,
+      uploadedBy,
+      accessLevel,
+      metadata,
+    });
     res.status(201).json({ success: true, document });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -21,7 +47,15 @@ router.post('/', async (req: Request, res: Response) => {
 router.get('/', async (req: Request, res: Response) => {
   try {
     const tags = req.query.tags ? String(req.query.tags).split(',') : undefined;
-    const documents = await documentsService.listDocuments({ folderId: req.query.folderId as string, fileType: req.query.fileType as any, status: req.query.status as any, tags, uploadedBy: req.query.uploadedBy as string, search: req.query.search as string, limit: req.query.limit ? parseInt(req.query.limit as string) : undefined });
+    const documents = await documentsService.listDocuments({
+      folderId: req.query.folderId as string,
+      fileType: req.query.fileType as any,
+      status: req.query.status as any,
+      tags,
+      uploadedBy: req.query.uploadedBy as string,
+      search: req.query.search as string,
+      limit: req.query.limit ? parseInt(req.query.limit as string) : undefined,
+    });
     res.json({ success: true, count: documents.length, documents });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -154,7 +188,8 @@ router.get('/share/:token', async (req: Request, res: Response) => {
   try {
     const shareLink = await documentsService.getShareLink(req.params.token);
     if (!shareLink) return res.status(404).json({ success: false, error: 'Share link not found or expired' });
-    if (shareLink.password && shareLink.password !== req.query.password) return res.status(401).json({ success: false, error: 'Invalid password' });
+    if (shareLink.password && shareLink.password !== req.query.password)
+      return res.status(401).json({ success: false, error: 'Invalid password' });
     const document = await documentsService.getDocument(shareLink.documentId);
     await documentsService.incrementShareLinkDownloads(req.params.token);
     res.json({ success: true, document, shareLink });
@@ -198,4 +233,4 @@ router.get('/system/health', (req: Request, res: Response) => {
   res.json({ success: true, module: 'documents', status: 'healthy', timestamp: new Date().toISOString() });
 });
 
-export default router
+export default router;

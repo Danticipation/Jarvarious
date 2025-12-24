@@ -20,7 +20,7 @@ export const RAGInsightsModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/generate-rag-insights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'deep-analysis' })
+        body: JSON.stringify({ mode: 'deep-analysis' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const RAGInsightsModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Performs retrieval-augmented generation using ingested PDFs and knowledge bases to surface dynamic client or system insights.</p>
+            <p className="text-sm text-gray-300">
+              Performs retrieval-augmented generation using ingested PDFs and knowledge bases to surface dynamic client
+              or system insights.
+            </p>
             <Button onClick={handleFetchInsights} disabled={loading} className="w-full">
               {loading ? 'Analyzing...' : 'Run RAG Engine'}
             </Button>

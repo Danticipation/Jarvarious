@@ -3,7 +3,7 @@ import automationService, {
   type AutomationAction,
   type AutomationCondition,
   type AutomationExecution,
-  type ExecutionLog
+  type ExecutionLog,
 } from './automationService.js';
 import emailService from '../communications/emailService.js';
 import smsService from '../communications/smsService.js';
@@ -43,7 +43,7 @@ class WorkflowEngine {
         startedAt: new Date().toISOString(),
         actionsExecuted: 0,
         actionsSucceeded: 0,
-        actionsFailed: 0
+        actionsFailed: 0,
       };
 
       const executionId = await automationService.logExecution(execution);
@@ -52,7 +52,7 @@ class WorkflowEngine {
         timestamp: new Date().toISOString(),
         level: 'info',
         message: `Starting automation: ${automation.name}`,
-        data: { automationId, triggeredBy }
+        data: { automationId, triggeredBy },
       });
 
       // Check conditions
@@ -62,7 +62,7 @@ class WorkflowEngine {
           logs.push({
             timestamp: new Date().toISOString(),
             level: 'info',
-            message: 'Conditions not met, skipping execution'
+            message: 'Conditions not met, skipping execution',
           });
 
           if (executionId) {
@@ -70,7 +70,7 @@ class WorkflowEngine {
               status: 'completed',
               completedAt: new Date().toISOString(),
               executionTime: Date.now() - startTime,
-              logs
+              logs,
             });
           }
 
@@ -81,7 +81,7 @@ class WorkflowEngine {
       logs.push({
         timestamp: new Date().toISOString(),
         level: 'info',
-        message: `Executing ${automation.actions.length} actions`
+        message: `Executing ${automation.actions.length} actions`,
       });
 
       // Execute actions
@@ -105,10 +105,9 @@ class WorkflowEngine {
             timestamp: new Date().toISOString(),
             level: 'info',
             message: `Action succeeded: ${action.type}`,
-            data: { actionType: action.type }
+            data: { actionType: action.type },
           });
-
-        } catch (error) {
+        } catch (error: any) {
           actionsFailed++;
 
           logs.push({
@@ -117,8 +116,8 @@ class WorkflowEngine {
             message: `Action failed: ${action.type}`,
             data: {
               actionType: action.type,
-              error: error instanceof Error ? error.message : 'Unknown error'
-            }
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
           });
         }
       }
@@ -134,7 +133,7 @@ class WorkflowEngine {
           actionsExecuted,
           actionsSucceeded,
           actionsFailed,
-          logs
+          logs,
         });
       }
 
@@ -145,7 +144,7 @@ class WorkflowEngine {
         timestamp: new Date().toISOString(),
         level: 'info',
         message: 'Automation execution completed',
-        data: { actionsExecuted, actionsSucceeded, actionsFailed, executionTime }
+        data: { actionsExecuted, actionsSucceeded, actionsFailed, executionTime },
       });
 
       console.log(`Automation ${automationId} executed: ${actionsSucceeded}/${actionsExecuted} actions succeeded`);
@@ -153,22 +152,21 @@ class WorkflowEngine {
       return {
         success: actionsFailed === 0,
         executionId: executionId || undefined,
-        error: actionsFailed > 0 ? `${actionsFailed} actions failed` : undefined
+        error: actionsFailed > 0 ? `${actionsFailed} actions failed` : undefined,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error executing automation:', error);
 
       logs.push({
         timestamp: new Date().toISOString(),
         level: 'error',
         message: 'Automation execution failed',
-        data: { error: error instanceof Error ? error.message : 'Unknown error' }
+        data: { error: error instanceof Error ? error.message : 'Unknown error' },
       });
 
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Automation execution failed'
+        error: error instanceof Error ? error.message : 'Automation execution failed',
       };
     }
   }
@@ -311,7 +309,7 @@ class WorkflowEngine {
         to: processedTo,
         subject: processedSubject,
         html: processedHtml,
-        text: processedText
+        text: processedText,
       });
     }
   }
@@ -327,7 +325,7 @@ class WorkflowEngine {
 
     await smsService.sendSMS({
       to: processedTo,
-      body: processedBody
+      body: processedBody,
     });
   }
 
@@ -341,7 +339,7 @@ class WorkflowEngine {
 
     await webhookService.sendWebhook(webhookId, event, {
       ...processedPayload,
-      _context: context
+      _context: context,
     });
   }
 

@@ -5,7 +5,7 @@ import {
   TABLE_NAMES,
   tableUrl,
   getApiKey,
-  getAirtableApiKey
+  getAirtableApiKey,
 } from '../../../shared/airtableConfig.js';
 
 const AIRTABLE_BASE_ID = COMMAND_CENTER_BASE_ID; // YoBot Command Center (Live Ops)
@@ -36,26 +36,28 @@ export async function logIntegrationTest(testData: IntegrationTestLog): Promise<
     const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, INTEGRATION_TEST_LOG_TABLE), {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json'
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        records: [{
-          fields: {
-            'Integration Name': testData.integrationName,
-            'Pass/Fail': testData.passOrFail ? 'Pass' : 'Fail',
-            'Notes': testData.notes,
-            'QA Owner': testData.qaOwner,
-            'Output Data Populated': testData.outputDataPopulated,
-            'Record Created': testData.recordCreated,
-            'Retry Attempted': testData.retryAttempted,
-            'Module Type': testData.moduleType,
-            'Related Scenario Link': testData.relatedScenarioLink,
-            'Test Date': timestamp,
-            'Status': testData.passOrFail ? 'Completed' : 'Failed'
-          }
-        }]
-      })
+        records: [
+          {
+            fields: {
+              'Integration Name': testData.integrationName,
+              'Pass/Fail': testData.passOrFail ? 'Pass' : 'Fail',
+              Notes: testData.notes,
+              'QA Owner': testData.qaOwner,
+              'Output Data Populated': testData.outputDataPopulated,
+              'Record Created': testData.recordCreated,
+              'Retry Attempted': testData.retryAttempted,
+              'Module Type': testData.moduleType,
+              'Related Scenario Link': testData.relatedScenarioLink,
+              'Test Date': timestamp,
+              Status: testData.passOrFail ? 'Completed' : 'Failed',
+            },
+          },
+        ],
+      }),
     });
 
     if (response.ok) {
@@ -66,7 +68,7 @@ export async function logIntegrationTest(testData: IntegrationTestLog): Promise<
       console.error(`Failed to log integration test: ${response.status} ${errorText}`);
       return false;
     }
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error logging integration test:', error);
     return false;
   }

@@ -1,34 +1,34 @@
-import type { Express } from "express";
-import { SALES_ORDERS_TABLE, tableUrl } from "../../shared/airtableConfig";
+import type { Express } from 'express';
+import { SALES_ORDERS_TABLE, tableUrl } from '../../shared/airtableConfig';
 
 // Real sales order processing with Airtable and payment integration
 export function registerRealSalesOrderRoutes(app: Express) {
-
   // Real Sales Order Processing
-  app.post("/api/sales-order", async (req, res) => {
+  app.post('/api/sales-order', async (req, res) => {
     try {
       const { orderData, testMode = false } = req.body;
       const timestamp = new Date().toISOString();
-      
+
       // Validate required fields
       if (!orderData.customerInfo?.name || !orderData.customerInfo?.email) {
-        return res.status(400).json({ 
-          success: false, 
-          error: "Customer name and email are required" 
+        return res.status(400).json({
+          success: false,
+          error: 'Customer name and email are required',
         });
       }
 
       let airtableRecordId = null;
       let stripePaymentIntentId = null;
       let qboInvoiceId = null;
-      
+
       // Calculate totals
       const baseProducts = orderData.products || [];
       const addOns = orderData.addOns || [];
-      
-      const subtotal = baseProducts.reduce((sum, product) => sum + (product.price * product.quantity), 0) +
-                     addOns.reduce((sum, addon) => sum + (addon.price * addon.quantity), 0);
-      
+
+      const subtotal =
+        baseProducts.reduce((sum, product) => sum + product.price * product.quantity, 0) +
+        addOns.reduce((sum, addon) => sum + addon.price * addon.quantity, 0);
+
       const tax = subtotal * 0.08875; // NY tax rate
       const total = subtotal + tax;
 
@@ -36,32 +36,34 @@ export function registerRealSalesOrderRoutes(app: Express) {
       if (!testMode && process.env.AIRTABLE_API_KEY && process.env.AIRTABLE_BASE_ID) {
         try {
           const airtablePayload = {
-            records: [{
-              fields: {
-                'Customer Name': orderData.customerInfo.name,
-                'Customer Email': orderData.customerInfo.email,
-                'Customer Phone': orderData.customerInfo.phone || '',
-                'Company': orderData.customerInfo.company || '',
-                'Order Date': timestamp,
-                'Products': baseProducts.map(p => `${p.name} (${p.quantity}x)`).join(', '),
-                'Add-ons': addOns.map(a => `${a.name} (${a.quantity}x)`).join(', '),
-                'Subtotal': subtotal,
-                'Tax': tax,
-                'Total': total,
-                'Status': 'Pending',
-                'Source': 'YoBot Command Center',
-                'Order Type': orderData.orderType || 'Standard'
-              }
-            }]
+            records: [
+              {
+                fields: {
+                  'Customer Name': orderData.customerInfo.name,
+                  'Customer Email': orderData.customerInfo.email,
+                  'Customer Phone': orderData.customerInfo.phone || '',
+                  Company: orderData.customerInfo.company || '',
+                  'Order Date': timestamp,
+                  Products: baseProducts.map(p => `${p.name} (${p.quantity}x)`).join(', '),
+                  'Add-ons': addOns.map(a => `${a.name} (${a.quantity}x)`).join(', '),
+                  Subtotal: subtotal,
+                  Tax: tax,
+                  Total: total,
+                  Status: 'Pending',
+                  Source: 'YoBot Command Center',
+                  'Order Type': orderData.orderType || 'Standard',
+                },
+              },
+            ],
           };
 
           const airtableResponse = await fetch(tableUrl(process.env.AIRTABLE_BASE_ID as string, SALES_ORDERS_TABLE), {
             method: 'POST',
             headers: {
-              'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`,
-              'Content-Type': 'application/json'
+              Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+              'Content-Type': 'application/json',
             },
-            body: JSON.stringify(airtablePayload)
+            body: JSON.stringify(airtablePayload),
           });
 
           if (airtableResponse.ok) {
@@ -86,17 +88,17 @@ export function registerRealSalesOrderRoutes(app: Express) {
               customer_name: orderData.customerInfo.name,
               customer_email: orderData.customerInfo.email,
               airtable_record_id: airtableRecordId || '',
-              order_timestamp: timestamp
-            }
+              order_timestamp: timestamp,
+            },
           };
 
           const stripeResponse = await fetch('https://api.stripe.com/v1/payment_intents', {
             method: 'POST',
             headers: {
-              'Authorization': `Bearer ${process.env.STRIPE_SECRET_KEY}`,
-              'Content-Type': 'application/x-www-form-urlencoded'
+              Authorization: `Bearer ${process.env.STRIPE_SECRET_KEY}`,
+              'Content-Type': 'application/x-www-form-urlencoded',
             },
-            body: new URLSearchParams(stripePayload as any)
+            body: new URLSearchParams(stripePayload as any),
           });
 
           if (stripeResponse.ok) {
@@ -116,22 +118,22 @@ export function registerRealSalesOrderRoutes(app: Express) {
           const qboLineItems = [
             ...baseProducts.map(product => ({
               Amount: product.price * product.quantity,
-              DetailType: "SalesItemLineDetail",
+              DetailType: 'SalesItemLineDetail',
               SalesItemLineDetail: {
-                ItemRef: { value: "1", name: product.name },
+                ItemRef: { value: '1', name: product.name },
                 Qty: product.quantity,
-                UnitPrice: product.price
-              }
+                UnitPrice: product.price,
+              },
             })),
             ...addOns.map(addon => ({
               Amount: addon.price * addon.quantity,
-              DetailType: "SalesItemLineDetail", 
+              DetailType: 'SalesItemLineDetail',
               SalesItemLineDetail: {
-                ItemRef: { value: "2", name: addon.name },
+                ItemRef: { value: '2', name: addon.name },
                 Qty: addon.quantity,
-                UnitPrice: addon.price
-              }
-            }))
+                UnitPrice: addon.price,
+              },
+            })),
           ];
 
           const qboPayload = {
@@ -140,19 +142,22 @@ export function registerRealSalesOrderRoutes(app: Express) {
               CustomerRef: { name: orderData.customerInfo.name },
               BillEmail: { Address: orderData.customerInfo.email },
               DocNumber: `YB-${Date.now()}`,
-              DueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
-            }
+              DueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+            },
           };
 
-          const qboResponse = await fetch(`https://sandbox-quickbooks.api.intuit.com/v3/company/${process.env.QUICKBOOKS_REALM_ID}/invoice`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${process.env.QUICKBOOKS_ACCESS_TOKEN}`,
-              'Accept': 'application/json',
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(qboPayload)
-          });
+          const qboResponse = await fetch(
+            `https://sandbox-quickbooks.api.intuit.com/v3/company/${process.env.QUICKBOOKS_REALM_ID}/invoice`,
+            {
+              method: 'POST',
+              headers: {
+                Authorization: `Bearer ${process.env.QUICKBOOKS_ACCESS_TOKEN}`,
+                Accept: 'application/json',
+                'Content-Type': 'application/json',
+              },
+              body: JSON.stringify(qboPayload),
+            }
+          );
 
           if (qboResponse.ok) {
             const qboData = await qboResponse.json();
@@ -172,28 +177,28 @@ export function registerRealSalesOrderRoutes(app: Express) {
             text: `🛒 New Sales Order [${testMode ? 'TEST' : 'LIVE'}]: ${orderData.customerInfo.name} - $${total.toFixed(2)}`,
             blocks: [
               {
-                type: "section",
+                type: 'section',
                 text: {
-                  type: "mrkdwn",
-                  text: `*New Sales Order Received*\n• Customer: ${orderData.customerInfo.name}\n• Email: ${orderData.customerInfo.email}\n• Total: $${total.toFixed(2)}\n• Mode: ${testMode ? 'TEST' : 'LIVE'}`
-                }
+                  type: 'mrkdwn',
+                  text: `*New Sales Order Received*\n• Customer: ${orderData.customerInfo.name}\n• Email: ${orderData.customerInfo.email}\n• Total: $${total.toFixed(2)}\n• Mode: ${testMode ? 'TEST' : 'LIVE'}`,
+                },
               },
               {
-                type: "section",
+                type: 'section',
                 fields: [
-                  { type: "mrkdwn", text: `*Airtable ID:*\n${airtableRecordId || 'Not created'}` },
-                  { type: "mrkdwn", text: `*Stripe Payment:*\n${stripePaymentIntentId || 'Not created'}` },
-                  { type: "mrkdwn", text: `*QBO Invoice:*\n${qboInvoiceId || 'Not created'}` },
-                  { type: "mrkdwn", text: `*Timestamp:*\n${timestamp}` }
-                ]
-              }
-            ]
+                  { type: 'mrkdwn', text: `*Airtable ID:*\n${airtableRecordId || 'Not created'}` },
+                  { type: 'mrkdwn', text: `*Stripe Payment:*\n${stripePaymentIntentId || 'Not created'}` },
+                  { type: 'mrkdwn', text: `*QBO Invoice:*\n${qboInvoiceId || 'Not created'}` },
+                  { type: 'mrkdwn', text: `*Timestamp:*\n${timestamp}` },
+                ],
+              },
+            ],
           };
 
           await fetch(process.env.SLACK_WEBHOOK_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(slackMessage)
+            body: JSON.stringify(slackMessage),
           });
         } catch (slackError) {
           console.error('Slack notification failed:', slackError);
@@ -210,7 +215,7 @@ export function registerRealSalesOrderRoutes(app: Express) {
         stripePaymentIntentId,
         qboInvoiceId,
         testMode,
-        status: 'PROCESSED'
+        status: 'PROCESSED',
       };
 
       console.log('Sales Order Processing Log:', orderLog);
@@ -224,29 +229,28 @@ export function registerRealSalesOrderRoutes(app: Express) {
         total: total.toFixed(2),
         testMode,
         timestamp,
-        logEntry: orderLog
+        logEntry: orderLog,
       });
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Sales order processing error:', error);
-      res.status(500).json({ 
-        success: false, 
+      res.status(500).json({
+        success: false,
         error: error.message,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       });
     }
   });
 
   // Sales order status check
-  app.get("/api/sales-order/:orderId", async (req, res) => {
+  app.get('/api/sales-order/:orderId', async (req, res) => {
     try {
       const { orderId } = req.params;
-      
+
       if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-        return res.json({ 
-          success: false, 
-          error: "Airtable not configured",
-          orderId 
+        return res.json({
+          success: false,
+          error: 'Airtable not configured',
+          orderId,
         });
       }
 
@@ -254,8 +258,8 @@ export function registerRealSalesOrderRoutes(app: Express) {
         `${tableUrl(process.env.AIRTABLE_BASE_ID as string, SALES_ORDERS_TABLE)}/${orderId}`,
         {
           headers: {
-            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`
-          }
+            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+          },
         }
       );
 
@@ -264,31 +268,31 @@ export function registerRealSalesOrderRoutes(app: Express) {
         res.json({
           success: true,
           order: orderData.fields,
-          orderId
+          orderId,
         });
       } else {
         res.status(404).json({
           success: false,
-          error: "Order not found",
-          orderId
+          error: 'Order not found',
+          orderId,
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({
         success: false,
-        error: error.message
+        error: error.message,
       });
     }
   });
 
   // Get recent sales orders
-  app.get("/api/sales-orders/recent", async (req, res) => {
+  app.get('/api/sales-orders/recent', async (req, res) => {
     try {
       if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-        return res.json({ 
-          success: false, 
-          error: "Airtable not configured",
-          orders: []
+        return res.json({
+          success: false,
+          error: 'Airtable not configured',
+          orders: [],
         });
       }
 
@@ -296,8 +300,8 @@ export function registerRealSalesOrderRoutes(app: Express) {
         `${tableUrl(process.env.AIRTABLE_BASE_ID as string, SALES_ORDERS_TABLE)}?maxRecords=50&sort[0][field]=Order Date&sort[0][direction]=desc`,
         {
           headers: {
-            'Authorization': `Bearer ${process.env.AIRTABLE_API_KEY}`
-          }
+            Authorization: `Bearer ${process.env.AIRTABLE_API_KEY}`,
+          },
         }
       );
 
@@ -307,19 +311,19 @@ export function registerRealSalesOrderRoutes(app: Express) {
           success: true,
           orders: ordersData.records.map(record => ({
             id: record.id,
-            ...record.fields
-          }))
+            ...record.fields,
+          })),
         });
       } else {
         res.status(500).json({
           success: false,
-          error: "Failed to fetch orders"
+          error: 'Failed to fetch orders',
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({
         success: false,
-        error: error.message
+        error: error.message,
       });
     }
   });

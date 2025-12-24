@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -29,19 +29,9 @@ export interface Workflow {
   failureCount: number;
 }
 
-export type WorkflowCategory =
-  | 'automation'
-  | 'approval'
-  | 'notification'
-  | 'data_sync'
-  | 'reporting'
-  | 'custom';
+export type WorkflowCategory = 'automation' | 'approval' | 'notification' | 'data_sync' | 'reporting' | 'custom';
 
-export type WorkflowStatus =
-  | 'draft'
-  | 'active'
-  | 'paused'
-  | 'archived';
+export type WorkflowStatus = 'draft' | 'active' | 'paused' | 'archived';
 
 export interface WorkflowTrigger {
   type: TriggerType;
@@ -193,12 +183,7 @@ export interface WorkflowExecution {
   logs: ExecutionLog[];
 }
 
-export type ExecutionStatus =
-  | 'running'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
-  | 'waiting_approval';
+export type ExecutionStatus = 'running' | 'completed' | 'failed' | 'cancelled' | 'waiting_approval';
 
 export interface ExecutionLog {
   timestamp: string;
@@ -265,7 +250,7 @@ class WorkflowsService {
         category: 'approval',
         trigger: {
           type: 'event',
-          config: { eventType: 'task_created' }
+          config: { eventType: 'task_created' },
         },
         steps: [
           {
@@ -276,13 +261,13 @@ class WorkflowsService {
               condition: {
                 field: 'amount',
                 operator: 'greaterThan',
-                value: 1000
+                value: 1000,
               },
               trueSteps: ['step_2'],
-              falseSteps: ['step_4']
+              falseSteps: ['step_4'],
             },
             order: 1,
-            continueOnError: false
+            continueOnError: false,
           },
           {
             id: 'step_2',
@@ -290,10 +275,10 @@ class WorkflowsService {
             name: 'Request Approval',
             config: {
               approvalType: 'any',
-              approvers: ['manager_id']
+              approvers: ['manager_id'],
             },
             order: 2,
-            continueOnError: false
+            continueOnError: false,
           },
           {
             id: 'step_3',
@@ -302,10 +287,10 @@ class WorkflowsService {
             config: {
               channel: 'email',
               subject: 'Task Approved',
-              message: 'Your task has been approved'
+              message: 'Your task has been approved',
             },
             order: 3,
-            continueOnError: true
+            continueOnError: true,
           },
           {
             id: 'step_4',
@@ -313,13 +298,13 @@ class WorkflowsService {
             name: 'Auto-approve',
             config: {
               actionType: 'update_task',
-              actionParams: { status: 'approved' }
+              actionParams: { status: 'approved' },
             },
             order: 4,
-            continueOnError: false
-          }
-        ]
-      }
+            continueOnError: false,
+          },
+        ],
+      },
     },
     {
       id: 'daily_report',
@@ -335,8 +320,8 @@ class WorkflowsService {
           type: 'schedule',
           config: {
             cron: '0 9 * * *', // 9 AM daily
-            timezone: 'America/New_York'
-          }
+            timezone: 'America/New_York',
+          },
         },
         steps: [
           {
@@ -345,10 +330,10 @@ class WorkflowsService {
             name: 'Generate Report',
             config: {
               actionType: 'generate_report',
-              actionParams: { reportType: 'daily_summary' }
+              actionParams: { reportType: 'daily_summary' },
             },
             order: 1,
-            continueOnError: false
+            continueOnError: false,
           },
           {
             id: 'step_2',
@@ -357,13 +342,13 @@ class WorkflowsService {
             config: {
               channel: 'email',
               subject: 'Daily Report',
-              message: 'Please find attached daily report'
+              message: 'Please find attached daily report',
             },
             order: 2,
-            continueOnError: false
-          }
-        ]
-      }
+            continueOnError: false,
+          },
+        ],
+      },
     },
     {
       id: 'data_sync',
@@ -379,8 +364,8 @@ class WorkflowsService {
           type: 'schedule',
           config: {
             cron: '*/15 * * * *', // Every 15 minutes
-            timezone: 'UTC'
-          }
+            timezone: 'UTC',
+          },
         },
         steps: [
           {
@@ -389,43 +374,41 @@ class WorkflowsService {
             name: 'Fetch Data',
             config: {
               apiUrl: 'https://api.example.com/data',
-              apiMethod: 'GET'
+              apiMethod: 'GET',
             },
             order: 1,
-            continueOnError: false
+            continueOnError: false,
           },
           {
             id: 'step_2',
             type: 'data_transform',
             name: 'Transform Data',
             config: {
-              transformType: 'map'
+              transformType: 'map',
             },
             order: 2,
-            continueOnError: false
+            continueOnError: false,
           },
           {
             id: 'step_3',
             type: 'action',
             name: 'Update Database',
             config: {
-              actionType: 'bulk_update'
+              actionType: 'bulk_update',
             },
             order: 3,
-            continueOnError: false
-          }
-        ]
-      }
-    }
+            continueOnError: false,
+          },
+        ],
+      },
+    },
   ];
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -446,7 +429,7 @@ class WorkflowsService {
     metadata?: Record<string, any>;
   }): Promise<Workflow> {
     const now = new Date().toISOString();
-    const record = await this.base("Workflows").create({
+    const record = await this.base('Workflows').create({
       name: data.name,
       description: data.description,
       category: data.category,
@@ -465,7 +448,7 @@ class WorkflowsService {
       updatedAt: now,
       executionCount: 0,
       successCount: 0,
-      failureCount: 0
+      failureCount: 0,
     });
 
     this.invalidateCache();
@@ -474,9 +457,9 @@ class WorkflowsService {
 
   async getWorkflow(workflowId: string): Promise<Workflow | null> {
     try {
-      const record = await this.base("Workflows").find(workflowId);
+      const record = await this.base('Workflows').find(workflowId);
       return this.mapRecordToWorkflow(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -501,10 +484,10 @@ class WorkflowsService {
       filterFormulas.push(`{shared} = ${filters.shared ? 'TRUE()' : 'FALSE()'}`);
     }
 
-    const records = await this.base("Workflows")
+    const records = await this.base('Workflows')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "updatedAt", direction: "desc" }]
+        sort: [{ field: 'updatedAt', direction: 'desc' }],
       })
       .all();
 
@@ -515,7 +498,7 @@ class WorkflowsService {
 
   async updateWorkflow(workflowId: string, updates: Partial<Workflow>): Promise<Workflow> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name !== undefined) updateData.name = updates.name;
@@ -530,7 +513,7 @@ class WorkflowsService {
     if (updates.tags !== undefined) updateData.tags = JSON.stringify(updates.tags);
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("Workflows").update(workflowId, updateData);
+    const record = await this.base('Workflows').update(workflowId, updateData);
     this.invalidateCache();
     return this.mapRecordToWorkflow(record);
   }
@@ -543,16 +526,16 @@ class WorkflowsService {
       isPublished: true,
       status: 'active',
       publishedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
-    const record = await this.base("Workflows").update(workflowId, updateData);
+    const record = await this.base('Workflows').update(workflowId, updateData);
     this.invalidateCache();
     return this.mapRecordToWorkflow(record);
   }
 
   async deleteWorkflow(workflowId: string): Promise<void> {
-    await this.base("Workflows").destroy(workflowId);
+    await this.base('Workflows').destroy(workflowId);
     this.invalidateCache();
   }
 
@@ -560,11 +543,7 @@ class WorkflowsService {
   // Workflow Execution
   // ============================================================================
 
-  async executeWorkflow(
-    workflowId: string,
-    triggeredBy: string,
-    triggerData?: any
-  ): Promise<WorkflowExecution> {
+  async executeWorkflow(workflowId: string, triggeredBy: string, triggerData?: any): Promise<WorkflowExecution> {
     const workflow = await this.getWorkflow(workflowId);
     if (!workflow) throw new Error('Workflow not found');
     if (workflow.status !== 'active') throw new Error('Workflow is not active');
@@ -577,11 +556,13 @@ class WorkflowsService {
       triggeredBy,
       triggerData,
       completedSteps: [],
-      logs: [{
-        timestamp: now,
-        level: 'info',
-        message: 'Workflow execution started'
-      }]
+      logs: [
+        {
+          timestamp: now,
+          level: 'info',
+          message: 'Workflow execution started',
+        },
+      ],
     });
 
     // Simulate execution (in production, run actual workflow steps)
@@ -601,15 +582,15 @@ class WorkflowsService {
           {
             timestamp: new Date().toISOString(),
             level: success ? 'info' : 'error',
-            message: success ? 'Workflow completed' : 'Workflow failed'
-          }
-        ]
+            message: success ? 'Workflow completed' : 'Workflow failed',
+          },
+        ],
       });
 
       // Update workflow statistics
       const updatedStats: any = {
         executionCount: workflow.executionCount + 1,
-        lastExecutedAt: new Date().toISOString()
+        lastExecutedAt: new Date().toISOString(),
       };
 
       if (success) {
@@ -618,7 +599,7 @@ class WorkflowsService {
         updatedStats.failureCount = workflow.failureCount + 1;
       }
 
-      await this.base("Workflows").update(workflowId, updatedStats);
+      await this.base('Workflows').update(workflowId, updatedStats);
       this.invalidateCache();
     }, 2000);
 
@@ -627,19 +608,19 @@ class WorkflowsService {
 
   async getExecution(executionId: string): Promise<WorkflowExecution | null> {
     try {
-      const record = await this.base("WorkflowExecutions").find(executionId);
+      const record = await this.base('WorkflowExecutions').find(executionId);
       return this.mapRecordToExecution(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async listExecutions(workflowId: string, limit = 50): Promise<WorkflowExecution[]> {
-    const records = await this.base("WorkflowExecutions")
+    const records = await this.base('WorkflowExecutions')
       .select({
         filterByFormula: `{workflowId} = '${workflowId}'`,
-        sort: [{ field: "startedAt", direction: "desc" }],
-        maxRecords: limit
+        sort: [{ field: 'startedAt', direction: 'desc' }],
+        maxRecords: limit,
       })
       .all();
 
@@ -649,7 +630,7 @@ class WorkflowsService {
   async cancelExecution(executionId: string): Promise<WorkflowExecution> {
     return this.updateExecution(executionId, {
       status: 'cancelled',
-      completedAt: new Date().toISOString()
+      completedAt: new Date().toISOString(),
     });
   }
 
@@ -686,7 +667,7 @@ class WorkflowsService {
       ownerId: customizations.ownerId,
       category: template.config.category || 'automation',
       trigger: template.config.trigger!,
-      steps: template.config.steps || []
+      steps: template.config.steps || [],
     });
   }
 
@@ -699,16 +680,10 @@ class WorkflowsService {
     if (!workflow) throw new Error('Workflow not found');
 
     const executions = await this.listExecutions(workflowId, 100);
-    const successRate = workflow.executionCount > 0
-      ? (workflow.successCount / workflow.executionCount) * 100
-      : 0;
+    const successRate = workflow.executionCount > 0 ? (workflow.successCount / workflow.executionCount) * 100 : 0;
 
-    const durations = executions
-      .filter(e => e.duration)
-      .map(e => e.duration!);
-    const averageDuration = durations.length > 0
-      ? durations.reduce((a, b) => a + b, 0) / durations.length
-      : 0;
+    const durations = executions.filter(e => e.duration).map(e => e.duration!);
+    const averageDuration = durations.length > 0 ? durations.reduce((a, b) => a + b, 0) / durations.length : 0;
 
     return {
       workflowId,
@@ -717,7 +692,7 @@ class WorkflowsService {
       averageDuration,
       lastExecution: workflow.lastExecutedAt,
       executionsByDay: [],
-      failureReasons: []
+      failureReasons: [],
     };
   }
 
@@ -726,23 +701,20 @@ class WorkflowsService {
   // ============================================================================
 
   private async createExecution(data: Omit<WorkflowExecution, 'id'>): Promise<WorkflowExecution> {
-    const record = await this.base("WorkflowExecutions").create({
+    const record = await this.base('WorkflowExecutions').create({
       workflowId: data.workflowId,
       status: data.status,
       startedAt: data.startedAt,
       triggeredBy: data.triggeredBy,
       triggerData: JSON.stringify(data.triggerData),
       completedSteps: JSON.stringify(data.completedSteps),
-      logs: JSON.stringify(data.logs)
+      logs: JSON.stringify(data.logs),
     });
 
     return this.mapRecordToExecution(record);
   }
 
-  private async updateExecution(
-    executionId: string,
-    updates: Partial<WorkflowExecution>
-  ): Promise<WorkflowExecution> {
+  private async updateExecution(executionId: string, updates: Partial<WorkflowExecution>): Promise<WorkflowExecution> {
     const updateData: any = {};
 
     if (updates.status !== undefined) updateData.status = updates.status;
@@ -755,7 +727,7 @@ class WorkflowsService {
     if (updates.output !== undefined) updateData.output = JSON.stringify(updates.output);
     if (updates.logs !== undefined) updateData.logs = JSON.stringify(updates.logs);
 
-    const record = await this.base("WorkflowExecutions").update(executionId, updateData);
+    const record = await this.base('WorkflowExecutions').update(executionId, updateData);
     return this.mapRecordToExecution(record);
   }
 
@@ -790,7 +762,7 @@ class WorkflowsService {
       lastExecutedAt: record.fields.lastExecutedAt,
       executionCount: record.fields.executionCount ?? 0,
       successCount: record.fields.successCount ?? 0,
-      failureCount: record.fields.failureCount ?? 0
+      failureCount: record.fields.failureCount ?? 0,
     };
   }
 
@@ -809,7 +781,7 @@ class WorkflowsService {
       failedStep: record.fields.failedStep,
       error: record.fields.error,
       output: record.fields.output ? JSON.parse(record.fields.output) : undefined,
-      logs: record.fields.logs ? JSON.parse(record.fields.logs) : []
+      logs: record.fields.logs ? JSON.parse(record.fields.logs) : [],
     };
   }
 }

@@ -7,7 +7,8 @@ export const AdvancedToolsDrawer = () => {
   const [tools, setTools] = useState([]);
 
   useEffect(() => {
-    axios.get('https://api.yobot.ai/advanced-tools?token=prod_A1B2C3')
+    axios
+      .get('https://api.yobot.ai/advanced-tools?token=prod_A1B2C3')
       .then(res => setTools(res.data.tools))
       .catch(err => {
         console.error('Advanced Tools Fetch Error', err);
@@ -15,8 +16,9 @@ export const AdvancedToolsDrawer = () => {
       });
   }, []);
 
-  const launchTool = (toolId) => {
-    axios.post('https://api.yobot.ai/launch-tool', { toolId, authKey: 'prod_A1B2C3' })
+  const launchTool = toolId => {
+    axios
+      .post('https://api.yobot.ai/launch-tool', { toolId, authKey: 'prod_A1B2C3' })
       .then(() => toast.success(`✅ ${toolId} Launched`))
       .catch(() => toast.error(`❌ Failed to launch ${toolId}`));
   };
@@ -31,7 +33,9 @@ export const AdvancedToolsDrawer = () => {
             <button
               onClick={() => launchTool(tool.id)}
               className="px-3 py-1 bg-blue-500 hover:bg-blue-700 rounded text-sm"
-            >Launch</button>
+            >
+              Launch
+            </button>
           </li>
         ))}
       </ul>

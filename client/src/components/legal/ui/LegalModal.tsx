@@ -97,16 +97,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         {(title || showCloseButton) && (
           <div className="flex items-start justify-between p-6 pb-4 border-b border-legal-primary/20">
             <div className="flex-1">
-              {title && (
-                <h2 className="text-2xl font-display font-bold text-legal-text-primary">
-                  {title}
-                </h2>
-              )}
-              {description && (
-                <p className="text-sm text-legal-text-secondary mt-1">
-                  {description}
-                </p>
-              )}
+              {title && <h2 className="text-2xl font-display font-bold text-legal-text-primary">{title}</h2>}
+              {description && <p className="text-sm text-legal-text-secondary mt-1">{description}</p>}
             </div>
 
             {showCloseButton && (
@@ -122,15 +114,11 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         )}
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 legal-scrollbar">
-          {children}
-        </div>
+        <div className="flex-1 overflow-y-auto p-6 legal-scrollbar">{children}</div>
 
         {/* Footer */}
         {footer && (
-          <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-legal-primary/20">
-            {footer}
-          </div>
+          <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-legal-primary/20">{footer}</div>
         )}
       </div>
     </div>

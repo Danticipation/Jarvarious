@@ -31,9 +31,7 @@ const AIAvatarOverlayCard = () => {
 
           const rawRender = record.fields['⏱️ Render Time (s)'];
           const render =
-            typeof rawRender === 'string' || typeof rawRender === 'number'
-              ? parseFloat(String(rawRender))
-              : NaN;
+            typeof rawRender === 'string' || typeof rawRender === 'number' ? parseFloat(String(rawRender)) : NaN;
           if (!isNaN(render)) {
             timeSum += render;
             timeCount += 1;

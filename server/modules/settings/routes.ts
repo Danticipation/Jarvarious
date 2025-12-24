@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { settingsService } from "./settingsService.js";
+import { Router, Request, Response } from 'express';
+import { settingsService } from './settingsService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/system', async (req: Request, res: Response) => {
     if (!settingData.key || !settingData.type || !settingData.category) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, type, category'
+        error: 'Missing required fields: key, type, category',
       });
     }
 
@@ -58,7 +58,7 @@ router.get('/system', async (req: Request, res: Response) => {
 
     const settings = await settingsService.listSystemSettings({
       category: category as any,
-      isPublic: isPublic === 'true' ? true : isPublic === 'false' ? false : undefined
+      isPublic: isPublic === 'true' ? true : isPublic === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: settings.length, settings });
@@ -79,7 +79,7 @@ router.put('/system/:key', async (req: Request, res: Response) => {
     if (value === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: value'
+        error: 'Missing required field: value',
       });
     }
 
@@ -121,7 +121,7 @@ router.put('/preferences/:userId/:key', async (req: Request, res: Response) => {
     if (value === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: value'
+        error: 'Missing required field: value',
       });
     }
 
@@ -130,7 +130,7 @@ router.put('/preferences/:userId/:key', async (req: Request, res: Response) => {
       key,
       value,
       category,
-      metadata
+      metadata,
     });
 
     res.json({ success: true, preference });
@@ -204,7 +204,7 @@ router.post('/feature-flags', async (req: Request, res: Response) => {
     if (!flagData.key || flagData.enabled === undefined || !flagData.createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, enabled, createdBy'
+        error: 'Missing required fields: key, enabled, createdBy',
       });
     }
 
@@ -350,8 +350,8 @@ router.get('/health', (req: Request, res: Response) => {
       systemSettings: 'available',
       userPreferences: 'available',
       featureFlags: 'available',
-      configurationHistory: 'available'
-    }
+      configurationHistory: 'available',
+    },
   });
 });
 

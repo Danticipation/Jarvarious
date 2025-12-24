@@ -130,9 +130,7 @@ export const ClientDetail: React.FC = () => {
                   <LegalCardTitle>Trust Balance</LegalCardTitle>
                 </LegalCardHeader>
                 <LegalCardContent>
-                  <p className="text-3xl font-bold text-legal-gold">
-                    {formatCurrency(mockClient.trustBalance)}
-                  </p>
+                  <p className="text-3xl font-bold text-legal-gold">{formatCurrency(mockClient.trustBalance)}</p>
                   <p className="text-xs text-legal-text-muted mt-2">
                     Last updated {formatDate(mockClient.lastContact || '')}
                   </p>
@@ -163,26 +161,19 @@ export const ClientDetail: React.FC = () => {
         <LegalTabPanel tabId="matters" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Related matters will appear here...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Related matters will appear here...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>
 
         <LegalTabPanel tabId="documents" activeTab={activeTab}>
-          <LegalEmptyState
-            title="No Documents"
-            description="Documents related to this client will appear here."
-          />
+          <LegalEmptyState title="No Documents" description="Documents related to this client will appear here." />
         </LegalTabPanel>
 
         <LegalTabPanel tabId="communications" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Communication history coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Communication history coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>
@@ -190,9 +181,7 @@ export const ClientDetail: React.FC = () => {
         <LegalTabPanel tabId="billing" activeTab={activeTab}>
           <LegalCard>
             <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">
-                Billing history coming soon...
-              </p>
+              <p className="text-legal-text-secondary text-center py-8">Billing history coming soon...</p>
             </LegalCardContent>
           </LegalCard>
         </LegalTabPanel>

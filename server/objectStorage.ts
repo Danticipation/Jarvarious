@@ -1,10 +1,10 @@
-import { Response } from "express";
-import { randomUUID } from "crypto";
-import * as fs from "fs";
-import * as path from "path";
+import { Response } from 'express';
+import { randomUUID } from 'crypto';
+import * as fs from 'fs';
+import * as path from 'path';
 
 // Local file storage for documents
-const STORAGE_DIR = process.env.STORAGE_DIR || "./storage/documents";
+const STORAGE_DIR = process.env.STORAGE_DIR || './storage/documents';
 
 // Ensure storage directory exists
 if (!fs.existsSync(STORAGE_DIR)) {
@@ -13,8 +13,8 @@ if (!fs.existsSync(STORAGE_DIR)) {
 
 export class ObjectNotFoundError extends Error {
   constructor() {
-    super("Object not found");
-    this.name = "ObjectNotFoundError";
+    super('Object not found');
+    this.name = 'ObjectNotFoundError';
     Object.setPrototypeOf(this, ObjectNotFoundError.prototype);
   }
 }
@@ -63,21 +63,20 @@ export class ObjectStorageService {
 
       const filePath = this.getDocumentPath(documentId);
       const stats = fs.statSync(filePath);
-      
+
       res.set({
-        "Content-Type": "application/octet-stream",
-        "Content-Length": stats.size.toString(),
-        "Cache-Control": `private, max-age=${cacheTtlSec}`,
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': stats.size.toString(),
+        'Cache-Control': `private, max-age=${cacheTtlSec}`,
       });
 
       const stream = fs.createReadStream(filePath);
       stream.pipe(res);
     } catch (error) {
-      console.error("Error downloading file:", error);
+      console.error('Error downloading file:', error);
       if (!res.headersSent) {
-        res.status(500).json({ error: "Error downloading file" });
+        res.status(500).json({ error: 'Error downloading file' });
       }
     }
   }
 }
-

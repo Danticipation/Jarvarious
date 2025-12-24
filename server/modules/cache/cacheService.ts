@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import crypto from "crypto";
+import Airtable from 'airtable';
+import crypto from 'crypto';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -109,11 +109,9 @@ class CacheService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
 
     // Start cleanup interval
     this.startCleanupInterval();
@@ -139,11 +137,11 @@ class CacheService {
     // Store in memory cache
     this.memoryCache.set(fullKey, {
       value: params.value,
-      expiresAt: new Date(expiresAt).getTime()
+      expiresAt: new Date(expiresAt).getTime(),
     });
 
     // Persist to database
-    const record = await this.base("CacheEntries").create({
+    const record = await this.base('CacheEntries').create({
       key: params.key,
       value: JSON.stringify(params.value),
       namespace: params.namespace,
@@ -153,7 +151,7 @@ class CacheService {
       metadata: JSON.stringify({}),
       hitCount: 0,
       createdAt: now.toISOString(),
-      updatedAt: now.toISOString()
+      updatedAt: now.toISOString(),
     });
 
     return this.mapRecordToCacheEntry(record);
@@ -179,10 +177,10 @@ class CacheService {
       formula = `AND(${formula}, {namespace} = '${namespace}')`;
     }
 
-    const records = await this.base("CacheEntries")
+    const records = await this.base('CacheEntries')
       .select({
         filterByFormula: formula,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -201,7 +199,7 @@ class CacheService {
     // Update memory cache
     this.memoryCache.set(fullKey, {
       value: entry.value,
-      expiresAt: new Date(entry.expiresAt).getTime()
+      expiresAt: new Date(entry.expiresAt).getTime(),
     });
 
     await this.incrementHitCount(key, namespace);
@@ -217,12 +215,10 @@ class CacheService {
       formula = `AND(${formula}, {namespace} = '${namespace}')`;
     }
 
-    const records = await this.base("CacheEntries")
-      .select({ filterByFormula: formula })
-      .all();
+    const records = await this.base('CacheEntries').select({ filterByFormula: formula }).all();
 
     for (const record of records) {
-      await this.base("CacheEntries").destroy(record.id);
+      await this.base('CacheEntries').destroy(record.id);
     }
   }
 
@@ -265,13 +261,13 @@ class CacheService {
       formula = `{namespace} = '${params.namespace}'`;
     }
 
-    const records = await this.base("CacheEntries")
+    const records = await this.base('CacheEntries')
       .select({ filterByFormula: formula || undefined })
       .all();
 
     for (const record of records) {
       if (regex.test(record.fields.key as string)) {
-        await this.base("CacheEntries").destroy(record.id);
+        await this.base('CacheEntries').destroy(record.id);
         invalidatedKeys++;
       }
     }
@@ -282,15 +278,15 @@ class CacheService {
       namespace: params.namespace,
       invalidatedKeys,
       invalidatedBy: params.invalidatedBy,
-      invalidatedAt: new Date().toISOString()
+      invalidatedAt: new Date().toISOString(),
     };
 
-    await this.base("CacheInvalidations").create({
+    await this.base('CacheInvalidations').create({
       pattern: params.pattern,
       namespace: params.namespace,
       invalidatedKeys,
       invalidatedBy: params.invalidatedBy,
-      invalidatedAt: invalidation.invalidatedAt
+      invalidatedAt: invalidation.invalidatedAt,
     });
 
     return invalidation;
@@ -299,7 +295,7 @@ class CacheService {
   async invalidateByTags(tags: string[], namespace?: string): Promise<number> {
     let invalidatedKeys = 0;
 
-    const records = await this.base("CacheEntries")
+    const records = await this.base('CacheEntries')
       .select({ filterByFormula: namespace ? `{namespace} = '${namespace}'` : undefined })
       .all();
 
@@ -331,12 +327,12 @@ class CacheService {
     }
 
     // Clear database
-    const records = await this.base("CacheEntries")
+    const records = await this.base('CacheEntries')
       .select({ filterByFormula: namespace ? `{namespace} = '${namespace}'` : undefined })
       .all();
 
     for (const record of records) {
-      await this.base("CacheEntries").destroy(record.id);
+      await this.base('CacheEntries').destroy(record.id);
       deletedKeys++;
     }
 
@@ -368,12 +364,12 @@ class CacheService {
       userAgent: params.userAgent,
       expiresAt,
       lastAccessedAt: now.toISOString(),
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
 
     this.sessions.set(sessionId, session);
 
-    await this.base("Sessions").create({
+    await this.base('Sessions').create({
       sessionId,
       userId: params.userId,
       data: JSON.stringify(session.data),
@@ -381,7 +377,7 @@ class CacheService {
       userAgent: params.userAgent,
       expiresAt,
       lastAccessedAt: session.lastAccessedAt,
-      createdAt: session.createdAt
+      createdAt: session.createdAt,
     });
 
     return session;
@@ -400,10 +396,10 @@ class CacheService {
     }
 
     // Check database
-    const records = await this.base("Sessions")
+    const records = await this.base('Sessions')
       .select({
         filterByFormula: `{sessionId} = '${sessionId}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -420,8 +416,8 @@ class CacheService {
 
     // Update last accessed
     session.lastAccessedAt = new Date().toISOString();
-    await this.base("Sessions").update(records[0].id, {
-      lastAccessedAt: session.lastAccessedAt
+    await this.base('Sessions').update(records[0].id, {
+      lastAccessedAt: session.lastAccessedAt,
     });
 
     this.sessions.set(sessionId, session);
@@ -436,13 +432,13 @@ class CacheService {
 
     session.data = { ...session.data, ...data };
 
-    const records = await this.base("Sessions")
+    const records = await this.base('Sessions')
       .select({ filterByFormula: `{sessionId} = '${sessionId}'` })
       .all();
 
     if (records.length > 0) {
-      await this.base("Sessions").update(records[0].id, {
-        data: JSON.stringify(session.data)
+      await this.base('Sessions').update(records[0].id, {
+        data: JSON.stringify(session.data),
       });
     }
 
@@ -453,27 +449,25 @@ class CacheService {
   async destroySession(sessionId: string): Promise<void> {
     this.sessions.delete(sessionId);
 
-    const records = await this.base("Sessions")
+    const records = await this.base('Sessions')
       .select({ filterByFormula: `{sessionId} = '${sessionId}'` })
       .all();
 
     for (const record of records) {
-      await this.base("Sessions").destroy(record.id);
+      await this.base('Sessions').destroy(record.id);
     }
   }
 
   async getActiveSessions(userId?: string): Promise<Session[]> {
     const now = new Date();
-    const records = await this.base("Sessions")
+    const records = await this.base('Sessions')
       .select({
         filterByFormula: userId ? `{userId} = '${userId}'` : undefined,
-        sort: [{ field: 'lastAccessedAt', direction: 'desc' }]
+        sort: [{ field: 'lastAccessedAt', direction: 'desc' }],
       })
       .all();
 
-    return records
-      .map(r => this.mapRecordToSession(r))
-      .filter(s => new Date(s.expiresAt) > now);
+    return records.map(r => this.mapRecordToSession(r)).filter(s => new Date(s.expiresAt) > now);
   }
 
   // ============================================================================
@@ -481,25 +475,23 @@ class CacheService {
   // ============================================================================
 
   async getStats(namespace?: string): Promise<CacheStats> {
-    const records = await this.base("CacheEntries")
+    const records = await this.base('CacheEntries')
       .select({ filterByFormula: namespace ? `{namespace} = '${namespace}'` : undefined })
       .all();
 
     const totalKeys = records.length;
-    const totalHits = records.reduce((sum, r) => sum + (r.fields.hitCount as number || 0), 0);
-    const totalSize = records.reduce((sum, r) =>
-      sum + (r.fields.value ? JSON.stringify(r.fields.value).length : 0), 0
-    );
-    const avgTtl = records.reduce((sum, r) => sum + (r.fields.ttl as number || 0), 0) / (totalKeys || 1);
+    const totalHits = records.reduce((sum, r) => sum + ((r.fields.hitCount as number) || 0), 0);
+    const totalSize = records.reduce((sum, r) => sum + (r.fields.value ? JSON.stringify(r.fields.value).length : 0), 0);
+    const avgTtl = records.reduce((sum, r) => sum + ((r.fields.ttl as number) || 0), 0) / (totalKeys || 1);
 
     return {
       namespace,
       totalKeys,
       totalSize,
       hitRate: totalKeys > 0 ? totalHits / totalKeys : 0,
-      missRate: totalKeys > 0 ? 1 - (totalHits / totalKeys) : 0,
+      missRate: totalKeys > 0 ? 1 - totalHits / totalKeys : 0,
       evictionCount: 0, // Simulated
-      avgTtl
+      avgTtl,
     };
   }
 
@@ -517,7 +509,7 @@ class CacheService {
   }): Promise<CachePolicy> {
     const now = new Date().toISOString();
 
-    const record = await this.base("CachePolicies").create({
+    const record = await this.base('CachePolicies').create({
       name: params.name,
       namespace: params.namespace,
       strategy: params.strategy,
@@ -526,14 +518,14 @@ class CacheService {
       evictionPolicy: params.evictionPolicy,
       isActive: true,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToPolicy(record);
   }
 
   async listPolicies(): Promise<CachePolicy[]> {
-    const records = await this.base("CachePolicies")
+    const records = await this.base('CachePolicies')
       .select({ sort: [{ field: 'namespace', direction: 'asc' }] })
       .all();
 
@@ -544,11 +536,7 @@ class CacheService {
   // Distributed Locking
   // ============================================================================
 
-  async acquireLock(params: {
-    resource: string;
-    ownerId: string;
-    ttl?: number;
-  }): Promise<CacheLock | null> {
+  async acquireLock(params: { resource: string; ownerId: string; ttl?: number }): Promise<CacheLock | null> {
     // Check if lock exists
     const existing = this.locks.get(params.resource);
     if (existing && new Date(existing.expiresAt) > new Date()) {
@@ -565,7 +553,7 @@ class CacheService {
       lockId,
       ownerId: params.ownerId,
       expiresAt,
-      acquiredAt: new Date().toISOString()
+      acquiredAt: new Date().toISOString(),
     };
 
     this.locks.set(params.resource, lock);
@@ -607,13 +595,11 @@ class CacheService {
       formula = `AND(${formula}, {namespace} = '${namespace}')`;
     }
 
-    const records = await this.base("CacheEntries")
-      .select({ filterByFormula: formula, maxRecords: 1 })
-      .all();
+    const records = await this.base('CacheEntries').select({ filterByFormula: formula, maxRecords: 1 }).all();
 
     if (records.length > 0) {
-      const hitCount = (records[0].fields.hitCount as number || 0) + 1;
-      await this.base("CacheEntries").update(records[0].id, { hitCount });
+      const hitCount = ((records[0].fields.hitCount as number) || 0) + 1;
+      await this.base('CacheEntries').update(records[0].id, { hitCount });
     }
   }
 
@@ -656,7 +642,7 @@ class CacheService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       hitCount: record.fields.hitCount || 0,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -670,7 +656,7 @@ class CacheService {
       userAgent: record.fields.userAgent,
       expiresAt: record.fields.expiresAt,
       lastAccessedAt: record.fields.lastAccessedAt,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -685,7 +671,7 @@ class CacheService {
       evictionPolicy: record.fields.evictionPolicy,
       isActive: record.fields.isActive ?? true,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 }

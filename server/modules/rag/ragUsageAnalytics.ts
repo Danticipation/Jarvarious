@@ -26,26 +26,35 @@ interface RAGAnalytics {
 }
 
 // In-memory tracking (in production, this would be stored in database)
-const usageTracking = new Map<string, {
-  uses: { timestamp: string; source: string; confidence: number; escalated: boolean }[];
-  entry: any;
-}>();
+const usageTracking = new Map<
+  string,
+  {
+    uses: { timestamp: string; source: string; confidence: number; escalated: boolean }[];
+    entry: any;
+  }
+>();
 
 // Track RAG entry usage
-export function trackRAGUsage(entryId: string, source: string, confidence: number, escalated: boolean = false, entryData?: any) {
+export function trackRAGUsage(
+  entryId: string,
+  source: string,
+  confidence: number,
+  escalated: boolean = false,
+  entryData?: any
+) {
   const timestamp = new Date().toISOString();
-  
+
   if (!usageTracking.has(entryId)) {
     usageTracking.set(entryId, { uses: [], entry: entryData });
   }
-  
+
   const tracking = usageTracking.get(entryId)!;
   tracking.uses.push({ timestamp, source, confidence, escalated });
-  
+
   // Keep only last 30 days of usage data
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
   tracking.uses = tracking.uses.filter(use => new Date(use.timestamp) > thirtyDaysAgo);
-  
+
   // Log to audit system
   auditLogger.logEvent({
     type: 'system',
@@ -53,7 +62,7 @@ export function trackRAGUsage(entryId: string, source: string, confidence: numbe
     action: 'Knowledge Entry Used',
     details: `Entry "${entryData?.title || entryId}" used from ${source} with ${confidence}% confidence`,
     status: escalated ? 'warning' : 'success',
-    metadata: { entryId, source, confidence, escalated }
+    metadata: { entryId, source, confidence, escalated },
   });
 }
 
@@ -62,33 +71,33 @@ router.get('/analytics', (req, res) => {
   try {
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-    
+
     let totalUses = 0;
     let totalConfidence = 0;
     let totalEscalations = 0;
     let mostUsedEntry = '';
     let maxUses = 0;
-    
+
     const usageEntries: RAGUsageEntry[] = [];
-    
+
     for (const [entryId, tracking] of usageTracking.entries()) {
       const recentUses = tracking.uses.filter(use => new Date(use.timestamp) > sevenDaysAgo);
       const allUses = tracking.uses.filter(use => new Date(use.timestamp) > thirtyDaysAgo);
-      
+
       if (recentUses.length > 0) {
         totalUses += recentUses.length;
-        
+
         const avgConfidence = recentUses.reduce((sum, use) => sum + use.confidence, 0) / recentUses.length;
         totalConfidence += avgConfidence;
-        
+
         const escalations = recentUses.filter(use => use.escalated).length;
         totalEscalations += escalations;
-        
+
         if (recentUses.length > maxUses) {
           maxUses = recentUses.length;
           mostUsedEntry = tracking.entry?.title || entryId;
         }
-        
+
         // Determine status
         let status: 'active' | 'outdated' | 'high-risk' = 'active';
         if (allUses.length === 0) {
@@ -96,10 +105,10 @@ router.get('/analytics', (req, res) => {
         } else if (escalations / recentUses.length > 0.3) {
           status = 'high-risk';
         }
-        
+
         // Get unique trigger sources
         const triggerSources = [...new Set(recentUses.map(use => use.source))];
-        
+
         usageEntries.push({
           entryId,
           title: tracking.entry?.title || entryId,
@@ -108,11 +117,11 @@ router.get('/analytics', (req, res) => {
           triggerSources,
           confidence: avgConfidence,
           escalationRate: escalations / recentUses.length,
-          status
+          status,
         });
       }
     }
-    
+
     const analytics: RAGAnalytics = {
       entriesUsed: usageEntries.length,
       avgConfidence: usageEntries.length > 0 ? totalConfidence / usageEntries.length : 0,
@@ -121,21 +130,20 @@ router.get('/analytics', (req, res) => {
       totalEntries: usageTracking.size,
       activeEntries: usageEntries.filter(e => e.status === 'active').length,
       outdatedEntries: usageEntries.filter(e => e.status === 'outdated').length,
-      highRiskEntries: usageEntries.filter(e => e.status === 'high-risk').length
+      highRiskEntries: usageEntries.filter(e => e.status === 'high-risk').length,
     };
-    
+
     res.json({
       success: true,
       analytics,
       entries: usageEntries.sort((a, b) => b.usageCount7d - a.usageCount7d),
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-    
   } catch (error: any) {
     res.status(500).json({
       success: false,
       error: 'Failed to retrieve RAG analytics',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -145,17 +153,17 @@ router.get('/entry/:entryId/usage', (req, res) => {
   try {
     const { entryId } = req.params;
     const tracking = usageTracking.get(entryId);
-    
+
     if (!tracking) {
       return res.status(404).json({
         success: false,
-        error: 'Entry not found in usage tracking'
+        error: 'Entry not found in usage tracking',
       });
     }
-    
+
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const recentUses = tracking.uses.filter(use => new Date(use.timestamp) > thirtyDaysAgo);
-    
+
     res.json({
       success: true,
       entryId,
@@ -165,15 +173,14 @@ router.get('/entry/:entryId/usage', (req, res) => {
         totalUses: recentUses.length,
         avgConfidence: recentUses.reduce((sum, use) => sum + use.confidence, 0) / recentUses.length || 0,
         escalationRate: recentUses.filter(use => use.escalated).length / recentUses.length || 0,
-        sources: [...new Set(recentUses.map(use => use.source))]
-      }
+        sources: [...new Set(recentUses.map(use => use.source))],
+      },
     });
-    
   } catch (error: any) {
     res.status(500).json({
       success: false,
       error: 'Failed to retrieve entry usage details',
-      details: error.message
+      details: error.message,
     });
   }
 });
@@ -183,27 +190,26 @@ router.post('/entry/:entryId/flag', (req, res) => {
   try {
     const { entryId } = req.params;
     const { reason } = req.body;
-    
+
     auditLogger.logEvent({
       type: 'admin_action',
       module: 'RAG Engine',
       action: 'Entry Flagged for Review',
       details: `Entry "${entryId}" flagged: ${reason}`,
       status: 'warning',
-      metadata: { entryId, reason }
+      metadata: { entryId, reason },
     });
-    
+
     res.json({
       success: true,
       message: 'Entry flagged for review',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
-    
   } catch (error: any) {
     res.status(500).json({
       success: false,
       error: 'Failed to flag entry',
-      details: error.message
+      details: error.message,
     });
   }
 });

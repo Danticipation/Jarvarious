@@ -7,24 +7,16 @@
  */
 
 import OpenAI from 'openai';
-import {
-  fetchRecord,
-  updateRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecord, updateRecord, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  LegalDocumentFields,
-  ServiceResponse,
-  AirtableRecord
-} from './types';
+import { LegalDocumentFields, ServiceResponse, AirtableRecord } from './types';
 
 // ============================================================================
 // OPENAI CONFIGURATION
 // ============================================================================
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || ''
+  apiKey: process.env.OPENAI_API_KEY || '',
 });
 
 const MODEL = 'gpt-4o';
@@ -94,15 +86,12 @@ export async function analyzeDocument(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured. Set OPENAI_API_KEY environment variable.'
+        error: 'OpenAI API key not configured. Set OPENAI_API_KEY environment variable.',
       };
     }
 
     // Get document metadata
-    const document = await fetchRecord<LegalDocumentFields>(
-      LEGAL_TABLES.DOCUMENTS,
-      documentId
-    );
+    const document = await fetchRecord<LegalDocumentFields>(LEGAL_TABLES.DOCUMENTS, documentId);
 
     const documentType = document.fields['📁 Document Type'] || 'Unknown';
     const documentName = document.fields['📋 Document Name'];
@@ -140,18 +129,18 @@ Provide a comprehensive legal analysis in JSON format.`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: MAX_TOKENS,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
       return {
         success: false,
-        error: 'No response from AI model'
+        error: 'No response from AI model',
       };
     }
 
@@ -168,31 +157,27 @@ Provide a comprehensive legal analysis in JSON format.`;
       financialTerms: aiAnalysis.financialTerms || [],
       risks: aiAnalysis.risks || [],
       recommendations: aiAnalysis.recommendations || [],
-      confidence: aiAnalysis.confidence || 70
+      confidence: aiAnalysis.confidence || 70,
     };
 
     // Store analysis in document record
-    await updateRecord<LegalDocumentFields>(
-      LEGAL_TABLES.DOCUMENTS,
-      documentId,
-      {
-        '📝 AI Summary': analysis.summary,
-        '⚠️ AI Risks': analysis.risks.map(r => `[${r.severity}] ${r.description}`).join('\n'),
-        '📊 AI Confidence': analysis.confidence
-      }
-    );
+    await updateRecord<LegalDocumentFields>(LEGAL_TABLES.DOCUMENTS, documentId, {
+      '📝 AI Summary': analysis.summary,
+      '⚠️ AI Risks': analysis.risks.map(r => `[${r.severity}] ${r.description}`).join('\n'),
+      '📊 AI Confidence': analysis.confidence,
+    });
 
     console.log(`✅ AI document analysis completed: ${documentName} (Confidence: ${analysis.confidence}%)`);
 
     return {
       success: true,
-      data: analysis
+      data: analysis,
     };
   } catch (error: any) {
     console.error('❌ Failed to analyze document:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -213,7 +198,7 @@ export async function extractContractClauses(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -258,18 +243,18 @@ Provide structured clause analysis in JSON format.`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: MAX_TOKENS,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
       return {
         success: false,
-        error: 'No response from AI model'
+        error: 'No response from AI model',
       };
     }
 
@@ -284,13 +269,13 @@ Provide structured clause analysis in JSON format.`;
       } else {
         return {
           success: false,
-          error: 'Unexpected AI response format'
+          error: 'Unexpected AI response format',
         };
       }
     } catch (parseError) {
       return {
         success: false,
-        error: 'Failed to parse AI response'
+        error: 'Failed to parse AI response',
       };
     }
 
@@ -298,13 +283,13 @@ Provide structured clause analysis in JSON format.`;
 
     return {
       success: true,
-      data: clauses
+      data: clauses,
     };
   } catch (error: any) {
     console.error('❌ Failed to extract contract clauses:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -327,7 +312,7 @@ export async function compareDocuments(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -363,18 +348,18 @@ Provide a detailed comparison in JSON format.`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: MAX_TOKENS,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const content = response.choices[0]?.message?.content;
     if (!content) {
       return {
         success: false,
-        error: 'No response from AI model'
+        error: 'No response from AI model',
       };
     }
 
@@ -388,20 +373,20 @@ Provide a detailed comparison in JSON format.`;
       addedClauses: aiComparison.addedClauses || [],
       removedClauses: aiComparison.removedClauses || [],
       modifiedClauses: aiComparison.modifiedClauses || [],
-      recommendation: aiComparison.recommendation || ''
+      recommendation: aiComparison.recommendation || '',
     };
 
     console.log(`✅ Document comparison completed: ${comparison.similarityScore}% similar`);
 
     return {
       success: true,
-      data: comparison
+      data: comparison,
     };
   } catch (error: any) {
     console.error('❌ Failed to compare documents:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -422,14 +407,11 @@ export async function generateClientSummary(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
-    const document = await fetchRecord<LegalDocumentFields>(
-      LEGAL_TABLES.DOCUMENTS,
-      documentId
-    );
+    const document = await fetchRecord<LegalDocumentFields>(LEGAL_TABLES.DOCUMENTS, documentId);
 
     const documentType = document.fields['📁 Document Type'] || 'document';
 
@@ -457,10 +439,10 @@ ${documentContent.substring(0, 50000)}`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 2000,
-      temperature: 0.5
+      temperature: 0.5,
     });
 
     const summary = response.choices[0]?.message?.content || '';
@@ -468,30 +450,26 @@ ${documentContent.substring(0, 50000)}`;
     if (!summary) {
       return {
         success: false,
-        error: 'No response from AI model'
+        error: 'No response from AI model',
       };
     }
 
     // Store client summary in document
-    await updateRecord<LegalDocumentFields>(
-      LEGAL_TABLES.DOCUMENTS,
-      documentId,
-      {
-        '📝 Client Summary': summary
-      }
-    );
+    await updateRecord<LegalDocumentFields>(LEGAL_TABLES.DOCUMENTS, documentId, {
+      '📝 Client Summary': summary,
+    });
 
     console.log(`✅ Generated client-friendly summary for document ${documentId}`);
 
     return {
       success: true,
-      data: summary
+      data: summary,
     };
   } catch (error: any) {
     console.error('❌ Failed to generate client summary:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -507,15 +485,17 @@ ${documentContent.substring(0, 50000)}`;
 export async function batchAnalyzeDocuments(
   documentIds: string[],
   documentContents: { [documentId: string]: string }
-): Promise<ServiceResponse<{
-  analyses: DocumentAnalysis[];
-  summary: string;
-}>> {
+): Promise<
+  ServiceResponse<{
+    analyses: DocumentAnalysis[];
+    summary: string;
+  }>
+> {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -556,10 +536,10 @@ Provide an executive summary of these documents.`;
       model: MODEL,
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 1500,
-      temperature: 0.4
+      temperature: 0.4,
     });
 
     const summary = response.choices[0]?.message?.content || 'Batch analysis completed.';
@@ -570,14 +550,14 @@ Provide an executive summary of these documents.`;
       success: true,
       data: {
         analyses,
-        summary
-      }
+        summary,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to batch analyze documents:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

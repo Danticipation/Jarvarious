@@ -1,5 +1,5 @@
-import type { Express } from "express";
-import { COMMAND_CENTER_BASE_ID } from "@shared/airtableConfig";
+import type { Express } from 'express';
+import { COMMAND_CENTER_BASE_ID } from '@shared/airtableConfig';
 
 export function registerPipelineDashboardRoutes(app: Express) {
   // Pipeline Stages API Endpoint
@@ -20,7 +20,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-15',
             nextAction: 'Follow-up call',
-            probability: 20
+            probability: 20,
           },
           {
             id: 'lead_2',
@@ -30,7 +30,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-16',
             nextAction: 'Send proposal',
-            probability: 25
+            probability: 25,
           },
           {
             id: 'lead_3',
@@ -40,7 +40,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-14',
             nextAction: 'Demo scheduled',
-            probability: 30
+            probability: 30,
           },
           {
             id: 'lead_4',
@@ -50,7 +50,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-17',
             nextAction: 'Qualification call',
-            probability: 15
+            probability: 15,
           },
           {
             id: 'lead_5',
@@ -60,7 +60,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-13',
             nextAction: 'Send information',
-            probability: 20
+            probability: 20,
           },
           {
             id: 'lead_6',
@@ -70,9 +70,9 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Lead Generation',
             lastContact: '2023-05-12',
             nextAction: 'Follow-up email',
-            probability: 15
-          }
-        ]
+            probability: 15,
+          },
+        ],
       },
       {
         id: 'stage_qualification',
@@ -88,7 +88,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Qualification',
             lastContact: '2023-05-15',
             nextAction: 'Technical assessment',
-            probability: 40
+            probability: 40,
           },
           {
             id: 'lead_8',
@@ -98,7 +98,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Qualification',
             lastContact: '2023-05-16',
             nextAction: 'Budget discussion',
-            probability: 35
+            probability: 35,
           },
           {
             id: 'lead_9',
@@ -108,7 +108,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Qualification',
             lastContact: '2023-05-14',
             nextAction: 'Needs analysis',
-            probability: 45
+            probability: 45,
           },
           {
             id: 'lead_10',
@@ -118,7 +118,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Qualification',
             lastContact: '2023-05-17',
             nextAction: 'Product demo',
-            probability: 30
+            probability: 30,
           },
           {
             id: 'lead_11',
@@ -128,9 +128,9 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Qualification',
             lastContact: '2023-05-13',
             nextAction: 'Technical call',
-            probability: 40
-          }
-        ]
+            probability: 40,
+          },
+        ],
       },
       {
         id: 'stage_demo',
@@ -146,7 +146,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Demo Scheduled',
             lastContact: '2023-05-15',
             nextAction: 'Demo preparation',
-            probability: 60
+            probability: 60,
           },
           {
             id: 'lead_13',
@@ -156,7 +156,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Demo Scheduled',
             lastContact: '2023-05-16',
             nextAction: 'Technical setup',
-            probability: 55
+            probability: 55,
           },
           {
             id: 'lead_14',
@@ -166,7 +166,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Demo Scheduled',
             lastContact: '2023-05-14',
             nextAction: 'Prepare materials',
-            probability: 65
+            probability: 65,
           },
           {
             id: 'lead_15',
@@ -176,9 +176,9 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Demo Scheduled',
             lastContact: '2023-05-13',
             nextAction: 'Confirm attendees',
-            probability: 60
-          }
-        ]
+            probability: 60,
+          },
+        ],
       },
       {
         id: 'stage_proposal',
@@ -194,7 +194,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Proposal',
             lastContact: '2023-05-15',
             nextAction: 'Proposal review',
-            probability: 75
+            probability: 75,
           },
           {
             id: 'lead_17',
@@ -204,7 +204,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Proposal',
             lastContact: '2023-05-14',
             nextAction: 'Follow-up call',
-            probability: 70
+            probability: 70,
           },
           {
             id: 'lead_18',
@@ -214,9 +214,9 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Proposal',
             lastContact: '2023-05-16',
             nextAction: 'Address questions',
-            probability: 80
-          }
-        ]
+            probability: 80,
+          },
+        ],
       },
       {
         id: 'stage_negotiation',
@@ -232,7 +232,7 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Negotiation',
             lastContact: '2023-05-15',
             nextAction: 'Contract review',
-            probability: 85
+            probability: 85,
           },
           {
             id: 'lead_20',
@@ -242,9 +242,9 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Negotiation',
             lastContact: '2023-05-16',
             nextAction: 'Final terms',
-            probability: 90
-          }
-        ]
+            probability: 90,
+          },
+        ],
       },
       {
         id: 'stage_closed',
@@ -260,10 +260,10 @@ export function registerPipelineDashboardRoutes(app: Express) {
             status: 'Closed Won',
             lastContact: '2023-05-14',
             nextAction: 'Onboarding',
-            probability: 100
-          }
-        ]
-      }
+            probability: 100,
+          },
+        ],
+      },
     ];
 
     res.json(pipelineStages);
@@ -282,33 +282,33 @@ export function registerPipelineDashboardRoutes(app: Express) {
           time: '10:30 AM',
           title: 'Call with Acme Corp',
           duration: '14 minutes',
-          outcome: 'Success'
+          outcome: 'Success',
         },
         {
           time: '11:15 AM',
           title: 'Demo for Tech Solutions',
           duration: '28 minutes',
-          outcome: 'Success'
+          outcome: 'Success',
         },
         {
           time: '1:45 PM',
           title: 'Follow-up with Global Industries',
           duration: '8 minutes',
-          outcome: 'Neutral'
+          outcome: 'Neutral',
         },
         {
           time: '2:30 PM',
           title: 'Qualification call with Innovative Solutions',
           duration: '17 minutes',
-          outcome: 'Success'
+          outcome: 'Success',
         },
         {
           time: '3:15 PM',
           title: 'Missed call with Strategic Partners',
           duration: '0 minutes',
-          outcome: 'Negative'
-        }
-      ]
+          outcome: 'Negative',
+        },
+      ],
     };
 
     res.json(callMetrics);
@@ -320,24 +320,24 @@ export function registerPipelineDashboardRoutes(app: Express) {
       conversionRates: {
         leadToQualification: {
           label: 'Lead → Qual',
-          percentage: 67
+          percentage: 67,
         },
         qualificationToDemo: {
           label: 'Qual → Demo',
-          percentage: 62
+          percentage: 62,
         },
         demoToProposal: {
           label: 'Demo → Prop',
-          percentage: 60
+          percentage: 60,
         },
         proposalToNegotiation: {
           label: 'Prop → Neg',
-          percentage: 67
+          percentage: 67,
         },
         negotiationToClosed: {
           label: 'Neg → Closed',
-          percentage: 50
-        }
+          percentage: 50,
+        },
       },
       valueDistribution: {
         totalValue: '375,000',
@@ -347,44 +347,44 @@ export function registerPipelineDashboardRoutes(app: Express) {
             percentage: 12,
             color: '#FF6EC7',
             rotation: 0,
-            clipPath: 'polygon(50% 50%, 50% 0%, 100% 0%, 100% 50%)'
+            clipPath: 'polygon(50% 50%, 50% 0%, 100% 0%, 100% 50%)',
           },
           qualification: {
             label: 'Qualification',
             percentage: 16,
             color: '#FFFF33',
             rotation: 45,
-            clipPath: 'polygon(50% 50%, 100% 0%, 100% 100%)'
+            clipPath: 'polygon(50% 50%, 100% 0%, 100% 100%)',
           },
           demoScheduled: {
             label: 'Demo Scheduled',
             percentage: 20,
             color: '#39FF14',
             rotation: 135,
-            clipPath: 'polygon(50% 50%, 100% 100%, 50% 100%)'
+            clipPath: 'polygon(50% 50%, 100% 100%, 50% 100%)',
           },
           proposal: {
             label: 'Proposal',
             percentage: 23,
             color: '#0d82da',
             rotation: 225,
-            clipPath: 'polygon(50% 50%, 50% 100%, 0% 100%, 0% 50%)'
+            clipPath: 'polygon(50% 50%, 50% 100%, 0% 100%, 0% 50%)',
           },
           negotiation: {
             label: 'Negotiation',
             percentage: 19,
             color: '#DA70D6',
             rotation: 315,
-            clipPath: 'polygon(50% 50%, 0% 50%, 0% 0%, 50% 0%)'
+            clipPath: 'polygon(50% 50%, 0% 50%, 0% 0%, 50% 0%)',
           },
           closedWon: {
             label: 'Closed Won',
             percentage: 10,
             color: '#00FF00',
             rotation: 360,
-            clipPath: 'polygon(50% 50%, 50% 0%, 75% 0%, 75% 25%)'
-          }
-        }
+            clipPath: 'polygon(50% 50%, 50% 0%, 75% 0%, 75% 25%)',
+          },
+        },
       },
       metrics: {
         avgDealSize: {
@@ -393,8 +393,8 @@ export function registerPipelineDashboardRoutes(app: Express) {
           trend: {
             direction: 'positive',
             arrow: '↑',
-            text: '8% vs last month'
-          }
+            text: '8% vs last month',
+          },
         },
         conversionRate: {
           title: 'Conversion Rate',
@@ -402,8 +402,8 @@ export function registerPipelineDashboardRoutes(app: Express) {
           trend: {
             direction: 'positive',
             arrow: '↑',
-            text: '5% vs last month'
-          }
+            text: '5% vs last month',
+          },
         },
         salesCycle: {
           title: 'Sales Cycle',
@@ -411,8 +411,8 @@ export function registerPipelineDashboardRoutes(app: Express) {
           trend: {
             direction: 'negative',
             arrow: '↓',
-            text: '3 days longer'
-          }
+            text: '3 days longer',
+          },
         },
         winRate: {
           title: 'Win Rate',
@@ -420,10 +420,10 @@ export function registerPipelineDashboardRoutes(app: Express) {
           trend: {
             direction: 'positive',
             arrow: '↑',
-            text: '7% vs last month'
-          }
-        }
-      }
+            text: '7% vs last month',
+          },
+        },
+      },
     };
 
     res.json(analyticsData);

@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -48,13 +48,7 @@ export type IntegrationProvider =
   | 'calendly'
   | 'custom';
 
-export type IntegrationStatus =
-  | 'active'
-  | 'inactive'
-  | 'error'
-  | 'pending_auth'
-  | 'expired'
-  | 'revoked';
+export type IntegrationStatus = 'active' | 'inactive' | 'error' | 'pending_auth' | 'expired' | 'revoked';
 
 export interface IntegrationConfig {
   apiVersion?: string;
@@ -174,11 +168,11 @@ class IntegrationsService {
         'https://www.googleapis.com/auth/calendar',
         'https://www.googleapis.com/auth/gmail.readonly',
         'https://www.googleapis.com/auth/contacts.readonly',
-        'https://www.googleapis.com/auth/drive.readonly'
+        'https://www.googleapis.com/auth/drive.readonly',
       ],
       setupInstructions: 'Create OAuth 2.0 credentials in Google Cloud Console',
       documentationUrl: 'https://developers.google.com/workspace',
-      pricing: 'Free'
+      pricing: 'Free',
     },
     {
       provider: 'microsoft',
@@ -188,16 +182,10 @@ class IntegrationsService {
       logoUrl: 'https://www.microsoft.com/favicon.ico',
       authType: 'oauth2',
       capabilities: ['calendar', 'email', 'contacts', 'drive', 'teams'],
-      requiredScopes: [
-        'Calendars.ReadWrite',
-        'Mail.Read',
-        'Contacts.Read',
-        'Files.ReadWrite.All',
-        'Chat.Read'
-      ],
+      requiredScopes: ['Calendars.ReadWrite', 'Mail.Read', 'Contacts.Read', 'Files.ReadWrite.All', 'Chat.Read'],
       setupInstructions: 'Register app in Azure AD Portal',
       documentationUrl: 'https://docs.microsoft.com/en-us/graph/',
-      pricing: 'Free'
+      pricing: 'Free',
     },
     {
       provider: 'slack',
@@ -210,7 +198,7 @@ class IntegrationsService {
       requiredScopes: ['chat:write', 'channels:read', 'users:read', 'files:write'],
       setupInstructions: 'Create Slack app at api.slack.com/apps',
       documentationUrl: 'https://api.slack.com/',
-      pricing: 'Free'
+      pricing: 'Free',
     },
     {
       provider: 'zoom',
@@ -223,7 +211,7 @@ class IntegrationsService {
       requiredScopes: ['meeting:write', 'meeting:read', 'recording:read'],
       setupInstructions: 'Create OAuth app in Zoom Marketplace',
       documentationUrl: 'https://marketplace.zoom.us/docs/api-reference/',
-      pricing: 'Free'
+      pricing: 'Free',
     },
     {
       provider: 'salesforce',
@@ -236,7 +224,7 @@ class IntegrationsService {
       requiredScopes: ['api', 'refresh_token', 'offline_access'],
       setupInstructions: 'Create Connected App in Salesforce Setup',
       documentationUrl: 'https://developer.salesforce.com/',
-      pricing: 'Requires Salesforce license'
+      pricing: 'Requires Salesforce license',
     },
     {
       provider: 'hubspot',
@@ -249,7 +237,7 @@ class IntegrationsService {
       requiredScopes: ['crm.objects.contacts.read', 'crm.objects.deals.read'],
       setupInstructions: 'Create app in HubSpot Developer Portal',
       documentationUrl: 'https://developers.hubspot.com/',
-      pricing: 'Free tier available'
+      pricing: 'Free tier available',
     },
     {
       provider: 'github',
@@ -262,7 +250,7 @@ class IntegrationsService {
       requiredScopes: ['repo', 'read:user', 'read:org'],
       setupInstructions: 'Create OAuth app in GitHub Settings',
       documentationUrl: 'https://docs.github.com/en/rest',
-      pricing: 'Free'
+      pricing: 'Free',
     },
     {
       provider: 'stripe',
@@ -274,17 +262,15 @@ class IntegrationsService {
       capabilities: ['payments', 'subscriptions', 'invoices', 'customers'],
       setupInstructions: 'Get API keys from Stripe Dashboard',
       documentationUrl: 'https://stripe.com/docs/api',
-      pricing: 'Transaction fees apply'
-    }
+      pricing: 'Transaction fees apply',
+    },
   ];
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -303,7 +289,7 @@ class IntegrationsService {
     metadata?: Record<string, any>;
   }): Promise<Integration> {
     const now = new Date().toISOString();
-    const record = await this.base("Integrations").create({
+    const record = await this.base('Integrations').create({
       userId: data.userId,
       provider: data.provider,
       status: data.credentials ? 'active' : 'pending_auth',
@@ -316,7 +302,7 @@ class IntegrationsService {
       errorCount: 0,
       metadata: JSON.stringify(data.metadata || {}),
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.invalidateCache('integrations');
@@ -325,9 +311,9 @@ class IntegrationsService {
 
   async getIntegration(integrationId: string): Promise<Integration | null> {
     try {
-      const record = await this.base("Integrations").find(integrationId);
+      const record = await this.base('Integrations').find(integrationId);
       return this.mapRecordToIntegration(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -352,10 +338,10 @@ class IntegrationsService {
       filterFormulas.push(`{syncEnabled} = ${filters.syncEnabled ? 'TRUE()' : 'FALSE()'}`);
     }
 
-    const records = await this.base("Integrations")
+    const records = await this.base('Integrations')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "createdAt", direction: "desc" }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -382,7 +368,7 @@ class IntegrationsService {
     }
   ): Promise<Integration> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.status !== undefined) updateData.status = updates.status;
@@ -398,13 +384,13 @@ class IntegrationsService {
     if (updates.lastError !== undefined) updateData.lastError = updates.lastError;
     if (updates.metadata !== undefined) updateData.metadata = JSON.stringify(updates.metadata);
 
-    const record = await this.base("Integrations").update(integrationId, updateData);
+    const record = await this.base('Integrations').update(integrationId, updateData);
     this.invalidateCache('integrations');
     return this.mapRecordToIntegration(record);
   }
 
   async deleteIntegration(integrationId: string): Promise<void> {
-    await this.base("Integrations").destroy(integrationId);
+    await this.base('Integrations').destroy(integrationId);
     this.invalidateCache('integrations');
   }
 
@@ -428,11 +414,11 @@ class IntegrationsService {
       credentials: {
         ...integration.credentials,
         accessToken: newAccessToken,
-        tokenExpiresAt
+        tokenExpiresAt,
       },
       status: 'active',
       errorCount: 0,
-      lastError: undefined
+      lastError: undefined,
     });
   }
 
@@ -451,7 +437,7 @@ class IntegrationsService {
     const capabilities = integration.capabilities.map(cap => ({
       name: cap,
       available: success,
-      error: success ? undefined : 'Integration not active'
+      error: success ? undefined : 'Integration not active',
     }));
 
     return {
@@ -460,7 +446,7 @@ class IntegrationsService {
       latency,
       error: success ? undefined : 'Integration status is not active',
       testedAt: new Date().toISOString(),
-      capabilities
+      capabilities,
     };
   }
 
@@ -477,7 +463,7 @@ class IntegrationsService {
     verified?: boolean;
   }): Promise<WebhookEvent> {
     const now = new Date().toISOString();
-    const record = await this.base("WebhookEvents").create({
+    const record = await this.base('WebhookEvents').create({
       integrationId: data.integrationId,
       provider: data.provider,
       eventType: data.eventType,
@@ -486,7 +472,7 @@ class IntegrationsService {
       verified: data.verified ?? false,
       processed: false,
       retryCount: 0,
-      createdAt: now
+      createdAt: now,
     });
 
     this.invalidateCache('webhooks');
@@ -495,9 +481,9 @@ class IntegrationsService {
 
   async getWebhookEvent(eventId: string): Promise<WebhookEvent | null> {
     try {
-      const record = await this.base("WebhookEvents").find(eventId);
+      const record = await this.base('WebhookEvents').find(eventId);
       return this.mapRecordToWebhookEvent(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -522,11 +508,11 @@ class IntegrationsService {
     }
     if (filters?.eventType) filterFormulas.push(`{eventType} = '${filters.eventType}'`);
 
-    const records = await this.base("WebhookEvents")
+    const records = await this.base('WebhookEvents')
       .select({
         filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-        sort: [{ field: "createdAt", direction: "desc" }],
-        maxRecords: 100
+        sort: [{ field: 'createdAt', direction: 'desc' }],
+        maxRecords: 100,
       })
       .all();
 
@@ -535,15 +521,11 @@ class IntegrationsService {
     return events;
   }
 
-  async markWebhookProcessed(
-    eventId: string,
-    success: boolean,
-    error?: string
-  ): Promise<WebhookEvent> {
-    const record = await this.base("WebhookEvents").update(eventId, {
+  async markWebhookProcessed(eventId: string, success: boolean, error?: string): Promise<WebhookEvent> {
+    const record = await this.base('WebhookEvents').update(eventId, {
       processed: true,
       processedAt: new Date().toISOString(),
-      error: error || undefined
+      error: error || undefined,
     });
 
     this.invalidateCache('webhooks');
@@ -556,10 +538,10 @@ class IntegrationsService {
       throw new Error('Webhook event not found');
     }
 
-    const record = await this.base("WebhookEvents").update(eventId, {
+    const record = await this.base('WebhookEvents').update(eventId, {
       retryCount: event.retryCount + 1,
       processed: false,
-      error: undefined
+      error: undefined,
     });
 
     this.invalidateCache('webhooks');
@@ -570,19 +552,16 @@ class IntegrationsService {
   // Sync Management
   // ============================================================================
 
-  async createSyncLog(data: {
-    integrationId: string;
-    syncType: 'full' | 'incremental' | 'manual';
-  }): Promise<SyncLog> {
+  async createSyncLog(data: { integrationId: string; syncType: 'full' | 'incremental' | 'manual' }): Promise<SyncLog> {
     const now = new Date().toISOString();
-    const record = await this.base("SyncLogs").create({
+    const record = await this.base('SyncLogs').create({
       integrationId: data.integrationId,
       syncType: data.syncType,
       status: 'running',
       recordsSynced: 0,
       recordsFailed: 0,
       startedAt: now,
-      details: JSON.stringify({})
+      details: JSON.stringify({}),
     });
 
     return this.mapRecordToSyncLog(record);
@@ -611,16 +590,16 @@ class IntegrationsService {
     if (updates.error !== undefined) updateData.error = updates.error;
     if (updates.details !== undefined) updateData.details = JSON.stringify(updates.details);
 
-    const record = await this.base("SyncLogs").update(syncLogId, updateData);
+    const record = await this.base('SyncLogs').update(syncLogId, updateData);
     return this.mapRecordToSyncLog(record);
   }
 
   async getSyncLogs(integrationId: string, limit = 10): Promise<SyncLog[]> {
-    const records = await this.base("SyncLogs")
+    const records = await this.base('SyncLogs')
       .select({
         filterByFormula: `{integrationId} = '${integrationId}'`,
-        sort: [{ field: "startedAt", direction: "desc" }],
-        maxRecords: limit
+        sort: [{ field: 'startedAt', direction: 'desc' }],
+        maxRecords: limit,
       })
       .all();
 
@@ -648,12 +627,12 @@ class IntegrationsService {
         recordsFailed: 0,
         details: {
           provider: integration.provider,
-          capabilities: integration.capabilities
-        }
+          capabilities: integration.capabilities,
+        },
       });
 
       await this.updateIntegration(integrationId, {
-        lastSyncAt: new Date().toISOString()
+        lastSyncAt: new Date().toISOString(),
       });
     }, 1000);
 
@@ -704,7 +683,7 @@ class IntegrationsService {
       rateLimitHits: Math.floor(Math.random() * 10),
       lastRequestAt: integration.lastSyncAt,
       periodStart,
-      periodEnd
+      periodEnd,
     };
   }
 
@@ -745,7 +724,7 @@ class IntegrationsService {
       lastError: record.fields.lastError,
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -762,7 +741,7 @@ class IntegrationsService {
       processedAt: record.fields.processedAt,
       error: record.fields.error,
       retryCount: record.fields.retryCount ?? 0,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -777,7 +756,7 @@ class IntegrationsService {
       startedAt: record.fields.startedAt,
       completedAt: record.fields.completedAt,
       error: record.fields.error,
-      details: record.fields.details ? JSON.parse(record.fields.details) : {}
+      details: record.fields.details ? JSON.parse(record.fields.details) : {},
     };
   }
 }

@@ -13,33 +13,35 @@ const LoggerIntegrityCard = () => {
 
   useEffect(() => {
     const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base('appRt8V3tH4g5Z5if');
-    base('tbl1OaFaDA9jWKn0L').select({}).eachPage((records, fetchNextPage) => {
-      let pass = 0;
-      let fail = 0;
-      let tamper = 0;
-      let missing = 0;
-      let total = 0;
+    base('tbl1OaFaDA9jWKn0L')
+      .select({})
+      .eachPage((records, fetchNextPage) => {
+        let pass = 0;
+        let fail = 0;
+        let tamper = 0;
+        let missing = 0;
+        let total = 0;
 
-      records.forEach(record => {
-        const passFlag = record.fields['✅ Passed Check'] === true;
-        const tamperFlag = record.fields['🚨 Tampering Flag'] === true;
-        const failFlag = record.fields['❌ Failed Check'] === true;
-        const missingFlag = record.fields['⚠️ Missing Fields?'] === true;
+        records.forEach(record => {
+          const passFlag = record.fields['✅ Passed Check'] === true;
+          const tamperFlag = record.fields['🚨 Tampering Flag'] === true;
+          const failFlag = record.fields['❌ Failed Check'] === true;
+          const missingFlag = record.fields['⚠️ Missing Fields?'] === true;
 
-        if (passFlag) pass++;
-        if (failFlag) fail++;
-        if (tamperFlag) tamper++;
-        if (missingFlag) missing++;
-        total++;
+          if (passFlag) pass++;
+          if (failFlag) fail++;
+          if (tamperFlag) tamper++;
+          if (missingFlag) missing++;
+          total++;
+        });
+
+        setPassed(pass);
+        setFailed(fail);
+        setTampered(tamper);
+        setMissingFields(missing);
+        setTotalLogs(total);
+        fetchNextPage();
       });
-
-      setPassed(pass);
-      setFailed(fail);
-      setTampered(tamper);
-      setMissingFields(missing);
-      setTotalLogs(total);
-      fetchNextPage();
-    });
   }, []);
 
   return (
@@ -66,7 +68,10 @@ const LoggerIntegrityCard = () => {
         <div>
           <p className="text-sm text-[#c3c3c3]">⚠️ Missing Fields</p>
           <p className="text-xl font-semibold text-[#ff00ff]">{missingFields}</p>
-          <Progress value={totalLogs > 0 ? (missingFields / totalLogs) * 100 : 0} className="h-2 mt-1 bg-yobot-primary/20" />
+          <Progress
+            value={totalLogs > 0 ? (missingFields / totalLogs) * 100 : 0}
+            className="h-2 mt-1 bg-yobot-primary/20"
+          />
         </div>
         <div>
           <p className="text-sm text-[#c3c3c3]">📊 Total Logs</p>

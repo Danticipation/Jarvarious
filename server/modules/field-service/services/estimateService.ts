@@ -13,14 +13,7 @@ import {
   clearTableCache,
 } from './fieldServiceAirtable';
 import { jobService } from './jobService';
-import type {
-  Estimate,
-  EstimateLineItem,
-  Customer,
-  ServiceLocation,
-  Job,
-  ServiceResponse,
-} from '../types';
+import type { Estimate, EstimateLineItem, Customer, ServiceLocation, Job, ServiceResponse } from '../types';
 import { EstimateStatus, DEFAULTS, VALIDATION } from '../constants';
 
 // ============================================================================
@@ -31,10 +24,7 @@ class EstimateService {
   /**
    * Create a new estimate
    */
-  async createEstimate(
-    data: Partial<Estimate>,
-    userId: string
-  ): Promise<ServiceResponse<Estimate>> {
+  async createEstimate(data: Partial<Estimate>, userId: string): Promise<ServiceResponse<Estimate>> {
     try {
       // Validate required fields
       if (!data['Customer'] || data['Customer'].length === 0) {
@@ -56,27 +46,25 @@ class EstimateService {
       }
 
       const estimateFields: Record<string, any> = {
-        'Customer': data['Customer'],
-        'Location': data['Location'],
-        'Job': data['Job'],
-        'Technician': data['Technician'],
+        Customer: data['Customer'],
+        Location: data['Location'],
+        Job: data['Job'],
+        Technician: data['Technician'],
         'Estimate Type': data['Estimate Type'] || 'standard',
-        'Status': 'draft',
-        'Title': data['Title'],
-        'Description': data['Description'],
+        Status: 'draft',
+        Title: data['Title'],
+        Description: data['Description'],
         'Valid Until': validUntil,
         'Deposit Required': data['Deposit Required'] || false,
         'Deposit Amount': data['Deposit Amount'],
         'Financing Available': data['Financing Available'] || false,
-        'Notes': data['Notes'],
+        Notes: data['Notes'],
         'Created By': userId,
       };
 
       if (data['Options JSON']) {
         estimateFields['Options JSON'] =
-          typeof data['Options JSON'] === 'string'
-            ? data['Options JSON']
-            : JSON.stringify(data['Options JSON']);
+          typeof data['Options JSON'] === 'string' ? data['Options JSON'] : JSON.stringify(data['Options JSON']);
       }
 
       if (data['Financing Terms JSON']) {
@@ -143,9 +131,7 @@ class EstimateService {
     filters?: { status?: string; limit?: number }
   ): Promise<ServiceResponse<Estimate[]>> {
     try {
-      const filterParts: string[] = [
-        `FIND('${customerId}', ARRAYJOIN({Customer}))`,
-      ];
+      const filterParts: string[] = [`FIND('${customerId}', ARRAYJOIN({Customer}))`];
 
       if (filters?.status) {
         filterParts.push(`{Status} = '${filters.status}'`);
@@ -180,30 +166,24 @@ class EstimateService {
       }
 
       // Get current line item count for sort order
-      const existingLineItems = await fetchAllRecords<EstimateLineItem>(
-        Tables.ESTIMATE_LINE_ITEMS,
-        {
-          filterFormula: `FIND('${estimateId}', ARRAYJOIN({Estimate}))`,
-        }
-      );
+      const existingLineItems = await fetchAllRecords<EstimateLineItem>(Tables.ESTIMATE_LINE_ITEMS, {
+        filterFormula: `FIND('${estimateId}', ARRAYJOIN({Estimate}))`,
+      });
 
       const lineItemFields: Record<string, any> = {
-        'Estimate': [estimateId],
+        Estimate: [estimateId],
         'Option Name': lineItem['Option Name'],
         'Pricebook Item': lineItem['Pricebook Item'],
         'Item Type': lineItem['Item Type'] || 'part',
-        'Name': lineItem['Name'],
-        'Description': lineItem['Description'],
-        'Quantity': lineItem['Quantity'] || 1,
+        Name: lineItem['Name'],
+        Description: lineItem['Description'],
+        Quantity: lineItem['Quantity'] || 1,
         'Unit Price': lineItem['Unit Price'] || 0,
         'Is Taxable': lineItem['Is Taxable'] !== false,
         'Sort Order': existingLineItems.length + 1,
       };
 
-      const createdLineItem = await createRecord<EstimateLineItem>(
-        Tables.ESTIMATE_LINE_ITEMS,
-        lineItemFields
-      );
+      const createdLineItem = await createRecord<EstimateLineItem>(Tables.ESTIMATE_LINE_ITEMS, lineItemFields);
 
       // Clear cache
       clearCache(`${Tables.ESTIMATES}:${estimateId}`);
@@ -221,7 +201,7 @@ class EstimateService {
    */
   async updateEstimateStatus(
     estimateId: string,
-    status: typeof EstimateStatus[keyof typeof EstimateStatus],
+    status: (typeof EstimateStatus)[keyof typeof EstimateStatus],
     notes?: string
   ): Promise<ServiceResponse<Estimate>> {
     try {
@@ -231,7 +211,7 @@ class EstimateService {
       }
 
       const updateFields: Record<string, any> = {
-        'Status': status,
+        Status: status,
       };
 
       const now = new Date().toISOString();
@@ -257,11 +237,7 @@ class EstimateService {
           break;
       }
 
-      const updatedEstimate = await updateRecord<Estimate>(
-        Tables.ESTIMATES,
-        estimateId,
-        updateFields
-      );
+      const updatedEstimate = await updateRecord<Estimate>(Tables.ESTIMATES, estimateId, updateFields);
 
       clearCache(`${Tables.ESTIMATES}:${estimateId}`);
       clearTableCache(Tables.ESTIMATES);
@@ -345,9 +321,9 @@ class EstimateService {
             job.id,
             {
               'Item Type': estimateItem['Item Type'] as any,
-              'Name': estimateItem['Name'],
-              'Description': estimateItem['Description'],
-              'Quantity': estimateItem['Quantity'],
+              Name: estimateItem['Name'],
+              Description: estimateItem['Description'],
+              Quantity: estimateItem['Quantity'],
               'Unit Price': estimateItem['Unit Price'],
               'Is Taxable': estimateItem['Is Taxable'],
               'Pricebook Item': estimateItem['Pricebook Item'],
@@ -359,7 +335,7 @@ class EstimateService {
 
       // Update estimate status to converted
       await updateRecord(Tables.ESTIMATES, estimateId, {
-        'Status': 'converted',
+        Status: 'converted',
         'Converted To Job': [job.id],
       });
 
@@ -402,7 +378,7 @@ class EstimateService {
       }
 
       const updateFields: Record<string, any> = {
-        'Status': 'approved',
+        Status: 'approved',
         'Approved At': new Date().toISOString(),
       };
 
@@ -412,11 +388,7 @@ class EstimateService {
         updateFields['Signed At'] = new Date().toISOString();
       }
 
-      const updatedEstimate = await updateRecord<Estimate>(
-        Tables.ESTIMATES,
-        estimateId,
-        updateFields
-      );
+      const updatedEstimate = await updateRecord<Estimate>(Tables.ESTIMATES, estimateId, updateFields);
 
       clearCache(`${Tables.ESTIMATES}:${estimateId}`);
       clearTableCache(Tables.ESTIMATES);
@@ -431,10 +403,7 @@ class EstimateService {
   /**
    * Decline estimate
    */
-  async declineEstimate(
-    estimateId: string,
-    reason?: string
-  ): Promise<ServiceResponse<Estimate>> {
+  async declineEstimate(estimateId: string, reason?: string): Promise<ServiceResponse<Estimate>> {
     return this.updateEstimateStatus(estimateId, EstimateStatus.DECLINED, reason);
   }
 
@@ -455,10 +424,10 @@ class EstimateService {
       // Create the estimate
       const estimateResult = await this.createEstimate(
         {
-          'Customer': [customerId],
-          'Location': [locationId],
+          Customer: [customerId],
+          Location: [locationId],
           'Estimate Type': 'good_better_best',
-          'Title': 'Good-Better-Best Options',
+          Title: 'Good-Better-Best Options',
           'Options JSON': JSON.stringify({
             good: { name: options.good.name, description: options.good.description },
             better: { name: options.better.name, description: options.better.description },
@@ -476,9 +445,9 @@ class EstimateService {
 
       // Add line items for each option
       const allItems = [
-        ...options.good.items.map((item) => ({ ...item, 'Option Name': 'Good' })),
-        ...options.better.items.map((item) => ({ ...item, 'Option Name': 'Better' })),
-        ...options.best.items.map((item) => ({ ...item, 'Option Name': 'Best' })),
+        ...options.good.items.map(item => ({ ...item, 'Option Name': 'Good' })),
+        ...options.better.items.map(item => ({ ...item, 'Option Name': 'Better' })),
+        ...options.best.items.map(item => ({ ...item, 'Option Name': 'Best' })),
       ];
 
       for (const item of allItems) {
@@ -496,11 +465,16 @@ class EstimateService {
   /**
    * Calculate estimate totals
    */
-  async calculateTotals(estimateId: string, selectedOption?: string): Promise<ServiceResponse<{
-    subtotal: number;
-    taxAmount: number;
-    total: number;
-  }>> {
+  async calculateTotals(
+    estimateId: string,
+    selectedOption?: string
+  ): Promise<
+    ServiceResponse<{
+      subtotal: number;
+      taxAmount: number;
+      total: number;
+    }>
+  > {
     try {
       const estimateResult = await this.getEstimateById(estimateId);
       if (!estimateResult.success || !estimateResult.data) {
@@ -512,7 +486,7 @@ class EstimateService {
 
       // Filter by selected option if provided
       if (selectedOption) {
-        lineItems = lineItems.filter((item) => item['Option Name'] === selectedOption);
+        lineItems = lineItems.filter(item => item['Option Name'] === selectedOption);
       }
 
       // Calculate subtotal
@@ -525,7 +499,7 @@ class EstimateService {
       // Calculate tax (default to Phoenix rate)
       const taxRate = DEFAULTS.TAX_RATE_PERCENT / 100;
       const taxableAmount = lineItems
-        .filter((item) => item['Is Taxable'] !== false)
+        .filter(item => item['Is Taxable'] !== false)
         .reduce((sum, item) => {
           const quantity = item['Quantity'] || 1;
           const unitPrice = item['Unit Price'] || 0;

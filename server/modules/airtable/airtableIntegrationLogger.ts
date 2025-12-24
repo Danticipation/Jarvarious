@@ -9,7 +9,7 @@ import {
   OPS_BASE_ID,
   tableUrl,
   recordUrl,
-  TABLE_NAMES
+  TABLE_NAMES,
 } from '../../../shared/airtableConfig';
 
 // Define constants for fields and tables not exported from airtableConfig
@@ -45,7 +45,11 @@ interface DailySummaryPushResult {
 }
 
 // Apollo enrichment function
-async function enrichWithApollo(firstName: string, lastName: string, companyDomain: string): Promise<EnrichedData | null> {
+async function enrichWithApollo(
+  firstName: string,
+  lastName: string,
+  companyDomain: string
+): Promise<EnrichedData | null> {
   try {
     const apolloKey = process.env.APOLLO_API_KEY;
     if (!apolloKey) return null;
@@ -56,10 +60,13 @@ async function enrichWithApollo(firstName: string, lastName: string, companyDoma
       q_organization_domains: [companyDomain],
       person_titles: [],
       page: 1,
-      person_names: [`${firstName} ${lastName}`]
+      person_names: [`${firstName} ${lastName}`],
     };
 
-    const response = await axios.post(url, payload, { headers: { 'Content-Type': 'application/json' }, timeout: 10000 });
+    const response = await axios.post(url, payload, {
+      headers: { 'Content-Type': 'application/json' },
+      timeout: 10000,
+    });
     if (response.status === 200 && response.data.people?.length) {
       const p = response.data.people[0];
       return { email: p.email, phone: p.phone, job_title: p.title, linkedin_url: p.linkedin_url };
@@ -72,28 +79,35 @@ async function enrichWithApollo(firstName: string, lastName: string, companyDoma
 }
 
 // Log operation to Airtable
-export async function logOperation(operation: string, details: string, status: 'success' | 'error' | 'warning', notes?: string): Promise<void> {
+export async function logOperation(
+  operation: string,
+  details: string,
+  status: 'success' | 'error' | 'warning',
+  notes?: string
+): Promise<void> {
   try {
     const url = `https://api.airtable.com/v0/${OPS_BASE_ID}/Operations`;
     const headers = {
       Authorization: `Bearer ${getApiKey()}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
-    
+
     const payload = {
-      records: [{
-        fields: {
-          Operation: operation,
-          Details: details,
-          Status: status,
-          Notes: notes || '',
-          Timestamp: new Date().toISOString()
-        }
-      }]
+      records: [
+        {
+          fields: {
+            Operation: operation,
+            Details: details,
+            Status: status,
+            Notes: notes || '',
+            Timestamp: new Date().toISOString(),
+          },
+        },
+      ],
     };
-    
+
     await axios.post(url, payload, { headers });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Failed to log operation to Airtable:', error);
   }
 }
@@ -111,12 +125,12 @@ export async function dailySummaryPush(): Promise<DailySummaryPushResult> {
 
     const headers = {
       Authorization: `Bearer ${getApiKey()}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
 
     const [completedResponse, pendingResponse] = await Promise.all([
       axios.get(completedUrl, { headers }),
-      axios.get(pendingUrl, { headers })
+      axios.get(pendingUrl, { headers }),
     ]);
 
     const completed = completedResponse.data.records || [];
@@ -129,7 +143,7 @@ export async function dailySummaryPush(): Promise<DailySummaryPushResult> {
       success: true,
       completed: completed.length,
       pending: pending.length,
-      date: today
+      date: today,
     };
   } catch (error: any) {
     const axiosError = error as any;
@@ -140,7 +154,7 @@ export async function dailySummaryPush(): Promise<DailySummaryPushResult> {
       error: errorMessage,
       completed: 0,
       pending: 0,
-      date: new Date().toISOString().split('T')[0]
+      date: new Date().toISOString().split('T')[0],
     };
   }
 }

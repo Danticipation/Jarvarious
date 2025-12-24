@@ -57,7 +57,7 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
   }, [isOpen]);
 
   const industries = ['all', ...new Set(templates.map(t => t.industry))];
-  
+
   const filteredTemplates = templates.filter(template => {
     if (selectedIndustry === 'all') return true;
     return template.industry === selectedIndustry;
@@ -103,9 +103,9 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
       <div className="filter-controls">
         <div className="filter-group">
           <label>Industry:</label>
-          <select 
-            value={selectedIndustry} 
-            onChange={(e) => setSelectedIndustry(e.target.value)}
+          <select
+            value={selectedIndustry}
+            onChange={e => setSelectedIndustry(e.target.value)}
             className="industry-filter"
           >
             {industries.map(industry => (
@@ -115,21 +115,17 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
             ))}
           </select>
         </div>
-        
+
         {selectedVersions.length > 0 && (
           <div className="selected-versions">
             <span>Selected: {selectedVersions.length}/2</span>
-            <button 
-              className="btn-compare" 
-              disabled={selectedVersions.length !== 2}
-              onClick={handleCompareVersions}
-            >
+            <button className="btn-compare" disabled={selectedVersions.length !== 2} onClick={handleCompareVersions}>
               Compare Versions
             </button>
           </div>
         )}
       </div>
-      
+
       <div className="templates-table-container">
         <table className="templates-table">
           <thead>
@@ -144,13 +140,10 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
           </thead>
           <tbody>
             {filteredTemplates.map(template => (
-              <tr 
-                key={template.id} 
-                className={template.isLatest ? 'latest-version' : ''}
-              >
+              <tr key={template.id} className={template.isLatest ? 'latest-version' : ''}>
                 <td>
-                  <input 
-                    type="checkbox" 
+                  <input
+                    type="checkbox"
                     checked={selectedVersions.includes(template.id)}
                     onChange={() => handleVersionSelect(template.id)}
                   />
@@ -175,9 +168,9 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
       <div className="filter-controls">
         <div className="filter-group">
           <label>Industry:</label>
-          <select 
-            value={selectedIndustry} 
-            onChange={(e) => setSelectedIndustry(e.target.value)}
+          <select
+            value={selectedIndustry}
+            onChange={e => setSelectedIndustry(e.target.value)}
             className="industry-filter"
           >
             {industries.map(industry => (
@@ -196,7 +189,7 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
           </select>
         </div>
       </div>
-      
+
       <div className="clients-table-container">
         <table className="clients-table">
           <thead>
@@ -211,23 +204,21 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
           </thead>
           <tbody>
             {filteredClientTemplates.map(client => (
-              <tr 
-                key={client.clientId} 
-                className={client.needsUpdate ? 'needs-update' : ''}
-              >
+              <tr key={client.clientId} className={client.needsUpdate ? 'needs-update' : ''}>
                 <td>{client.clientName}</td>
                 <td>{client.industry}</td>
                 <td>{client.currentVersion}</td>
                 <td>{client.latestVersion}</td>
                 <td>
-                  {client.needsUpdate ? 
-                    <span className="update-badge">Update Available</span> : 
+                  {client.needsUpdate ? (
+                    <span className="update-badge">Update Available</span>
+                  ) : (
                     <span className="current-badge">Current</span>
-                  }
+                  )}
                 </td>
                 <td>
-                  <button 
-                    className="btn-update" 
+                  <button
+                    className="btn-update"
                     disabled={!client.needsUpdate}
                     onClick={() => handleUpdateClient(client.clientId)}
                   >
@@ -244,12 +235,12 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
 
   const renderDiffView = () => {
     if (selectedVersions.length !== 2) return null;
-    
+
     const version1 = templates.find(t => t.id === selectedVersions[0]);
     const version2 = templates.find(t => t.id === selectedVersions[1]);
-    
+
     if (!version1 || !version2) return null;
-    
+
     return (
       <div className="diff-view">
         <div className="diff-header">
@@ -257,18 +248,22 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
           <div className="diff-versions">
             <div className="diff-version">
               <span className="version-label">From:</span>
-              <span className="version-value">{version1.industry} v{version1.version}</span>
+              <span className="version-value">
+                {version1.industry} v{version1.version}
+              </span>
             </div>
             <div className="diff-version">
               <span className="version-label">To:</span>
-              <span className="version-value">{version2.industry} v{version2.version}</span>
+              <span className="version-value">
+                {version2.industry} v{version2.version}
+              </span>
             </div>
           </div>
           <button className="btn-close-diff" onClick={() => setDiffView(false)}>
             Close Diff
           </button>
         </div>
-        
+
         <div className="diff-content">
           <div className="diff-section">
             <h4>Changes in {version2.version}</h4>
@@ -281,7 +276,7 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
               ))}
             </ul>
           </div>
-          
+
           <div className="diff-preview">
             <h4>Template Preview</h4>
             <div className="preview-container">
@@ -302,12 +297,7 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title="🔄 Version Control"
-      size="xl"
-    >
+    <Modal isOpen={isOpen} onClose={onClose} title="🔄 Version Control" size="xl">
       {isLoading ? (
         <div className="loading-container">
           <div className="loading-spinner"></div>
@@ -319,20 +309,20 @@ export const VersionControlModal = ({ isOpen, onClose }: VersionControlModalProp
         <div className="version-control-modal">
           <div className="tabs-container">
             <div className="tabs-header">
-              <button 
+              <button
                 className={`tab-button ${activeTab === 'templates' ? 'active' : ''}`}
                 onClick={() => setActiveTab('templates')}
               >
                 Template Versions
               </button>
-              <button 
+              <button
                 className={`tab-button ${activeTab === 'clients' ? 'active' : ''}`}
                 onClick={() => setActiveTab('clients')}
               >
                 Client Templates
               </button>
             </div>
-            
+
             <div className="tab-content">
               {activeTab === 'templates' && renderTemplatesTab()}
               {activeTab === 'clients' && renderClientsTab()}

@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { workflowsService } from "./workflowsService.js";
+import { Router, Request, Response } from 'express';
+import { workflowsService } from './workflowsService.js';
 
 const router = Router();
 
@@ -15,11 +15,16 @@ router.post('/', async (req: Request, res: Response) => {
   try {
     const workflowData = req.body;
 
-    if (!workflowData.name || !workflowData.category || !workflowData.trigger ||
-        !workflowData.steps || !workflowData.ownerId) {
+    if (
+      !workflowData.name ||
+      !workflowData.category ||
+      !workflowData.trigger ||
+      !workflowData.steps ||
+      !workflowData.ownerId
+    ) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -61,7 +66,7 @@ router.get('/', async (req: Request, res: Response) => {
       ownerId: ownerId as string,
       category: category as any,
       status: status as any,
-      shared: shared === 'true' ? true : shared === 'false' ? false : undefined
+      shared: shared === 'true' ? true : shared === 'false' ? false : undefined,
     });
 
     res.json({ success: true, count: workflows.length, workflows });
@@ -132,15 +137,11 @@ router.post('/:workflowId/execute', async (req: Request, res: Response) => {
     if (!triggeredBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: triggeredBy'
+        error: 'Missing required field: triggeredBy',
       });
     }
 
-    const execution = await workflowsService.executeWorkflow(
-      workflowId,
-      triggeredBy,
-      triggerData
-    );
+    const execution = await workflowsService.executeWorkflow(workflowId, triggeredBy, triggerData);
 
     res.json({ success: true, execution });
   } catch (error: any) {
@@ -157,10 +158,7 @@ router.get('/:workflowId/executions', async (req: Request, res: Response) => {
     const { workflowId } = req.params;
     const { limit } = req.query;
 
-    const executions = await workflowsService.listExecutions(
-      workflowId,
-      limit ? parseInt(limit as string) : 50
-    );
+    const executions = await workflowsService.listExecutions(workflowId, limit ? parseInt(limit as string) : 50);
 
     res.json({ success: true, count: executions.length, executions });
   } catch (error: any) {
@@ -252,14 +250,14 @@ router.post('/templates/:templateId/create', async (req: Request, res: Response)
     if (!name || !ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId'
+        error: 'Missing required fields: name, ownerId',
       });
     }
 
     const workflow = await workflowsService.createWorkflowFromTemplate(templateId, {
       name,
       ownerId,
-      description
+      description,
     });
 
     res.status(201).json({ success: true, workflow });
@@ -318,8 +316,8 @@ router.get('/health', (req: Request, res: Response) => {
       workflows: 'available',
       executions: 'available',
       templates: 'available',
-      metrics: 'available'
-    }
+      metrics: 'available',
+    },
   });
 });
 

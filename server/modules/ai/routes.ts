@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { aiService } from "./aiService.js";
+import { Router, Request, Response } from 'express';
+import { aiService } from './aiService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/predict', async (req: Request, res: Response) => {
     if (!modelType || !inputData) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: modelType, inputData'
+        error: 'Missing required fields: modelType, inputData',
       });
     }
 
@@ -45,7 +45,7 @@ router.get('/recommendations/:userId', async (req: Request, res: Response) => {
     if (!type) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required parameter: type'
+        error: 'Missing required parameter: type',
       });
     }
 
@@ -76,7 +76,7 @@ router.post('/sentiment', async (req: Request, res: Response) => {
     if (!text) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: text'
+        error: 'Missing required field: text',
       });
     }
 
@@ -102,7 +102,7 @@ router.post('/analyze-text', async (req: Request, res: Response) => {
     if (!text) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: text'
+        error: 'Missing required field: text',
       });
     }
 
@@ -128,15 +128,11 @@ router.post('/detect-anomalies', async (req: Request, res: Response) => {
     if (!dataSource || !data || !Array.isArray(data)) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: dataSource, data (array)'
+        error: 'Missing required fields: dataSource, data (array)',
       });
     }
 
-    const result = await aiService.detectAnomalies(
-      dataSource,
-      data,
-      threshold
-    );
+    const result = await aiService.detectAnomalies(dataSource, data, threshold);
 
     res.json({ success: true, anomalyDetection: result });
   } catch (error: any) {
@@ -159,7 +155,7 @@ router.post('/forecast', async (req: Request, res: Response) => {
     if (!metric || !historicalData || !Array.isArray(historicalData) || !periodsAhead) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: metric, historicalData (array), periodsAhead'
+        error: 'Missing required fields: metric, historicalData (array), periodsAhead',
       });
     }
 
@@ -185,7 +181,7 @@ router.post('/cluster', async (req: Request, res: Response) => {
     if (!dataSource || !data || !Array.isArray(data) || !numClusters) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: dataSource, data (array), numClusters'
+        error: 'Missing required fields: dataSource, data (array), numClusters',
       });
     }
 
@@ -211,7 +207,7 @@ router.post('/analyze-image', async (req: Request, res: Response) => {
     if (!imageUrl) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: imageUrl'
+        error: 'Missing required field: imageUrl',
       });
     }
 
@@ -237,7 +233,7 @@ router.post('/automl/jobs', async (req: Request, res: Response) => {
     if (!name || !type || !datasetId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, type, datasetId'
+        error: 'Missing required fields: name, type, datasetId',
       });
     }
 
@@ -245,7 +241,7 @@ router.post('/automl/jobs', async (req: Request, res: Response) => {
       name,
       type,
       datasetId,
-      config
+      config,
     });
 
     res.status(201).json({ success: true, job });
@@ -309,8 +305,8 @@ router.get('/health', (req: Request, res: Response) => {
       forecasting: 'available',
       clustering: 'available',
       imageAnalysis: 'available',
-      autoML: 'available'
-    }
+      autoML: 'available',
+    },
   });
 });
 

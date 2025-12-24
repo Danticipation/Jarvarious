@@ -23,27 +23,13 @@ export interface LegalSelectProps extends React.SelectHTMLAttributes<HTMLSelectE
 // ============================================================================
 
 export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>(
-  (
-    {
-      className,
-      label,
-      error,
-      helperText,
-      options,
-      disabled,
-      ...props
-    },
-    ref
-  ) => {
+  ({ className, label, error, helperText, options, disabled, ...props }, ref) => {
     const selectId = React.useId();
 
     return (
       <div className="w-full">
         {label && (
-          <label
-            htmlFor={selectId}
-            className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary"
-          >
+          <label htmlFor={selectId} className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary">
             {label}
           </label>
         )}
@@ -64,7 +50,7 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
             )}
             {...props}
           >
-            {options.map((option) => (
+            {options.map(option => (
               <option
                 key={option.value}
                 value={option.value}
@@ -79,15 +65,9 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
           <ChevronDown className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-legal-text-muted pointer-events-none" />
         </div>
 
-        {error && (
-          <p className="legal-error-message mt-1.5 text-xs text-legal-status-urgent">
-            {error}
-          </p>
-        )}
+        {error && <p className="legal-error-message mt-1.5 text-xs text-legal-status-urgent">{error}</p>}
 
-        {!error && helperText && (
-          <p className="mt-1.5 text-xs text-legal-text-muted">{helperText}</p>
-        )}
+        {!error && helperText && <p className="mt-1.5 text-xs text-legal-text-muted">{helperText}</p>}
       </div>
     );
   }

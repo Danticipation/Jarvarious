@@ -10,14 +10,7 @@ interface ModalProps {
   className?: string;
 }
 
-export const Modal: React.FC<ModalProps> = ({
-  isOpen,
-  onClose,
-  title,
-  children,
-  size = 'md',
-  className = '',
-}) => {
+export const Modal: React.FC<ModalProps> = ({ isOpen, onClose, title, children, size = 'md', className = '' }) => {
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && isOpen) {
@@ -26,7 +19,7 @@ export const Modal: React.FC<ModalProps> = ({
     };
 
     window.addEventListener('keydown', handleEscape);
-    
+
     // Prevent scrolling on body when modal is open
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -42,17 +35,14 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div 
-        className={`modal-content modal-${size} ${className}`} 
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={`modal-content modal-${size} ${className}`} onClick={e => e.stopPropagation()}>
         <div className="modal-header">
           <h2 className="modal-title">{title}</h2>
-          <button className="modal-close" onClick={onClose}>×</button>
+          <button className="modal-close" onClick={onClose}>
+            ×
+          </button>
         </div>
-        <div className="modal-body">
-          {children}
-        </div>
+        <div className="modal-body">{children}</div>
       </div>
     </div>
   );

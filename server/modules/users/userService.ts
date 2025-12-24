@@ -109,22 +109,14 @@ class UserService {
    * Generate JWT token
    */
   private generateToken(userId: string, email: string, role: string): string {
-    return jwt.sign(
-      { userId, email, role },
-      jwtSecret,
-      { expiresIn: '24h' }
-    );
+    return jwt.sign({ userId, email, role }, jwtSecret, { expiresIn: '24h' });
   }
 
   /**
    * Generate refresh token
    */
   private generateRefreshToken(userId: string): string {
-    return jwt.sign(
-      { userId, type: 'refresh' },
-      jwtSecret,
-      { expiresIn: '30d' }
-    );
+    return jwt.sign({ userId, type: 'refresh' }, jwtSecret, { expiresIn: '30d' });
   }
 
   /**
@@ -134,7 +126,7 @@ class UserService {
     try {
       const decoded = jwt.verify(token, jwtSecret) as any;
       return { userId: decoded.userId, email: decoded.email, role: decoded.role };
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -156,7 +148,7 @@ class UserService {
       const existingUsers = await base('Users')
         .select({
           filterByFormula: `{email} = '${user.email}'`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -185,21 +177,20 @@ class UserService {
             settings: JSON.stringify(user.settings || {}),
             created_by: user.createdBy || 'system',
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const userId = record[0].id;
       console.log(`User created: ${user.email}`);
 
       return { success: true, userId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating user:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create user'
+        error: error instanceof Error ? error.message : 'Failed to create user',
       };
     }
   }
@@ -212,7 +203,7 @@ class UserService {
       const records = await base('Users')
         .select({
           filterByFormula: `AND({email} = '${email}', {status} = 'active')`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -234,9 +225,9 @@ class UserService {
         {
           id: record.id,
           fields: {
-            last_login_at: new Date().toISOString()
-          }
-        }
+            last_login_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       // Generate tokens
@@ -260,16 +251,15 @@ class UserService {
         settings: record.get('settings') ? JSON.parse(record.get('settings') as string) : {},
         lastLoginAt: record.get('last_login_at') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       return { success: true, user, token, refreshToken };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error authenticating user:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Authentication failed'
+        error: error instanceof Error ? error.message : 'Authentication failed',
       };
     }
   }
@@ -300,13 +290,12 @@ class UserService {
         settings: record.get('settings') ? JSON.parse(record.get('settings') as string) : {},
         lastLoginAt: record.get('last_login_at') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       this.usersCache.set(userId, { data: user, timestamp: Date.now() });
       return user;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user:', error);
       return null;
     }
@@ -320,7 +309,7 @@ class UserService {
       const records = await base('Users')
         .select({
           filterByFormula: `{email} = '${email}'`,
-          maxRecords: 1
+          maxRecords: 1,
         })
         .all();
 
@@ -343,12 +332,11 @@ class UserService {
         settings: record.get('settings') ? JSON.parse(record.get('settings') as string) : {},
         lastLoginAt: record.get('last_login_at') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       return user;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user by email:', error);
       return null;
     }
@@ -357,12 +345,14 @@ class UserService {
   /**
    * List users with filters
    */
-  async listUsers(filters: {
-    role?: string;
-    status?: string;
-    teamId?: string;
-    limit?: number;
-  } = {}): Promise<Omit<User, 'password'>[]> {
+  async listUsers(
+    filters: {
+      role?: string;
+      status?: string;
+      teamId?: string;
+      limit?: number;
+    } = {}
+  ): Promise<Omit<User, 'password'>[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -378,7 +368,7 @@ class UserService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -396,7 +386,7 @@ class UserService {
         settings: record.get('settings') ? JSON.parse(record.get('settings') as string) : {},
         lastLoginAt: record.get('last_login_at') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
 
       // Filter by team if provided
@@ -405,8 +395,7 @@ class UserService {
       }
 
       return users;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing users:', error);
       return [];
     }
@@ -418,7 +407,7 @@ class UserService {
   async updateUser(userId: string, updates: Partial<User>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.email) fields.email = updates.email;
@@ -444,12 +433,11 @@ class UserService {
 
       console.log(`User updated: ${userId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating user:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update user'
+        error: error instanceof Error ? error.message : 'Failed to update user',
       };
     }
   }
@@ -464,12 +452,11 @@ class UserService {
 
       console.log(`User deleted: ${userId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting user:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete user'
+        error: error instanceof Error ? error.message : 'Failed to delete user',
       };
     }
   }
@@ -477,7 +464,11 @@ class UserService {
   /**
    * Change password
    */
-  async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<{ success: boolean; error?: string }> {
+  async changePassword(
+    userId: string,
+    currentPassword: string,
+    newPassword: string
+  ): Promise<{ success: boolean; error?: string }> {
     try {
       const record = await base('Users').find(userId);
       const storedPassword = record.get('password') as string;
@@ -495,19 +486,18 @@ class UserService {
           id: userId,
           fields: {
             password: hashedPassword,
-            updated_at: new Date().toISOString()
-          }
-        }
+            updated_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       console.log(`Password changed for user: ${userId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error changing password:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to change password'
+        error: error instanceof Error ? error.message : 'Failed to change password',
       };
     }
   }
@@ -523,19 +513,18 @@ class UserService {
           id: userId,
           fields: {
             password: hashedPassword,
-            updated_at: new Date().toISOString()
-          }
-        }
+            updated_at: new Date().toISOString(),
+          },
+        },
       ]);
 
       console.log(`Password reset for user: ${userId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error resetting password:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to reset password'
+        error: error instanceof Error ? error.message : 'Failed to reset password',
       };
     }
   }
@@ -583,10 +572,9 @@ class UserService {
         activeToday,
         activeThisWeek,
         newThisMonth,
-        avgSessionDuration: 0 // Would need session tracking to calculate
+        avgSessionDuration: 0, // Would need session tracking to calculate
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching user statistics:', error);
       return {
         total: 0,
@@ -595,7 +583,7 @@ class UserService {
         activeToday: 0,
         activeThisWeek: 0,
         newThisMonth: 0,
-        avgSessionDuration: 0
+        avgSessionDuration: 0,
       };
     }
   }

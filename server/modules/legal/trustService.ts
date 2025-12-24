@@ -5,21 +5,14 @@
  * Handles trust transactions and IOLTA compliance
  */
 
-import {
-  fetchRecords,
-  fetchRecord,
-  createRecord,
-  updateRecord,
-  deleteRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { fetchRecords, fetchRecord, createRecord, updateRecord, deleteRecord, LEGAL_TABLES } from './legalAirtable';
 
 import {
   LegalTrustTransactionFields,
   CreateTrustTransactionRequest,
   ServiceResponse,
   AirtableRecord,
-  TrustTransactionType
+  TrustTransactionType,
 } from './types';
 
 // ============================================================================
@@ -36,7 +29,7 @@ export async function createTrustDeposit(
     if (request.type !== TrustTransactionType.DEPOSIT) {
       return {
         success: false,
-        error: 'Use createTrustDeposit only for deposits'
+        error: 'Use createTrustDeposit only for deposits',
       };
     }
 
@@ -53,25 +46,22 @@ export async function createTrustDeposit(
       '💵 Amount': request.amount,
       '💰 Balance After': newBalance,
       '📋 Description': request.description,
-      '👤 Authorized By': request.authorizedById ? [request.authorizedById] : undefined
+      '👤 Authorized By': request.authorizedById ? [request.authorizedById] : undefined,
     };
 
-    const record = await createRecord<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      fields
-    );
+    const record = await createRecord<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, fields);
 
     console.log(`✅ Trust deposit: $${request.amount} for client ${request.clientId}. New balance: $${newBalance}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to create trust deposit:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -86,7 +76,7 @@ export async function createTrustWithdrawal(
     if (request.type !== TrustTransactionType.WITHDRAWAL) {
       return {
         success: false,
-        error: 'Use createTrustWithdrawal only for withdrawals'
+        error: 'Use createTrustWithdrawal only for withdrawals',
       };
     }
 
@@ -97,7 +87,7 @@ export async function createTrustWithdrawal(
     if (balance < request.amount) {
       return {
         success: false,
-        error: `Insufficient trust balance. Current: $${balance}, Requested: $${request.amount}`
+        error: `Insufficient trust balance. Current: $${balance}, Requested: $${request.amount}`,
       };
     }
 
@@ -107,7 +97,7 @@ export async function createTrustWithdrawal(
     if (!request.authorizedById) {
       return {
         success: false,
-        error: 'Trust withdrawals require authorization (authorizedById)'
+        error: 'Trust withdrawals require authorization (authorizedById)',
       };
     }
 
@@ -120,25 +110,22 @@ export async function createTrustWithdrawal(
       '💵 Amount': request.amount,
       '💰 Balance After': newBalance,
       '📋 Description': request.description,
-      '👤 Authorized By': [request.authorizedById]
+      '👤 Authorized By': [request.authorizedById],
     };
 
-    const record = await createRecord<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      fields
-    );
+    const record = await createRecord<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, fields);
 
     console.log(`✅ Trust withdrawal: $${request.amount} for client ${request.clientId}. New balance: $${newBalance}`);
 
     return {
       success: true,
-      data: record
+      data: record,
     };
   } catch (error: any) {
     console.error('❌ Failed to create trust withdrawal:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -150,27 +137,24 @@ export async function createTrustWithdrawal(
 /**
  * Get client trust balance
  */
-export async function getClientTrustBalance(
-  clientId: string
-): Promise<ServiceResponse<{
-  balance: number;
-  lastTransaction?: AirtableRecord<LegalTrustTransactionFields>;
-}>> {
+export async function getClientTrustBalance(clientId: string): Promise<
+  ServiceResponse<{
+    balance: number;
+    lastTransaction?: AirtableRecord<LegalTrustTransactionFields>;
+  }>
+> {
   try {
     // Get latest transaction for this client
-    const result = await fetchRecords<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      {
-        filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
-        sort: [{ field: '📅 Date', direction: 'desc' }],
-        maxRecords: 1
-      }
-    );
+    const result = await fetchRecords<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, {
+      filterByFormula: `FIND("${clientId}", ARRAYJOIN({🔗 Client}))`,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+      maxRecords: 1,
+    });
 
     if (result.records.length === 0) {
       return {
         success: true,
-        data: { balance: 0 }
+        data: { balance: 0 },
       };
     }
 
@@ -181,14 +165,14 @@ export async function getClientTrustBalance(
       success: true,
       data: {
         balance,
-        lastTransaction
-      }
+        lastTransaction,
+      },
     };
   } catch (error: any) {
     console.error(`❌ Failed to get trust balance for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -217,27 +201,22 @@ export async function getTrustTransactionHistory(
       filterParts.push(`{📅 Date} <= '${toDate}'`);
     }
 
-    const filterFormula = filterParts.length === 1
-      ? filterParts[0]
-      : `AND(${filterParts.join(', ')})`;
+    const filterFormula = filterParts.length === 1 ? filterParts[0] : `AND(${filterParts.join(', ')})`;
 
-    const result = await fetchRecords<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      {
-        filterByFormula: filterFormula,
-        sort: [{ field: '📅 Date', direction: 'desc' }]
-      }
-    );
+    const result = await fetchRecords<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, {
+      filterByFormula: filterFormula,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+    });
 
     return {
       success: true,
-      data: result.records
+      data: result.records,
     };
   } catch (error: any) {
     console.error(`❌ Failed to get trust transaction history for client ${clientId}:`, error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -256,10 +235,12 @@ export async function transferFromTrustToOperating(
   invoiceId: string,
   description: string,
   authorizedById: string
-): Promise<ServiceResponse<{
-  trustTransaction: AirtableRecord<LegalTrustTransactionFields>;
-  message: string;
-}>> {
+): Promise<
+  ServiceResponse<{
+    trustTransaction: AirtableRecord<LegalTrustTransactionFields>;
+    message: string;
+  }>
+> {
   try {
     // Create trust withdrawal
     const withdrawalResult = await createTrustWithdrawal({
@@ -268,13 +249,13 @@ export async function transferFromTrustToOperating(
       type: TrustTransactionType.WITHDRAWAL,
       amount,
       description: `${description} (Inv: ${invoiceId})`,
-      authorizedById
+      authorizedById,
     });
 
     if (!withdrawalResult.success) {
       return {
         success: false,
-        error: withdrawalResult.error
+        error: withdrawalResult.error,
       };
     }
 
@@ -287,14 +268,14 @@ export async function transferFromTrustToOperating(
       success: true,
       data: {
         trustTransaction: withdrawalResult.data!,
-        message: `Successfully transferred $${amount} from trust account. Use billingService.recordPayment() to record payment against invoice.`
-      }
+        message: `Successfully transferred $${amount} from trust account. Use billingService.recordPayment() to record payment against invoice.`,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to transfer from trust to operating:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -316,7 +297,7 @@ export async function validateTrustBalance(
     if (!balanceResult.success) {
       return {
         success: false,
-        error: balanceResult.error
+        error: balanceResult.error,
       };
     }
 
@@ -329,14 +310,14 @@ export async function validateTrustBalance(
       data: {
         sufficient,
         currentBalance,
-        shortfall
-      }
+        shortfall,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to validate trust balance:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -352,38 +333,32 @@ export async function generateTrustReport(
   clientId: string,
   fromDate: string,
   toDate: string
-): Promise<ServiceResponse<{
-  openingBalance: number;
-  deposits: number;
-  withdrawals: number;
-  closingBalance: number;
-  transactions: AirtableRecord<LegalTrustTransactionFields>[];
-}>> {
+): Promise<
+  ServiceResponse<{
+    openingBalance: number;
+    deposits: number;
+    withdrawals: number;
+    closingBalance: number;
+    transactions: AirtableRecord<LegalTrustTransactionFields>[];
+  }>
+> {
   try {
     // Get opening balance (balance before fromDate)
-    const beforeResult = await fetchRecords<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      {
-        filterByFormula: `AND(FIND("${clientId}", ARRAYJOIN({🔗 Client})), {📅 Date} < '${fromDate}')`,
-        sort: [{ field: '📅 Date', direction: 'desc' }],
-        maxRecords: 1
-      }
-    );
+    const beforeResult = await fetchRecords<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, {
+      filterByFormula: `AND(FIND("${clientId}", ARRAYJOIN({🔗 Client})), {📅 Date} < '${fromDate}')`,
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+      maxRecords: 1,
+    });
 
     const openingBalance = beforeResult.records[0]?.fields['💰 Balance After'] || 0;
 
     // Get transactions in date range
-    const transactionsResult = await getTrustTransactionHistory(
-      clientId,
-      undefined,
-      fromDate,
-      toDate
-    );
+    const transactionsResult = await getTrustTransactionHistory(clientId, undefined, fromDate, toDate);
 
     if (!transactionsResult.success) {
       return {
         success: false,
-        error: transactionsResult.error
+        error: transactionsResult.error,
       };
     }
 
@@ -406,7 +381,9 @@ export async function generateTrustReport(
 
     const closingBalance = openingBalance + deposits - withdrawals;
 
-    console.log(`✅ Generated trust report for client ${clientId}: Opening: $${openingBalance}, Deposits: $${deposits}, Withdrawals: $${withdrawals}, Closing: $${closingBalance}`);
+    console.log(
+      `✅ Generated trust report for client ${clientId}: Opening: $${openingBalance}, Deposits: $${deposits}, Withdrawals: $${withdrawals}, Closing: $${closingBalance}`
+    );
 
     return {
       success: true,
@@ -415,14 +392,14 @@ export async function generateTrustReport(
         deposits,
         withdrawals,
         closingBalance,
-        transactions
-      }
+        transactions,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to generate trust report:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -436,22 +413,21 @@ export async function generateTrustReport(
 export async function threeWayReconciliation(
   month: string,
   year: number
-): Promise<ServiceResponse<{
-  bankBalance: number;
-  clientBalances: number;
-  airtableBalance: number;
-  reconciled: boolean;
-  discrepancy?: number;
-}>> {
+): Promise<
+  ServiceResponse<{
+    bankBalance: number;
+    clientBalances: number;
+    airtableBalance: number;
+    reconciled: boolean;
+    discrepancy?: number;
+  }>
+> {
   try {
     // TODO: Integrate with actual bank API to get trust account balance
     // For now, this is a placeholder showing the structure
 
     // Calculate sum of all client balances
-    const allClients = await fetchRecords(
-      LEGAL_TABLES.CLIENTS,
-      {}
-    );
+    const allClients = await fetchRecords(LEGAL_TABLES.CLIENTS, {});
 
     let clientBalances = 0;
     for (const client of allClients.records) {
@@ -462,24 +438,23 @@ export async function threeWayReconciliation(
     }
 
     // Get last transaction to determine Airtable total
-    const lastTransaction = await fetchRecords<LegalTrustTransactionFields>(
-      LEGAL_TABLES.TRUST_TRANSACTIONS,
-      {
-        sort: [{ field: '📅 Date', direction: 'desc' }],
-        maxRecords: 1
-      }
-    );
+    const lastTransaction = await fetchRecords<LegalTrustTransactionFields>(LEGAL_TABLES.TRUST_TRANSACTIONS, {
+      sort: [{ field: '📅 Date', direction: 'desc' }],
+      maxRecords: 1,
+    });
 
     const airtableBalance = lastTransaction.records[0]?.fields['💰 Balance After'] || 0;
 
     // Placeholder bank balance - would come from bank API
     const bankBalance = 0; // TODO: Fetch from bank API
 
-    const reconciled = (bankBalance === clientBalances) && (clientBalances === airtableBalance);
+    const reconciled = bankBalance === clientBalances && clientBalances === airtableBalance;
     const discrepancy = reconciled ? undefined : Math.abs(bankBalance - clientBalances);
 
     if (!reconciled) {
-      console.warn(`⚠️ Trust reconciliation mismatch: Bank: $${bankBalance}, Clients: $${clientBalances}, Airtable: $${airtableBalance}`);
+      console.warn(
+        `⚠️ Trust reconciliation mismatch: Bank: $${bankBalance}, Clients: $${clientBalances}, Airtable: $${airtableBalance}`
+      );
     } else {
       console.log(`✅ Trust account reconciled: $${bankBalance}`);
     }
@@ -491,14 +466,14 @@ export async function threeWayReconciliation(
         clientBalances,
         airtableBalance,
         reconciled,
-        discrepancy
-      }
+        discrepancy,
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to perform three-way reconciliation:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

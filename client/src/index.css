@@ -1,18 +1,18 @@
+﻿/* Legal Module Styles - MUST be first */
+@import './styles/legal.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Legal Module Styles */
-@import './styles/legal.css';
-
-/* ──────────────────────────────────────────────────────────────
-   YoBot® Command-Center  GLOBAL STYLES  (index.css)
-   • Dark-mode by default – full-bleed black background
-   • Neon metrics / glowing accents
-   • Card grid helpers, glass-morphism surfaces
-   • Animations via keyframes (used by framer-motion variants)
-   • Fully production-ready – zero placeholders
-────────────────────────────────────────────────────────────────*/
+/* 
+   YoBot Command-Center  GLOBAL STYLES  (index.css)
+    Dark-mode by default  full-bleed black background
+    Neon metrics / glowing accents
+    Card grid helpers, glass-morphism surfaces
+    Animations via keyframes (used by framer-motion variants)
+    Fully production-ready  zero placeholders
+*/
 
 /* ---------- CSS Custom Properties (Design Tokens) ---------- */
 :root {
@@ -33,14 +33,14 @@
   --cc-pad: 1rem;
 
   /* Tailwind theme variables */
-  --background: 0 0% 0%; /* black */
-  --foreground: 0 0% 97%; /* off-white */
+  --background: 0 0% 0%;
+  --foreground: 0 0% 97%;
   --border: 0 0% 15%;
   --card: 0 0% 6%;
   --card-foreground: 0 0% 97%;
   --popover: 0 0% 6%;
   --popover-foreground: 0 0% 97%;
-  --primary: 204 95% 45%; /* #0d82da */
+  --primary: 204 95% 45%;
   --primary-foreground: 0 0% 100%;
   --secondary: 0 0% 20%;
   --secondary-foreground: 0 0% 100%;
@@ -221,11 +221,3 @@
   border-top: 1px solid rgba(255,255,255,0.1);
   margin-top: 4rem;
 }
-
-
-
-
-
-
-
-

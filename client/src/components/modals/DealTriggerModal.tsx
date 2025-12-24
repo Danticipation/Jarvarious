@@ -1,1 +1,3 @@
-export default function DealTriggerModal() { return null; }
+export default function DealTriggerModal() {
+  return null;
+}

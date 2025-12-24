@@ -20,7 +20,7 @@ export const ContentCreatorModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/generate-social-content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'full-auto' })
+        body: JSON.stringify({ mode: 'full-auto' }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const ContentCreatorModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Creates on-brand, AI-generated social posts using the latest prompt scripts and voice profiles in Airtable.</p>
+            <p className="text-sm text-gray-300">
+              Creates on-brand, AI-generated social posts using the latest prompt scripts and voice profiles in
+              Airtable.
+            </p>
             <Button onClick={handleGenerateContent} disabled={loading} className="w-full">
               {loading ? 'Generating...' : 'Run Content Generator'}
             </Button>

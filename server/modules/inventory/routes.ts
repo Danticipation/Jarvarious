@@ -11,22 +11,52 @@ const router = Router();
 router.post('/products', async (req: Request, res: Response) => {
   try {
     const {
-      sku, name, description, category, brand, status, unitPrice, costPrice,
-      currency, weight, dimensions, barcode, images, tags, reorderPoint,
-      reorderQuantity, leadTime, supplierId
+      sku,
+      name,
+      description,
+      category,
+      brand,
+      status,
+      unitPrice,
+      costPrice,
+      currency,
+      weight,
+      dimensions,
+      barcode,
+      images,
+      tags,
+      reorderPoint,
+      reorderQuantity,
+      leadTime,
+      supplierId,
     } = req.body;
 
     if (!sku || !name || !category || unitPrice === undefined || costPrice === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: sku, name, category, unitPrice, costPrice'
+        error: 'Missing required fields: sku, name, category, unitPrice, costPrice',
       });
     }
 
     const product = await inventoryService.createProduct({
-      sku, name, description, category, brand, status, unitPrice, costPrice,
-      currency, weight, dimensions, barcode, images, tags, reorderPoint,
-      reorderQuantity, leadTime, supplierId
+      sku,
+      name,
+      description,
+      category,
+      brand,
+      status,
+      unitPrice,
+      costPrice,
+      currency,
+      weight,
+      dimensions,
+      barcode,
+      images,
+      tags,
+      reorderPoint,
+      reorderQuantity,
+      leadTime,
+      supplierId,
     });
 
     res.status(201).json({ success: true, product });
@@ -46,7 +76,7 @@ router.get('/products', async (req: Request, res: Response) => {
       brand: brand as string,
       supplierId: supplierId as string,
       search: search as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: products.length, products });
@@ -112,7 +142,7 @@ router.get('/stock', async (req: Request, res: Response) => {
     const stockLevels = await inventoryService.listStockLevels({
       productId: productId as string,
       warehouseId: warehouseId as string,
-      status: status as any
+      status: status as any,
     });
 
     res.json({ success: true, count: stockLevels.length, stockLevels });
@@ -124,10 +154,7 @@ router.get('/stock', async (req: Request, res: Response) => {
 // GET /api/inventory/stock/:productId/:warehouseId
 router.get('/stock/:productId/:warehouseId', async (req: Request, res: Response) => {
   try {
-    const stockLevel = await inventoryService.getStockLevel(
-      req.params.productId,
-      req.params.warehouseId
-    );
+    const stockLevel = await inventoryService.getStockLevel(req.params.productId, req.params.warehouseId);
 
     if (!stockLevel) {
       return res.status(404).json({ success: false, error: 'Stock level not found' });
@@ -147,7 +174,7 @@ router.post('/stock/update', async (req: Request, res: Response) => {
     if (!productId || !warehouseId || quantity === undefined) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: productId, warehouseId, quantity'
+        error: 'Missing required fields: productId, warehouseId, quantity',
       });
     }
 
@@ -156,7 +183,7 @@ router.post('/stock/update', async (req: Request, res: Response) => {
       warehouseId,
       quantity,
       reservedQuantity,
-      location
+      location,
     });
 
     res.json({ success: true, stockLevel });
@@ -172,21 +199,25 @@ router.post('/stock/update', async (req: Request, res: Response) => {
 // POST /api/inventory/warehouses
 router.post('/warehouses', async (req: Request, res: Response) => {
   try {
-    const {
-      name, code, address, status, managerId, capacity,
-      contactPhone, contactEmail, operatingHours
-    } = req.body;
+    const { name, code, address, status, managerId, capacity, contactPhone, contactEmail, operatingHours } = req.body;
 
     if (!name || !code || !address) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, code, address'
+        error: 'Missing required fields: name, code, address',
       });
     }
 
     const warehouse = await inventoryService.createWarehouse({
-      name, code, address, status, managerId, capacity,
-      contactPhone, contactEmail, operatingHours
+      name,
+      code,
+      address,
+      status,
+      managerId,
+      capacity,
+      contactPhone,
+      contactEmail,
+      operatingHours,
     });
 
     res.status(201).json({ success: true, warehouse });
@@ -224,20 +255,36 @@ router.patch('/warehouses/:warehouseId', async (req: Request, res: Response) => 
 router.post('/purchase-orders', async (req: Request, res: Response) => {
   try {
     const {
-      supplierId, warehouseId, orderDate, expectedDeliveryDate,
-      items, tax, shipping, currency, notes, createdBy
+      supplierId,
+      warehouseId,
+      orderDate,
+      expectedDeliveryDate,
+      items,
+      tax,
+      shipping,
+      currency,
+      notes,
+      createdBy,
     } = req.body;
 
     if (!supplierId || !warehouseId || !orderDate || !items || !items.length || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: supplierId, warehouseId, orderDate, items, createdBy'
+        error: 'Missing required fields: supplierId, warehouseId, orderDate, items, createdBy',
       });
     }
 
     const purchaseOrder = await inventoryService.createPurchaseOrder({
-      supplierId, warehouseId, orderDate, expectedDeliveryDate,
-      items, tax, shipping, currency, notes, createdBy
+      supplierId,
+      warehouseId,
+      orderDate,
+      expectedDeliveryDate,
+      items,
+      tax,
+      shipping,
+      currency,
+      notes,
+      createdBy,
     });
 
     res.status(201).json({ success: true, purchaseOrder });
@@ -255,7 +302,7 @@ router.get('/purchase-orders', async (req: Request, res: Response) => {
       supplierId: supplierId as string,
       warehouseId: warehouseId as string,
       status: status as any,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: purchaseOrders.length, purchaseOrders });
@@ -298,10 +345,7 @@ router.post('/purchase-orders/:poId/approve', async (req: Request, res: Response
       return res.status(400).json({ success: false, error: 'Missing approvedBy field' });
     }
 
-    const purchaseOrder = await inventoryService.approvePurchaseOrder(
-      req.params.poId,
-      approvedBy
-    );
+    const purchaseOrder = await inventoryService.approvePurchaseOrder(req.params.poId, approvedBy);
 
     res.json({ success: true, purchaseOrder });
   } catch (error: any) {
@@ -317,14 +361,14 @@ router.post('/purchase-orders/:poId/receive', async (req: Request, res: Response
     if (!receivedItems || !receivedItems.length || !performedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: receivedItems, performedBy'
+        error: 'Missing required fields: receivedItems, performedBy',
       });
     }
 
     const purchaseOrder = await inventoryService.receivePurchaseOrder({
       poId: req.params.poId,
       receivedItems,
-      performedBy
+      performedBy,
     });
 
     res.json({ success: true, purchaseOrder });
@@ -341,20 +385,38 @@ router.post('/purchase-orders/:poId/receive', async (req: Request, res: Response
 router.post('/transactions', async (req: Request, res: Response) => {
   try {
     const {
-      productId, warehouseId, type, quantity, unitCost, totalCost,
-      referenceType, referenceId, notes, performedBy, transactionDate
+      productId,
+      warehouseId,
+      type,
+      quantity,
+      unitCost,
+      totalCost,
+      referenceType,
+      referenceId,
+      notes,
+      performedBy,
+      transactionDate,
     } = req.body;
 
     if (!productId || !warehouseId || !type || !quantity || !performedBy || !transactionDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: productId, warehouseId, type, quantity, performedBy, transactionDate'
+        error: 'Missing required fields: productId, warehouseId, type, quantity, performedBy, transactionDate',
       });
     }
 
     const transaction = await inventoryService.recordTransaction({
-      productId, warehouseId, type, quantity, unitCost, totalCost,
-      referenceType, referenceId, notes, performedBy, transactionDate
+      productId,
+      warehouseId,
+      type,
+      quantity,
+      unitCost,
+      totalCost,
+      referenceType,
+      referenceId,
+      notes,
+      performedBy,
+      transactionDate,
     });
 
     res.status(201).json({ success: true, transaction });
@@ -374,7 +436,7 @@ router.get('/transactions', async (req: Request, res: Response) => {
       type: type as any,
       startDate: startDate as string,
       endDate: endDate as string,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: transactions.length, transactions });
@@ -390,21 +452,25 @@ router.get('/transactions', async (req: Request, res: Response) => {
 // POST /api/inventory/suppliers
 router.post('/suppliers', async (req: Request, res: Response) => {
   try {
-    const {
-      name, code, contactName, email, phone, address,
-      paymentTerms, leadTime, rating
-    } = req.body;
+    const { name, code, contactName, email, phone, address, paymentTerms, leadTime, rating } = req.body;
 
     if (!name || !code) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, code'
+        error: 'Missing required fields: name, code',
       });
     }
 
     const supplier = await inventoryService.createSupplier({
-      name, code, contactName, email, phone, address,
-      paymentTerms, leadTime, rating
+      name,
+      code,
+      contactName,
+      email,
+      phone,
+      address,
+      paymentTerms,
+      leadTime,
+      rating,
     });
 
     res.status(201).json({ success: true, supplier });
@@ -417,9 +483,7 @@ router.post('/suppliers', async (req: Request, res: Response) => {
 router.get('/suppliers', async (req: Request, res: Response) => {
   try {
     const { isActive } = req.query;
-    const suppliers = await inventoryService.listSuppliers(
-      isActive !== undefined ? isActive === 'true' : undefined
-    );
+    const suppliers = await inventoryService.listSuppliers(isActive !== undefined ? isActive === 'true' : undefined);
     res.json({ success: true, count: suppliers.length, suppliers });
   } catch (error: any) {
     res.status(500).json({ success: false, error: error.message });
@@ -443,21 +507,23 @@ router.patch('/suppliers/:supplierId', async (req: Request, res: Response) => {
 // POST /api/inventory/adjustments
 router.post('/adjustments', async (req: Request, res: Response) => {
   try {
-    const {
-      productId, warehouseId, quantityAfter, reason,
-      notes, approvedBy, performedBy
-    } = req.body;
+    const { productId, warehouseId, quantityAfter, reason, notes, approvedBy, performedBy } = req.body;
 
     if (!productId || !warehouseId || quantityAfter === undefined || !reason || !performedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: productId, warehouseId, quantityAfter, reason, performedBy'
+        error: 'Missing required fields: productId, warehouseId, quantityAfter, reason, performedBy',
       });
     }
 
     const adjustment = await inventoryService.createAdjustment({
-      productId, warehouseId, quantityAfter, reason,
-      notes, approvedBy, performedBy
+      productId,
+      warehouseId,
+      quantityAfter,
+      reason,
+      notes,
+      approvedBy,
+      performedBy,
     });
 
     res.status(201).json({ success: true, adjustment });
@@ -475,7 +541,7 @@ router.get('/adjustments', async (req: Request, res: Response) => {
       productId: productId as string,
       warehouseId: warehouseId as string,
       startDate: startDate as string,
-      endDate: endDate as string
+      endDate: endDate as string,
     });
 
     res.json({ success: true, count: adjustments.length, adjustments });
@@ -491,21 +557,23 @@ router.get('/adjustments', async (req: Request, res: Response) => {
 // POST /api/inventory/alerts
 router.post('/alerts', async (req: Request, res: Response) => {
   try {
-    const {
-      type, productId, warehouseId, currentQuantity,
-      thresholdQuantity, severity, message
-    } = req.body;
+    const { type, productId, warehouseId, currentQuantity, thresholdQuantity, severity, message } = req.body;
 
     if (!type || !productId || currentQuantity === undefined || !severity || !message) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: type, productId, currentQuantity, severity, message'
+        error: 'Missing required fields: type, productId, currentQuantity, severity, message',
       });
     }
 
     const alert = await inventoryService.createAlert({
-      type, productId, warehouseId, currentQuantity,
-      thresholdQuantity, severity, message
+      type,
+      productId,
+      warehouseId,
+      currentQuantity,
+      thresholdQuantity,
+      severity,
+      message,
     });
 
     res.status(201).json({ success: true, alert });
@@ -522,7 +590,7 @@ router.get('/alerts', async (req: Request, res: Response) => {
     const alerts = await inventoryService.listAlerts({
       productId: productId as string,
       type: type as string,
-      isResolved: isResolved !== undefined ? isResolved === 'true' : undefined
+      isResolved: isResolved !== undefined ? isResolved === 'true' : undefined,
     });
 
     res.json({ success: true, count: alerts.length, alerts });
@@ -561,7 +629,7 @@ router.get('/health', (req: Request, res: Response) => {
     success: true,
     module: 'inventory',
     status: 'healthy',
-    timestamp: new Date().toISOString()
+    timestamp: new Date().toISOString(),
   });
 });
 

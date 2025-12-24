@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Button } from "../../../client/src/components/ui/button";
-import { Input } from "../../../client/src/components/ui/input";
-import { Textarea } from "../../../client/src/components/ui/textarea";
-import { Label } from "../../../client/src/components/ui/label";
-import { Card, CardContent } from "../../../client/src/components/ui/card";
-import { Upload, Mic, Globe, FileText, MicOff } from "lucide-react";
+import { useState } from 'react';
+import { Button } from '../../../client/src/components/ui/button';
+import { Input } from '../../../client/src/components/ui/input';
+import { Textarea } from '../../../client/src/components/ui/textarea';
+import { Label } from '../../../client/src/components/ui/label';
+import { Card, CardContent } from '../../../client/src/components/ui/card';
+import { Upload, Mic, Globe, FileText, MicOff } from 'lucide-react';
 
 interface DocumentUploaderProps {
   onUploadComplete: (result: any) => void;
@@ -58,7 +58,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
 
       const result = await processResponse.json();
       onUploadComplete(result);
-      
+
       // Reset input
       event.target.value = '';
     } catch (error) {
@@ -91,7 +91,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
 
       const result = await response.json();
       onUploadComplete(result);
-      
+
       // Reset form
       event.currentTarget.reset();
     } catch (error) {
@@ -124,7 +124,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
 
       const result = await response.json();
       onUploadComplete(result);
-      
+
       // Reset form
       event.currentTarget.reset();
     } catch (error) {
@@ -139,8 +139,8 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
-      
-      recorder.ondataavailable = (event) => {
+
+      recorder.ondataavailable = event => {
         if (event.data.size > 0) {
           setAudioChunks(prev => [...prev, event.data]);
         }
@@ -150,7 +150,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
         const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
         await processSpeechToText(audioBlob);
         setAudioChunks([]);
-        
+
         // Stop all tracks
         stream.getTracks().forEach(track => track.stop());
       };
@@ -221,9 +221,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                 }
               }}
               className={`flex items-center justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'file' 
-                  ? 'bg-[#0d82da] text-white' 
-                  : 'text-gray-300 hover:text-white hover:bg-slate-600'
+                activeTab === 'file' ? 'bg-[#0d82da] text-white' : 'text-gray-300 hover:text-white hover:bg-slate-600'
               }`}
             >
               <Upload className="w-4 h-4 mr-2" />
@@ -232,9 +230,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             <button
               onClick={() => setActiveTab('url')}
               className={`flex items-center justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'url' 
-                  ? 'bg-[#0d82da] text-white' 
-                  : 'text-gray-300 hover:text-white hover:bg-slate-600'
+                activeTab === 'url' ? 'bg-[#0d82da] text-white' : 'text-gray-300 hover:text-white hover:bg-slate-600'
               }`}
             >
               <Globe className="w-4 h-4 mr-2" />
@@ -243,9 +239,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             <button
               onClick={() => setActiveTab('text')}
               className={`flex items-center justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'text' 
-                  ? 'bg-[#0d82da] text-white' 
-                  : 'text-gray-300 hover:text-white hover:bg-slate-600'
+                activeTab === 'text' ? 'bg-[#0d82da] text-white' : 'text-gray-300 hover:text-white hover:bg-slate-600'
               }`}
             >
               <FileText className="w-4 h-4 mr-2" />
@@ -254,9 +248,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             <button
               onClick={() => setActiveTab('speech')}
               className={`flex items-center justify-center px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                activeTab === 'speech' 
-                  ? 'bg-[#0d82da] text-white' 
-                  : 'text-gray-300 hover:text-white hover:bg-slate-600'
+                activeTab === 'speech' ? 'bg-[#0d82da] text-white' : 'text-gray-300 hover:text-white hover:bg-slate-600'
               }`}
             >
               <Mic className="w-4 h-4 mr-2" />
@@ -268,7 +260,9 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
           {activeTab === 'file' && (
             <div className="space-y-4">
               <div>
-                <Label htmlFor="file-upload" className="text-white">Upload Document</Label>
+                <Label htmlFor="file-upload" className="text-white">
+                  Upload Document
+                </Label>
                 {/* Hidden file input that gets triggered by the File tab button */}
                 <input
                   id="file-upload"
@@ -281,9 +275,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                 <div className="mt-2 p-8 border-2 border-dashed border-slate-600 rounded-lg text-center bg-slate-700/50">
                   <Upload className="w-12 h-12 mx-auto mb-4 text-[#0d82da]" />
                   <p className="text-white mb-2">Click the File tab above to select a document</p>
-                  <p className="text-sm text-gray-400">
-                    Supports PDF, DOC, DOCX, TXT, and Markdown files
-                  </p>
+                  <p className="text-sm text-gray-400">Supports PDF, DOC, DOCX, TXT, and Markdown files</p>
                   {loading && (
                     <div className="mt-4">
                       <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-[#0d82da] mx-auto"></div>
@@ -299,7 +291,9 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             <div className="space-y-4">
               <form onSubmit={handleUrlSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="url" className="text-white">Website URL</Label>
+                  <Label htmlFor="url" className="text-white">
+                    Website URL
+                  </Label>
                   <Input
                     id="url"
                     name="url"
@@ -311,7 +305,9 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="urlTitle" className="text-white">Title (optional)</Label>
+                  <Label htmlFor="urlTitle" className="text-white">
+                    Title (optional)
+                  </Label>
                   <Input
                     id="urlTitle"
                     name="urlTitle"
@@ -320,11 +316,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                     className="mt-2 bg-slate-700 border-slate-600 text-white"
                   />
                 </div>
-                <Button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full bg-[#0d82da] hover:bg-[#66ccff]"
-                >
+                <Button type="submit" disabled={loading} className="w-full bg-[#0d82da] hover:bg-[#66ccff]">
                   {loading ? 'Processing...' : 'Process URL'}
                 </Button>
               </form>
@@ -335,7 +327,9 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             <div className="space-y-4">
               <form onSubmit={handleTextSubmit} className="space-y-4">
                 <div>
-                  <Label htmlFor="textTitle" className="text-white">Title</Label>
+                  <Label htmlFor="textTitle" className="text-white">
+                    Title
+                  </Label>
                   <Input
                     id="textTitle"
                     name="textTitle"
@@ -346,7 +340,9 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="content" className="text-white">Content</Label>
+                  <Label htmlFor="content" className="text-white">
+                    Content
+                  </Label>
                   <Textarea
                     id="content"
                     name="content"
@@ -357,11 +353,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                     className="mt-2 bg-slate-700 border-slate-600 text-white"
                   />
                 </div>
-                <Button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full bg-[#0d82da] hover:bg-[#66ccff]"
-                >
+                <Button type="submit" disabled={loading} className="w-full bg-[#0d82da] hover:bg-[#66ccff]">
                   {loading ? 'Processing...' : 'Add Text'}
                 </Button>
               </form>
@@ -377,7 +369,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                     Click to start recording, speak your content, then click stop
                   </p>
                 </div>
-                
+
                 {!isRecording ? (
                   <Button
                     onClick={startRecording}
@@ -388,15 +380,12 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
                     Start Recording
                   </Button>
                 ) : (
-                  <Button
-                    onClick={stopRecording}
-                    className="bg-red-600 hover:bg-red-700 px-8 py-4"
-                  >
+                  <Button onClick={stopRecording} className="bg-red-600 hover:bg-red-700 px-8 py-4">
                     <MicOff className="w-5 h-5 mr-2" />
                     Stop Recording
                   </Button>
                 )}
-                
+
                 {isRecording && (
                   <div className="mt-4 flex items-center justify-center">
                     <div className="w-3 h-3 bg-red-500 rounded-full animate-pulse mr-2"></div>
@@ -407,7 +396,7 @@ export function DocumentUploader({ onUploadComplete }: DocumentUploaderProps) {
             </div>
           )}
         </div>
-        
+
         {loading && (
           <div className="mt-4 text-center">
             <div className="inline-flex items-center">

@@ -60,28 +60,40 @@ const neonColors = ['#FFFF33', '#39FF14', '#FF6EC7', '#DA70D6', '#FFA500'];
 const kpiGroups = [
   {
     title: '📟 Bot Operations',
-    kpis: ['🎙️ Avg. Call Duration', '🔁 Retry Rate', '❌ Call Failures', '🧠 NLP Accuracy', '🤖 Bot Uptime']
+    kpis: ['🎙️ Avg. Call Duration', '🔁 Retry Rate', '❌ Call Failures', '🧠 NLP Accuracy', '🤖 Bot Uptime'],
   },
   {
     title: '⚙️ Automation Health',
-    kpis: ['⚠️ Error Rate', '🔁 Scenario Repeats', '🔍 Logs Reviewed', '📦 Modules Triggered', '⏱️ Avg. Flow Runtime']
+    kpis: ['⚠️ Error Rate', '🔁 Scenario Repeats', '🔍 Logs Reviewed', '📦 Modules Triggered', '⏱️ Avg. Flow Runtime'],
   },
   {
     title: '🧰 Support Performance',
-    kpis: ['🕒 Avg. Resolution Time', '🎫 Tickets Received', '✅ Tickets Closed', '💬 Client NPS', '👀 Escalations']
+    kpis: ['🕒 Avg. Resolution Time', '🎫 Tickets Received', '✅ Tickets Closed', '💬 Client NPS', '👀 Escalations'],
   },
   {
     title: '🔐 Security & Compliance',
-    kpis: ['🔐 Data Integrity Score', '🧾 Compliance Tasks Done', '🔍 Logger Tamper Rate', '🚨 Last Breach Flag', '✅ Checklist Pass %']
+    kpis: [
+      '🔐 Data Integrity Score',
+      '🧾 Compliance Tasks Done',
+      '🔍 Logger Tamper Rate',
+      '🚨 Last Breach Flag',
+      '✅ Checklist Pass %',
+    ],
   },
   {
     title: '📦 Client Lifecycle',
-    kpis: ['📥 New Clients This Month', '🧾 Completed Onboardings', '🗓️ Avg. Days to Launch', '🔄 Renewals Closed', '📉 Inactive Accounts']
+    kpis: [
+      '📥 New Clients This Month',
+      '🧾 Completed Onboardings',
+      '🗓️ Avg. Days to Launch',
+      '🔄 Renewals Closed',
+      '📉 Inactive Accounts',
+    ],
   },
   {
     title: '📊 Core KPIs',
-    kpis: ['💰 Cost Per Lead', '🚀 ROI', '🎯 Close Rate', '📈 Learning Rate']
-  }
+    kpis: ['💰 Cost Per Lead', '🚀 ROI', '🎯 Close Rate', '📈 Learning Rate'],
+  },
 ];
 
 export default function CommandCenter() {
@@ -106,7 +118,7 @@ export default function CommandCenter() {
         break;
       case 'auditLog':
         break;
-      
+
       // Additional modules
       case 'leadScraper':
         break;
@@ -174,7 +186,7 @@ export default function CommandCenter() {
       case 'smartScheduler':
         break;
     }
-  }
+  };
 
   const closeModal = () => setSelectedModal(null);
 
@@ -188,18 +200,17 @@ export default function CommandCenter() {
       <div className="fixed top-0 left-0 right-0 z-10 bg-black/90 backdrop-blur-sm border-b border-[#0d82da]/30">
         <TopNavBar />
       </div>
-      
+
       <div className="fixed top-20 right-4 z-20 floating-avatar">
         <AIAvatarOverlayCard />
       </div>
-      
+
       <div className="fixed bottom-4 right-4 z-30 floating-chat">
         <SupportChatWidget />
       </div>
 
       <div className="pt-16">
         <h1 className="dashboard-title neon-text">🤖 YoBot® Command Center</h1>
-
 
         {/* Core Modules Section */}
         <div className="section-header">
@@ -208,7 +219,10 @@ export default function CommandCenter() {
         <div className="quick-action-grid">
           <QuickActionCard label="🔍 Lead Scraper" onClick={() => openModal('leadScraper', '🔍 Lead Scraper')} />
           <QuickActionCard label="🧾 Sales Order" onClick={() => openModal('salesOrder', '🧾 Sales Order')} />
-          <QuickActionCard label="🎨 Content Creator" onClick={() => openModal('contentCreator', '🎨 Content Creator')} />
+          <QuickActionCard
+            label="🎨 Content Creator"
+            onClick={() => openModal('contentCreator', '🎨 Content Creator')}
+          />
           <QuickActionCard label="📆 SmartCalendar" onClick={() => openModal('calendar', '📆 SmartCalendar')} />
           <QuickActionCard label="🎫 Submit Ticket" onClick={() => openModal('ticket', '🎫 Submit Ticket')} />
           <QuickActionCard label="🤖 Smart Quoting" onClick={() => openModal('quoting', '🤖 Smart Quoting')} />
@@ -219,14 +233,21 @@ export default function CommandCenter() {
           <h2 className="section-title">🛠️ Operations Tools</h2>
         </div>
         <div className="quick-action-grid">
+          <QuickActionCard label="⚖️ LegalFlow" onClick={() => window.location.href = '/legal'} />
           <QuickActionCard label="🔍 Lead Scraper" onClick={() => openModal('leadScraper', '🔍 Lead Scraper')} />
           <QuickActionCard label="🧾 Sales Order" onClick={() => openModal('salesOrder', '🧾 Sales Order')} />
-          <QuickActionCard label="🎨 Content Creator" onClick={() => openModal('contentCreator', '🎨 Content Creator')} />
+          <QuickActionCard
+            label="🎨 Content Creator"
+            onClick={() => openModal('contentCreator', '🎨 Content Creator')}
+          />
           <QuickActionCard label="📆 SmartCalendar" onClick={() => openModal('calendar', '📆 SmartCalendar')} />
           <QuickActionCard label="🎫 Submit Ticket" onClick={() => openModal('ticket', '🎫 Submit Ticket')} />
           <QuickActionCard label="🤖 Smart Quoting" onClick={() => openModal('quoting', '🤖 Smart Quoting')} />
           <QuickActionCard label="📊 Generate Report" onClick={() => openModal('export', '📊 Generate Report')} />
-          <QuickActionCard label={showAdvancedTools ? '🧰 Hide Tools' : '🧰 Advanced Tools'} onClick={() => setShowAdvancedTools(!showAdvancedTools)} />
+          <QuickActionCard
+            label={showAdvancedTools ? '🧰 Hide Tools' : '🧰 Advanced Tools'}
+            onClick={() => setShowAdvancedTools(!showAdvancedTools)}
+          />
         </div>
 
         {showAdvancedTools && (

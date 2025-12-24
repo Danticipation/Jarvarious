@@ -180,21 +180,20 @@ class CalendarService {
             shared_with: JSON.stringify(calendar.sharedWith || []),
             is_default: calendar.isDefault || false,
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const calendarId = record[0].id;
       console.log(`Calendar created: ${calendar.name}`);
 
       return { success: true, calendarId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating calendar:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create calendar'
+        error: error instanceof Error ? error.message : 'Failed to create calendar',
       };
     }
   }
@@ -222,13 +221,12 @@ class CalendarService {
         sharedWith: record.get('shared_with') ? JSON.parse(record.get('shared_with') as string) : [],
         isDefault: record.get('is_default') as boolean,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       this.calendarsCache.set(calendarId, { data: calendar, timestamp: Date.now() });
       return calendar;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching calendar:', error);
       return null;
     }
@@ -237,11 +235,13 @@ class CalendarService {
   /**
    * List calendars with filters
    */
-  async listCalendars(filters: {
-    ownerId?: string;
-    shared?: boolean;
-    limit?: number;
-  } = {}): Promise<Calendar[]> {
+  async listCalendars(
+    filters: {
+      ownerId?: string;
+      shared?: boolean;
+      limit?: number;
+    } = {}
+  ): Promise<Calendar[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -257,7 +257,7 @@ class CalendarService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'name', direction: 'asc' }]
+          sort: [{ field: 'name', direction: 'asc' }],
         })
         .all();
 
@@ -272,10 +272,9 @@ class CalendarService {
         sharedWith: record.get('shared_with') ? JSON.parse(record.get('shared_with') as string) : [],
         isDefault: record.get('is_default') as boolean,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing calendars:', error);
       return [];
     }
@@ -309,21 +308,20 @@ class CalendarService {
             metadata: JSON.stringify(event.metadata || {}),
             created_by: event.createdBy || 'system',
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const eventId = record[0].id;
       console.log(`Calendar event created: ${event.title}`);
 
       return { success: true, eventId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating event:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create event'
+        error: error instanceof Error ? error.message : 'Failed to create event',
       };
     }
   }
@@ -360,13 +358,12 @@ class CalendarService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       };
 
       this.eventsCache.set(eventId, { data: event, timestamp: Date.now() });
       return event;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching event:', error);
       return null;
     }
@@ -375,14 +372,16 @@ class CalendarService {
   /**
    * List events with filters
    */
-  async listEvents(filters: {
-    eventType?: string;
-    status?: string;
-    startDate?: string;
-    endDate?: string;
-    organizer?: string;
-    limit?: number;
-  } = {}): Promise<CalendarEvent[]> {
+  async listEvents(
+    filters: {
+      eventType?: string;
+      status?: string;
+      startDate?: string;
+      endDate?: string;
+      organizer?: string;
+      limit?: number;
+    } = {}
+  ): Promise<CalendarEvent[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -410,7 +409,7 @@ class CalendarService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'start_time', direction: 'asc' }]
+          sort: [{ field: 'start_time', direction: 'asc' }],
         })
         .all();
 
@@ -434,10 +433,9 @@ class CalendarService {
         metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing events:', error);
       return [];
     }
@@ -449,7 +447,7 @@ class CalendarService {
   async updateEvent(eventId: string, updates: Partial<CalendarEvent>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.title) fields.title = updates.title;
@@ -463,7 +461,8 @@ class CalendarService {
       if (updates.organizer !== undefined) fields.organizer = updates.organizer;
       if (updates.status) fields.status = updates.status;
       if (updates.visibility) fields.visibility = updates.visibility;
-      if (updates.recurrence !== undefined) fields.recurrence = updates.recurrence ? JSON.stringify(updates.recurrence) : '';
+      if (updates.recurrence !== undefined)
+        fields.recurrence = updates.recurrence ? JSON.stringify(updates.recurrence) : '';
       if (updates.reminders !== undefined) fields.reminders = JSON.stringify(updates.reminders);
       if (updates.metadata !== undefined) fields.metadata = JSON.stringify(updates.metadata);
 
@@ -474,12 +473,11 @@ class CalendarService {
 
       console.log(`Event updated: ${eventId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating event:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update event'
+        error: error instanceof Error ? error.message : 'Failed to update event',
       };
     }
   }
@@ -494,12 +492,11 @@ class CalendarService {
 
       console.log(`Event deleted: ${eventId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting event:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete event'
+        error: error instanceof Error ? error.message : 'Failed to delete event',
       };
     }
   }
@@ -515,7 +512,7 @@ class CalendarService {
         startDate,
         endDate,
         status: 'confirmed',
-        limit: 1000
+        limit: 1000,
       });
 
       // Create availability slots (simplified - would need more sophisticated logic in production)
@@ -532,20 +529,19 @@ class CalendarService {
         const hasConflict = events.some(event => {
           const eventStart = new Date(event.startTime);
           const eventEnd = new Date(event.endTime);
-          return (slotStart < eventEnd && slotEnd > eventStart);
+          return slotStart < eventEnd && slotEnd > eventStart;
         });
 
         slots.push({
           startTime: slotStart.toISOString(),
           endTime: slotEnd.toISOString(),
           available: !hasConflict,
-          reason: hasConflict ? 'Event scheduled' : undefined
+          reason: hasConflict ? 'Event scheduled' : undefined,
         });
       }
 
       return slots;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error checking availability:', error);
       return [];
     }
@@ -604,10 +600,9 @@ class CalendarService {
         thisWeekEvents,
         thisMonthEvents,
         byType,
-        byStatus
+        byStatus,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching calendar statistics:', error);
       return {
         totalEvents: 0,
@@ -617,7 +612,7 @@ class CalendarService {
         thisWeekEvents: 0,
         thisMonthEvents: 0,
         byType: {},
-        byStatus: {}
+        byStatus: {},
       };
     }
   }
@@ -635,7 +630,15 @@ class CalendarService {
     limit?: number;
   }): Promise<SmartSchedulingSuggestion[]> {
     try {
-      const { userId, duration, attendees = [], preferredTimeRanges, workingHours, bufferTime = 15, limit = 10 } = params;
+      const {
+        userId,
+        duration,
+        attendees = [],
+        preferredTimeRanges,
+        workingHours,
+        bufferTime = 15,
+        limit = 10,
+      } = params;
 
       // Get user's existing events
       const startDate = new Date().toISOString();
@@ -661,7 +664,7 @@ class CalendarService {
             const eventEnd = new Date(event.endTime);
             const bufferStart = new Date(eventStart.getTime() - bufferTime * 60 * 1000);
             const bufferEnd = new Date(eventEnd.getTime() + bufferTime * 60 * 1000);
-            return (slotStart < bufferEnd && slotEnd > bufferStart);
+            return slotStart < bufferEnd && slotEnd > bufferStart;
           });
 
           if (hasConflict) continue;
@@ -712,15 +715,14 @@ class CalendarService {
             reasons,
             conflictFree: true,
             duringWorkingHours: hour >= 9 && hour < 17,
-            hasFocusTime: true
+            hasFocusTime: true,
           });
         }
       }
 
       // Sort by score and return top suggestions
       return suggestions.sort((a, b) => b.score - a.score).slice(0, limit);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error suggesting smart scheduling:', error);
       return [];
     }
@@ -732,7 +734,7 @@ class CalendarService {
   parseNaturalLanguageEvent(text: string): Partial<CalendarEvent> {
     const event: Partial<CalendarEvent> = {
       status: 'tentative',
-      visibility: 'public'
+      visibility: 'public',
     };
 
     // Extract title (everything before time indicators)
@@ -748,7 +750,7 @@ class CalendarService {
     const timePatterns = [
       /at (\d{1,2}):?(\d{2})?\s*(am|pm)?/i,
       /(\d{1,2}):(\d{2})\s*(am|pm)?/i,
-      /(\d{1,2})\s*(am|pm)/i
+      /(\d{1,2})\s*(am|pm)/i,
     ];
 
     let hour = 10; // default
@@ -782,8 +784,13 @@ class CalendarService {
 
     // Days of week
     const daysMap: Record<string, number> = {
-      'monday': 1, 'tuesday': 2, 'wednesday': 3, 'thursday': 4,
-      'friday': 5, 'saturday': 6, 'sunday': 0
+      monday: 1,
+      tuesday: 2,
+      wednesday: 3,
+      thursday: 4,
+      friday: 5,
+      saturday: 6,
+      sunday: 0,
     };
 
     for (const [day, targetDay] of Object.entries(daysMap)) {
@@ -906,10 +913,9 @@ class CalendarService {
         mostFrequentAttendees,
         peakMeetingDays,
         focusTimeAvailable,
-        meetingCost
+        meetingCost,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting meeting analytics:', error);
       return {
         totalMeetings: 0,
@@ -920,7 +926,7 @@ class CalendarService {
         mostFrequentAttendees: [],
         peakMeetingDays: [],
         focusTimeAvailable: 40,
-        meetingCost: 0
+        meetingCost: 0,
       };
     }
   }
@@ -956,7 +962,9 @@ class CalendarService {
       }
 
       if (analytics.focusTimeAvailable < 15) {
-        recommendations.push('Critical: You have less than 15 hours of focus time per week. Consider blocking 2-hour focus blocks.');
+        recommendations.push(
+          'Critical: You have less than 15 hours of focus time per week. Consider blocking 2-hour focus blocks.'
+        );
       }
 
       if (analytics.peakMeetingDays.includes('Monday')) {
@@ -972,14 +980,14 @@ class CalendarService {
       if (topDay) {
         patterns.push({
           pattern: `Heavy meeting load on ${topDay}s`,
-          frequency: 'Weekly'
+          frequency: 'Weekly',
         });
       }
 
       if (analytics.meetingsByHour[9] > 5) {
         patterns.push({
           pattern: 'Frequent 9 AM meetings',
-          frequency: 'Daily'
+          frequency: 'Daily',
         });
       }
 
@@ -992,10 +1000,9 @@ class CalendarService {
         patterns,
         overbooked,
         focusTimeScore,
-        meetingEfficiencyScore: Math.max(0, efficiencyScore)
+        meetingEfficiencyScore: Math.max(0, efficiencyScore),
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting calendar insights:', error);
       return {
         summary: 'Unable to generate insights',
@@ -1003,7 +1010,7 @@ class CalendarService {
         patterns: [],
         overbooked: false,
         focusTimeScore: 50,
-        meetingEfficiencyScore: 50
+        meetingEfficiencyScore: 50,
       };
     }
   }
@@ -1026,7 +1033,7 @@ class CalendarService {
         'Europe/Paris': 1,
         'Asia/Tokyo': 9,
         'Asia/Shanghai': 8,
-        'Australia/Sydney': 11
+        'Australia/Sydney': 11,
       };
 
       const offset = offsetMap[attendee.timezone] || 0;
@@ -1037,7 +1044,7 @@ class CalendarService {
         timezone: attendee.timezone,
         localTime: localDate.toISOString(),
         offset: `UTC${offset >= 0 ? '+' : ''}${offset}`,
-        isDuringWorkHours: localHour >= 9 && localHour < 17
+        isDuringWorkHours: localHour >= 9 && localHour < 17,
       });
     }
 
@@ -1056,7 +1063,7 @@ class CalendarService {
         organizer: userId,
         startDate: now.toISOString(),
         endDate: endTime.toISOString(),
-        limit: 100
+        limit: 100,
       });
 
       const suggestions: MeetingPrepSuggestion[] = [];
@@ -1086,7 +1093,7 @@ class CalendarService {
             attendeeInfo.push({
               email: attendee.email,
               recentInteractions: Math.floor(Math.random() * 10),
-              responseRate: '85%'
+              responseRate: '85%',
             });
           }
         }
@@ -1102,13 +1109,12 @@ class CalendarService {
           startTime: event.startTime,
           prepTasks,
           relatedDocuments,
-          attendeeInfo
+          attendeeInfo,
         });
       }
 
       return suggestions;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error getting meeting prep suggestions:', error);
       return [];
     }
@@ -1117,20 +1123,24 @@ class CalendarService {
   /**
    * AI FEATURE: Calculate travel time between events
    */
-  calculateTravelTime(fromLocation: string, toLocation: string, mode: 'driving' | 'walking' | 'transit' | 'flying' = 'driving'): TravelTime {
+  calculateTravelTime(
+    fromLocation: string,
+    toLocation: string,
+    mode: 'driving' | 'walking' | 'transit' | 'flying' = 'driving'
+  ): TravelTime {
     // Stub implementation - would integrate with Google Maps API or similar
     const baseDurations: Record<string, number> = {
-      'driving': 30,
-      'walking': 60,
-      'transit': 45,
-      'flying': 180
+      driving: 30,
+      walking: 60,
+      transit: 45,
+      flying: 180,
     };
 
     return {
       from: fromLocation,
       to: toLocation,
       duration: baseDurations[mode],
-      mode
+      mode,
     };
   }
 
@@ -1144,7 +1154,11 @@ class CalendarService {
 
       // Find least busy days
       const dayScores: Record<string, number> = {
-        'Monday': 0, 'Tuesday': 0, 'Wednesday': 0, 'Thursday': 0, 'Friday': 0
+        Monday: 0,
+        Tuesday: 0,
+        Wednesday: 0,
+        Thursday: 0,
+        Friday: 0,
       };
 
       for (const [day, count] of Object.entries(analytics.meetingsByDayOfWeek)) {
@@ -1184,16 +1198,15 @@ class CalendarService {
           visibility: 'public',
           metadata: {
             aiGenerated: true,
-            reason: `Suggested based on low meeting density on ${day}s`
-          }
+            reason: `Suggested based on low meeting density on ${day}s`,
+          },
         });
 
         blocksCreated++;
       }
 
       return focusBlocks;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error suggesting focus time blocks:', error);
       return [];
     }
@@ -1202,16 +1215,18 @@ class CalendarService {
   /**
    * AI FEATURE: Detect scheduling conflicts and suggest resolutions
    */
-  async detectConflictsAndSuggestResolutions(userId: string): Promise<Array<{
-    conflict: { event1: CalendarEvent; event2: CalendarEvent };
-    suggestions: string[];
-  }>> {
+  async detectConflictsAndSuggestResolutions(userId: string): Promise<
+    Array<{
+      conflict: { event1: CalendarEvent; event2: CalendarEvent };
+      suggestions: string[];
+    }>
+  > {
     try {
       const events = await this.listEvents({
         organizer: userId,
         startDate: new Date().toISOString(),
         endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
-        limit: 1000
+        limit: 1000,
       });
 
       const conflicts: Array<{
@@ -1249,15 +1264,14 @@ class CalendarService {
 
             conflicts.push({
               conflict: { event1, event2 },
-              suggestions
+              suggestions,
             });
           }
         }
       }
 
       return conflicts;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error detecting conflicts:', error);
       return [];
     }

@@ -20,7 +20,7 @@ export const SmartSchedulerModal = ({ isOpen, onClose }: ModalProps) => {
       const response = await fetch('/api/smart-schedule-sync', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ aggregate: true })
+        body: JSON.stringify({ aggregate: true }),
       });
 
       const data = await response.json();
@@ -45,7 +45,10 @@ export const SmartSchedulerModal = ({ isOpen, onClose }: ModalProps) => {
         </DialogHeader>
         <Card>
           <CardContent className="space-y-4 p-4">
-            <p className="text-sm text-gray-300">Aggregates Tyson and Dan's synced calendars into a unified schedule view for voice assistant and booking logic.</p>
+            <p className="text-sm text-gray-300">
+              Aggregates Tyson and Dan's synced calendars into a unified schedule view for voice assistant and booking
+              logic.
+            </p>
             <Button onClick={handleRunScheduler} disabled={loading} className="w-full">
               {loading ? 'Syncing...' : 'Run Smart Scheduler'}
             </Button>

@@ -18,7 +18,7 @@ router.post('/calendars', async (req: Request, res: Response) => {
     if (!calendar.name || !calendar.ownerId) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: name, ownerId'
+        error: 'Missing required fields: name, ownerId',
       });
     }
 
@@ -28,18 +28,18 @@ router.post('/calendars', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         calendarId: result.calendarId,
-        message: 'Calendar created successfully'
+        message: 'Calendar created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create calendar'
+      error: error instanceof Error ? error.message : 'Failed to create calendar',
     });
   }
 });
@@ -56,18 +56,18 @@ router.get('/calendars/:calendarId', async (req: Request, res: Response) => {
     if (calendar) {
       res.json({
         success: true,
-        calendar
+        calendar,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Calendar not found'
+        error: 'Calendar not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch calendar'
+      error: error instanceof Error ? error.message : 'Failed to fetch calendar',
     });
   }
 });
@@ -95,12 +95,12 @@ router.get('/calendars', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: calendars.length,
-      calendars
+      calendars,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list calendars'
+      error: error instanceof Error ? error.message : 'Failed to list calendars',
     });
   }
 });
@@ -120,7 +120,7 @@ router.post('/events', async (req: Request, res: Response) => {
     if (!event.title || !event.startTime || !event.endTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, startTime, endTime'
+        error: 'Missing required fields: title, startTime, endTime',
       });
     }
 
@@ -130,18 +130,18 @@ router.post('/events', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         eventId: result.eventId,
-        message: 'Event created successfully'
+        message: 'Event created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create event'
+      error: error instanceof Error ? error.message : 'Failed to create event',
     });
   }
 });
@@ -158,18 +158,18 @@ router.get('/events/:eventId', async (req: Request, res: Response) => {
     if (event) {
       res.json({
         success: true,
-        event
+        event,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Event not found'
+        error: 'Event not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch event'
+      error: error instanceof Error ? error.message : 'Failed to fetch event',
     });
   }
 });
@@ -206,12 +206,12 @@ router.get('/events', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: events.length,
-      events
+      events,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list events'
+      error: error instanceof Error ? error.message : 'Failed to list events',
     });
   }
 });
@@ -230,18 +230,18 @@ router.patch('/events/:eventId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Event updated successfully'
+        message: 'Event updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update event'
+      error: error instanceof Error ? error.message : 'Failed to update event',
     });
   }
 });
@@ -258,18 +258,18 @@ router.delete('/events/:eventId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Event deleted successfully'
+        message: 'Event deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete event'
+      error: error instanceof Error ? error.message : 'Failed to delete event',
     });
   }
 });
@@ -290,24 +290,20 @@ router.get('/availability/:userId', async (req: Request, res: Response) => {
     if (!startDate || !endDate) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required query parameters: startDate, endDate'
+        error: 'Missing required query parameters: startDate, endDate',
       });
     }
 
-    const availability = await calendarService.checkAvailability(
-      userId,
-      startDate as string,
-      endDate as string
-    );
+    const availability = await calendarService.checkAvailability(userId, startDate as string, endDate as string);
 
     res.json({
       success: true,
-      availability
+      availability,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to check availability'
+      error: error instanceof Error ? error.message : 'Failed to check availability',
     });
   }
 });
@@ -335,12 +331,12 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -360,7 +356,7 @@ router.post('/ai/smart-schedule', async (req: Request, res: Response) => {
     if (!userId || !duration) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: userId, duration'
+        error: 'Missing required fields: userId, duration',
       });
     }
 
@@ -370,17 +366,17 @@ router.post('/ai/smart-schedule', async (req: Request, res: Response) => {
       attendees,
       workingHours,
       bufferTime,
-      limit
+      limit,
     });
 
     res.json({
       success: true,
-      suggestions
+      suggestions,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get smart scheduling suggestions'
+      error: error instanceof Error ? error.message : 'Failed to get smart scheduling suggestions',
     });
   }
 });
@@ -396,7 +392,7 @@ router.post('/ai/parse-event', (req: Request, res: Response) => {
     if (!text) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: text'
+        error: 'Missing required field: text',
       });
     }
 
@@ -404,12 +400,12 @@ router.post('/ai/parse-event', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      event
+      event,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to parse natural language event'
+      error: error instanceof Error ? error.message : 'Failed to parse natural language event',
     });
   }
 });
@@ -427,17 +423,17 @@ router.get('/ai/analytics/:userId', async (req: Request, res: Response) => {
       userId,
       startDate: startDate as string,
       endDate: endDate as string,
-      hourlyRate: hourlyRate ? parseFloat(hourlyRate as string) : undefined
+      hourlyRate: hourlyRate ? parseFloat(hourlyRate as string) : undefined,
     });
 
     res.json({
       success: true,
-      analytics
+      analytics,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get meeting analytics'
+      error: error instanceof Error ? error.message : 'Failed to get meeting analytics',
     });
   }
 });
@@ -453,12 +449,12 @@ router.get('/ai/insights/:userId', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      insights
+      insights,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get calendar insights'
+      error: error instanceof Error ? error.message : 'Failed to get calendar insights',
     });
   }
 });
@@ -474,7 +470,7 @@ router.post('/ai/timezone-suggestions', (req: Request, res: Response) => {
     if (!attendees || !proposedTime) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: attendees, proposedTime'
+        error: 'Missing required fields: attendees, proposedTime',
       });
     }
 
@@ -482,12 +478,12 @@ router.post('/ai/timezone-suggestions', (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      suggestions
+      suggestions,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get timezone suggestions'
+      error: error instanceof Error ? error.message : 'Failed to get timezone suggestions',
     });
   }
 });
@@ -508,12 +504,12 @@ router.get('/ai/meeting-prep/:userId', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      suggestions
+      suggestions,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get meeting prep suggestions'
+      error: error instanceof Error ? error.message : 'Failed to get meeting prep suggestions',
     });
   }
 });
@@ -534,12 +530,12 @@ router.get('/ai/focus-time/:userId', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      focusBlocks
+      focusBlocks,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to get focus time suggestions'
+      error: error instanceof Error ? error.message : 'Failed to get focus time suggestions',
     });
   }
 });
@@ -556,12 +552,12 @@ router.get('/ai/conflicts/:userId', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: conflicts.length,
-      conflicts
+      conflicts,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to detect conflicts'
+      error: error instanceof Error ? error.message : 'Failed to detect conflicts',
     });
   }
 });
@@ -579,12 +575,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     calendarService.clearCache();
     res.json({
       success: true,
-      message: 'Calendar cache cleared successfully'
+      message: 'Calendar cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -607,8 +603,8 @@ router.get('/health', (req: Request, res: Response) => {
       aiNaturalLanguage: 'available',
       aiAnalytics: 'available',
       aiInsights: 'available',
-      aiConflictDetection: 'available'
-    }
+      aiConflictDetection: 'available',
+    },
   });
 });
 

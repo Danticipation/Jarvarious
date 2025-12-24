@@ -1,5 +1,5 @@
-import Airtable from "airtable";
-import crypto from "crypto";
+import Airtable from 'airtable';
+import crypto from 'crypto';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -40,14 +40,7 @@ export type JobType =
   | 'analytics'
   | 'custom';
 
-export type JobStatus =
-  | 'pending'
-  | 'scheduled'
-  | 'processing'
-  | 'completed'
-  | 'failed'
-  | 'cancelled'
-  | 'retrying';
+export type JobStatus = 'pending' | 'scheduled' | 'processing' | 'completed' | 'failed' | 'cancelled' | 'retrying';
 
 export type JobPriority = 'low' | 'normal' | 'high' | 'critical';
 
@@ -163,11 +156,9 @@ class JobsService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -186,7 +177,7 @@ class JobsService {
   }): Promise<Job> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Jobs").create({
+    const record = await this.base('Jobs').create({
       name: data.name,
       type: data.type,
       queueName: data.queueName,
@@ -199,7 +190,7 @@ class JobsService {
       scheduledAt: data.scheduledAt,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     // Update queue job count
@@ -210,19 +201,14 @@ class JobsService {
 
   async getJob(jobId: string): Promise<Job | null> {
     try {
-      const record = await this.base("Jobs").find(jobId);
+      const record = await this.base('Jobs').find(jobId);
       return this.mapRecordToJob(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
-  async listJobs(filters?: {
-    queueName?: string;
-    status?: JobStatus;
-    type?: JobType;
-    limit?: number;
-  }): Promise<Job[]> {
+  async listJobs(filters?: { queueName?: string; status?: JobStatus; type?: JobType; limit?: number }): Promise<Job[]> {
     let formula = '';
 
     if (filters?.queueName) {
@@ -239,24 +225,27 @@ class JobsService {
       formula = formula ? `AND(${formula}, ${typeFilter})` : typeFilter;
     }
 
-    const query = this.base("Jobs").select({
+    const query = this.base('Jobs').select({
       filterByFormula: formula || undefined,
       sort: [{ field: 'createdAt', direction: 'desc' }],
-      maxRecords: filters?.limit || 100
+      maxRecords: filters?.limit || 100,
     });
 
     const records = await query.all();
     return records.map(r => this.mapRecordToJob(r));
   }
 
-  async updateJob(jobId: string, updates: {
-    status?: JobStatus;
-    progress?: number;
-    result?: any;
-    error?: string;
-  }): Promise<Job> {
+  async updateJob(
+    jobId: string,
+    updates: {
+      status?: JobStatus;
+      progress?: number;
+      result?: any;
+      error?: string;
+    }
+  ): Promise<Job> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.status) {
@@ -276,7 +265,7 @@ class JobsService {
     if (updates.result !== undefined) updateData.result = JSON.stringify(updates.result);
     if (updates.error !== undefined) updateData.error = updates.error;
 
-    const record = await this.base("Jobs").update(jobId, updateData);
+    const record = await this.base('Jobs').update(jobId, updateData);
     return this.mapRecordToJob(record);
   }
 
@@ -290,41 +279,37 @@ class JobsService {
       throw new Error('Max retry attempts reached');
     }
 
-    const record = await this.base("Jobs").update(jobId, {
+    const record = await this.base('Jobs').update(jobId, {
       status: 'retrying',
       attempts: job.attempts + 1,
       error: undefined,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToJob(record);
   }
 
   async cancelJob(jobId: string): Promise<Job> {
-    const record = await this.base("Jobs").update(jobId, {
+    const record = await this.base('Jobs').update(jobId, {
       status: 'cancelled',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToJob(record);
   }
 
   async deleteJob(jobId: string): Promise<void> {
-    await this.base("Jobs").destroy(jobId);
+    await this.base('Jobs').destroy(jobId);
   }
 
   // ============================================================================
   // Queue Management
   // ============================================================================
 
-  async createQueue(data: {
-    name: string;
-    description?: string;
-    concurrency?: number;
-  }): Promise<Queue> {
+  async createQueue(data: { name: string; description?: string; concurrency?: number }): Promise<Queue> {
     const now = new Date().toISOString();
 
-    const record = await this.base("Queues").create({
+    const record = await this.base('Queues').create({
       name: data.name,
       description: data.description,
       concurrency: data.concurrency || 5,
@@ -334,7 +319,7 @@ class JobsService {
       completedCount: 0,
       failedCount: 0,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.queuesCache.clear();
@@ -348,10 +333,10 @@ class JobsService {
       return cached.data;
     }
 
-    const records = await this.base("Queues")
+    const records = await this.base('Queues')
       .select({
         filterByFormula: `{name} = '${queueName}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -365,7 +350,7 @@ class JobsService {
   }
 
   async listQueues(): Promise<Queue[]> {
-    const records = await this.base("Queues")
+    const records = await this.base('Queues')
       .select({ sort: [{ field: 'name', direction: 'asc' }] })
       .all();
 
@@ -378,13 +363,13 @@ class JobsService {
       throw new Error('Queue not found');
     }
 
-    const records = await this.base("Queues")
+    const records = await this.base('Queues')
       .select({ filterByFormula: `{name} = '${queueName}'` })
       .all();
 
-    const record = await this.base("Queues").update(records[0].id, {
+    const record = await this.base('Queues').update(records[0].id, {
       isActive: false,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     this.queuesCache.clear();
@@ -397,13 +382,13 @@ class JobsService {
       throw new Error('Queue not found');
     }
 
-    const records = await this.base("Queues")
+    const records = await this.base('Queues')
       .select({ filterByFormula: `{name} = '${queueName}'` })
       .all();
 
-    const record = await this.base("Queues").update(records[0].id, {
+    const record = await this.base('Queues').update(records[0].id, {
       isActive: true,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     this.queuesCache.clear();
@@ -413,13 +398,13 @@ class JobsService {
   private async incrementQueueCount(queueName: string): Promise<void> {
     const queue = await this.getQueue(queueName);
     if (queue) {
-      const records = await this.base("Queues")
+      const records = await this.base('Queues')
         .select({ filterByFormula: `{name} = '${queueName}'` })
         .all();
 
-      await this.base("Queues").update(records[0].id, {
+      await this.base('Queues').update(records[0].id, {
         jobCount: queue.jobCount + 1,
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
       });
 
       this.queuesCache.clear();
@@ -442,7 +427,7 @@ class JobsService {
     const now = new Date().toISOString();
     const nextRunAt = this.calculateNextRun(data.schedule, data.timezone);
 
-    const record = await this.base("RecurringJobs").create({
+    const record = await this.base('RecurringJobs').create({
       name: data.name,
       type: data.type,
       queueName: data.queueName,
@@ -453,7 +438,7 @@ class JobsService {
       timezone: data.timezone,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToRecurringJob(record);
@@ -466,9 +451,9 @@ class JobsService {
       formula = `{isActive} = ${filters.isActive ? 'TRUE()' : 'FALSE()'}`;
     }
 
-    const query = this.base("RecurringJobs").select({
+    const query = this.base('RecurringJobs').select({
       filterByFormula: formula || undefined,
-      sort: [{ field: 'nextRunAt', direction: 'asc' }]
+      sort: [{ field: 'nextRunAt', direction: 'asc' }],
     });
 
     const records = await query.all();
@@ -476,28 +461,24 @@ class JobsService {
   }
 
   async deleteRecurringJob(recurringJobId: string): Promise<void> {
-    await this.base("RecurringJobs").destroy(recurringJobId);
+    await this.base('RecurringJobs').destroy(recurringJobId);
   }
 
   // ============================================================================
   // Job Chains
   // ============================================================================
 
-  async createJobChain(data: {
-    name: string;
-    jobs: ChainedJob[];
-    createdBy: string;
-  }): Promise<JobChain> {
+  async createJobChain(data: { name: string; jobs: ChainedJob[]; createdBy: string }): Promise<JobChain> {
     const now = new Date().toISOString();
 
-    const record = await this.base("JobChains").create({
+    const record = await this.base('JobChains').create({
       name: data.name,
       jobs: JSON.stringify(data.jobs),
       status: 'pending',
       currentJobIndex: 0,
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToJobChain(record);
@@ -505,9 +486,9 @@ class JobsService {
 
   async getJobChain(chainId: string): Promise<JobChain | null> {
     try {
-      const record = await this.base("JobChains").find(chainId);
+      const record = await this.base('JobChains').find(chainId);
       return this.mapRecordToJobChain(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -519,9 +500,9 @@ class JobsService {
     }
 
     // Start executing first job
-    const record = await this.base("JobChains").update(chainId, {
+    const record = await this.base('JobChains').update(chainId, {
       status: 'running',
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToJobChain(record);
@@ -531,15 +512,10 @@ class JobsService {
   // Batch Jobs
   // ============================================================================
 
-  async createBatchJob(data: {
-    name: string;
-    type: JobType;
-    items: any[];
-    createdBy: string;
-  }): Promise<BatchJob> {
+  async createBatchJob(data: { name: string; type: JobType; items: any[]; createdBy: string }): Promise<BatchJob> {
     const now = new Date().toISOString();
 
-    const record = await this.base("BatchJobs").create({
+    const record = await this.base('BatchJobs').create({
       name: data.name,
       type: data.type,
       totalItems: data.items.length,
@@ -550,29 +526,32 @@ class JobsService {
       jobs: JSON.stringify([]),
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.mapRecordToBatchJob(record);
   }
 
-  async updateBatchJob(batchJobId: string, updates: {
-    processedItems?: number;
-    failedItems?: number;
-    status?: JobStatus;
-  }): Promise<BatchJob> {
-    const batchJob = await this.base("BatchJobs").find(batchJobId);
+  async updateBatchJob(
+    batchJobId: string,
+    updates: {
+      processedItems?: number;
+      failedItems?: number;
+      status?: JobStatus;
+    }
+  ): Promise<BatchJob> {
+    const batchJob = await this.base('BatchJobs').find(batchJobId);
     const current = this.mapRecordToBatchJob(batchJob);
 
     const processedItems = updates.processedItems ?? current.processedItems;
     const progress = (processedItems / current.totalItems) * 100;
 
-    const record = await this.base("BatchJobs").update(batchJobId, {
+    const record = await this.base('BatchJobs').update(batchJobId, {
       processedItems,
       failedItems: updates.failedItems ?? current.failedItems,
       status: updates.status ?? current.status,
       progress,
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     });
 
     return this.mapRecordToBatchJob(record);
@@ -588,11 +567,11 @@ class JobsService {
       throw new Error('Job not found');
     }
 
-    const record = await this.base("DeadLetterQueue").create({
+    const record = await this.base('DeadLetterQueue').create({
       originalJobId: jobId,
       job: JSON.stringify(job),
       reason,
-      movedAt: new Date().toISOString()
+      movedAt: new Date().toISOString(),
     });
 
     // Mark original job as failed
@@ -602,10 +581,10 @@ class JobsService {
   }
 
   async listDeadLetterQueue(limit = 100): Promise<DeadLetterQueue[]> {
-    const records = await this.base("DeadLetterQueue")
+    const records = await this.base('DeadLetterQueue')
       .select({
         sort: [{ field: 'movedAt', direction: 'desc' }],
-        maxRecords: limit
+        maxRecords: limit,
       })
       .all();
 
@@ -613,7 +592,7 @@ class JobsService {
   }
 
   async reprocessFromDeadLetter(dlqId: string): Promise<Job> {
-    const record = await this.base("DeadLetterQueue").find(dlqId);
+    const record = await this.base('DeadLetterQueue').find(dlqId);
     const dlq = this.mapRecordToDeadLetterQueue(record);
 
     // Create new job from DLQ
@@ -623,11 +602,11 @@ class JobsService {
       queueName: dlq.job.queueName,
       priority: dlq.job.priority,
       data: dlq.job.data,
-      createdBy: dlq.job.createdBy
+      createdBy: dlq.job.createdBy,
     });
 
     // Remove from DLQ
-    await this.base("DeadLetterQueue").destroy(dlqId);
+    await this.base('DeadLetterQueue').destroy(dlqId);
 
     return newJob;
   }
@@ -663,7 +642,7 @@ class JobsService {
       failedAt: record.fields.failedAt,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -680,7 +659,7 @@ class JobsService {
       failedCount: record.fields.failedCount ?? 0,
       metrics: record.fields.metrics ? JSON.parse(record.fields.metrics) : undefined,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -698,7 +677,7 @@ class JobsService {
       timezone: record.fields.timezone,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -711,7 +690,7 @@ class JobsService {
       currentJobIndex: record.fields.currentJobIndex ?? 0,
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -728,7 +707,7 @@ class JobsService {
       jobs: record.fields.jobs ? JSON.parse(record.fields.jobs) : [],
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -738,7 +717,7 @@ class JobsService {
       originalJobId: record.fields.originalJobId,
       job: record.fields.job ? JSON.parse(record.fields.job) : {},
       reason: record.fields.reason,
-      movedAt: record.fields.movedAt
+      movedAt: record.fields.movedAt,
     };
   }
 

@@ -1,5 +1,5 @@
-import { Router, Request, Response } from "express";
-import { i18nService } from "./i18nService.js";
+import { Router, Request, Response } from 'express';
+import { i18nService } from './i18nService.js';
 
 const router = Router();
 
@@ -18,7 +18,7 @@ router.post('/languages', async (req: Request, res: Response) => {
     if (!code || !name || !nativeName || !direction) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: code, name, nativeName, direction'
+        error: 'Missing required fields: code, name, nativeName, direction',
       });
     }
 
@@ -27,7 +27,7 @@ router.post('/languages', async (req: Request, res: Response) => {
       name,
       nativeName,
       direction,
-      isDefault
+      isDefault,
     });
 
     res.status(201).json({ success: true, language });
@@ -83,7 +83,7 @@ router.patch('/languages/:code', async (req: Request, res: Response) => {
       name,
       nativeName,
       isActive,
-      isDefault
+      isDefault,
     });
 
     res.json({ success: true, language });
@@ -113,13 +113,13 @@ router.post('/locales', async (req: Request, res: Response) => {
       numberFormat,
       currency,
       firstDayOfWeek,
-      timezone
+      timezone,
     } = req.body;
 
     if (!code || !languageCode || !countryCode || !name || !nativeName) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields'
+        error: 'Missing required fields',
       });
     }
 
@@ -134,7 +134,7 @@ router.post('/locales', async (req: Request, res: Response) => {
       numberFormat,
       currency,
       firstDayOfWeek,
-      timezone
+      timezone,
     });
 
     res.status(201).json({ success: true, locale });
@@ -168,21 +168,12 @@ router.get('/locales', async (req: Request, res: Response) => {
  */
 router.post('/translation-keys', async (req: Request, res: Response) => {
   try {
-    const {
-      key,
-      namespace,
-      defaultValue,
-      description,
-      context,
-      tags,
-      isPluralizable,
-      createdBy
-    } = req.body;
+    const { key, namespace, defaultValue, description, context, tags, isPluralizable, createdBy } = req.body;
 
     if (!key || !namespace || !defaultValue || !createdBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, namespace, defaultValue, createdBy'
+        error: 'Missing required fields: key, namespace, defaultValue, createdBy',
       });
     }
 
@@ -194,7 +185,7 @@ router.post('/translation-keys', async (req: Request, res: Response) => {
       context,
       tags,
       isPluralizable,
-      createdBy
+      createdBy,
     });
 
     res.status(201).json({ success: true, translationKey });
@@ -214,7 +205,7 @@ router.get('/translation-keys', async (req: Request, res: Response) => {
     const keys = await i18nService.listTranslationKeys({
       namespace: namespace as string,
       tags: tags ? (tags as string).split(',') : undefined,
-      limit: limit ? parseInt(limit as string) : undefined
+      limit: limit ? parseInt(limit as string) : undefined,
     });
 
     res.json({ success: true, count: keys.length, keys });
@@ -238,7 +229,7 @@ router.post('/translations', async (req: Request, res: Response) => {
     if (!key || !namespace || !languageCode || !value || !modifiedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, namespace, languageCode, value, modifiedBy'
+        error: 'Missing required fields: key, namespace, languageCode, value, modifiedBy',
       });
     }
 
@@ -249,7 +240,7 @@ router.post('/translations', async (req: Request, res: Response) => {
       value,
       pluralForms,
       context,
-      modifiedBy
+      modifiedBy,
     });
 
     res.status(201).json({ success: true, translation });
@@ -270,14 +261,14 @@ router.patch('/translations/:translationId', async (req: Request, res: Response)
     if (!value || !modifiedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: value, modifiedBy'
+        error: 'Missing required fields: value, modifiedBy',
       });
     }
 
     const translation = await i18nService.updateTranslation(translationId, {
       value,
       pluralForms,
-      modifiedBy
+      modifiedBy,
     });
 
     res.json({ success: true, translation });
@@ -297,14 +288,14 @@ router.get('/translations', async (req: Request, res: Response) => {
     if (!languageCode) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required field: languageCode'
+        error: 'Missing required field: languageCode',
       });
     }
 
     const translations = await i18nService.getTranslations({
       languageCode: languageCode as string,
       namespace: namespace as string,
-      keys: keys ? (keys as string).split(',') : undefined
+      keys: keys ? (keys as string).split(',') : undefined,
     });
 
     res.json({ success: true, count: translations.length, translations });
@@ -324,14 +315,14 @@ router.post('/translate', async (req: Request, res: Response) => {
     if (!key || !languageCode) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: key, languageCode'
+        error: 'Missing required fields: key, languageCode',
       });
     }
 
     const translation = await i18nService.translate(key, languageCode, {
       namespace,
       count,
-      variables
+      variables,
     });
 
     res.json({ success: true, translation });
@@ -389,7 +380,7 @@ router.post('/export', async (req: Request, res: Response) => {
     if (!languageCode || !format || !requestedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: languageCode, format, requestedBy'
+        error: 'Missing required fields: languageCode, format, requestedBy',
       });
     }
 
@@ -397,7 +388,7 @@ router.post('/export', async (req: Request, res: Response) => {
       languageCode,
       namespace,
       format,
-      requestedBy
+      requestedBy,
     });
 
     res.status(201).json({ success: true, export: exportJob });
@@ -432,7 +423,7 @@ router.post('/import', async (req: Request, res: Response) => {
     if (!languageCode || !namespace || !format || !fileUrl || !importedBy) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: languageCode, namespace, format, fileUrl, importedBy'
+        error: 'Missing required fields: languageCode, namespace, format, fileUrl, importedBy',
       });
     }
 
@@ -441,7 +432,7 @@ router.post('/import', async (req: Request, res: Response) => {
       namespace,
       format,
       fileUrl,
-      importedBy
+      importedBy,
     });
 
     res.status(201).json({ success: true, import: importJob });
@@ -476,20 +467,12 @@ router.get('/imports', async (req: Request, res: Response) => {
 router.post('/users/:userId/settings', async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
-    const {
-      languageCode,
-      localeCode,
-      timezone,
-      dateFormat,
-      timeFormat,
-      numberFormat,
-      currency
-    } = req.body;
+    const { languageCode, localeCode, timezone, dateFormat, timeFormat, numberFormat, currency } = req.body;
 
     if (!languageCode || !localeCode || !timezone) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: languageCode, localeCode, timezone'
+        error: 'Missing required fields: languageCode, localeCode, timezone',
       });
     }
 
@@ -501,7 +484,7 @@ router.post('/users/:userId/settings', async (req: Request, res: Response) => {
       dateFormat,
       timeFormat,
       numberFormat,
-      currency
+      currency,
     });
 
     res.json({ success: true, settings });
@@ -570,8 +553,8 @@ router.get('/health', (req: Request, res: Response) => {
       import: 'available',
       export: 'available',
       userSettings: 'available',
-      cache: 'available'
-    }
+      cache: 'available',
+    },
   });
 });
 

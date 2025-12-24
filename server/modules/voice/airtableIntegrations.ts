@@ -30,7 +30,7 @@ export async function logEventSync(data: EventSyncData): Promise<void> {
   console.log('[Airtable] Event logged:', {
     type: data.eventType,
     details: data.details,
-    timestamp: data.timestamp
+    timestamp: data.timestamp,
   });
 
   // TODO: Implement actual Airtable logging
@@ -47,7 +47,7 @@ export async function logEscalation(data: EscalationData): Promise<void> {
     ticketId: data.ticketId,
     clientName: data.clientName,
     priority: data.priority,
-    reason: data.reason
+    reason: data.reason,
   });
 
   // TODO: Implement actual Airtable logging

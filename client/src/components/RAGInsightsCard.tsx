@@ -23,27 +23,29 @@ const RAGInsightsCard = () => {
       headers: {
         Authorization: `Bearer ${process.env.REACT_APP_AIRTABLE_API_KEY}`,
       },
-    }).then((res) => {
-      const records: { fields: Record<string, any> }[] = res.data.records;
+    })
+      .then(res => {
+        const records: { fields: Record<string, any> }[] = res.data.records;
 
-      let docsEmbedded = 0;
-      let vectorImports = 0;
-      let ragHits = 0;
-      let aiSuggestions = 0;
-      let knowledgeQueries = 0;
+        let docsEmbedded = 0;
+        let vectorImports = 0;
+        let ragHits = 0;
+        let aiSuggestions = 0;
+        let knowledgeQueries = 0;
 
-      records.forEach((record) => {
-        docsEmbedded += parseInt(record.fields['📄 Docs Embedded'] || '0', 10);
-        vectorImports += parseInt(record.fields['📥 Vector Imports'] || '0', 10);
-        ragHits += parseInt(record.fields['🤖 RAG Hits'] || '0', 10);
-        aiSuggestions += parseInt(record.fields['🧠 AI Suggestions Activated'] || '0', 10);
-        knowledgeQueries += parseInt(record.fields['🕵️‍♂️ Knowledge Queries'] || '0', 10);
+        records.forEach(record => {
+          docsEmbedded += parseInt(record.fields['📄 Docs Embedded'] || '0', 10);
+          vectorImports += parseInt(record.fields['📥 Vector Imports'] || '0', 10);
+          ragHits += parseInt(record.fields['🤖 RAG Hits'] || '0', 10);
+          aiSuggestions += parseInt(record.fields['🧠 AI Suggestions Activated'] || '0', 10);
+          knowledgeQueries += parseInt(record.fields['🕵️‍♂️ Knowledge Queries'] || '0', 10);
+        });
+
+        setMetrics({ docsEmbedded, vectorImports, ragHits, aiSuggestions, knowledgeQueries });
+      })
+      .catch(error => {
+        console.error('Error fetching RAG metrics:', error);
       });
-
-      setMetrics({ docsEmbedded, vectorImports, ragHits, aiSuggestions, knowledgeQueries });
-    }).catch((error) => {
-      console.error('Error fetching RAG metrics:', error);
-    });
   }, []);
 
   return (
@@ -53,23 +55,33 @@ const RAGInsightsCard = () => {
 
         <div className="space-y-4">
           <div>
-            <p className="text-sm">📄 Docs Embedded: <span className="text-[#A3F3FF] font-bold text-lg">{metrics.docsEmbedded}</span></p>
+            <p className="text-sm">
+              📄 Docs Embedded: <span className="text-[#A3F3FF] font-bold text-lg">{metrics.docsEmbedded}</span>
+            </p>
             <Progress value={Math.min(metrics.docsEmbedded, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">📥 Vector Imports: <span className="text-[#88FFD9] font-bold text-lg">{metrics.vectorImports}</span></p>
+            <p className="text-sm">
+              📥 Vector Imports: <span className="text-[#88FFD9] font-bold text-lg">{metrics.vectorImports}</span>
+            </p>
             <Progress value={Math.min(metrics.vectorImports, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🤖 RAG Hits: <span className="text-[#FFD6F9] font-bold text-lg">{metrics.ragHits}</span></p>
+            <p className="text-sm">
+              🤖 RAG Hits: <span className="text-[#FFD6F9] font-bold text-lg">{metrics.ragHits}</span>
+            </p>
             <Progress value={Math.min(metrics.ragHits, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🧠 AI Suggestions: <span className="text-[#C2FF00] font-bold text-lg">{metrics.aiSuggestions}</span></p>
+            <p className="text-sm">
+              🧠 AI Suggestions: <span className="text-[#C2FF00] font-bold text-lg">{metrics.aiSuggestions}</span>
+            </p>
             <Progress value={Math.min(metrics.aiSuggestions, 100)} className="mt-1" />
           </div>
           <div>
-            <p className="text-sm">🕵️‍♂️ Knowledge Queries: <span className="text-[#FF6AD5] font-bold text-lg">{metrics.knowledgeQueries}</span></p>
+            <p className="text-sm">
+              🕵️‍♂️ Knowledge Queries: <span className="text-[#FF6AD5] font-bold text-lg">{metrics.knowledgeQueries}</span>
+            </p>
             <Progress value={Math.min(metrics.knowledgeQueries, 100)} className="mt-1" />
           </div>
         </div>

@@ -75,20 +75,14 @@ export const RiskScoreIndicator: React.FC<RiskScoreIndicatorProps> = ({
       {showIcon && <Icon className={cn('w-5 h-5', risk.color)} />}
 
       <div className="flex flex-col">
-        {label && (
-          <span className="text-xs text-legal-text-muted mb-0.5">{label}</span>
-        )}
+        {label && <span className="text-xs text-legal-text-muted mb-0.5">{label}</span>}
 
         <div className="flex items-center gap-2">
           <LegalBadge variant={risk.variant} size={size}>
             {risk.level} Risk
           </LegalBadge>
 
-          {showPercentage && (
-            <span className={cn('text-sm font-mono font-semibold', risk.color)}>
-              {score}%
-            </span>
-          )}
+          {showPercentage && <span className={cn('text-sm font-mono font-semibold', risk.color)}>{score}%</span>}
         </div>
       </div>
     </div>

@@ -36,8 +36,8 @@ export class AirtableClient {
       });
       return response.data;
     } catch (error: any) {
-      console.error("Airtable create error:", error?.response?.data || error);
-      throw new Error("Failed to create Airtable record.");
+      console.error('Airtable create error:', error?.response?.data || error);
+      throw new Error('Failed to create Airtable record.');
     }
   }
 }
@@ -49,8 +49,8 @@ export async function createMetricsRecord(fields: any) {
     });
     return response.data;
   } catch (error: any) {
-    console.error("Airtable create error:", error?.response?.data || error);
-    throw new Error("Failed to create Airtable record.");
+    console.error('Airtable create error:', error?.response?.data || error);
+    throw new Error('Failed to create Airtable record.');
   }
 }
 
@@ -61,7 +61,7 @@ export async function updateMetricsRecord(recordId: string, fields: any) {
     });
     return response.data;
   } catch (error: any) {
-    console.error("Airtable update error:", error?.response?.data || error);
-    throw new Error("Failed to update Airtable record.");
+    console.error('Airtable update error:', error?.response?.data || error);
+    throw new Error('Failed to update Airtable record.');
   }
 }

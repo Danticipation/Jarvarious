@@ -12,15 +12,8 @@ import {
   clearCache,
   clearTableCache,
 } from './fieldServiceAirtable';
-import type {
-  PricebookItem,
-  ServiceResponse,
-} from '../types';
-import {
-  Trade,
-  ItemType,
-  ERROR_MESSAGES,
-} from '../constants';
+import type { PricebookItem, ServiceResponse } from '../types';
+import { Trade, ItemType, ERROR_MESSAGES } from '../constants';
 import type { TradeType, ItemTypeType } from '../constants';
 
 // ============================================================================
@@ -58,20 +51,20 @@ class PricebookService {
 
       const itemFields: Record<string, any> = {
         'Item Code': data['Item Code'],
-        'Name': data['Name'],
-        'Description': data['Description'],
-        'Category': data['Category'] || 'General',
-        'Trade': data['Trade'],
+        Name: data['Name'],
+        Description: data['Description'],
+        Category: data['Category'] || 'General',
+        Trade: data['Trade'],
         'Item Type': data['Item Type'],
         'Unit Price': data['Unit Price'] || 0,
         'Member Price': data['Member Price'],
-        'Cost': data['Cost'],
+        Cost: data['Cost'],
         'Margin Percent': marginPercent,
         'Is Taxable': data['Is Taxable'] !== false,
         'Is Active': data['Is Active'] !== false,
-        'SKU': data['SKU'],
-        'UPC': data['UPC'],
-        'Manufacturer': data['Manufacturer'],
+        SKU: data['SKU'],
+        UPC: data['UPC'],
+        Manufacturer: data['Manufacturer'],
         'Model Number': data['Model Number'],
         'Warranty Months': data['Warranty Months'],
         'Labor Minutes': data['Labor Minutes'],
@@ -162,10 +155,7 @@ class PricebookService {
   /**
    * Update pricebook item
    */
-  async updatePricebookItem(
-    itemId: string,
-    updates: Partial<PricebookItem>
-  ): Promise<ServiceResponse<PricebookItem>> {
+  async updatePricebookItem(itemId: string, updates: Partial<PricebookItem>): Promise<ServiceResponse<PricebookItem>> {
     try {
       const item = await findRecordById<PricebookItem>(Tables.PRICEBOOK, itemId);
       if (!item) {
@@ -202,10 +192,7 @@ class PricebookService {
       }
 
       // Recalculate margin if cost or price changed
-      if (
-        (updateFields['Unit Price'] || updateFields['Cost']) &&
-        !updateFields['Margin Percent']
-      ) {
+      if ((updateFields['Unit Price'] || updateFields['Cost']) && !updateFields['Margin Percent']) {
         const unitPrice = updateFields['Unit Price'] || item['Unit Price'] || 0;
         const cost = updateFields['Cost'] || item['Cost'] || 0;
         if (unitPrice > 0) {
@@ -213,11 +200,7 @@ class PricebookService {
         }
       }
 
-      const updatedItem = await updateRecord<PricebookItem>(
-        Tables.PRICEBOOK,
-        itemId,
-        updateFields
-      );
+      const updatedItem = await updateRecord<PricebookItem>(Tables.PRICEBOOK, itemId, updateFields);
 
       clearCache(`${Tables.PRICEBOOK}:${itemId}`);
       clearTableCache(Tables.PRICEBOOK);
@@ -257,12 +240,14 @@ class PricebookService {
   async getPriceForCustomer(
     itemId: string,
     isMember: boolean
-  ): Promise<ServiceResponse<{
-    unitPrice: number;
-    memberPrice?: number;
-    savings?: number;
-    isMemberPrice: boolean;
-  }>> {
+  ): Promise<
+    ServiceResponse<{
+      unitPrice: number;
+      memberPrice?: number;
+      savings?: number;
+      isMemberPrice: boolean;
+    }>
+  > {
     try {
       const item = await findRecordById<PricebookItem>(Tables.PRICEBOOK, itemId);
       if (!item) {
@@ -353,10 +338,7 @@ class PricebookService {
         };
       }
 
-      const filterParts: string[] = [
-        `{Trade} = '${trade}'`,
-        `{Is Active} = TRUE()`,
-      ];
+      const filterParts: string[] = [`{Trade} = '${trade}'`, `{Is Active} = TRUE()`];
 
       if (category) {
         filterParts.push(`{Category} = '${category}'`);
@@ -397,11 +379,7 @@ class PricebookService {
       for (let i = 0; i < updates.length; i += 10) {
         const batch = updates.slice(i, i + 10);
         for (const update of batch) {
-          const updatedItem = await updateRecord<PricebookItem>(
-            Tables.PRICEBOOK,
-            update.id,
-            update.fields
-          );
+          const updatedItem = await updateRecord<PricebookItem>(Tables.PRICEBOOK, update.id, update.fields);
           updatedItems.push(updatedItem);
         }
       }

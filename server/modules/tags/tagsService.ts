@@ -1,4 +1,4 @@
-import Airtable from "airtable";
+import Airtable from 'airtable';
 
 // ============================================================================
 // TypeScript Interfaces
@@ -174,11 +174,9 @@ class TagsService {
 
   constructor() {
     if (!process.env.AIRTABLE_API_KEY || !process.env.AIRTABLE_BASE_ID) {
-      throw new Error("Airtable credentials not configured");
+      throw new Error('Airtable credentials not configured');
     }
-    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-      process.env.AIRTABLE_BASE_ID
-    );
+    this.base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID);
   }
 
   // ============================================================================
@@ -202,7 +200,7 @@ class TagsService {
       throw new Error(`Tag with slug "${slug}" already exists`);
     }
 
-    const record = await this.base("Tags").create({
+    const record = await this.base('Tags').create({
       name: data.name,
       slug,
       description: data.description,
@@ -213,7 +211,7 @@ class TagsService {
       metadata: JSON.stringify({}),
       createdBy: data.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.tagsCache.clear();
@@ -222,29 +220,25 @@ class TagsService {
 
   async getTag(tagId: string): Promise<Tag | null> {
     try {
-      const record = await this.base("Tags").find(tagId);
+      const record = await this.base('Tags').find(tagId);
       return this.mapRecordToTag(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
 
   async getTagBySlug(slug: string): Promise<Tag | null> {
-    const records = await this.base("Tags")
+    const records = await this.base('Tags')
       .select({
         filterByFormula: `{slug} = '${slug}'`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
     return records.length > 0 ? this.mapRecordToTag(records[0]) : null;
   }
 
-  async listTags(filters?: {
-    category?: string;
-    parentId?: string;
-    search?: string;
-  }): Promise<Tag[]> {
+  async listTags(filters?: { category?: string; parentId?: string; search?: string }): Promise<Tag[]> {
     const cacheKey = JSON.stringify(filters || {});
     const cached = this.tagsCache.get(cacheKey);
 
@@ -269,12 +263,12 @@ class TagsService {
     }
 
     const query = formula
-      ? this.base("Tags").select({
+      ? this.base('Tags').select({
           filterByFormula: formula,
-          sort: [{ field: 'usageCount', direction: 'desc' }]
+          sort: [{ field: 'usageCount', direction: 'desc' }],
         })
-      : this.base("Tags").select({
-          sort: [{ field: 'usageCount', direction: 'desc' }]
+      : this.base('Tags').select({
+          sort: [{ field: 'usageCount', direction: 'desc' }],
         });
 
     const records = await query.all();
@@ -284,15 +278,18 @@ class TagsService {
     return tags;
   }
 
-  async updateTag(tagId: string, updates: {
-    name?: string;
-    description?: string;
-    color?: string;
-    category?: string;
-    parentId?: string;
-  }): Promise<Tag> {
+  async updateTag(
+    tagId: string,
+    updates: {
+      name?: string;
+      description?: string;
+      color?: string;
+      category?: string;
+      parentId?: string;
+    }
+  ): Promise<Tag> {
     const updateData: any = {
-      updatedAt: new Date().toISOString()
+      updatedAt: new Date().toISOString(),
     };
 
     if (updates.name) {
@@ -304,7 +301,7 @@ class TagsService {
     if (updates.category !== undefined) updateData.category = updates.category;
     if (updates.parentId !== undefined) updateData.parentId = updates.parentId;
 
-    const record = await this.base("Tags").update(tagId, updateData);
+    const record = await this.base('Tags').update(tagId, updateData);
     this.tagsCache.clear();
     return this.mapRecordToTag(record);
   }
@@ -313,11 +310,11 @@ class TagsService {
     // Remove all assignments first
     const assignments = await this.getTagAssignments(tagId);
     for (const assignment of assignments) {
-      await this.base("TagAssignments").destroy(assignment.id);
+      await this.base('TagAssignments').destroy(assignment.id);
     }
 
     // Delete the tag
-    await this.base("Tags").destroy(tagId);
+    await this.base('Tags').destroy(tagId);
     this.tagsCache.clear();
   }
 
@@ -348,7 +345,7 @@ class TagsService {
     const now = new Date().toISOString();
     const slug = this.generateSlug(data.name);
 
-    const record = await this.base("TagCategories").create({
+    const record = await this.base('TagCategories').create({
       name: data.name,
       slug,
       description: data.description,
@@ -356,7 +353,7 @@ class TagsService {
       icon: data.icon,
       isSystem: data.isSystem ?? false,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     this.categoriesCache.clear();
@@ -371,7 +368,7 @@ class TagsService {
       return cached.data;
     }
 
-    const records = await this.base("TagCategories")
+    const records = await this.base('TagCategories')
       .select({ sort: [{ field: 'name', direction: 'asc' }] })
       .all();
 
@@ -387,12 +384,12 @@ class TagsService {
   }
 
   async deleteCategory(categoryId: string): Promise<void> {
-    const category = await this.base("TagCategories").find(categoryId);
+    const category = await this.base('TagCategories').find(categoryId);
     if (this.mapRecordToCategory(category).isSystem) {
       throw new Error('Cannot delete system category');
     }
 
-    await this.base("TagCategories").destroy(categoryId);
+    await this.base('TagCategories').destroy(categoryId);
     this.categoriesCache.clear();
   }
 
@@ -408,10 +405,10 @@ class TagsService {
     assignedBy: string;
   }): Promise<TagAssignment> {
     // Check if assignment already exists
-    const existing = await this.base("TagAssignments")
+    const existing = await this.base('TagAssignments')
       .select({
         filterByFormula: `AND({tagId} = '${data.tagId}', {entityId} = '${data.entityId}')`,
-        maxRecords: 1
+        maxRecords: 1,
       })
       .all();
 
@@ -419,20 +416,20 @@ class TagsService {
       return this.mapRecordToAssignment(existing[0]);
     }
 
-    const record = await this.base("TagAssignments").create({
+    const record = await this.base('TagAssignments').create({
       tagId: data.tagId,
       entityType: data.entityType,
       entityId: data.entityId,
       module: data.module,
       assignedBy: data.assignedBy,
-      assignedAt: new Date().toISOString()
+      assignedAt: new Date().toISOString(),
     });
 
     // Increment usage count
     const tag = await this.getTag(data.tagId);
     if (tag) {
-      await this.base("Tags").update(data.tagId, {
-        usageCount: tag.usageCount + 1
+      await this.base('Tags').update(data.tagId, {
+        usageCount: tag.usageCount + 1,
       });
       this.tagsCache.clear();
     }
@@ -440,34 +437,31 @@ class TagsService {
     return this.mapRecordToAssignment(record);
   }
 
-  async removeTag(data: {
-    tagId: string;
-    entityId: string;
-  }): Promise<void> {
-    const records = await this.base("TagAssignments")
+  async removeTag(data: { tagId: string; entityId: string }): Promise<void> {
+    const records = await this.base('TagAssignments')
       .select({
-        filterByFormula: `AND({tagId} = '${data.tagId}', {entityId} = '${data.entityId}')`
+        filterByFormula: `AND({tagId} = '${data.tagId}', {entityId} = '${data.entityId}')`,
       })
       .all();
 
     for (const record of records) {
-      await this.base("TagAssignments").destroy(record.id);
+      await this.base('TagAssignments').destroy(record.id);
     }
 
     // Decrement usage count
     const tag = await this.getTag(data.tagId);
     if (tag && tag.usageCount > 0) {
-      await this.base("Tags").update(data.tagId, {
-        usageCount: tag.usageCount - 1
+      await this.base('Tags').update(data.tagId, {
+        usageCount: tag.usageCount - 1,
       });
       this.tagsCache.clear();
     }
   }
 
   async getEntityTags(entityId: string): Promise<TagAssignment[]> {
-    const records = await this.base("TagAssignments")
+    const records = await this.base('TagAssignments')
       .select({
-        filterByFormula: `{entityId} = '${entityId}'`
+        filterByFormula: `{entityId} = '${entityId}'`,
       })
       .all();
 
@@ -482,9 +476,9 @@ class TagsService {
   }
 
   async getTagAssignments(tagId: string): Promise<TagAssignment[]> {
-    const records = await this.base("TagAssignments")
+    const records = await this.base('TagAssignments')
       .select({
-        filterByFormula: `{tagId} = '${tagId}'`
+        filterByFormula: `{tagId} = '${tagId}'`,
       })
       .all();
 
@@ -506,7 +500,7 @@ class TagsService {
         entityType: data.entityType,
         entityId: data.entityId,
         module: data.module,
-        assignedBy: data.assignedBy
+        assignedBy: data.assignedBy,
       });
       assignments.push(assignment);
     }
@@ -518,20 +512,16 @@ class TagsService {
   // Tag Suggestions
   // ============================================================================
 
-  async getSuggestedTags(params: {
-    entityType: EntityType;
-    entityId: string;
-    limit?: number;
-  }): Promise<TagSuggestion> {
+  async getSuggestedTags(params: { entityType: EntityType; entityId: string; limit?: number }): Promise<TagSuggestion> {
     const limit = params.limit ?? 10;
 
     // Simulate tag suggestions based on similar entities
     const suggestedTags = [];
 
     // Get popular tags for this entity type
-    const assignments = await this.base("TagAssignments")
+    const assignments = await this.base('TagAssignments')
       .select({
-        filterByFormula: `{entityType} = '${params.entityType}'`
+        filterByFormula: `{entityType} = '${params.entityType}'`,
       })
       .all();
 
@@ -553,7 +543,7 @@ class TagsService {
           tagId: tag.id,
           tagName: tag.name,
           confidence: Math.min(0.95, count / 100),
-          reason: `Popular tag for ${params.entityType}`
+          reason: `Popular tag for ${params.entityType}`,
         });
       }
     }
@@ -563,7 +553,7 @@ class TagsService {
       entityType: params.entityType,
       entityId: params.entityId,
       suggestedTags,
-      createdAt: new Date().toISOString()
+      createdAt: new Date().toISOString(),
     };
   }
 
@@ -582,9 +572,7 @@ class TagsService {
 
     // Get all tags and assignments
     const tags = await this.listTags();
-    const allAssignments = await this.base("TagAssignments")
-      .select()
-      .all();
+    const allAssignments = await this.base('TagAssignments').select().all();
 
     // Calculate metrics
     const uniqueEntities = new Set(allAssignments.map(r => r.fields.entityId)).size;
@@ -606,7 +594,7 @@ class TagsService {
           tagId,
           tagName: tag?.name || 'Unknown',
           usageCount: count,
-          trend: Math.random() > 0.5 ? 'up' : Math.random() > 0.5 ? 'down' : 'stable' as 'up' | 'down' | 'stable'
+          trend: Math.random() > 0.5 ? 'up' : Math.random() > 0.5 ? 'down' : ('stable' as 'up' | 'down' | 'stable'),
         };
       });
 
@@ -620,7 +608,7 @@ class TagsService {
 
     const tagsByCategory = Array.from(categoryMap.entries()).map(([category, count]) => ({
       category,
-      count
+      count,
     }));
 
     // Tags by module
@@ -632,7 +620,7 @@ class TagsService {
 
     const tagsByModule = Array.from(moduleMap.entries()).map(([module, count]) => ({
       module,
-      count
+      count,
     }));
 
     return {
@@ -645,12 +633,12 @@ class TagsService {
         totalAssignments: allAssignments.length,
         uniqueEntities,
         avgTagsPerEntity,
-        newTagsCreated: Math.floor(tags.length * 0.1)
+        newTagsCreated: Math.floor(tags.length * 0.1),
       },
       popularTags,
       tagsByCategory,
       tagsByModule,
-      createdAt: now.toISOString()
+      createdAt: now.toISOString(),
     };
   }
 
@@ -658,11 +646,7 @@ class TagsService {
   // Tag Operations
   // ============================================================================
 
-  async mergeTags(params: {
-    sourceTagIds: string[];
-    targetTagId: string;
-    mergedBy: string;
-  }): Promise<TagMerge> {
+  async mergeTags(params: { sourceTagIds: string[]; targetTagId: string; mergedBy: string }): Promise<TagMerge> {
     let affectedEntities = 0;
 
     // Reassign all assignments from source tags to target tag
@@ -671,10 +655,10 @@ class TagsService {
 
       for (const assignment of assignments) {
         // Check if target tag already assigned to this entity
-        const existingAssignment = await this.base("TagAssignments")
+        const existingAssignment = await this.base('TagAssignments')
           .select({
             filterByFormula: `AND({tagId} = '${params.targetTagId}', {entityId} = '${assignment.entityId}')`,
-            maxRecords: 1
+            maxRecords: 1,
           })
           .all();
 
@@ -685,17 +669,17 @@ class TagsService {
             entityType: assignment.entityType,
             entityId: assignment.entityId,
             module: assignment.module,
-            assignedBy: params.mergedBy
+            assignedBy: params.mergedBy,
           });
         }
 
         // Remove old assignment
-        await this.base("TagAssignments").destroy(assignment.id);
+        await this.base('TagAssignments').destroy(assignment.id);
         affectedEntities++;
       }
 
       // Delete source tag
-      await this.base("Tags").destroy(sourceTagId);
+      await this.base('Tags').destroy(sourceTagId);
     }
 
     this.tagsCache.clear();
@@ -706,7 +690,7 @@ class TagsService {
       targetTagId: params.targetTagId,
       mergedBy: params.mergedBy,
       mergedAt: new Date().toISOString(),
-      affectedEntities
+      affectedEntities,
     };
   }
 
@@ -725,9 +709,21 @@ class TagsService {
 
   private generateRandomColor(): string {
     const colors = [
-      '#3b82f6', '#8b5cf6', '#ec4899', '#f43f5e', '#f97316',
-      '#f59e0b', '#eab308', '#84cc16', '#22c55e', '#10b981',
-      '#14b8a6', '#06b6d4', '#0ea5e9', '#6366f1', '#a855f7'
+      '#3b82f6',
+      '#8b5cf6',
+      '#ec4899',
+      '#f43f5e',
+      '#f97316',
+      '#f59e0b',
+      '#eab308',
+      '#84cc16',
+      '#22c55e',
+      '#10b981',
+      '#14b8a6',
+      '#06b6d4',
+      '#0ea5e9',
+      '#6366f1',
+      '#a855f7',
     ];
     return colors[Math.floor(Math.random() * colors.length)];
   }
@@ -745,7 +741,7 @@ class TagsService {
       metadata: record.fields.metadata ? JSON.parse(record.fields.metadata) : {},
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -759,7 +755,7 @@ class TagsService {
       icon: record.fields.icon,
       isSystem: record.fields.isSystem ?? false,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -771,7 +767,7 @@ class TagsService {
       entityId: record.fields.entityId,
       module: record.fields.module,
       assignedBy: record.fields.assignedBy,
-      assignedAt: record.fields.assignedAt
+      assignedAt: record.fields.assignedAt,
     };
   }
 

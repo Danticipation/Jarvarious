@@ -121,21 +121,20 @@ class CustomerService {
             created_by: customer.createdBy || 'system',
             created_at: now,
             updated_at: now,
-            last_contact_date: customer.lastContactDate || ''
-          }
-        }
+            last_contact_date: customer.lastContactDate || '',
+          },
+        },
       ]);
 
       const customerId = record[0].id;
       console.log(`Customer created: ${customer.firstName} ${customer.lastName}`);
 
       return { success: true, customerId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error creating customer:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to create customer'
+        error: error instanceof Error ? error.message : 'Failed to create customer',
       };
     }
   }
@@ -175,13 +174,12 @@ class CustomerService {
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        lastContactDate: record.get('last_contact_date') as string
+        lastContactDate: record.get('last_contact_date') as string,
       };
 
       this.customersCache.set(customerId, { data: customer, timestamp: Date.now() });
       return customer;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching customer:', error);
       return null;
     }
@@ -190,15 +188,17 @@ class CustomerService {
   /**
    * List customers with filters
    */
-  async listCustomers(filters: {
-    customerType?: string;
-    status?: string;
-    industry?: string;
-    assignedTo?: string;
-    tags?: string[];
-    source?: string;
-    limit?: number;
-  } = {}): Promise<Customer[]> {
+  async listCustomers(
+    filters: {
+      customerType?: string;
+      status?: string;
+      industry?: string;
+      assignedTo?: string;
+      tags?: string[];
+      source?: string;
+      limit?: number;
+    } = {}
+  ): Promise<Customer[]> {
     try {
       const filterFormulas: string[] = [];
 
@@ -226,7 +226,7 @@ class CustomerService {
         .select({
           maxRecords: filters.limit || 100,
           filterByFormula: filterFormulas.length > 0 ? `AND(${filterFormulas.join(', ')})` : '',
-          sort: [{ field: 'created_at', direction: 'desc' }]
+          sort: [{ field: 'created_at', direction: 'desc' }],
         })
         .all();
 
@@ -253,19 +253,16 @@ class CustomerService {
         createdBy: record.get('created_by') as string,
         createdAt: record.get('created_at') as string,
         updatedAt: record.get('updated_at') as string,
-        lastContactDate: record.get('last_contact_date') as string
+        lastContactDate: record.get('last_contact_date') as string,
       }));
 
       // Filter by tags if provided
       if (filters.tags && filters.tags.length > 0) {
-        customers = customers.filter(customer =>
-          filters.tags!.some(tag => customer.tags?.includes(tag))
-        );
+        customers = customers.filter(customer => filters.tags!.some(tag => customer.tags?.includes(tag)));
       }
 
       return customers;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error listing customers:', error);
       return [];
     }
@@ -277,7 +274,7 @@ class CustomerService {
   async updateCustomer(customerId: string, updates: Partial<Customer>): Promise<{ success: boolean; error?: string }> {
     try {
       const fields: Record<string, any> = {
-        updated_at: new Date().toISOString()
+        updated_at: new Date().toISOString(),
       };
 
       if (updates.companyName !== undefined) fields.company_name = updates.companyName;
@@ -307,12 +304,11 @@ class CustomerService {
 
       console.log(`Customer updated: ${customerId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error updating customer:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to update customer'
+        error: error instanceof Error ? error.message : 'Failed to update customer',
       };
     }
   }
@@ -327,12 +323,11 @@ class CustomerService {
 
       console.log(`Customer deleted: ${customerId}`);
       return { success: true };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting customer:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to delete customer'
+        error: error instanceof Error ? error.message : 'Failed to delete customer',
       };
     }
   }
@@ -354,15 +349,12 @@ class CustomerService {
           customer.email,
           customer.phone,
           customer.industry,
-          customer.website
+          customer.website,
         ];
 
-        return searchableFields.some(field =>
-          field?.toLowerCase().includes(lowerQuery)
-        );
+        return searchableFields.some(field => field?.toLowerCase().includes(lowerQuery));
       });
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error searching customers:', error);
       return [];
     }
@@ -371,7 +363,11 @@ class CustomerService {
   /**
    * Get customer statistics
    */
-  async getStatistics(filters?: { assignedTo?: string; startDate?: string; endDate?: string }): Promise<CustomerStatistics> {
+  async getStatistics(filters?: {
+    assignedTo?: string;
+    startDate?: string;
+    endDate?: string;
+  }): Promise<CustomerStatistics> {
     try {
       const customers = await this.listCustomers({ limit: 1000, ...filters });
 
@@ -421,10 +417,9 @@ class CustomerService {
         activeCustomers,
         churnedThisMonth,
         newThisMonth,
-        avgLifetimeValue: customers.length > 0 ? totalLifetimeValue / customers.length : 0
+        avgLifetimeValue: customers.length > 0 ? totalLifetimeValue / customers.length : 0,
       };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching customer statistics:', error);
       return {
         total: 0,
@@ -436,7 +431,7 @@ class CustomerService {
         activeCustomers: 0,
         churnedThisMonth: 0,
         newThisMonth: 0,
-        avgLifetimeValue: 0
+        avgLifetimeValue: 0,
       };
     }
   }
@@ -461,21 +456,20 @@ class CustomerService {
             is_primary: contact.isPrimary || false,
             notes: contact.notes || '',
             created_at: now,
-            updated_at: now
-          }
-        }
+            updated_at: now,
+          },
+        },
       ]);
 
       const contactId = record[0].id;
       console.log(`Contact added to customer ${contact.customerId}`);
 
       return { success: true, contactId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error adding contact:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to add contact'
+        error: error instanceof Error ? error.message : 'Failed to add contact',
       };
     }
   }
@@ -488,7 +482,7 @@ class CustomerService {
       const records = await base('Customer_Contacts')
         .select({
           filterByFormula: `{customer_id} = '${customerId}'`,
-          sort: [{ field: 'created_at', direction: 'asc' }]
+          sort: [{ field: 'created_at', direction: 'asc' }],
         })
         .all();
 
@@ -504,10 +498,9 @@ class CustomerService {
         isPrimary: record.get('is_primary') as boolean,
         notes: record.get('notes') as string,
         createdAt: record.get('created_at') as string,
-        updatedAt: record.get('updated_at') as string
+        updatedAt: record.get('updated_at') as string,
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching contacts:', error);
       return [];
     }
@@ -516,7 +509,9 @@ class CustomerService {
   /**
    * Log customer interaction
    */
-  async logInteraction(interaction: CustomerInteraction): Promise<{ success: boolean; interactionId?: string; error?: string }> {
+  async logInteraction(
+    interaction: CustomerInteraction
+  ): Promise<{ success: boolean; interactionId?: string; error?: string }> {
     try {
       const record = await base('Customer_Interactions').create([
         {
@@ -529,26 +524,25 @@ class CustomerService {
             related_record_type: interaction.relatedRecordType || '',
             user_id: interaction.userId || 'system',
             timestamp: interaction.timestamp,
-            metadata: JSON.stringify(interaction.metadata || {})
-          }
-        }
+            metadata: JSON.stringify(interaction.metadata || {}),
+          },
+        },
       ]);
 
       const interactionId = record[0].id;
 
       // Update last contact date on customer
       await this.updateCustomer(interaction.customerId, {
-        lastContactDate: interaction.timestamp
+        lastContactDate: interaction.timestamp,
       });
 
       console.log(`Interaction logged for customer ${interaction.customerId}`);
       return { success: true, interactionId };
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error logging interaction:', error);
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Failed to log interaction'
+        error: error instanceof Error ? error.message : 'Failed to log interaction',
       };
     }
   }
@@ -556,7 +550,10 @@ class CustomerService {
   /**
    * Get customer interactions
    */
-  async getInteractions(customerId: string, options: { limit?: number; type?: string } = {}): Promise<CustomerInteraction[]> {
+  async getInteractions(
+    customerId: string,
+    options: { limit?: number; type?: string } = {}
+  ): Promise<CustomerInteraction[]> {
     try {
       const filterFormulas: string[] = [`{customer_id} = '${customerId}'`];
 
@@ -568,7 +565,7 @@ class CustomerService {
         .select({
           maxRecords: options.limit || 100,
           filterByFormula: `AND(${filterFormulas.join(', ')})`,
-          sort: [{ field: 'timestamp', direction: 'desc' }]
+          sort: [{ field: 'timestamp', direction: 'desc' }],
         })
         .all();
 
@@ -582,10 +579,9 @@ class CustomerService {
         relatedRecordType: record.get('related_record_type') as string,
         userId: record.get('user_id') as string,
         timestamp: record.get('timestamp') as string,
-        metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {}
+        metadata: record.get('metadata') ? JSON.parse(record.get('metadata') as string) : {},
       }));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching interactions:', error);
       return [];
     }

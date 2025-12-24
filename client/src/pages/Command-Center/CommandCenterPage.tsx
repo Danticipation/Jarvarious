@@ -1,40 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
-import { KpiCard } from "@/components/ui/kpi-card";
-import type { KpiMetric } from "@shared/schema";
-import VoicePerformanceCard from "./cards/VoicePerformanceCard";
-import SmartSpendCard from "./cards/SmartSpendCard";
-import BotalyticsCard from "./cards/BotalyticsCard";
-import AIAvatarOverlayCard from "../ui/cards/AIAvatarOverlayCard";
-import CallSentimentLogCard from "../ui/cards/CallSentimentLogCard";
-import { useState } from "react";
-import { RAGModal } from "../modals/RAGModal";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import CallLogsCard from "./cards/CallLogsCard";
-import ComplianceChecklistCard from "./cards/ComplianceChecklistCard";
-import FollowUpRemindersCard from "./cards/FollowUpRemindersCard";
-import LeadQualifierCard from "./cards/LeadQualifierCard";
-import PDFQuoteGeneratorCard from "./cards/PDFQuoteGeneratorCard";
-import PredictiveAnalyticsCard from "./cards/PredictiveAnalyticsCard";
-import SlackAlertsCard from "./cards/SlackAlertsCard";
-import SmartQuotingCard from "./cards/SmartQuotingCard";
-import SmartCalendarCard from "../ui/cards/SmartCalendarCard";
-import VoiceStudioCard       from "@/components/cards/VoiceStudioCard";
-import RAGKnowledgeCard      from "@/components/cards/RAGKnowledgeCard";
-import CallsCompletedCard    from "@/components/cards/CallsCompletedCard";
-import MissedCallLogCard     from "@/components/cards/MissedCallLogCard";
-import MonthlyRevenueCard    from "@/components/cards/MonthlyRevenueCard";
-import CRMHealthCheckCard    from "@/components/cards/CRMHealthCheckCard";
-import PipelineCallsModal    from "@/components/modals/PipelineCallsModal";
-import ManualDialerModal     from "@/components/modals/ManualDialerModal";
-import SubmitTicketModal     from "@/components/modals/SubmitTicketModal";
-import ContentCreatorModal   from "@/components/modals/ContentCreatorModal";
-import SalesOrderModal       from "@/components/modals/SalesOrderModal";
-import SmartQuotingModal     from "@/components/modals/SmartQuotingModal";
-import SmartSchedulerModal   from "@/components/modals/SmartSchedulerModal";
-import SlackMonitorModal     from "@/components/modals/SlackMonitorModal";
-import GenerateSocialContent from "@/backend/generate_social_content";
-
+import { useQuery } from '@tanstack/react-query';
+import { KpiCard } from '@/components/ui/kpi-card';
+import type { KpiMetric } from '@shared/schema';
+import VoicePerformanceCard from './cards/VoicePerformanceCard';
+import SmartSpendCard from './cards/SmartSpendCard';
+import BotalyticsCard from './cards/BotalyticsCard';
+import AIAvatarOverlayCard from '../ui/cards/AIAvatarOverlayCard';
+import CallSentimentLogCard from '../ui/cards/CallSentimentLogCard';
+import { useState } from 'react';
+import { RAGModal } from '../modals/RAGModal';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Progress } from '@/components/ui/progress';
+import CallLogsCard from './cards/CallLogsCard';
+import ComplianceChecklistCard from './cards/ComplianceChecklistCard';
+import FollowUpRemindersCard from './cards/FollowUpRemindersCard';
+import LeadQualifierCard from './cards/LeadQualifierCard';
+import PDFQuoteGeneratorCard from './cards/PDFQuoteGeneratorCard';
+import PredictiveAnalyticsCard from './cards/PredictiveAnalyticsCard';
+import SlackAlertsCard from './cards/SlackAlertsCard';
+import SmartQuotingCard from './cards/SmartQuotingCard';
+import SmartCalendarCard from '../ui/cards/SmartCalendarCard';
+import VoiceStudioCard from '@/components/cards/VoiceStudioCard';
+import RAGKnowledgeCard from '@/components/cards/RAGKnowledgeCard';
+import CallsCompletedCard from '@/components/cards/CallsCompletedCard';
+import MissedCallLogCard from '@/components/cards/MissedCallLogCard';
+import MonthlyRevenueCard from '@/components/cards/MonthlyRevenueCard';
+import CRMHealthCheckCard from '@/components/cards/CRMHealthCheckCard';
+import PipelineCallsModal from '@/components/modals/PipelineCallsModal';
+import ManualDialerModal from '@/components/modals/ManualDialerModal';
+import SubmitTicketModal from '@/components/modals/SubmitTicketModal';
+import ContentCreatorModal from '@/components/modals/ContentCreatorModal';
+import SalesOrderModal from '@/components/modals/SalesOrderModal';
+import SmartQuotingModal from '@/components/modals/SmartQuotingModal';
+import SmartSchedulerModal from '@/components/modals/SmartSchedulerModal';
+import SlackMonitorModal from '@/components/modals/SlackMonitorModal';
+import GenerateSocialContent from '@/backend/generate_social_content';
 
 interface AnalyticsDashboardProps {
   onChatClick?: () => void;
@@ -42,32 +41,35 @@ interface AnalyticsDashboardProps {
 
 export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardProps) {
   const [ragModalOpen, setRagModalOpen] = useState(false);
-  
+
   const { data: allMetrics = [] } = useQuery<KpiMetric[]>({
     queryKey: ['/api/kpi-metrics'],
   });
 
   // Group metrics by category
-  const metricsByCategory = allMetrics.reduce((acc, metric) => {
-    if (!acc[metric.category]) {
-      acc[metric.category] = [];
-    }
-    acc[metric.category].push(metric);
-    return acc;
-  }, {} as Record<string, KpiMetric[]>);
+  const metricsByCategory = allMetrics.reduce(
+    (acc, metric) => {
+      if (!acc[metric.category]) {
+        acc[metric.category] = [];
+      }
+      acc[metric.category].push(metric);
+      return acc;
+    },
+    {} as Record<string, KpiMetric[]>
+  );
 
   const formatMetricsForCard = (metrics: KpiMetric[]) => {
     return metrics.map(metric => ({
       label: metric.name,
       value: metric.value,
-      color: metric.color as 'lime' | 'pink' | 'yellow' | 'orange' | 'purple'
+      color: metric.color as 'lime' | 'pink' | 'yellow' | 'orange' | 'purple',
     }));
   };
 
   return (
     <section className="mb-8 w-full px-6">
       <h2 className="text-2xl font-bold mb-6 text-white text-center">Analytics Dashboard</h2>
-      
+
       {/* Core Performance Metrics */}
       <div className="mb-8">
         <h3 className="text-lg font-semibold mb-4 text-white flex items-center justify-center">
@@ -81,7 +83,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <BotalyticsCard />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6 mb-6">
           <div className="analytics-card-container">
             <VoicePerformanceCard />
@@ -93,10 +95,10 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <AIAvatarOverlayCard onChatClick={onChatClick} />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6 mb-6">
           <div className="analytics-card-container-tall">
-            <Card 
+            <Card
               className="yobot-card rounded-2xl p-6 glow-thick border-bottom-lime h-full cursor-pointer"
               onClick={() => setRagModalOpen(true)}
             >
@@ -134,7 +136,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
                     <Progress value={65} className="h-2" />
                   </div>
                 </div>
-                
+
                 {/* Knowledge Source Distribution */}
                 <div className="pt-4 border-t border-gray-700 space-y-3">
                   <div className="flex justify-between items-center">
@@ -151,7 +153,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
                     </div>
                   </div>
                 </div>
-                
+
                 {/* Status Indicator */}
                 <div className="flex justify-between items-center pt-3">
                   <div className="flex items-center gap-2">
@@ -170,7 +172,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <SmartQuotingCard />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-2 gap-6 mb-6">
           <div className="analytics-card-container">
             <SlackAlertsCard />
@@ -234,7 +236,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6">
           <div className="analytics-card-container">
             <KpiCard
@@ -282,7 +284,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             <ComplianceChecklistCard />
           </div>
           <div className="analytics-card-container">
-            <FollowUpRemindersCard />  
+            <FollowUpRemindersCard />
           </div>
           <div className="analytics-card-container">
             <LeadQualifierCard />
@@ -317,7 +319,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
               ]}
             />
           </div>
-          
+
           {/* Keep legacy sentiment data if available */}
           {metricsByCategory.sentiment && (
             <div className="analytics-card-container">
@@ -385,7 +387,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6">
           <div className="analytics-card-container">
             <KpiCard
@@ -487,7 +489,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6">
           <div className="analytics-card-container">
             <KpiCard
@@ -609,7 +611,7 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
             />
           </div>
         </div>
-        
+
         <div className="grid grid-cols-3 gap-6">
           <div className="analytics-card-container">
             <KpiCard
@@ -658,11 +660,8 @@ export default function AnalyticsDashboard({ onChatClick }: AnalyticsDashboardPr
           </div>
         </div>
       </div>
-      
-      <RAGModal 
-        isOpen={ragModalOpen} 
-        onClose={() => setRagModalOpen(false)} 
-      />
+
+      <RAGModal isOpen={ragModalOpen} onClose={() => setRagModalOpen(false)} />
     </section>
   );
 }

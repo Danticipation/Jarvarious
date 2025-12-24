@@ -13,11 +13,11 @@ async function apiCall(endpoint: string, data?: any) {
       },
       body: data ? JSON.stringify(data) : undefined,
     });
-    
+
     if (!response.ok) {
       throw new Error(`API call failed: ${response.statusText}`);
     }
-    
+
     return await response.json();
   } catch (error) {
     console.error(`API call to ${endpoint} failed:`, error);

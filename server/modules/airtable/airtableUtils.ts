@@ -4,7 +4,7 @@
  */
 
 import axios from 'axios';
-import { COMMAND_CENTER_BASE_ID } from "../config/airtableBase";
+import { COMMAND_CENTER_BASE_ID } from '../config/airtableBase';
 
 const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY;
 const BASE_URL = 'https://api.airtable.com/v0';
@@ -12,11 +12,11 @@ const BASE_URL = 'https://api.airtable.com/v0';
 // Base IDs from the table inventory
 const BASES = {
   COMMAND_CENTER: COMMAND_CENTER_BASE_ID,
-  OPS_ALERTS: 'appCoAtCZdARb4A4F', 
+  OPS_ALERTS: 'appCoAtCZdARb4A4F',
   CLIENT_CRM: 'appMbVQJ0n3nWR11N',
   SALES_AUTOMATION: 'appe05t1B1tn1Kn5',
   ROI_CALCULATOR: 'appbFDTqB2WtRNV1H',
-  SMARTSPEND: 'appGtcRZUd0JqnkQS'
+  SMARTSPEND: 'appGtcRZUd0JqnkQS',
 };
 
 // Table names for easy reference
@@ -30,7 +30,7 @@ const TABLES = {
   WEBHOOK_LOG: 'Webhook Log Table',
   PDF_QUOTE_LOG: 'PDF Quote Log Table',
   FOLLOWUP_TRACKER: 'Follow-Up Reminder Tracker',
-  FEATURE_REQUESTS: 'Feature Request Log Table'
+  FEATURE_REQUESTS: 'Feature Request Log Table',
 };
 
 interface AirtableRecord {
@@ -54,20 +54,20 @@ export async function logMetric(fields: {
       {
         fields: {
           ...fields,
-          '📅 Timestamp': fields['📅 Timestamp'] || new Date().toISOString()
-        }
+          '📅 Timestamp': fields['📅 Timestamp'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ Metric logged to Airtable:', fields['🧠 Function Name']);
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging metric to Airtable:', error);
     throw error;
   }
@@ -91,20 +91,20 @@ export async function logLead(fields: {
       {
         fields: {
           ...fields,
-          '📅 Date Added': fields['📅 Date Added'] || new Date().toISOString()
-        }
+          '📅 Date Added': fields['📅 Date Added'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ Lead logged to CRM:', fields['👤 Name']);
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging lead to Airtable:', error);
     throw error;
   }
@@ -128,20 +128,20 @@ export async function logPDFQuote(fields: {
       {
         fields: {
           ...fields,
-          '📅 Date Requested': fields['📅 Date Requested'] || new Date().toISOString()
-        }
+          '📅 Date Requested': fields['📅 Date Requested'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ PDF Quote logged:', fields['🧾 Client Name']);
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging PDF quote:', error);
     throw error;
   }
@@ -163,20 +163,20 @@ export async function logWebhook(fields: {
       {
         fields: {
           ...fields,
-          '🕒 Timestamp': fields['🕒 Timestamp'] || new Date().toISOString()
-        }
+          '🕒 Timestamp': fields['🕒 Timestamp'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ Webhook logged:', fields['📮 Endpoint Name']);
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging webhook:', error);
     throw error;
   }
@@ -199,14 +199,14 @@ export async function logMissedCall(fields: {
       {
         fields: {
           ...fields,
-          '📅 Call Time': fields['📅 Call Time'] || new Date().toISOString()
-        }
+          '📅 Call Time': fields['📅 Call Time'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
 
@@ -222,20 +222,20 @@ export async function logMissedCall(fields: {
           '📝 Assigned Rep': 'Daniel Sharpe',
           '📅 Due Date': followUpDate.toISOString().split('T')[0],
           '📞 Contact': fields['📞 Caller Number'],
-          '🗒 Notes': `Missed call from ${fields['👤 Caller Name'] || 'Unknown'} - Auto SMS sent`
-        }
+          '🗒 Notes': `Missed call from ${fields['👤 Caller Name'] || 'Unknown'} - Auto SMS sent`,
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ Missed call and follow-up logged:', fields['📞 Caller Number']);
     return missedCallResponse.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging missed call:', error);
     throw error;
   }
@@ -259,20 +259,20 @@ export async function logSupportTicket(fields: {
       {
         fields: {
           ...fields,
-          '📅 Created': fields['📅 Created'] || new Date().toISOString()
-        }
+          '📅 Created': fields['📅 Created'] || new Date().toISOString(),
+        },
       },
       {
         headers: {
-          'Authorization': `Bearer ${AIRTABLE_API_KEY}`,
-          'Content-Type': 'application/json'
-        }
+          Authorization: `Bearer ${AIRTABLE_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
       }
     );
-    
+
     console.log('✅ Support ticket logged:', fields['📋 Subject']);
     return response.data;
-  } catch (error) {
+  } catch (error: any) {
     console.error('❌ Error logging support ticket:', error);
     throw error;
   }
@@ -283,7 +283,7 @@ export async function logSupportTicket(fields: {
  */
 export function categorizeFeatureRequest(requestBody: string): string {
   const keywords = {
-    'Dashboard': ['dashboard', 'ui', 'interface', 'display', 'chart', 'graph'],
+    Dashboard: ['dashboard', 'ui', 'interface', 'display', 'chart', 'graph'],
     'Bot Logic': ['bot', 'ai', 'response', 'conversation', 'nlp', 'intent'],
     'Add-On': ['addon', 'add-on', 'module', 'plugin', 'extension'],
     'Tally Form': ['form', 'tally', 'input', 'field', 'submission'],
@@ -292,18 +292,18 @@ export function categorizeFeatureRequest(requestBody: string): string {
 
     'Custom Module': ['code', 'function', 'script', 'webhook'],
 
-    'Other': []
+    Other: [],
   };
 
   const lowerBody = requestBody.toLowerCase();
-  
+
   for (const [category, words] of Object.entries(keywords)) {
     if (category === 'Other') continue;
     if (words.some(word => lowerBody.includes(word))) {
       return category;
     }
   }
-  
+
   return 'Other';
 }
 

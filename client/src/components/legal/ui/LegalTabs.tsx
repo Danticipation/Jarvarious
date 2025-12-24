@@ -48,13 +48,8 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
   return (
     <div className={cn('w-full', className)}>
       {/* Tab List */}
-      <div
-        className={cn(
-          'flex gap-1',
-          variant === 'default' && 'border-b-2 border-legal-primary/20'
-        )}
-      >
-        {tabs.map((tab) => (
+      <div className={cn('flex gap-1', variant === 'default' && 'border-b-2 border-legal-primary/20')}>
+        {tabs.map(tab => (
           <button
             key={tab.id}
             onClick={() => !tab.disabled && onTabChange(tab.id)}
@@ -93,18 +88,10 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
   );
 };
 
-export const LegalTabPanel: React.FC<LegalTabPanelProps> = ({
-  tabId,
-  activeTab,
-  children,
-}) => {
+export const LegalTabPanel: React.FC<LegalTabPanelProps> = ({ tabId, activeTab, children }) => {
   if (tabId !== activeTab) return null;
 
-  return (
-    <div className="animate-[fadeIn_200ms_ease-out]">
-      {children}
-    </div>
-  );
+  return <div className="animate-[fadeIn_200ms_ease-out]">{children}</div>;
 };
 
 LegalTabs.displayName = 'LegalTabs';

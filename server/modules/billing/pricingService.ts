@@ -1,9 +1,4 @@
-import {
-  COMMAND_CENTER_BASE_ID,
-  TABLE_NAMES,
-  tableUrl,
-  getAirtableApiKey
-} from '../../../shared/airtableConfig.js';
+import { COMMAND_CENTER_BASE_ID, TABLE_NAMES, tableUrl, getAirtableApiKey } from '../../../shared/airtableConfig.js';
 
 export interface ServicePackage {
   packageId: string;
@@ -112,8 +107,8 @@ class PricingService {
     try {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.PACKAGES_TABLE), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -128,8 +123,7 @@ class PricingService {
       this.packagesCache = { data: packages, timestamp: Date.now() };
 
       return includeInactive ? packages : packages.filter(p => p.active);
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching service packages:', error);
       return this.getDefaultPackages();
     }
@@ -165,8 +159,8 @@ class PricingService {
     try {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.ADDONS_TABLE), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -184,8 +178,7 @@ class PricingService {
       if (category) filteredAddons = filteredAddons.filter(a => a.category === category);
 
       return filteredAddons;
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching add-ons:', error);
       return this.getDefaultAddOns();
     }
@@ -219,8 +212,8 @@ class PricingService {
     try {
       const response = await fetch(tableUrl(COMMAND_CENTER_BASE_ID, this.RULES_TABLE), {
         headers: {
-          'Authorization': `Bearer ${apiKey}`
-        }
+          Authorization: `Bearer ${apiKey}`,
+        },
       });
 
       if (!response.ok) {
@@ -235,8 +228,7 @@ class PricingService {
       this.rulesCache = { data: rules, timestamp: Date.now() };
 
       return includeInactive ? rules : rules.filter(r => r.active && this.isRuleValid(r));
-
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching pricing rules:', error);
       return [];
     }
@@ -259,7 +251,7 @@ class PricingService {
         packageInfo = {
           name: pkg.name,
           monthlyPrice: pkg.monthlyPrice,
-          setupFee: pkg.setupFee
+          setupFee: pkg.setupFee,
         };
       }
     }
@@ -280,7 +272,7 @@ class PricingService {
           name: addon.name,
           quantity: addonRequest.quantity,
           unitPrice: addon.unitPrice || addon.flatRate || 0,
-          total: addonCost
+          total: addonCost,
         });
       }
     }
@@ -293,10 +285,10 @@ class PricingService {
 
     // Apply contract length discount
     if (request.contractLength && request.contractLength >= 12) {
-      const discount = subtotal * 0.10; // 10% for annual
+      const discount = subtotal * 0.1; // 10% for annual
       discounts.push({ name: '12-Month Contract Discount', amount: discount });
     } else if (request.contractLength && request.contractLength >= 24) {
-      const discount = subtotal * 0.20; // 20% for 2-year
+      const discount = subtotal * 0.2; // 20% for 2-year
       discounts.push({ name: '24-Month Contract Discount', amount: discount });
     }
 
@@ -306,9 +298,8 @@ class PricingService {
         const rule = rules.find(r => r.ruleId === ruleId);
         if (!rule) continue;
 
-        const discountAmount = rule.discountType === 'percentage'
-          ? subtotal * (rule.discountValue / 100)
-          : rule.discountValue;
+        const discountAmount =
+          rule.discountType === 'percentage' ? subtotal * (rule.discountValue / 100) : rule.discountValue;
 
         discounts.push({ name: rule.name, amount: discountAmount });
       }
@@ -329,8 +320,8 @@ class PricingService {
       firstMonthTotal,
       breakdown: {
         package: packageInfo,
-        addons: addonBreakdown
-      }
+        addons: addonBreakdown,
+      },
     };
   }
 
@@ -348,9 +339,7 @@ class PricingService {
 
     if (addon.pricingModel === 'tiered' && addon.tiers) {
       // Find applicable tier
-      const tier = addon.tiers.find(t =>
-        quantity >= t.minQuantity && (!t.maxQuantity || quantity <= t.maxQuantity)
-      );
+      const tier = addon.tiers.find(t => quantity >= t.minQuantity && (!t.maxQuantity || quantity <= t.maxQuantity));
       return tier ? tier.pricePerUnit * quantity : 0;
     }
 
@@ -402,7 +391,7 @@ class PricingService {
       includedLeads: fields['Included Leads'],
       includedUsers: fields['Included Users'],
       active: fields['Active'] !== false,
-      displayOrder: fields['Display Order'] || 999
+      displayOrder: fields['Display Order'] || 999,
     };
   }
 
@@ -421,7 +410,7 @@ class PricingService {
       flatRate: fields['Flat Rate'],
       unit: fields['Unit'],
       tiers: fields['Pricing Tiers'] ? JSON.parse(fields['Pricing Tiers']) : undefined,
-      active: fields['Active'] !== false
+      active: fields['Active'] !== false,
     };
   }
 
@@ -440,7 +429,7 @@ class PricingService {
       conditions: fields['Conditions'] ? JSON.parse(fields['Conditions']) : [],
       validFrom: fields['Valid From'],
       validUntil: fields['Valid Until'],
-      active: fields['Active'] !== false
+      active: fields['Active'] !== false,
     };
   }
 
@@ -456,14 +445,9 @@ class PricingService {
         tier: 'starter',
         monthlyPrice: 499,
         setupFee: 5000,
-        features: [
-          'AI Chatbot',
-          'SMS/Email Flows',
-          'Basic CRM Logging',
-          'Simple Integrations'
-        ],
+        features: ['AI Chatbot', 'SMS/Email Flows', 'Basic CRM Logging', 'Simple Integrations'],
         active: true,
-        displayOrder: 1
+        displayOrder: 1,
       },
       {
         packageId: 'pkg-pro',
@@ -472,14 +456,9 @@ class PricingService {
         tier: 'professional',
         monthlyPrice: 999,
         setupFee: 8500,
-        features: [
-          'All Starter features',
-          'VoiceBot',
-          'Calendar Tools',
-          'Smart Follow-Ups'
-        ],
+        features: ['All Starter features', 'VoiceBot', 'Calendar Tools', 'Smart Follow-Ups'],
         active: true,
-        displayOrder: 2
+        displayOrder: 2,
       },
       {
         packageId: 'pkg-enterprise',
@@ -493,10 +472,10 @@ class PricingService {
           'Lead Scoring',
           'Quoting Engine',
           'Performance Dashboards',
-          'Multi-Platform Sync'
+          'Multi-Platform Sync',
         ],
         active: true,
-        displayOrder: 3
+        displayOrder: 3,
       },
       {
         packageId: 'pkg-platinum',
@@ -510,11 +489,11 @@ class PricingService {
           'Full White Label',
           'Custom Analytics',
           'Unlimited Workflows',
-          'Dedicated Support Rep'
+          'Dedicated Support Rep',
         ],
         active: true,
-        displayOrder: 4
-      }
+        displayOrder: 4,
+      },
     ];
   }
 
@@ -530,7 +509,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 50,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-command-center',
@@ -539,7 +518,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 75,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-chatgpt-booster',
@@ -548,7 +527,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 499,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-slack-notifications',
@@ -557,7 +536,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 249,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-ab-testing',
@@ -566,7 +545,7 @@ class PricingService {
         category: 'other',
         pricingModel: 'flat_rate',
         flatRate: 299,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-live-transfer',
@@ -575,7 +554,7 @@ class PricingService {
         category: 'voice',
         pricingModel: 'flat_rate',
         flatRate: 399,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-quoting-engine',
@@ -584,7 +563,7 @@ class PricingService {
         category: 'other',
         pricingModel: 'flat_rate',
         flatRate: 349,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-personality-pack',
@@ -593,7 +572,7 @@ class PricingService {
         category: 'other',
         pricingModel: 'flat_rate',
         flatRate: 299,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-quickbooks',
@@ -602,7 +581,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 20,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-booking-tool',
@@ -611,7 +590,7 @@ class PricingService {
         category: 'integration',
         pricingModel: 'flat_rate',
         flatRate: 399,
-        active: true
+        active: true,
       },
       {
         addonId: 'addon-white-label',
@@ -620,8 +599,8 @@ class PricingService {
         category: 'other',
         pricingModel: 'flat_rate',
         flatRate: 1999,
-        active: true
-      }
+        active: true,
+      },
     ];
   }
 }

@@ -2,7 +2,7 @@
 // 🔒 100% Automation | No placeholders | Fully wired to Flask + Airtable backend
 
 import axios from 'axios';
-import { COMMAND_CENTER_BASE_ID } from "../../shared/airtableConfig";
+import { COMMAND_CENTER_BASE_ID } from '../../shared/airtableConfig';
 import { Express } from 'express';
 
 interface MetricsRecord {
@@ -37,10 +37,10 @@ interface MetricsRecord {
   Type?: string;
   'System Status'?: string;
   'Voice Trigger'?: boolean;
-  'Channel'?: string;
-  'Caller'?: string;
+  Channel?: string;
+  Caller?: string;
   'Voice Action'?: string;
-  'Initiator'?: string;
+  Initiator?: string;
   'Export Status'?: string;
   'Client Context'?: string;
 }
@@ -65,19 +65,19 @@ export const logMetricsAction = async (record: MetricsRecord): Promise<void> => 
     const payload = {
       records: [
         {
-          fields: record
-        }
-      ]
+          fields: record,
+        },
+      ],
     };
 
     const headers = {
       Authorization: `Bearer ${AIRTABLE_API_KEY}`,
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     };
 
     const response = await axios.post(AIRTABLE_API_URL, payload, { headers });
     console.log('✅ Metrics logged:', response.data);
-  } catch (error) {
+  } catch (error: any) {
     console.error('🚨 Failed to log metrics:', error);
   }
 };
@@ -85,7 +85,7 @@ export const logMetricsAction = async (record: MetricsRecord): Promise<void> => 
 interface IntegrationTestRecord {
   'Triggered Action': string;
   'Triggered From': string;
-  'Timestamp': string;
+  Timestamp: string;
   'Tampering Flag': boolean;
 }
 
@@ -123,29 +123,27 @@ class CommandCenterMetrics {
 
     try {
       // Ensure proper API key format
-      const authHeader = this.apiKey.startsWith('pat') ? 
-        `Bearer ${this.apiKey}` : 
-        `Bearer ${this.apiKey}`;
+      const authHeader = this.apiKey.startsWith('pat') ? `Bearer ${this.apiKey}` : `Bearer ${this.apiKey}`;
 
       const response = await fetch(`https://api.airtable.com/v0/${this.baseId}/${endpoint}`, {
         method,
         headers: {
-          'Authorization': authHeader,
+          Authorization: authHeader,
           'Content-Type': 'application/json',
-          'User-Agent': 'YoBot-CommandCenter/1.0'
+          'User-Agent': 'YoBot-CommandCenter/1.0',
         },
-        body: data ? JSON.stringify(data) : undefined
+        body: data ? JSON.stringify(data) : undefined,
       });
 
       const responseText = await response.text();
-      
+
       if (!response.ok) {
         console.error(`Airtable API Error ${response.status}:`, responseText);
         throw new Error(`Airtable API error: ${response.status} - ${responseText}`);
       }
 
       return JSON.parse(responseText);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Airtable request failed:', error);
       return { success: false, error: (error as Error).message };
     }
@@ -154,12 +152,14 @@ class CommandCenterMetrics {
   async logMetricsAction(record: MetricsRecord): Promise<any> {
     const timestamp = new Date().toISOString();
     const data = {
-      records: [{
-        fields: {
-          ...record,
-          'Timestamp': timestamp
-        }
-      }]
+      records: [
+        {
+          fields: {
+            ...record,
+            Timestamp: timestamp,
+          },
+        },
+      ],
     };
 
     // Always log locally for immediate tracking
@@ -167,31 +167,35 @@ class CommandCenterMetrics {
       action: record['🛠️ Triggered Action'],
       user: record['Triggered By'],
       timestamp,
-      data: record
+      data: record,
     };
-    
-    console.log(`📊 Command Center Action: ${record['🛠️ Triggered Action']} by ${record['Triggered By']} at ${timestamp}`);
-    
+
+    console.log(
+      `📊 Command Center Action: ${record['🛠️ Triggered Action']} by ${record['Triggered By']} at ${timestamp}`
+    );
+
     // Attempt Airtable logging
     const result = await this.makeAirtableRequest('POST', this.metricsTableId, data);
-    
+
     if (result.success === false) {
       // Store in local backup for later sync
       this.storeLocalBackup(localLog);
     }
-    
+
     return result;
   }
 
   async logIntegrationTest(record: IntegrationTestRecord): Promise<any> {
     const data = {
-      records: [{
-        fields: {
-          ...record,
-          'Timestamp': new Date().toISOString(),
-          'Tampering Flag': false
-        }
-      }]
+      records: [
+        {
+          fields: {
+            ...record,
+            Timestamp: new Date().toISOString(),
+            'Tampering Flag': false,
+          },
+        },
+      ],
     };
 
     const result = await this.makeAirtableRequest('POST', this.integrationTestTableId, data);
@@ -201,10 +205,12 @@ class CommandCenterMetrics {
 
   async updateMetricsRecord(recordId: string, updates: Partial<MetricsRecord>): Promise<any> {
     const data = {
-      records: [{
-        id: recordId,
-        fields: updates
-      }]
+      records: [
+        {
+          id: recordId,
+          fields: updates,
+        },
+      ],
     };
 
     return await this.makeAirtableRequest('PATCH', this.metricsTableId, data);
@@ -220,20 +226,20 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/schedule-booking', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Booking',
-        'Status': 'Scheduled',
+        Status: 'Scheduled',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Booking scheduled and logged to Command Center Metrics',
-        action: 'Schedule Booking'
+        action: 'Schedule Booking',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Schedule booking error:', error);
       res.status(500).json({ success: false, error: 'Failed to schedule booking' });
     }
@@ -243,20 +249,20 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/submit-ticket', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Ticket Submission',
-        'Source': 'Manual',
+        Source: 'Manual',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Ticket submission logged to Command Center Metrics',
-        action: 'Submit Ticket'
+        action: 'Submit Ticket',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Submit ticket error:', error);
       res.status(500).json({ success: false, error: 'Failed to submit ticket' });
     }
@@ -266,21 +272,21 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/follow-up-trigger', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Follow-Up',
-        'Result': 'Triggered',
+        Result: 'Triggered',
         'Voice Trigger': false,
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Follow-up trigger logged to Command Center Metrics',
-        action: 'Follow-up Trigger'
+        action: 'Follow-up Trigger',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Follow-up trigger error:', error);
       res.status(500).json({ success: false, error: 'Failed to trigger follow-up' });
     }
@@ -290,22 +296,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/start-voice', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Voice Start',
         '🧠 Voice Source': 'Voice',
         'Triggered By': triggeredBy,
-        'Method': 'Button',
-        'Timestamp': new Date().toISOString()
+        Method: 'Button',
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Voice start logged to Command Center Metrics',
         action: 'Start Voice',
-        voiceStatus: 'Active'
+        voiceStatus: 'Active',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Start voice error:', error);
       res.status(500).json({ success: false, error: 'Failed to start voice' });
     }
@@ -315,22 +321,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/manual-call-start', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Manual Call',
         '📞 Call Type': 'Outbound',
-        'Pipeline': 'N/A',
-        'Source': 'UI',
+        Pipeline: 'N/A',
+        Source: 'UI',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Manual call start logged to Command Center Metrics',
-        action: 'Manual Call Start'
+        action: 'Manual Call Start',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Manual call start error:', error);
       res.status(500).json({ success: false, error: 'Failed to start manual call' });
     }
@@ -340,20 +346,20 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/analytics-report', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Analytics Report Generation',
-        'Status': 'In Progress',
+        Status: 'In Progress',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Analytics report generation logged to Command Center Metrics',
-        action: 'Analytics Report'
+        action: 'Analytics Report',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Analytics report error:', error);
       res.status(500).json({ success: false, error: 'Failed to generate analytics report' });
     }
@@ -363,21 +369,21 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/start-pipeline', async (req, res) => {
     try {
       const { triggeredBy = 'System' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Pipeline Start',
         'Pipeline Stage': 'Init',
-        'Caller': 'System',
+        Caller: 'System',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Pipeline start logged to Command Center Metrics',
-        action: 'Start Pipeline'
+        action: 'Start Pipeline',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Start pipeline error:', error);
       res.status(500).json({ success: false, error: 'Failed to start pipeline' });
     }
@@ -387,21 +393,21 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/upload-calendar', async (req, res) => {
     try {
       const { triggeredBy = 'System', calendarName = 'Default Calendar' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Calendar Upload',
-        'Status': 'Synced',
+        Status: 'Synced',
         'Calendar Name': calendarName,
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Calendar upload logged to Command Center Metrics',
-        action: 'Upload Calendar'
+        action: 'Upload Calendar',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Upload calendar error:', error);
       res.status(500).json({ success: false, error: 'Failed to upload calendar' });
     }
@@ -411,21 +417,21 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/quick-export', async (req, res) => {
     try {
       const { triggeredBy = 'System', fileType = 'PDF' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Quick Export',
         'File Type': fileType,
-        'Status': 'Queued',
+        Status: 'Queued',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Quick export logged to Command Center Metrics',
-        action: 'Quick Export'
+        action: 'Quick Export',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Quick export error:', error);
       res.status(500).json({ success: false, error: 'Failed to queue export' });
     }
@@ -436,21 +442,21 @@ export function registerCommandCenterMetrics(app: Express) {
     try {
       const { action, triggeredBy = 'System' } = req.body;
       const severity = action === 'Emergency Stop' ? 'Critical' : undefined;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': action,
         'System Status': 'Awaiting',
         'Triggered By': triggeredBy,
-        'Severity': severity,
-        'Timestamp': new Date().toISOString()
+        Severity: severity,
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: `${action} logged to Command Center Metrics`,
-        action: action
+        action: action,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Multi-action error:', error);
       res.status(500).json({ success: false, error: 'Failed to process action' });
     }
@@ -462,22 +468,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/voice-pipeline', async (req, res) => {
     try {
       const { action, triggeredBy = 'Voice', sessionId } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': action === 'start' ? 'Start Pipeline' : 'End Pipeline',
         'Voice Action': action === 'start' ? 'Start Pipeline' : 'End Pipeline',
         '🧠 Voice Source': 'Voice',
         'Triggered By': triggeredBy,
         'Session ID': sessionId,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: `Voice ${action} pipeline logged to Command Center Metrics`,
-        action: `Voice Pipeline ${action}`
+        action: `Voice Pipeline ${action}`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Voice pipeline error:', error);
       res.status(500).json({ success: false, error: 'Failed to process voice pipeline action' });
     }
@@ -487,23 +493,23 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/voice-persona-test', async (req, res) => {
     try {
       const { selectedVoice, triggeredBy = 'System', triggeredFrom = 'Voice Studio' } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Voice Persona Test',
         'Voice Persona Test': true,
         'Selected Voice': selectedVoice,
         'Triggered By': triggeredBy,
         'Triggered From': triggeredFrom,
-        'Status': 'Active',
-        'Timestamp': new Date().toISOString()
+        Status: 'Active',
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Voice persona test logged to Command Center Metrics',
-        action: 'Voice Persona Test'
+        action: 'Voice Persona Test',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Voice persona test error:', error);
       res.status(500).json({ success: false, error: 'Failed to test voice persona' });
     }
@@ -515,22 +521,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/manual-followup-sms', async (req, res) => {
     try {
       const { triggeredBy = 'System', clientId } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Manual Follow-Up',
         'Trigger Type': 'Manual Follow-Up',
-        'Channel': 'SMS',
+        Channel: 'SMS',
         'Triggered By': triggeredBy,
         'Client ID': clientId,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Manual SMS follow-up logged to Command Center Metrics',
-        action: 'Manual Follow-Up SMS'
+        action: 'Manual Follow-Up SMS',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Manual SMS follow-up error:', error);
       res.status(500).json({ success: false, error: 'Failed to trigger SMS follow-up' });
     }
@@ -540,22 +546,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/automate-sales-flow', async (req, res) => {
     try {
       const { triggeredBy = 'System', workflowId } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Sales Order',
         'Trigger Type': 'Sales Order',
         'Sales Status': 'Triggered',
         'Workflow ID': workflowId,
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Sales flow automation logged to Command Center Metrics',
-        action: 'Automate Sales Flow'
+        action: 'Automate Sales Flow',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Automate sales flow error:', error);
       res.status(500).json({ success: false, error: 'Failed to automate sales flow' });
     }
@@ -567,22 +573,22 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/export-data', async (req, res) => {
     try {
       const { exportType, triggeredBy = 'System', clientContext } = req.body;
-      
+
       await commandCenterMetrics.logMetricsAction({
         '🛠️ Triggered Action': 'Data Export',
         'Export Type': exportType,
-        'Initiator': triggeredBy,
+        Initiator: triggeredBy,
         'Export Status': 'In Progress',
         'Client Context': clientContext,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: 'Data export logged to Command Center Metrics',
-        action: 'Export Data'
+        action: 'Export Data',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Export data error:', error);
       res.status(500).json({ success: false, error: 'Failed to export data' });
     }
@@ -594,13 +600,13 @@ export function registerCommandCenterMetrics(app: Express) {
   app.post('/api/command-center/system-monitoring', async (req, res) => {
     try {
       const { action, triggeredBy = 'System' } = req.body;
-      
+
       // Log to Integration Test Log Table for system monitoring actions
       await commandCenterMetrics.logIntegrationTest({
         'Triggered Action': action,
         'Triggered From': 'Command Center',
-        'Timestamp': new Date().toISOString(),
-        'Tampering Flag': false
+        Timestamp: new Date().toISOString(),
+        'Tampering Flag': false,
       });
 
       // Also log to main metrics tracker
@@ -608,15 +614,15 @@ export function registerCommandCenterMetrics(app: Express) {
         '🛠️ Triggered Action': action,
         'Triggered From': 'Command Center',
         'Triggered By': triggeredBy,
-        'Timestamp': new Date().toISOString()
+        Timestamp: new Date().toISOString(),
       });
 
       res.json({
         success: true,
         message: `${action} logged to Integration Test Log and Command Center Metrics`,
-        action: action
+        action: action,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('System monitoring error:', error);
       res.status(500).json({ success: false, error: 'Failed to execute system monitoring action' });
     }
@@ -636,10 +642,10 @@ export function registerCommandCenterMetrics(app: Express) {
         recentActions: backupLog.slice(-5).map(entry => ({
           action: entry.action,
           user: entry.user,
-          timestamp: entry.timestamp
-        }))
+          timestamp: entry.timestamp,
+        })),
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Metrics health check error:', error);
       res.status(500).json({ success: false, error: 'Metrics service unavailable' });
     }
@@ -653,9 +659,9 @@ export function registerCommandCenterMetrics(app: Express) {
         success: true,
         totalEntries: backupLog.length,
         entries: backupLog.slice(-50), // Return last 50 entries
-        message: 'Real-time action log retrieved successfully'
+        message: 'Real-time action log retrieved successfully',
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Backup log retrieval error:', error);
       res.status(500).json({ success: false, error: 'Failed to retrieve backup log' });
     }
@@ -669,23 +675,26 @@ export function registerCommandCenterMetrics(app: Express) {
         return res.status(400).json({ success: false, error: 'No API key configured' });
       }
 
-      const response = await fetch(`https://api.airtable.com/v0/${COMMAND_CENTER_BASE_ID}/tbl7K5RthCtD69BE1?maxRecords=1`, {
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
+      const response = await fetch(
+        `https://api.airtable.com/v0/${COMMAND_CENTER_BASE_ID}/tbl7K5RthCtD69BE1?maxRecords=1`,
+        {
+          headers: {
+            Authorization: `Bearer ${apiKey}`,
+            'Content-Type': 'application/json',
+          },
         }
-      });
+      );
 
       const data = await response.text();
-      
+
       res.json({
         success: response.ok,
         status: response.status,
         data: response.ok ? JSON.parse(data) : data,
         apiKeyLength: apiKey.length,
-        apiKeyPrefix: apiKey.substring(0, 8) + '...'
+        apiKeyPrefix: apiKey.substring(0, 8) + '...',
       });
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ success: false, error: (error as Error).message });
     }
   });

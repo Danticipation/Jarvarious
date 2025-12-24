@@ -7,27 +7,22 @@
 
 import OpenAI from 'openai';
 import twilio from 'twilio';
-import {
-  createRecord,
-  updateRecord,
-  LEGAL_TABLES
-} from './legalAirtable';
+import { createRecord, updateRecord, LEGAL_TABLES } from './legalAirtable';
 
-import {
-  ServiceResponse
-} from './types';
+import { ServiceResponse } from './types';
 
 // ============================================================================
 // CONFIGURATION
 // ============================================================================
 
 const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY || ''
+  apiKey: process.env.OPENAI_API_KEY || '',
 });
 
-const twilioClient = process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
-  ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
-  : null;
+const twilioClient =
+  process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN
+    ? twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN)
+    : null;
 
 const TWILIO_PHONE_NUMBER = process.env.TWILIO_PHONE_NUMBER || '';
 
@@ -81,14 +76,12 @@ export interface VoicemailTranscription {
 /**
  * Initiate outbound call to client
  */
-export async function initiateCall(
-  request: VoiceCallRequest
-): Promise<ServiceResponse<VoiceCall>> {
+export async function initiateCall(request: VoiceCallRequest): Promise<ServiceResponse<VoiceCall>> {
   try {
     if (!twilioClient) {
       return {
         success: false,
-        error: 'Twilio not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER'
+        error: 'Twilio not configured. Set TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, and TWILIO_PHONE_NUMBER',
       };
     }
 
@@ -99,7 +92,7 @@ export async function initiateCall(
       record: true,
       recordingStatusCallback: `${process.env.SERVER_URL}/api/legal/voice/recording-callback`,
       statusCallback: `${process.env.SERVER_URL}/api/legal/voice/status-callback`,
-      statusCallbackEvent: ['initiated', 'ringing', 'answered', 'completed']
+      statusCallbackEvent: ['initiated', 'ringing', 'answered', 'completed'],
     });
 
     const voiceCall: VoiceCall = {
@@ -110,20 +103,20 @@ export async function initiateCall(
       direction: 'outbound',
       duration: 0,
       status: 'initiated',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     console.log(`✅ Initiated outbound call to ${request.phoneNumber} (Call SID: ${call.sid})`);
 
     return {
       success: true,
-      data: voiceCall
+      data: voiceCall,
     };
   } catch (error: any) {
     console.error('❌ Failed to initiate call:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -131,10 +124,7 @@ export async function initiateCall(
 /**
  * Handle inbound call webhook from Twilio
  */
-export async function handleInboundCall(
-  from: string,
-  callSid: string
-): Promise<ServiceResponse<VoiceCall>> {
+export async function handleInboundCall(from: string, callSid: string): Promise<ServiceResponse<VoiceCall>> {
   try {
     // Look up client by phone number
     // For now, create a basic call record
@@ -146,20 +136,20 @@ export async function handleInboundCall(
       direction: 'inbound',
       duration: 0,
       status: 'in-progress',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     console.log(`✅ Received inbound call from ${from} (Call SID: ${callSid})`);
 
     return {
       success: true,
-      data: voiceCall
+      data: voiceCall,
     };
   } catch (error: any) {
     console.error('❌ Failed to handle inbound call:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -185,14 +175,12 @@ export function generateCallTwiML(message?: string): string {
 /**
  * Transcribe audio using OpenAI Whisper
  */
-export async function transcribeAudio(
-  request: TranscriptionRequest
-): Promise<ServiceResponse<string>> {
+export async function transcribeAudio(request: TranscriptionRequest): Promise<ServiceResponse<string>> {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -212,20 +200,20 @@ export async function transcribeAudio(
 
     // Placeholder response
     const transcription = {
-      text: 'This is a placeholder transcription. In production, this would contain the actual audio transcription from Whisper.'
+      text: 'This is a placeholder transcription. In production, this would contain the actual audio transcription from Whisper.',
     };
 
     console.log(`✅ Transcribed audio for call ${request.callId}`);
 
     return {
       success: true,
-      data: transcription.text
+      data: transcription.text,
     };
   } catch (error: any) {
     console.error('❌ Failed to transcribe audio:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -242,7 +230,7 @@ export async function processVoicemail(
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -250,13 +238,13 @@ export async function processVoicemail(
     const transcriptionResult = await transcribeAudio({
       audioUrl,
       callId: '',
-      matterId: ''
+      matterId: '',
     });
 
     if (!transcriptionResult.success) {
       return {
         success: false,
-        error: transcriptionResult.error
+        error: transcriptionResult.error,
       };
     }
 
@@ -281,11 +269,11 @@ Return as JSON:
       model: 'gpt-4o',
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 500,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const analysis = JSON.parse(response.choices[0]?.message?.content || '{}');
@@ -298,20 +286,20 @@ Return as JSON:
       summary: analysis.summary || '',
       actionItems: analysis.actionItems || [],
       urgency: analysis.urgency || 'MEDIUM',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     console.log(`✅ Processed voicemail from ${phoneNumber} - Urgency: ${voicemailData.urgency}`);
 
     return {
       success: true,
-      data: voicemailData
+      data: voicemailData,
     };
   } catch (error: any) {
     console.error('❌ Failed to process voicemail:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -326,17 +314,19 @@ Return as JSON:
 export async function generateCallSummary(
   transcription: string,
   matterId: string
-): Promise<ServiceResponse<{
-  summary: string;
-  keyPoints: string[];
-  actionItems: string[];
-  nextSteps: string[];
-}>> {
+): Promise<
+  ServiceResponse<{
+    summary: string;
+    keyPoints: string[];
+    actionItems: string[];
+    nextSteps: string[];
+  }>
+> {
   try {
     if (!process.env.OPENAI_API_KEY) {
       return {
         success: false,
-        error: 'OpenAI API key not configured'
+        error: 'OpenAI API key not configured',
       };
     }
 
@@ -360,11 +350,11 @@ Return as JSON:
       model: 'gpt-4o',
       messages: [
         { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt }
+        { role: 'user', content: userPrompt },
       ],
       max_tokens: 1000,
       temperature: 0.3,
-      response_format: { type: 'json_object' }
+      response_format: { type: 'json_object' },
     });
 
     const analysis = JSON.parse(response.choices[0]?.message?.content || '{}');
@@ -377,14 +367,14 @@ Return as JSON:
         summary: analysis.summary || '',
         keyPoints: analysis.keyPoints || [],
         actionItems: analysis.actionItems || [],
-        nextSteps: analysis.nextSteps || []
-      }
+        nextSteps: analysis.nextSteps || [],
+      },
     };
   } catch (error: any) {
     console.error('❌ Failed to generate call summary:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -405,27 +395,27 @@ export async function sendSMS(
     if (!twilioClient) {
       return {
         success: false,
-        error: 'Twilio not configured'
+        error: 'Twilio not configured',
       };
     }
 
     const sms = await twilioClient.messages.create({
       to,
       from: TWILIO_PHONE_NUMBER,
-      body: message
+      body: message,
     });
 
     console.log(`✅ Sent SMS to ${to} (Message SID: ${sms.sid})`);
 
     return {
       success: true,
-      data: { messageSid: sms.sid }
+      data: { messageSid: sms.sid },
     };
   } catch (error: any) {
     console.error('❌ Failed to send SMS:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }
@@ -446,13 +436,13 @@ export async function handleInboundSMS(
 
     return {
       success: true,
-      data: { response }
+      data: { response },
     };
   } catch (error: any) {
     console.error('❌ Failed to handle inbound SMS:', error.message);
     return {
       success: false,
-      error: error.message
+      error: error.message,
     };
   }
 }

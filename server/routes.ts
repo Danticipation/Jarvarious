@@ -1,34 +1,35 @@
-import type { Express } from "express";
-import airtableRouter from "./modules/airtable/airtableRouter.js";
-import { initializeFieldServiceModule } from "./modules/field-service/index.js";
+import type { Express } from 'express';
+import airtableRouter from './modules/airtable/airtableRouter.js';
+// import { initializeFieldServiceModule } from './modules/field-service/index.js';
 
 const logger = {
   info: console.log,
-  error: console.error
+  error: console.error,
 };
 
 let systemMode = 'live';
 
 export async function registerRoutes(app: Express, io?: any): Promise<void> {
-
   // Airtable routes
   app.use('/api/airtable', airtableRouter);
 
-  // Field Service module (Phase 53)
+  // TradeFlow module (temporarily disabled for module resolution debugging)
+  /*
   try {
     const fieldServiceRouter = await initializeFieldServiceModule(app, io);
     app.use('/api/field-service', fieldServiceRouter);
-    logger.info('✅ Field Service module registered at /api/field-service');
+    logger.info('✅ TradeFlow module registered at /api/field-service');
   } catch (error) {
-    logger.error('❌ Failed to initialize Field Service module:', error);
+    logger.error('❌ Failed to initialize TradeFlow module:', error);
   }
-  
+  */
+
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {
-    res.json({ 
-      success: true, 
-      systemMode, 
-      timestamp: new Date().toISOString() 
+    res.json({
+      success: true,
+      systemMode,
+      timestamp: new Date().toISOString(),
     });
   });
 
@@ -48,7 +49,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       success: true,
       data: {},
       mode: systemMode,
-      message: "Live data - Airtable integration required"
+      message: 'Live data - Airtable integration required',
     });
   });
 
@@ -58,7 +59,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       success: true,
       data: {},
       mode: systemMode,
-      message: "Live data - API integration required"
+      message: 'Live data - API integration required',
     });
   });
 
@@ -66,7 +67,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   app.get('/api/system-health', (req, res) => {
     res.json({
       success: true,
-      message: "System health status operational"
+      message: 'System health status operational',
     });
   });
 
@@ -76,7 +77,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       success: true,
       data: {},
       mode: systemMode,
-      message: "Live data - API integration required"
+      message: 'Live data - API integration required',
     });
   });
 
@@ -86,8 +87,8 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       success: true,
       data: {
         totalDocuments: 4,
-        lastUpdated: new Date().toISOString()
-      }
+        lastUpdated: new Date().toISOString(),
+      },
     });
   });
 
@@ -95,7 +96,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   app.get('/api/knowledge/documents', (req, res) => {
     res.json({
       success: true,
-      data: []
+      data: [],
     });
   });
 
@@ -123,8 +124,8 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       data: {
         totalCalls: 0,
         completedCalls: 0,
-        avgDuration: '0m 0s'
-      }
+        avgDuration: '0m 0s',
+      },
     });
   });
 
@@ -146,10 +147,10 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   app.post('/api/system/log-event', (req, res) => {
     const { module, trigger } = req.body;
     logger.info(`System event logged - Module: ${module}, Trigger: ${trigger}`);
-    res.json({ 
-      success: true, 
+    res.json({
+      success: true,
       message: 'Event logged successfully',
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     });
   });
 
@@ -162,8 +163,8 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       timestamp: new Date().toISOString(),
       data: {
         contentId: `content_${Date.now()}`,
-        status: 'processing'
-      }
+        status: 'processing',
+      },
     });
   });
 
@@ -174,7 +175,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
       message: 'Pipeline started (demo mode)',
       total_records: 0,
       active_calls: 0,
-      activeCalls: []
+      activeCalls: [],
     });
   });
 
@@ -182,9 +183,9 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     res.json({
       success: true,
       message: 'Pipeline stopped (demo mode)',
-      stopped_calls: 0
+      stopped_calls: 0,
     });
   });
 
-  logger.info("✅ Command Center routes registered successfully");
+  logger.info('✅ Command Center routes registered successfully');
 }

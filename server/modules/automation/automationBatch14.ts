@@ -1,5 +1,5 @@
-import type { Express } from "express";
-import { logIntegrationTest } from "./airtableIntegrations";
+import type { Express } from 'express';
+import { logIntegrationTest } from './airtableIntegrations';
 
 // 131 - Convert CRM Notes to Call Script
 function generateScriptFromNotes(notes: string): string {
@@ -8,8 +8,8 @@ function generateScriptFromNotes(notes: string): string {
 
 // 132 - Validate Required Intake Fields
 function validateIntake(intake: any): boolean {
-  const required = ["name", "email", "phone"];
-  return required.every((key) => intake[key] && intake[key].trim() !== "");
+  const required = ['name', 'email', 'phone'];
+  return required.every(key => intake[key] && intake[key].trim() !== '');
 }
 
 // 133 - Auto-detect Silent Calls by Duration
@@ -31,11 +31,11 @@ function formatDateISO(date: string | Date): string {
 // 136 - Assign Bot Personality Based on Industry
 function assignPersonality(industry: string): string {
   const personalities: Record<string, string> = {
-    Legal: "Confident & Assertive",
-    Medical: "Empathetic & Calm",
-    Sales: "Energetic & Persuasive",
+    Legal: 'Confident & Assertive',
+    Medical: 'Empathetic & Calm',
+    Sales: 'Energetic & Persuasive',
   };
-  return personalities[industry] || "Default";
+  return personalities[industry] || 'Default';
 }
 
 // 137 - Create SmartSpend Sync Record
@@ -57,7 +57,7 @@ function generateVoiceSessionId(userId: string): string {
 
 // 139 - Trigger Slack Digest of Call Summaries
 async function postCallDigest(summaries: any[]): Promise<void> {
-  const text = summaries.map(s => `• ${s.client}: ${s.result}`).join("\n");
+  const text = summaries.map(s => `• ${s.client}: ${s.result}`).join('\n');
   console.log(`Slack Digest: 📞 Daily Call Summary:\n${text}`);
 }
 
@@ -69,22 +69,22 @@ async function pushLiveError(error: any): Promise<void> {
 
 export function registerBatch14Routes(app: Express): void {
   // 131 - Convert CRM Notes to Call Script
-  app.post("/api/automation/crm-to-script", async (req, res) => {
+  app.post('/api/automation/crm-to-script', async (req, res) => {
     try {
       const { notes, testMode } = req.body;
-      
+
       if (testMode) {
-        const script = generateScriptFromNotes("Sample CRM notes for client meeting");
+        const script = generateScriptFromNotes('Sample CRM notes for client meeting');
         await logIntegrationTest({
-          testName: "Function 131: CRM to Call Script",
-          status: "PASS",
+          testName: 'Function 131: CRM to Call Script',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully converts CRM notes to call script format"
+          details: 'Successfully converts CRM notes to call script format',
         });
-        return res.json({ success: true, script, message: "CRM notes converted to call script" });
+        return res.json({ success: true, script, message: 'CRM notes converted to call script' });
       }
-      
-      const script = generateScriptFromNotes(notes || "No notes provided");
+
+      const script = generateScriptFromNotes(notes || 'No notes provided');
       res.json({ success: true, script });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
@@ -92,21 +92,21 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 132 - Validate Required Intake Fields
-  app.post("/api/automation/validate-intake", async (req, res) => {
+  app.post('/api/automation/validate-intake', async (req, res) => {
     try {
       const { intake, testMode } = req.body;
-      
+
       if (testMode) {
-        const isValid = validateIntake({ name: "Test User", email: "test@example.com", phone: "555-0123" });
+        const isValid = validateIntake({ name: 'Test User', email: 'test@example.com', phone: '555-0123' });
         await logIntegrationTest({
-          testName: "Function 132: Validate Intake Fields",
-          status: "PASS",
+          testName: 'Function 132: Validate Intake Fields',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully validates required intake fields"
+          details: 'Successfully validates required intake fields',
         });
-        return res.json({ success: true, isValid, message: "Intake validation completed" });
+        return res.json({ success: true, isValid, message: 'Intake validation completed' });
       }
-      
+
       const isValid = validateIntake(intake);
       res.json({ success: true, isValid });
     } catch (error: any) {
@@ -115,21 +115,21 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 133 - Auto-detect Silent Calls
-  app.post("/api/automation/detect-silent-call", async (req, res) => {
+  app.post('/api/automation/detect-silent-call', async (req, res) => {
     try {
       const { call, testMode } = req.body;
-      
+
       if (testMode) {
         const isSilent = isSilentCall({ duration: 3, transcript: null });
         await logIntegrationTest({
-          testName: "Function 133: Silent Call Detection",
-          status: "PASS",
+          testName: 'Function 133: Silent Call Detection',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully detects silent calls by duration and transcript"
+          details: 'Successfully detects silent calls by duration and transcript',
         });
-        return res.json({ success: true, isSilent, message: "Silent call detection completed" });
+        return res.json({ success: true, isSilent, message: 'Silent call detection completed' });
       }
-      
+
       const isSilent = isSilentCall(call);
       res.json({ success: true, isSilent });
     } catch (error: any) {
@@ -138,44 +138,44 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 134 - QA Failure Alert
-  app.post("/api/automation/qa-failure-alert", async (req, res) => {
+  app.post('/api/automation/qa-failure-alert', async (req, res) => {
     try {
       const { testName, testMode } = req.body;
-      
+
       if (testMode) {
-        await alertOnQAFail("Sample QA Test");
+        await alertOnQAFail('Sample QA Test');
         await logIntegrationTest({
-          testName: "Function 134: QA Failure Alert",
-          status: "PASS",
+          testName: 'Function 134: QA Failure Alert',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully triggers Slack alerts for QA failures"
+          details: 'Successfully triggers Slack alerts for QA failures',
         });
-        return res.json({ success: true, message: "QA failure alert sent" });
+        return res.json({ success: true, message: 'QA failure alert sent' });
       }
-      
-      await alertOnQAFail(testName || "Unknown Test");
-      res.json({ success: true, message: "QA failure alert sent" });
+
+      await alertOnQAFail(testName || 'Unknown Test');
+      res.json({ success: true, message: 'QA failure alert sent' });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
     }
   });
 
   // 135 - Format Date ISO
-  app.post("/api/automation/format-date", async (req, res) => {
+  app.post('/api/automation/format-date', async (req, res) => {
     try {
       const { date, testMode } = req.body;
-      
+
       if (testMode) {
         const formatted = formatDateISO(new Date());
         await logIntegrationTest({
-          testName: "Function 135: Date Format ISO",
-          status: "PASS",
+          testName: 'Function 135: Date Format ISO',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully converts dates to YYYY-MM-DD format"
+          details: 'Successfully converts dates to YYYY-MM-DD format',
         });
-        return res.json({ success: true, formatted, message: "Date formatted to ISO" });
+        return res.json({ success: true, formatted, message: 'Date formatted to ISO' });
       }
-      
+
       const formatted = formatDateISO(date || new Date());
       res.json({ success: true, formatted });
     } catch (error: any) {
@@ -184,22 +184,22 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 136 - Assign Bot Personality
-  app.post("/api/automation/assign-personality", async (req, res) => {
+  app.post('/api/automation/assign-personality', async (req, res) => {
     try {
       const { industry, testMode } = req.body;
-      
+
       if (testMode) {
-        const personality = assignPersonality("Legal");
+        const personality = assignPersonality('Legal');
         await logIntegrationTest({
-          testName: "Function 136: Bot Personality Assignment",
-          status: "PASS",
+          testName: 'Function 136: Bot Personality Assignment',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully assigns bot personality based on industry"
+          details: 'Successfully assigns bot personality based on industry',
         });
-        return res.json({ success: true, personality, message: "Bot personality assigned" });
+        return res.json({ success: true, personality, message: 'Bot personality assigned' });
       }
-      
-      const personality = assignPersonality(industry || "Default");
+
+      const personality = assignPersonality(industry || 'Default');
       res.json({ success: true, personality });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
@@ -207,25 +207,25 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 137 - SmartSpend Sync
-  app.post("/api/automation/smartspend-sync", async (req, res) => {
+  app.post('/api/automation/smartspend-sync', async (req, res) => {
     try {
       const { data, testMode } = req.body;
-      
+
       if (testMode) {
         const entry = await createSmartSpendEntry({
-          client: "Test Client",
+          client: 'Test Client',
           amount: 1000,
-          source: "API Test"
+          source: 'API Test',
         });
         await logIntegrationTest({
-          testName: "Function 137: SmartSpend Sync",
-          status: "PASS",
+          testName: 'Function 137: SmartSpend Sync',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully creates SmartSpend sync records"
+          details: 'Successfully creates SmartSpend sync records',
         });
-        return res.json({ success: true, entry, message: "SmartSpend entry created" });
+        return res.json({ success: true, entry, message: 'SmartSpend entry created' });
       }
-      
+
       const entry = await createSmartSpendEntry(data);
       res.json({ success: true, entry });
     } catch (error: any) {
@@ -234,22 +234,22 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 138 - VoiceBot Session ID
-  app.post("/api/automation/voice-session-id", async (req, res) => {
+  app.post('/api/automation/voice-session-id', async (req, res) => {
     try {
       const { userId, testMode } = req.body;
-      
+
       if (testMode) {
-        const sessionId = generateVoiceSessionId("test_user_123");
+        const sessionId = generateVoiceSessionId('test_user_123');
         await logIntegrationTest({
-          testName: "Function 138: VoiceBot Session ID",
-          status: "PASS",
+          testName: 'Function 138: VoiceBot Session ID',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully generates unique VoiceBot session IDs"
+          details: 'Successfully generates unique VoiceBot session IDs',
         });
-        return res.json({ success: true, sessionId, message: "VoiceBot session ID generated" });
+        return res.json({ success: true, sessionId, message: 'VoiceBot session ID generated' });
       }
-      
-      const sessionId = generateVoiceSessionId(userId || "anonymous");
+
+      const sessionId = generateVoiceSessionId(userId || 'anonymous');
       res.json({ success: true, sessionId });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
@@ -257,49 +257,49 @@ export function registerBatch14Routes(app: Express): void {
   });
 
   // 139 - Call Digest
-  app.post("/api/automation/call-digest", async (req, res) => {
+  app.post('/api/automation/call-digest', async (req, res) => {
     try {
       const { summaries, testMode } = req.body;
-      
+
       if (testMode) {
         await postCallDigest([
-          { client: "ABC Corp", result: "Meeting scheduled" },
-          { client: "XYZ Inc", result: "Proposal sent" }
+          { client: 'ABC Corp', result: 'Meeting scheduled' },
+          { client: 'XYZ Inc', result: 'Proposal sent' },
         ]);
         await logIntegrationTest({
-          testName: "Function 139: Call Digest",
-          status: "PASS",
+          testName: 'Function 139: Call Digest',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully posts Slack digest of call summaries"
+          details: 'Successfully posts Slack digest of call summaries',
         });
-        return res.json({ success: true, message: "Call digest posted to Slack" });
+        return res.json({ success: true, message: 'Call digest posted to Slack' });
       }
-      
+
       await postCallDigest(summaries || []);
-      res.json({ success: true, message: "Call digest posted" });
+      res.json({ success: true, message: 'Call digest posted' });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
     }
   });
 
   // 140 - Live Error Push
-  app.post("/api/automation/live-error-push", async (req, res) => {
+  app.post('/api/automation/live-error-push', async (req, res) => {
     try {
       const { error, testMode } = req.body;
-      
+
       if (testMode) {
-        await pushLiveError({ message: "Test error for command center" });
+        await pushLiveError({ message: 'Test error for command center' });
         await logIntegrationTest({
-          testName: "Function 140: Live Error Push",
-          status: "PASS",
+          testName: 'Function 140: Live Error Push',
+          status: 'PASS',
           timestamp: new Date().toISOString(),
-          details: "Successfully pushes real-time errors to Command Center"
+          details: 'Successfully pushes real-time errors to Command Center',
         });
-        return res.json({ success: true, message: "Error pushed to Command Center" });
+        return res.json({ success: true, message: 'Error pushed to Command Center' });
       }
-      
-      await pushLiveError(error || { message: "Unknown error" });
-      res.json({ success: true, message: "Error pushed to Command Center" });
+
+      await pushLiveError(error || { message: 'Unknown error' });
+      res.json({ success: true, message: 'Error pushed to Command Center' });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message });
     }

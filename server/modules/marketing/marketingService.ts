@@ -1,9 +1,7 @@
 import Airtable from 'airtable';
 
 // Initialize Airtable
-const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(
-  process.env.AIRTABLE_BASE_ID || ''
-);
+const base = new Airtable({ apiKey: process.env.AIRTABLE_API_KEY }).base(process.env.AIRTABLE_BASE_ID || '');
 
 // ============================================================================
 // TYPE DEFINITIONS
@@ -228,7 +226,7 @@ class MarketingService {
       tags: JSON.stringify(params.tags || []),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatCampaignRecord(record);
@@ -238,7 +236,7 @@ class MarketingService {
     try {
       const record = await this.base('Campaigns').find(campaignId);
       return this.formatCampaignRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -255,7 +253,7 @@ class MarketingService {
       .select({
         filterByFormula: formula || undefined,
         maxRecords: filters?.limit || 100,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -311,16 +309,13 @@ class MarketingService {
       tags: JSON.stringify(params.tags || []),
       createdBy: params.createdBy,
       lastUpdated: now,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatAudienceRecord(record);
   }
 
-  async listAudiences(filters?: {
-    segmentType?: SegmentType;
-    isActive?: boolean;
-  }): Promise<Audience[]> {
+  async listAudiences(filters?: { segmentType?: SegmentType; isActive?: boolean }): Promise<Audience[]> {
     let formula = '';
     const conditions: string[] = [];
 
@@ -336,7 +331,7 @@ class MarketingService {
     const records = await this.base('Audiences')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -377,7 +372,7 @@ class MarketingService {
       impressions: 0,
       clicks: 0,
       conversions: 0,
-      revenue: 0
+      revenue: 0,
     }));
 
     const record = await this.base('ABTests').create({
@@ -393,7 +388,7 @@ class MarketingService {
       metrics: JSON.stringify({ ctr: [], conversionRate: [], roas: [], costPerConversion: [] }),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatABTestRecord(record);
@@ -403,7 +398,7 @@ class MarketingService {
     try {
       const record = await this.base('ABTests').find(testId);
       return this.formatABTestRecord(record);
-    } catch (error) {
+    } catch (error: any) {
       return null;
     }
   }
@@ -412,7 +407,7 @@ class MarketingService {
     const records = await this.base('ABTests')
       .select({
         filterByFormula: `{campaignId} = '${campaignId}'`,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -433,7 +428,7 @@ class MarketingService {
   async declareWinner(testId: string, winnerId: string): Promise<ABTest> {
     return this.updateABTest(testId, {
       status: 'completed',
-      winner: winnerId
+      winner: winnerId,
     } as any);
   }
 
@@ -471,14 +466,14 @@ class MarketingService {
       cpa,
       roas,
       conversionRate,
-      createdAt: now
+      createdAt: now,
     });
 
     // Update campaign spent
     const campaign = await this.getCampaign(params.campaignId);
     if (campaign) {
       await this.updateCampaign(params.campaignId, {
-        spent: campaign.spent + params.spent
+        spent: campaign.spent + params.spent,
       } as any);
     }
 
@@ -502,7 +497,7 @@ class MarketingService {
     const records = await this.base('CampaignPerformance')
       .select({
         filterByFormula: formula,
-        sort: [{ field: 'date', direction: 'desc' }]
+        sort: [{ field: 'date', direction: 'desc' }],
       })
       .all();
 
@@ -540,22 +535,18 @@ class MarketingService {
       performance: JSON.stringify({ views: 0, clicks: 0, conversions: 0 }),
       createdBy: params.createdBy,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatAssetRecord(record);
   }
 
-  async listAssets(filters?: {
-    type?: string;
-    campaignId?: string;
-    tags?: string[];
-  }): Promise<MarketingAsset[]> {
+  async listAssets(filters?: { type?: string; campaignId?: string; tags?: string[] }): Promise<MarketingAsset[]> {
     const formula = this.buildAssetFilterFormula(filters);
     const records = await this.base('MarketingAssets')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'createdAt', direction: 'desc' }]
+        sort: [{ field: 'createdAt', direction: 'desc' }],
       })
       .all();
 
@@ -605,7 +596,7 @@ class MarketingService {
       assignedTo: params.assignedTo,
       capturedAt: now,
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     });
 
     return this.formatLeadRecord(record);
@@ -621,7 +612,7 @@ class MarketingService {
     const records = await this.base('MarketingLeads')
       .select({
         filterByFormula: formula || undefined,
-        sort: [{ field: 'score', direction: 'desc' }]
+        sort: [{ field: 'score', direction: 'desc' }],
       })
       .all();
 
@@ -654,10 +645,7 @@ class MarketingService {
     const now = new Date().toISOString();
 
     // Calculate weights based on attribution model
-    const touchpointsWithWeights = this.calculateAttributionWeights(
-      params.touchpoints,
-      params.attributionModel
-    );
+    const touchpointsWithWeights = this.calculateAttributionWeights(params.touchpoints, params.attributionModel);
 
     const record = await this.base('Attributions').create({
       leadId: params.leadId,
@@ -665,7 +653,7 @@ class MarketingService {
       touchpoints: JSON.stringify(touchpointsWithWeights),
       attributionModel: params.attributionModel,
       revenue: params.revenue,
-      createdAt: now
+      createdAt: now,
     });
 
     return this.formatAttributionRecord(record);
@@ -679,7 +667,7 @@ class MarketingService {
     const formula = this.buildAttributionFilterFormula(filters);
     const records = await this.base('Attributions')
       .select({
-        filterByFormula: formula || undefined
+        filterByFormula: formula || undefined,
       })
       .all();
 
@@ -710,7 +698,7 @@ class MarketingService {
       tags: JSON.parse(record.fields.tags || '[]'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -726,7 +714,7 @@ class MarketingService {
       tags: JSON.parse(record.fields.tags || '[]'),
       createdBy: record.fields.createdBy,
       lastUpdated: record.fields.lastUpdated,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -746,7 +734,7 @@ class MarketingService {
       metrics: JSON.parse(record.fields.metrics || '{}'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -765,7 +753,7 @@ class MarketingService {
       cpa: record.fields.cpa,
       roas: record.fields.roas,
       conversionRate: record.fields.conversionRate,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -784,7 +772,7 @@ class MarketingService {
       performance: JSON.parse(record.fields.performance || '{}'),
       createdBy: record.fields.createdBy,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -804,7 +792,7 @@ class MarketingService {
       assignedTo: record.fields.assignedTo,
       capturedAt: record.fields.capturedAt,
       createdAt: record.fields.createdAt,
-      updatedAt: record.fields.updatedAt
+      updatedAt: record.fields.updatedAt,
     };
   }
 
@@ -816,7 +804,7 @@ class MarketingService {
       touchpoints: JSON.parse(record.fields.touchpoints || '[]'),
       attributionModel: record.fields.attributionModel,
       revenue: record.fields.revenue,
-      createdAt: record.fields.createdAt
+      createdAt: record.fields.createdAt,
     };
   }
 
@@ -871,10 +859,7 @@ class MarketingService {
     return Math.floor(Math.random() * 100000) + 1000;
   }
 
-  private calculateAttributionWeights(
-    touchpoints: Touchpoint[],
-    model: string
-  ): Touchpoint[] {
+  private calculateAttributionWeights(touchpoints: Touchpoint[], model: string): Touchpoint[] {
     const count = touchpoints.length;
 
     return touchpoints.map((tp, index) => {

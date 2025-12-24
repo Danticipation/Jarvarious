@@ -13,14 +13,7 @@ import {
   clearCache,
   clearTableCache,
 } from './fieldServiceAirtable';
-import type {
-  Technician,
-  GPSLocation,
-  Job,
-  TechnicianFilters,
-  GPSCoordinates,
-  ServiceResponse,
-} from '../types';
+import type { Technician, GPSLocation, Job, TechnicianFilters, GPSCoordinates, ServiceResponse } from '../types';
 import { TechnicianStatus, DEFAULTS } from '../constants';
 
 // ============================================================================
@@ -34,12 +27,7 @@ class TechnicianService {
   async createTechnician(data: Partial<Technician>): Promise<ServiceResponse<Technician>> {
     try {
       // Validate required fields
-      if (
-        !data['First Name'] ||
-        !data['Last Name'] ||
-        !data['Email'] ||
-        !data['Phone']
-      ) {
+      if (!data['First Name'] || !data['Last Name'] || !data['Email'] || !data['Phone']) {
         return {
           success: false,
           error: 'First Name, Last Name, Email, and Phone are required',
@@ -62,16 +50,14 @@ class TechnicianService {
       const techFields: Record<string, any> = {
         'First Name': data['First Name'],
         'Last Name': data['Last Name'],
-        'Email': data['Email'],
-        'Phone': data['Phone'],
+        Email: data['Email'],
+        Phone: data['Phone'],
         'Employment Type': data['Employment Type'] || 'employee',
         'Hire Date': data['Hire Date'],
-        'Trades': data['Trades'] || [],
-        'Certifications': data['Certifications']
-          ? JSON.stringify(data['Certifications'])
-          : null,
+        Trades: data['Trades'] || [],
+        Certifications: data['Certifications'] ? JSON.stringify(data['Certifications']) : null,
         'Skill Level': data['Skill Level'] || 'journeyman',
-        'Status': data['Status'] || 'available',
+        Status: data['Status'] || 'available',
         'Default Start Time': data['Default Start Time'] || DEFAULTS.DEFAULT_START_TIME,
         'Default End Time': data['Default End Time'] || DEFAULTS.DEFAULT_END_TIME,
         'Hourly Rate': data['Hourly Rate'],
@@ -127,7 +113,7 @@ class TechnicianService {
       // Trade filter
       if (filters?.trade) {
         const trades = Array.isArray(filters.trade) ? filters.trade : [filters.trade];
-        const tradeConditions = trades.map((trade) => `FIND('${trade}', ARRAYJOIN({Trades}))`);
+        const tradeConditions = trades.map(trade => `FIND('${trade}', ARRAYJOIN({Trades}))`);
         filterParts.push(`OR(${tradeConditions.join(', ')})`);
       }
 
@@ -158,10 +144,7 @@ class TechnicianService {
   /**
    * Update technician
    */
-  async updateTechnician(
-    technicianId: string,
-    updates: Partial<Technician>
-  ): Promise<ServiceResponse<Technician>> {
+  async updateTechnician(technicianId: string, updates: Partial<Technician>): Promise<ServiceResponse<Technician>> {
     try {
       const technician = await findRecordById<Technician>(Tables.TECHNICIANS, technicianId);
       if (!technician) {
@@ -205,11 +188,7 @@ class TechnicianService {
         }
       }
 
-      const updatedTechnician = await updateRecord<Technician>(
-        Tables.TECHNICIANS,
-        technicianId,
-        updateFields
-      );
+      const updatedTechnician = await updateRecord<Technician>(Tables.TECHNICIANS, technicianId, updateFields);
 
       clearCache(`${Tables.TECHNICIANS}:${technicianId}`);
       clearTableCache(Tables.TECHNICIANS);
@@ -281,14 +260,14 @@ class TechnicianService {
 
       // Create GPS location record
       const gpsFields: Record<string, any> = {
-        'Technician': [technicianId],
-        'Latitude': location.latitude,
-        'Longitude': location.longitude,
+        Technician: [technicianId],
+        Latitude: location.latitude,
+        Longitude: location.longitude,
         'Accuracy Meters': location.accuracy,
         'Altitude Meters': location.altitude,
-        'Heading': location.heading,
+        Heading: location.heading,
         'Speed MPH': location.speed,
-        'Status': location.status || 'available',
+        Status: location.status || 'available',
         'Battery Level Percent': location.batteryLevel,
         'Recorded At': now,
       };
@@ -362,10 +341,7 @@ class TechnicianService {
         return { success: false, error: 'Technician not found' };
       }
 
-      if (
-        !technician['Current Latitude'] ||
-        !technician['Current Longitude']
-      ) {
+      if (!technician['Current Latitude'] || !technician['Current Longitude']) {
         return { success: true, data: null };
       }
 
@@ -409,11 +385,7 @@ class TechnicianService {
   /**
    * Get technician schedule for date range
    */
-  async getSchedule(
-    technicianId: string,
-    startDate: string,
-    endDate: string
-  ): Promise<ServiceResponse<Job[]>> {
+  async getSchedule(technicianId: string, startDate: string, endDate: string): Promise<ServiceResponse<Job[]>> {
     try {
       const jobs = await fetchAllRecords<Job>(Tables.JOBS, {
         filterFormula: `AND(
@@ -439,7 +411,7 @@ class TechnicianService {
    */
   async updateStatus(
     technicianId: string,
-    status: typeof TechnicianStatus[keyof typeof TechnicianStatus]
+    status: (typeof TechnicianStatus)[keyof typeof TechnicianStatus]
   ): Promise<ServiceResponse<Technician>> {
     try {
       const technician = await findRecordById<Technician>(Tables.TECHNICIANS, technicianId);
@@ -447,11 +419,7 @@ class TechnicianService {
         return { success: false, error: 'Technician not found' };
       }
 
-      const updatedTechnician = await updateRecord<Technician>(
-        Tables.TECHNICIANS,
-        technicianId,
-        { 'Status': status }
-      );
+      const updatedTechnician = await updateRecord<Technician>(Tables.TECHNICIANS, technicianId, { Status: status });
 
       clearCache(`${Tables.TECHNICIANS}:${technicianId}`);
       clearTableCache(Tables.TECHNICIANS);
@@ -500,14 +468,16 @@ class TechnicianService {
     technicianId: string,
     startDate?: string,
     endDate?: string
-  ): Promise<ServiceResponse<{
-    totalJobs: number;
-    completedJobs: number;
-    totalRevenue: number;
-    avgTicket: number;
-    avgRating: number;
-    callbackRate: number;
-  }>> {
+  ): Promise<
+    ServiceResponse<{
+      totalJobs: number;
+      completedJobs: number;
+      totalRevenue: number;
+      avgTicket: number;
+      avgRating: number;
+      callbackRate: number;
+    }>
+  > {
     try {
       let filterFormula = `FIND('${technicianId}', ARRAYJOIN({Technician}))`;
 
@@ -523,20 +493,19 @@ class TechnicianService {
         filterFormula,
       });
 
-      const completedJobs = jobs.filter((job) => job['Status'] === 'completed');
+      const completedJobs = jobs.filter(job => job['Status'] === 'completed');
       const totalRevenue = completedJobs.reduce((sum, job) => sum + (job['Total'] || 0), 0);
       const avgTicket = completedJobs.length > 0 ? totalRevenue / completedJobs.length : 0;
 
       // Calculate average rating from completed jobs
-      const ratedJobs = completedJobs.filter((job) => job['Customer Feedback Rating']);
+      const ratedJobs = completedJobs.filter(job => job['Customer Feedback Rating']);
       const avgRating =
         ratedJobs.length > 0
-          ? ratedJobs.reduce((sum, job) => sum + (job['Customer Feedback Rating'] || 0), 0) /
-            ratedJobs.length
+          ? ratedJobs.reduce((sum, job) => sum + (job['Customer Feedback Rating'] || 0), 0) / ratedJobs.length
           : 0;
 
       // Calculate callback rate
-      const callbackJobs = jobs.filter((job) => job['Is Callback']);
+      const callbackJobs = jobs.filter(job => job['Is Callback']);
       const callbackRate = jobs.length > 0 ? (callbackJobs.length / jobs.length) * 100 : 0;
 
       return {

@@ -19,7 +19,7 @@ router.post('/documents', async (req: Request, res: Response) => {
     if (!document.title || !document.content || !document.documentType) {
       return res.status(400).json({
         success: false,
-        error: 'Missing required fields: title, content, documentType'
+        error: 'Missing required fields: title, content, documentType',
       });
     }
 
@@ -29,26 +29,26 @@ router.post('/documents', async (req: Request, res: Response) => {
       // Create embeddings if document is published
       if (document.status === 'published' && result.documentId) {
         // Fire and forget - don't wait for embeddings
-        embeddingService.createDocumentEmbeddings(result.documentId).catch(err =>
-          console.error('Error creating embeddings:', err)
-        );
+        embeddingService
+          .createDocumentEmbeddings(result.documentId)
+          .catch(err => console.error('Error creating embeddings:', err));
       }
 
       res.status(201).json({
         success: true,
         documentId: result.documentId,
-        message: 'Knowledge document created successfully'
+        message: 'Knowledge document created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create document'
+      error: error instanceof Error ? error.message : 'Failed to create document',
     });
   }
 });
@@ -65,18 +65,18 @@ router.get('/documents/:documentId', async (req: Request, res: Response) => {
     if (document) {
       res.json({
         success: true,
-        document
+        document,
       });
     } else {
       res.status(404).json({
         success: false,
-        error: 'Document not found'
+        error: 'Document not found',
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch document'
+      error: error instanceof Error ? error.message : 'Failed to fetch document',
     });
   }
 });
@@ -110,12 +110,12 @@ router.get('/documents', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: documents.length,
-      documents
+      documents,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to list documents'
+      error: error instanceof Error ? error.message : 'Failed to list documents',
     });
   }
 });
@@ -135,25 +135,26 @@ router.patch('/documents/:documentId', async (req: Request, res: Response) => {
       // Regenerate embeddings if content or status changed
       if ((updates.content || updates.status === 'published') && documentId) {
         // Fire and forget
-        embeddingService.deleteDocumentEmbeddings(documentId)
+        embeddingService
+          .deleteDocumentEmbeddings(documentId)
           .then(() => embeddingService.createDocumentEmbeddings(documentId))
           .catch(err => console.error('Error updating embeddings:', err));
       }
 
       res.json({
         success: true,
-        message: 'Document updated successfully'
+        message: 'Document updated successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to update document'
+      error: error instanceof Error ? error.message : 'Failed to update document',
     });
   }
 });
@@ -175,18 +176,18 @@ router.delete('/documents/:documentId', async (req: Request, res: Response) => {
     if (result.success) {
       res.json({
         success: true,
-        message: 'Document deleted successfully'
+        message: 'Document deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete document'
+      error: error instanceof Error ? error.message : 'Failed to delete document',
     });
   }
 });
@@ -202,7 +203,7 @@ router.post('/documents/bulk', async (req: Request, res: Response) => {
     if (!Array.isArray(documents) || documents.length === 0) {
       return res.status(400).json({
         success: false,
-        error: 'documents must be a non-empty array'
+        error: 'documents must be a non-empty array',
       });
     }
 
@@ -212,18 +213,18 @@ router.post('/documents/bulk', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         count: result.count,
-        message: 'Documents created successfully'
+        message: 'Documents created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to bulk create documents'
+      error: error instanceof Error ? error.message : 'Failed to bulk create documents',
     });
   }
 });
@@ -243,7 +244,7 @@ router.post('/search', async (req: Request, res: Response) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'query is required'
+        error: 'query is required',
       });
     }
 
@@ -259,12 +260,12 @@ router.post('/search', async (req: Request, res: Response) => {
       success: true,
       query,
       count: results.length,
-      results
+      results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to search documents'
+      error: error instanceof Error ? error.message : 'Failed to search documents',
     });
   }
 });
@@ -280,7 +281,7 @@ router.get('/search', async (req: Request, res: Response) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'query parameter (q) is required'
+        error: 'query parameter (q) is required',
       });
     }
 
@@ -308,12 +309,12 @@ router.get('/search', async (req: Request, res: Response) => {
       success: true,
       query,
       count: results.length,
-      results
+      results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to search documents'
+      error: error instanceof Error ? error.message : 'Failed to search documents',
     });
   }
 });
@@ -333,12 +334,12 @@ router.get('/documents/:documentId/similar', async (req: Request, res: Response)
       success: true,
       documentId,
       count: results.length,
-      results
+      results,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to find similar documents'
+      error: error instanceof Error ? error.message : 'Failed to find similar documents',
     });
   }
 });
@@ -361,18 +362,18 @@ router.post('/embeddings/:documentId', async (req: Request, res: Response) => {
       res.status(201).json({
         success: true,
         count: result.count,
-        message: 'Embeddings created successfully'
+        message: 'Embeddings created successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to create embeddings'
+      error: error instanceof Error ? error.message : 'Failed to create embeddings',
     });
   }
 });
@@ -390,12 +391,12 @@ router.get('/embeddings/:documentId', async (req: Request, res: Response) => {
     res.json({
       success: true,
       count: embeddings.length,
-      embeddings
+      embeddings,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch embeddings'
+      error: error instanceof Error ? error.message : 'Failed to fetch embeddings',
     });
   }
 });
@@ -413,18 +414,18 @@ router.delete('/embeddings/:documentId', async (req: Request, res: Response) => 
     if (result.success) {
       res.json({
         success: true,
-        message: 'Embeddings deleted successfully'
+        message: 'Embeddings deleted successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to delete embeddings'
+      error: error instanceof Error ? error.message : 'Failed to delete embeddings',
     });
   }
 });
@@ -441,18 +442,18 @@ router.post('/embeddings/rebuild', async (req: Request, res: Response) => {
       res.json({
         success: true,
         count: result.count,
-        message: 'All embeddings rebuilt successfully'
+        message: 'All embeddings rebuilt successfully',
       });
     } else {
       res.status(400).json({
         success: false,
-        error: result.error
+        error: result.error,
       });
     }
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to rebuild embeddings'
+      error: error instanceof Error ? error.message : 'Failed to rebuild embeddings',
     });
   }
 });
@@ -471,12 +472,12 @@ router.get('/stats', async (req: Request, res: Response) => {
 
     res.json({
       success: true,
-      stats
+      stats,
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to fetch statistics'
+      error: error instanceof Error ? error.message : 'Failed to fetch statistics',
     });
   }
 });
@@ -491,12 +492,12 @@ router.post('/clear-cache', (req: Request, res: Response) => {
     embeddingService.clearCache();
     res.json({
       success: true,
-      message: 'Knowledge base cache cleared successfully'
+      message: 'Knowledge base cache cleared successfully',
     });
-  } catch (error) {
+  } catch (error: any) {
     res.status(500).json({
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to clear cache'
+      error: error instanceof Error ? error.message : 'Failed to clear cache',
     });
   }
 });
@@ -517,8 +518,8 @@ router.get('/health', (req: Request, res: Response) => {
     services: {
       documents: 'available',
       embeddings: 'available',
-      search: 'available'
-    }
+      search: 'available',
+    },
   });
 });
 
