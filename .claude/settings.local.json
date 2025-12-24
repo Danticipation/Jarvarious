@@ -17,7 +17,8 @@
       "Bash(npx http-server:*)",
       "Bash(cp:*)",
       "Bash(node:*)",
-      "Bash(npm run build:*)"
+      "Bash(npm run build:*)",
+      "WebSearch"
     ],
     "deny": []
   }

@@ -78,14 +78,65 @@
 }
 
 /* ============================================================================
+   LIGHT THEME OVERRIDES
+   ========================================================================= */
+
+.light {
+  /* Light Theme Colors */
+  --legal-bg-primary: #ffffff;
+  --legal-bg-secondary: #f9fafb;
+  --legal-bg-tertiary: #f3f4f6;
+  --legal-bg-elevated: #ffffff;
+  --legal-bg-glass: rgba(255, 255, 255, 0.9);
+
+  /* Text Colors */
+  --legal-text-primary: #0f2140;
+  --legal-text-secondary: #1e4778;
+  --legal-text-muted: #627d98;
+
+  /* Borders */
+  --legal-border-color: rgba(30, 71, 120, 0.2);
+  --legal-border-light: rgba(30, 71, 120, 0.1);
+
+  /* Shadows */
+  --legal-shadow-sm: 0 1px 3px rgba(15, 33, 64, 0.1);
+  --legal-shadow-md: 0 4px 6px rgba(15, 33, 64, 0.15);
+  --legal-shadow-lg: 0 10px 20px rgba(15, 33, 64, 0.2);
+}
+
+.dark {
+  /* Dark Theme Colors (default) */
+  --legal-bg-primary: #000000;
+  --legal-bg-secondary: #0a0a0a;
+  --legal-bg-tertiary: #141414;
+  --legal-bg-elevated: #1a1a1a;
+  --legal-bg-glass: rgba(26, 26, 26, 0.7);
+
+  /* Text Colors */
+  --legal-text-primary: #f9fafb;
+  --legal-text-secondary: #d1d5db;
+  --legal-text-muted: #9ca3af;
+
+  /* Borders */
+  --legal-border-color: rgba(13, 130, 218, 0.3);
+  --legal-border-light: rgba(255, 255, 255, 0.1);
+
+  /* Shadows */
+  --legal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --legal-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --legal-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================================
    GLOBAL LEGALFLOW STYLES
    ========================================================================= */
 
 .legalflow-app {
   font-family: 'Inter', system-ui, sans-serif;
-  background-color: #000000;
-  color: #f9fafb;
+  background-color: var(--legal-bg-primary);
+  color: var(--legal-text-primary);
   min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* Headings - DM Sans per prompt */

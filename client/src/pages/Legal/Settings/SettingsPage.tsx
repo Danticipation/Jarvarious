@@ -4,12 +4,13 @@
  */
 
 import React, { useState } from 'react';
-import { Building2, Users, DollarSign, FileText, Zap, Bell, Globe, Shield } from 'lucide-react';
+import { Building2, Users, DollarSign, FileText, Zap, Bell, Globe, Shield, Palette } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
+import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -18,10 +19,11 @@ import { cn } from '@/lib/utils';
 
 export const SettingsPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<
-    'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
-  >('firm');
+    'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
+  >('appearance');
 
   const sections = [
+    { id: 'appearance', label: 'Appearance & Data', icon: Palette },
     { id: 'firm', label: 'Firm Profile', icon: Building2 },
     { id: 'users', label: 'Users & Roles', icon: Users },
     { id: 'billing', label: 'Billing Rates', icon: DollarSign },
@@ -67,6 +69,14 @@ export const SettingsPage: React.FC = () => {
 
         {/* Content Area */}
         <div className="lg:col-span-3">
+          {/* Appearance & Data Mode */}
+          {activeSection === 'appearance' && (
+            <div>
+              <h2 className="text-2xl font-semibold text-legal-text-primary mb-6">Appearance & Data Mode</h2>
+              <SettingsPanel />
+            </div>
+          )}
+
           {/* Firm Profile */}
           {activeSection === 'firm' && (
             <LegalCard padding="md">
