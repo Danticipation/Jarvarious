@@ -10,6 +10,7 @@ import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard, LegalCardHeader, LegalCardTitle, LegalCardContent } from '@/components/legal/ui/LegalCard';
 import { LegalTabs, LegalTabPanel } from '@/components/legal/ui/LegalTabs';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
+import { MatterWorkflow } from '@/components/legal/domain/MatterWorkflow';
 import { DeadlineIndicator } from '@/components/legal/domain/DeadlineIndicator';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
@@ -174,6 +175,19 @@ export const MatterDetail: React.FC = () => {
                       </div>
                     </div>
                   </div>
+                </LegalCardContent>
+              </LegalCard>
+
+              {/* Matter Workflow */}
+              <LegalCard>
+                <LegalCardContent>
+                  <MatterWorkflow
+                    currentStatus={mockMatter.status}
+                    onStatusChange={(newStatus) => {
+                      console.log('Status change requested:', newStatus);
+                      // TODO: Implement status update API call
+                    }}
+                  />
                 </LegalCardContent>
               </LegalCard>
 
