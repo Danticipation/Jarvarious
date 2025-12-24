@@ -1,13 +1,15 @@
 /**
- * LegalBot.ai - Main Layout Component
- * Combines sidebar, topbar, and content area
+ * LegalFlow - Main Layout Component
+ * Combines sidebar, topbar, and content area with global keyboard shortcuts
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { LegalSidebar } from './LegalSidebar';
 import { LegalTopbar } from './LegalTopbar';
 import { CommandPalette } from '../widgets/CommandPalette';
+import { KeyboardShortcutsModal } from '../widgets/KeyboardShortcutsModal';
+import { useLegalFlowShortcuts } from '@/hooks/legal/useKeyboardShortcuts';
 import { cn } from '@/lib/utils';
 import '@/styles/legal.css';
 
@@ -27,6 +29,9 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ children }) => {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
+  // Initialize global keyboard shortcuts
+  const { shortcuts } = useLegalFlowShortcuts();
+
   const toggleSidebar = () => {
     setSidebarCollapsed(!sidebarCollapsed);
   };
@@ -39,17 +44,21 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ children }) => {
     setCommandPaletteOpen(false);
   };
 
-  // Keyboard shortcut for command palette (Cmd+K / Ctrl+K)
-  React.useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setCommandPaletteOpen(true);
-      }
+  // Listen for custom events from keyboard shortcuts
+  useEffect(() => {
+    const handleOpenCommandPalette = () => setCommandPaletteOpen(true);
+    const handleFocusSearch = () => {
+      const searchInput = document.querySelector('input[type="search"]') as HTMLInputElement;
+      if (searchInput) searchInput.focus();
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('legalflow:open-command-palette', handleOpenCommandPalette);
+    window.addEventListener('legalflow:focus-search', handleFocusSearch);
+
+    return () => {
+      window.removeEventListener('legalflow:open-command-palette', handleOpenCommandPalette);
+      window.removeEventListener('legalflow:focus-search', handleFocusSearch);
+    };
   }, []);
 
   return (
@@ -72,6 +81,9 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ children }) => {
 
       {/* Command Palette */}
       <CommandPalette isOpen={commandPaletteOpen} onClose={closeCommandPalette} />
+
+      {/* Keyboard Shortcuts Help Modal */}
+      <KeyboardShortcutsModal shortcuts={shortcuts} />
     </div>
   );
 };
