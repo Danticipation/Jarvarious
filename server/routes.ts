@@ -3,6 +3,8 @@ import airtableRouter from './modules/airtable/airtableRouter.js';
 import { db } from './db.js';
 import { callLogs, knowledgeItems, metrics as metricsTable, users } from '../shared/schema.js';
 import { desc, eq, count, sql } from 'drizzle-orm';
+import { validate } from './middleware/validationMiddleware.js';
+import { systemModeSchema, systemEventSchema, contentCreationSchema, pipelineStartSchema } from './schemas/commonSchemas.js';
 // import { initializeFieldServiceModule } from './modules/field-service/index.js';
 
 const logger = {
@@ -36,14 +38,10 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     });
   });
 
-  app.post('/api/system-mode', (req, res) => {
+  app.post('/api/system-mode', validate(systemModeSchema, 'body'), (req, res) => {
     const { mode } = req.body;
-    if (mode === 'live' || mode === 'test') {
-      systemMode = mode;
-      res.json({ success: true, systemMode });
-    } else {
-      res.status(400).json({ error: 'Invalid mode' });
-    }
+    systemMode = mode;
+    res.json({ success: true, systemMode });
   });
 
   // Dashboard metrics
@@ -361,7 +359,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   });
 
   // System log event endpoint (for CommandCenter logging)
-  app.post('/api/system/log-event', (req, res) => {
+  app.post('/api/system/log-event', validate(systemEventSchema, 'body'), (req, res) => {
     const { module, trigger } = req.body;
     logger.info(`System event logged - Module: ${module}, Trigger: ${trigger}`);
     res.json({
