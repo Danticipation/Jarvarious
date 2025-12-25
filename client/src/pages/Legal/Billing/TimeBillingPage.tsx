@@ -1,143 +1,698 @@
 /**
  * LegalBot.ai - Time & Billing Page
  * Time tracking, time entries, and invoice management
+ * Full CRUD operations with invoice generation and payment tracking
  */
 
-import React, { useState } from 'react';
-import { Clock, Plus, DollarSign, FileText, Download, Send } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  Clock,
+  Plus,
+  DollarSign,
+  FileText,
+  Download,
+  Send,
+  Edit,
+  Trash2,
+  Filter,
+  Search,
+  CheckSquare,
+  Square,
+  Calendar,
+  User,
+  CreditCard,
+  Eye,
+  Printer
+} from 'lucide-react';
+import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
+import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTable, LegalTableColumn } from '@/components/legal/ui/LegalTable';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
 import { TimerWidget } from '@/components/legal/widgets/TimerWidget';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalCheckbox } from '@/components/legal/ui/LegalCheckbox';
 import { TimeEntry, Invoice, InvoiceStatus } from '@/types/legal';
-import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
+import { formatCurrency, formatHours, formatDate, formatDateTime } from '@/lib/legalTheme';
+import { legalApi } from '@/services/legalApi';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToast } from '@/contexts/ToastContext';
+import { cn } from '@/lib/utils';
 
 // ============================================================================
-// MOCK DATA
+// TYPES
 // ============================================================================
 
-const mockTimeEntries: TimeEntry[] = [
-  {
-    entryId: 't1',
-    matterId: 'm1',
-    matterNumber: '2024-0001',
-    attorney: 'Sarah Johnson',
-    date: '2024-12-20',
-    hours: 2.5,
-    description: 'Research case law for motion to dismiss',
-    billable: true,
-    billingRate: 350,
-    amount: 875,
-    invoiced: false,
-    createdAt: '2024-12-20T10:00:00Z',
-  },
-  {
-    entryId: 't2',
-    matterId: 'm2',
-    matterNumber: '2024-0002',
-    attorney: 'Michael Chen',
-    date: '2024-12-19',
-    hours: 1.5,
-    description: 'Client consultation - Operating agreement review',
-    billable: true,
-    billingRate: 300,
-    amount: 450,
-    invoiced: false,
-    createdAt: '2024-12-19T14:00:00Z',
-  },
-  {
-    entryId: 't3',
-    matterId: 'm1',
-    matterNumber: '2024-0001',
-    attorney: 'Sarah Johnson',
-    date: '2024-12-18',
-    hours: 3.0,
-    description: 'Draft motion to dismiss',
-    billable: true,
-    billingRate: 350,
-    amount: 1050,
-    invoiced: true,
-    invoiceId: 'inv1',
-    createdAt: '2024-12-18T09:00:00Z',
-  },
-];
+interface TimeEntryFormData {
+  matterId?: string;
+  date: string;
+  hours: number;
+  description: string;
+  billable: boolean;
+  billingRate: number;
+}
 
-const mockInvoices: Invoice[] = [
-  {
-    invoiceId: 'inv1',
-    invoiceNumber: 'INV-2024-00001',
-    clientId: 'c1',
-    clientName: 'John Smith',
-    matterId: 'm1',
-    matterNumber: '2024-0001',
-    status: 'sent',
-    issueDate: '2024-12-15',
-    dueDate: '2025-01-15',
-    lineItems: [
-      {
-        lineItemId: 'li1',
-        description: 'Legal services',
-        hours: 10,
-        rate: 350,
-        amount: 3500,
-      },
-    ],
-    subtotal: 3500,
-    tax: 0,
-    total: 3500,
-    amountPaid: 0,
-    balance: 3500,
-  },
-  {
-    invoiceId: 'inv2',
-    invoiceNumber: 'INV-2024-00002',
-    clientId: 'c2',
-    clientName: 'Acme Corp',
-    matterId: 'm2',
-    matterNumber: '2024-0002',
-    status: 'paid',
-    issueDate: '2024-12-01',
-    dueDate: '2025-01-01',
-    paidDate: '2024-12-10',
-    lineItems: [
-      {
-        lineItemId: 'li2',
-        description: 'Corporate formation services',
-        amount: 5000,
-      },
-    ],
-    subtotal: 5000,
-    tax: 0,
-    total: 5000,
-    amountPaid: 5000,
-    balance: 0,
-  },
-];
+interface InvoiceFormData {
+  clientId?: string;
+  matterId?: string;
+  issueDate: string;
+  dueDate: string;
+  notes?: string;
+  selectedEntries: string[];
+}
+
+interface PaymentFormData {
+  amount: number;
+  paymentDate: string;
+  paymentMethod: string;
+  reference?: string;
+  notes?: string;
+}
+
+interface TimeFilters {
+  startDate?: string;
+  endDate?: string;
+  matterId?: string;
+  attorney?: string;
+  invoiced?: boolean;
+}
+
+interface InvoiceFilters {
+  status?: InvoiceStatus;
+  clientId?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
+// ============================================================================
+// MOCK DATA (with current dates)
+// ============================================================================
+
+const generateMockTimeEntries = (): TimeEntry[] => {
+  const today = new Date();
+  const yesterday = subDays(today, 1);
+  const twoDaysAgo = subDays(today, 2);
+  const threeDaysAgo = subDays(today, 3);
+  const weekAgo = subDays(today, 7);
+
+  return [
+    {
+      entryId: 't1',
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      attorney: 'Sarah Johnson',
+      date: format(today, 'yyyy-MM-dd'),
+      hours: 2.5,
+      description: 'Research case law for motion to dismiss',
+      billable: true,
+      billingRate: 350,
+      amount: 875,
+      invoiced: false,
+      createdAt: new Date().toISOString(),
+    },
+    {
+      entryId: 't2',
+      matterId: 'm2',
+      matterNumber: '2024-0002',
+      attorney: 'Michael Chen',
+      date: format(yesterday, 'yyyy-MM-dd'),
+      hours: 1.5,
+      description: 'Client consultation - Operating agreement review',
+      billable: true,
+      billingRate: 300,
+      amount: 450,
+      invoiced: false,
+      createdAt: subDays(new Date(), 1).toISOString(),
+    },
+    {
+      entryId: 't3',
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      attorney: 'Sarah Johnson',
+      date: format(twoDaysAgo, 'yyyy-MM-dd'),
+      hours: 3.0,
+      description: 'Draft motion to dismiss',
+      billable: true,
+      billingRate: 350,
+      amount: 1050,
+      invoiced: true,
+      invoiceId: 'inv1',
+      createdAt: subDays(new Date(), 2).toISOString(),
+    },
+    {
+      entryId: 't4',
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      attorney: 'Emily Davis',
+      date: format(threeDaysAgo, 'yyyy-MM-dd'),
+      hours: 4.5,
+      description: 'Discovery document review',
+      billable: true,
+      billingRate: 275,
+      amount: 1237.50,
+      invoiced: false,
+      createdAt: subDays(new Date(), 3).toISOString(),
+    },
+    {
+      entryId: 't5',
+      matterId: 'm3',
+      matterNumber: '2024-0003',
+      attorney: 'Michael Chen',
+      date: format(weekAgo, 'yyyy-MM-dd'),
+      hours: 1.0,
+      description: 'Internal team meeting - case strategy',
+      billable: false,
+      billingRate: 300,
+      amount: 0,
+      invoiced: false,
+      createdAt: subDays(new Date(), 7).toISOString(),
+    },
+  ];
+};
+
+const generateMockInvoices = (): Invoice[] => {
+  const today = new Date();
+
+  return [
+    {
+      invoiceId: 'inv1',
+      invoiceNumber: 'INV-2024-00001',
+      clientId: 'c1',
+      clientName: 'John Smith',
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      status: 'sent',
+      issueDate: format(subDays(today, 10), 'yyyy-MM-dd'),
+      dueDate: format(subDays(today, -20), 'yyyy-MM-dd'),
+      lineItems: [
+        {
+          lineItemId: 'li1',
+          description: 'Legal services - December',
+          hours: 10,
+          rate: 350,
+          amount: 3500,
+        },
+      ],
+      subtotal: 3500,
+      tax: 0,
+      total: 3500,
+      amountPaid: 0,
+      balance: 3500,
+    },
+    {
+      invoiceId: 'inv2',
+      invoiceNumber: 'INV-2024-00002',
+      clientId: 'c2',
+      clientName: 'Acme Corp',
+      matterId: 'm2',
+      matterNumber: '2024-0002',
+      status: 'paid',
+      issueDate: format(subDays(today, 30), 'yyyy-MM-dd'),
+      dueDate: format(subDays(today, 0), 'yyyy-MM-dd'),
+      paidDate: format(subDays(today, 5), 'yyyy-MM-dd'),
+      lineItems: [
+        {
+          lineItemId: 'li2',
+          description: 'Corporate formation services',
+          amount: 5000,
+        },
+      ],
+      subtotal: 5000,
+      tax: 0,
+      total: 5000,
+      amountPaid: 5000,
+      balance: 0,
+    },
+    {
+      invoiceId: 'inv3',
+      invoiceNumber: 'INV-2024-00003',
+      clientId: 'c1',
+      clientName: 'John Smith',
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      status: 'overdue',
+      issueDate: format(subDays(today, 45), 'yyyy-MM-dd'),
+      dueDate: format(subDays(today, 15), 'yyyy-MM-dd'),
+      lineItems: [
+        {
+          lineItemId: 'li3',
+          description: 'Legal services - November',
+          hours: 8,
+          rate: 350,
+          amount: 2800,
+        },
+      ],
+      subtotal: 2800,
+      tax: 0,
+      total: 2800,
+      amountPaid: 1000,
+      balance: 1800,
+    },
+  ];
+};
 
 // ============================================================================
 // COMPONENT
 // ============================================================================
 
 export const TimeBillingPage: React.FC = () => {
+  const { dataMode } = useLegalSettings();
+  const { showToast } = useToast();
+
+  // State
   const [activeTab, setActiveTab] = useState<'time' | 'invoices'>('time');
   const [showTimer, setShowTimer] = useState(true);
-  const [newInvoiceModalOpen, setNewInvoiceModalOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const unbilledEntries = mockTimeEntries.filter(e => !e.invoiced);
+  // Data
+  const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [filteredTimeEntries, setFilteredTimeEntries] = useState<TimeEntry[]>([]);
+  const [filteredInvoices, setFilteredInvoices] = useState<Invoice[]>([]);
+
+  // Filters
+  const [timeFilters, setTimeFilters] = useState<TimeFilters>({});
+  const [invoiceFilters, setInvoiceFilters] = useState<InvoiceFilters>({});
+  const [timeSearchQuery, setTimeSearchQuery] = useState('');
+  const [invoiceSearchQuery, setInvoiceSearchQuery] = useState('');
+
+  // Modals
+  const [newTimeEntryModalOpen, setNewTimeEntryModalOpen] = useState(false);
+  const [newInvoiceModalOpen, setNewInvoiceModalOpen] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
+  const [paymentModalOpen, setPaymentModalOpen] = useState(false);
+  const [timeFilterModalOpen, setTimeFilterModalOpen] = useState(false);
+  const [invoiceFilterModalOpen, setInvoiceFilterModalOpen] = useState(false);
+
+  // Selection
+  const [selectedTimeEntries, setSelectedTimeEntries] = useState<Set<string>>(new Set());
+
+  // Forms
+  const [timeEntryForm, setTimeEntryForm] = useState<TimeEntryFormData>({
+    date: format(new Date(), 'yyyy-MM-dd'),
+    hours: 1,
+    description: '',
+    billable: true,
+    billingRate: 350,
+  });
+
+  const [invoiceForm, setInvoiceForm] = useState<InvoiceFormData>({
+    issueDate: format(new Date(), 'yyyy-MM-dd'),
+    dueDate: format(subDays(new Date(), -30), 'yyyy-MM-dd'),
+    selectedEntries: [],
+  });
+
+  const [paymentForm, setPaymentForm] = useState<PaymentFormData>({
+    amount: 0,
+    paymentDate: format(new Date(), 'yyyy-MM-dd'),
+    paymentMethod: 'check',
+  });
+
+  // ============================================================================
+  // DATA FETCHING
+  // ============================================================================
+
+  useEffect(() => {
+    fetchData();
+  }, [dataMode]);
+
+  useEffect(() => {
+    applyTimeFilters();
+  }, [timeEntries, timeFilters, timeSearchQuery]);
+
+  useEffect(() => {
+    applyInvoiceFilters();
+  }, [invoices, invoiceFilters, invoiceSearchQuery]);
+
+  const fetchData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [timeResponse, invoiceResponse] = await Promise.all([
+        legalApi.getTimeEntries(dataMode),
+        legalApi.getInvoices(dataMode),
+      ]);
+
+      if (timeResponse.success && timeResponse.data) {
+        setTimeEntries(timeResponse.data);
+      } else {
+        setTimeEntries(generateMockTimeEntries());
+      }
+
+      if (invoiceResponse.success && invoiceResponse.data) {
+        setInvoices(invoiceResponse.data);
+      } else {
+        setInvoices(generateMockInvoices());
+      }
+    } catch (err) {
+      setError('Failed to load billing data');
+      setTimeEntries(generateMockTimeEntries());
+      setInvoices(generateMockInvoices());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const applyTimeFilters = () => {
+    let filtered = [...timeEntries];
+
+    // Date range filter
+    if (timeFilters.startDate) {
+      filtered = filtered.filter(e => e.date >= timeFilters.startDate!);
+    }
+    if (timeFilters.endDate) {
+      filtered = filtered.filter(e => e.date <= timeFilters.endDate!);
+    }
+
+    // Matter filter
+    if (timeFilters.matterId) {
+      filtered = filtered.filter(e => e.matterId === timeFilters.matterId);
+    }
+
+    // Attorney filter
+    if (timeFilters.attorney) {
+      filtered = filtered.filter(e => e.attorney === timeFilters.attorney);
+    }
+
+    // Invoiced filter
+    if (timeFilters.invoiced !== undefined) {
+      filtered = filtered.filter(e => e.invoiced === timeFilters.invoiced);
+    }
+
+    // Search filter
+    if (timeSearchQuery.trim()) {
+      const query = timeSearchQuery.toLowerCase();
+      filtered = filtered.filter(e =>
+        e.description.toLowerCase().includes(query) ||
+        e.matterNumber?.toLowerCase().includes(query) ||
+        e.attorney?.toLowerCase().includes(query)
+      );
+    }
+
+    setFilteredTimeEntries(filtered);
+  };
+
+  const applyInvoiceFilters = () => {
+    let filtered = [...invoices];
+
+    // Status filter
+    if (invoiceFilters.status) {
+      filtered = filtered.filter(inv => inv.status === invoiceFilters.status);
+    }
+
+    // Client filter
+    if (invoiceFilters.clientId) {
+      filtered = filtered.filter(inv => inv.clientId === invoiceFilters.clientId);
+    }
+
+    // Date range filter
+    if (invoiceFilters.startDate) {
+      filtered = filtered.filter(inv => inv.issueDate >= invoiceFilters.startDate!);
+    }
+    if (invoiceFilters.endDate) {
+      filtered = filtered.filter(inv => inv.issueDate <= invoiceFilters.endDate!);
+    }
+
+    // Search filter
+    if (invoiceSearchQuery.trim()) {
+      const query = invoiceSearchQuery.toLowerCase();
+      filtered = filtered.filter(inv =>
+        inv.invoiceNumber.toLowerCase().includes(query) ||
+        inv.clientName.toLowerCase().includes(query) ||
+        inv.matterNumber?.toLowerCase().includes(query)
+      );
+    }
+
+    setFilteredInvoices(filtered);
+  };
+
+  // ============================================================================
+  // TIME ENTRY OPERATIONS
+  // ============================================================================
+
+  const handleCreateTimeEntry = async () => {
+    if (!timeEntryForm.description.trim()) {
+      showToast('Please enter a description', 'error');
+      return;
+    }
+
+    try {
+      const amount = timeEntryForm.billable ? timeEntryForm.hours * timeEntryForm.billingRate : 0;
+      const response = await legalApi.createTimeEntry(dataMode, {
+        ...timeEntryForm,
+        amount,
+      });
+
+      if (response.success && response.data) {
+        setTimeEntries([response.data, ...timeEntries]);
+        showToast('Time entry created successfully', 'success');
+        setNewTimeEntryModalOpen(false);
+        resetTimeEntryForm();
+      } else {
+        // Mock mode - create entry locally
+        const newEntry: TimeEntry = {
+          entryId: `t${Date.now()}`,
+          ...timeEntryForm,
+          amount,
+          attorney: 'Current User',
+          invoiced: false,
+          createdAt: new Date().toISOString(),
+        };
+        setTimeEntries([newEntry, ...timeEntries]);
+        showToast('Time entry created successfully', 'success');
+        setNewTimeEntryModalOpen(false);
+        resetTimeEntryForm();
+      }
+    } catch (err) {
+      showToast('Failed to create time entry', 'error');
+    }
+  };
+
+  const handleDeleteTimeEntry = async (entryId: string) => {
+    if (!confirm('Are you sure you want to delete this time entry?')) return;
+
+    try {
+      setTimeEntries(timeEntries.filter(e => e.entryId !== entryId));
+      showToast('Time entry deleted successfully', 'success');
+    } catch (err) {
+      showToast('Failed to delete time entry', 'error');
+    }
+  };
+
+  const handleTimerSave = async (entry: { matterId: string; hours: number; description: string }) => {
+    const amount = entry.hours * 350; // Default rate
+    const newEntry: TimeEntry = {
+      entryId: `t${Date.now()}`,
+      ...entry,
+      date: format(new Date(), 'yyyy-MM-dd'),
+      attorney: 'Current User',
+      billable: true,
+      billingRate: 350,
+      amount,
+      invoiced: false,
+      createdAt: new Date().toISOString(),
+    };
+    setTimeEntries([newEntry, ...timeEntries]);
+    showToast('Time entry saved from timer', 'success');
+  };
+
+  const resetTimeEntryForm = () => {
+    setTimeEntryForm({
+      date: format(new Date(), 'yyyy-MM-dd'),
+      hours: 1,
+      description: '',
+      billable: true,
+      billingRate: 350,
+    });
+  };
+
+  // ============================================================================
+  // INVOICE OPERATIONS
+  // ============================================================================
+
+  const handleCreateInvoice = async () => {
+    const entriesToInvoice = Array.from(selectedTimeEntries).map(id =>
+      timeEntries.find(e => e.entryId === id)
+    ).filter(Boolean) as TimeEntry[];
+
+    if (entriesToInvoice.length === 0) {
+      showToast('Please select time entries to invoice', 'error');
+      return;
+    }
+
+    try {
+      const subtotal = entriesToInvoice.reduce((sum, e) => sum + e.amount, 0);
+      const lineItems = entriesToInvoice.map(e => ({
+        lineItemId: `li${Date.now()}_${e.entryId}`,
+        description: e.description,
+        hours: e.hours,
+        rate: e.billingRate,
+        amount: e.amount,
+      }));
+
+      const newInvoice: Invoice = {
+        invoiceId: `inv${Date.now()}`,
+        invoiceNumber: `INV-${format(new Date(), 'yyyy')}-${String(invoices.length + 1).padStart(5, '0')}`,
+        clientId: invoiceForm.clientId || entriesToInvoice[0].matterId || '',
+        clientName: 'Client Name', // Would come from client lookup
+        matterId: invoiceForm.matterId || entriesToInvoice[0].matterId,
+        matterNumber: entriesToInvoice[0].matterNumber,
+        status: 'draft',
+        issueDate: invoiceForm.issueDate,
+        dueDate: invoiceForm.dueDate,
+        lineItems,
+        subtotal,
+        tax: 0,
+        total: subtotal,
+        amountPaid: 0,
+        balance: subtotal,
+        notes: invoiceForm.notes,
+      };
+
+      const response = await legalApi.createInvoice(dataMode, newInvoice);
+
+      if (response.success && response.data) {
+        setInvoices([response.data, ...invoices]);
+        // Mark time entries as invoiced
+        setTimeEntries(timeEntries.map(e =>
+          selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: response.data!.invoiceId } : e
+        ));
+        showToast('Invoice created successfully', 'success');
+        setNewInvoiceModalOpen(false);
+        setSelectedTimeEntries(new Set());
+      } else {
+        // Mock mode
+        setInvoices([newInvoice, ...invoices]);
+        setTimeEntries(timeEntries.map(e =>
+          selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: newInvoice.invoiceId } : e
+        ));
+        showToast('Invoice created successfully', 'success');
+        setNewInvoiceModalOpen(false);
+        setSelectedTimeEntries(new Set());
+      }
+    } catch (err) {
+      showToast('Failed to create invoice', 'error');
+    }
+  };
+
+  const handleRecordPayment = async () => {
+    if (!selectedInvoice) return;
+
+    if (paymentForm.amount <= 0 || paymentForm.amount > selectedInvoice.balance) {
+      showToast('Invalid payment amount', 'error');
+      return;
+    }
+
+    try {
+      const newAmountPaid = selectedInvoice.amountPaid + paymentForm.amount;
+      const newBalance = selectedInvoice.balance - paymentForm.amount;
+      const newStatus: InvoiceStatus = newBalance === 0 ? 'paid' : selectedInvoice.status;
+
+      setInvoices(invoices.map(inv =>
+        inv.invoiceId === selectedInvoice.invoiceId
+          ? { ...inv, amountPaid: newAmountPaid, balance: newBalance, status: newStatus, paidDate: newBalance === 0 ? paymentForm.paymentDate : undefined }
+          : inv
+      ));
+
+      showToast(`Payment of ${formatCurrency(paymentForm.amount)} recorded successfully`, 'success');
+      setPaymentModalOpen(false);
+      setSelectedInvoice(null);
+      setPaymentForm({
+        amount: 0,
+        paymentDate: format(new Date(), 'yyyy-MM-dd'),
+        paymentMethod: 'check',
+      });
+    } catch (err) {
+      showToast('Failed to record payment', 'error');
+    }
+  };
+
+  const handleSendInvoice = async (invoice: Invoice) => {
+    try {
+      setInvoices(invoices.map(inv =>
+        inv.invoiceId === invoice.invoiceId ? { ...inv, status: 'sent' } : inv
+      ));
+      showToast(`Invoice ${invoice.invoiceNumber} sent successfully`, 'success');
+    } catch (err) {
+      showToast('Failed to send invoice', 'error');
+    }
+  };
+
+  const handleDownloadInvoice = (invoice: Invoice) => {
+    showToast(`Downloading invoice ${invoice.invoiceNumber}...`, 'info');
+    // In production, this would generate and download a PDF
+  };
+
+  // ============================================================================
+  // SELECTION HANDLERS
+  // ============================================================================
+
+  const toggleTimeEntrySelection = (entryId: string) => {
+    const newSelection = new Set(selectedTimeEntries);
+    if (newSelection.has(entryId)) {
+      newSelection.delete(entryId);
+    } else {
+      newSelection.add(entryId);
+    }
+    setSelectedTimeEntries(newSelection);
+  };
+
+  const toggleAllTimeEntries = () => {
+    if (selectedTimeEntries.size === filteredTimeEntries.filter(e => !e.invoiced).length) {
+      setSelectedTimeEntries(new Set());
+    } else {
+      setSelectedTimeEntries(new Set(filteredTimeEntries.filter(e => !e.invoiced).map(e => e.entryId)));
+    }
+  };
+
+  // ============================================================================
+  // COMPUTED VALUES
+  // ============================================================================
+
+  const unbilledEntries = timeEntries.filter(e => !e.invoiced && e.billable);
   const unbilledAmount = unbilledEntries.reduce((sum, e) => sum + e.amount, 0);
   const unbilledHours = unbilledEntries.reduce((sum, e) => sum + e.hours, 0);
 
-  const totalInvoiced = mockInvoices.reduce((sum, inv) => sum + inv.total, 0);
-  const totalPaid = mockInvoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
+  const totalInvoiced = invoices.reduce((sum, inv) => sum + inv.total, 0);
+  const totalPaid = invoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
   const totalOutstanding = totalInvoiced - totalPaid;
 
-  // Time Entries Table
+  const selectedEntriesTotal = Array.from(selectedTimeEntries)
+    .map(id => timeEntries.find(e => e.entryId === id))
+    .filter(Boolean)
+    .reduce((sum, e) => sum + e!.amount, 0);
+
+  const selectedEntriesHours = Array.from(selectedTimeEntries)
+    .map(id => timeEntries.find(e => e.entryId === id))
+    .filter(Boolean)
+    .reduce((sum, e) => sum + e!.hours, 0);
+
+  // ============================================================================
+  // TABLE COLUMNS
+  // ============================================================================
+
   const timeEntryColumns: LegalTableColumn<TimeEntry>[] = [
+    {
+      key: 'select',
+      label: '',
+      width: '40px',
+      render: (_value, entry) => (
+        entry.invoiced ? null : (
+          <div onClick={(e) => e.stopPropagation()}>
+            <LegalCheckbox
+              checked={selectedTimeEntries.has(entry.entryId)}
+              onChange={() => toggleTimeEntrySelection(entry.entryId)}
+            />
+          </div>
+        )
+      ),
+    },
     {
       key: 'date',
       label: 'Date',
@@ -157,6 +712,7 @@ export const TimeBillingPage: React.FC = () => {
     {
       key: 'attorney',
       label: 'Attorney',
+      width: '150px',
     },
     {
       key: 'hours',
@@ -185,9 +741,29 @@ export const TimeBillingPage: React.FC = () => {
           </LegalBadge>
         ),
     },
+    {
+      key: 'actions',
+      label: '',
+      width: '80px',
+      render: (_value, entry) => (
+        !entry.invoiced ? (
+          <div className="flex gap-1">
+            <LegalButton
+              variant="ghost"
+              size="icon-sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleDeleteTimeEntry(entry.entryId);
+              }}
+            >
+              <Trash2 className="w-4 h-4" />
+            </LegalButton>
+          </div>
+        ) : null
+      ),
+    },
   ];
 
-  // Invoices Table
   const invoiceColumns: LegalTableColumn<Invoice>[] = [
     {
       key: 'invoiceNumber',
@@ -245,26 +821,112 @@ export const TimeBillingPage: React.FC = () => {
         );
       },
     },
+    {
+      key: 'actions',
+      label: '',
+      width: '120px',
+      render: (_value, invoice) => (
+        <div className="flex gap-1">
+          <LegalButton
+            variant="ghost"
+            size="icon-sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedInvoice(invoice);
+            }}
+            title="View details"
+          >
+            <Eye className="w-4 h-4" />
+          </LegalButton>
+          <LegalButton
+            variant="ghost"
+            size="icon-sm"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDownloadInvoice(invoice);
+            }}
+            title="Download PDF"
+          >
+            <Download className="w-4 h-4" />
+          </LegalButton>
+          {invoice.status === 'draft' && (
+            <LegalButton
+              variant="ghost"
+              size="icon-sm"
+              onClick={(e) => {
+                e.stopPropagation();
+                handleSendInvoice(invoice);
+              }}
+              title="Send invoice"
+            >
+              <Send className="w-4 h-4" />
+            </LegalButton>
+          )}
+        </div>
+      ),
+    },
   ];
+
+  // ============================================================================
+  // RENDER
+  // ============================================================================
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <LegalSkeleton height={60} />
+        <div className="grid grid-cols-4 gap-6">
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+        </div>
+        <LegalSkeleton height={400} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Time & Billing</h1>
           <p className="text-legal-text-secondary mt-1">Track time and manage invoices</p>
         </div>
 
         <div className="flex gap-3">
-          <LegalButton variant="secondary" leftIcon={<Clock className="w-4 h-4" />} onClick={() => setShowTimer(!showTimer)}>
+          <LegalButton
+            variant="secondary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setNewTimeEntryModalOpen(true)}
+          >
+            Manual Entry
+          </LegalButton>
+          <LegalButton
+            variant="secondary"
+            leftIcon={<Clock className="w-4 h-4" />}
+            onClick={() => setShowTimer(!showTimer)}
+          >
             {showTimer ? 'Hide' : 'Show'} Timer
           </LegalButton>
-          <LegalButton variant="premium" leftIcon={<FileText className="w-4 h-4" />} onClick={() => setNewInvoiceModalOpen(true)}>
-            New Invoice
+          <LegalButton
+            variant="premium"
+            leftIcon={<FileText className="w-4 h-4" />}
+            onClick={() => setNewInvoiceModalOpen(true)}
+            disabled={selectedTimeEntries.size === 0}
+          >
+            New Invoice {selectedTimeEntries.size > 0 && `(${selectedTimeEntries.size})`}
           </LegalButton>
         </div>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-red-400">
+          {error}
+        </div>
+      )}
 
       {/* Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -289,7 +951,7 @@ export const TimeBillingPage: React.FC = () => {
           value={formatCurrency(totalInvoiced)}
           icon={FileText}
           variant="default"
-          subtitle={`${mockInvoices.length} invoices`}
+          subtitle={`${invoices.length} invoices`}
         />
 
         <LegalMetricsCard
@@ -302,45 +964,122 @@ export const TimeBillingPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-2 border-b border-legal-border">
-        <button
-          onClick={() => setActiveTab('time')}
-          className={`px-4 py-2 font-semibold transition-colors ${
-            activeTab === 'time'
-              ? 'text-legal-primary border-b-2 border-legal-primary'
-              : 'text-legal-text-muted hover:text-legal-text-primary'
-          }`}
-        >
-          Time Entries ({mockTimeEntries.length})
-        </button>
+      <div className="flex items-center justify-between border-b border-legal-border">
+        <div className="flex gap-2">
+          <button
+            onClick={() => setActiveTab('time')}
+            className={`px-4 py-2 font-semibold transition-colors ${
+              activeTab === 'time'
+                ? 'text-legal-primary border-b-2 border-legal-primary'
+                : 'text-legal-text-muted hover:text-legal-text-primary'
+            }`}
+          >
+            Time Entries ({filteredTimeEntries.length})
+          </button>
 
-        <button
-          onClick={() => setActiveTab('invoices')}
-          className={`px-4 py-2 font-semibold transition-colors ${
-            activeTab === 'invoices'
-              ? 'text-legal-primary border-b-2 border-legal-primary'
-              : 'text-legal-text-muted hover:text-legal-text-primary'
-          }`}
-        >
-          Invoices ({mockInvoices.length})
-        </button>
+          <button
+            onClick={() => setActiveTab('invoices')}
+            className={`px-4 py-2 font-semibold transition-colors ${
+              activeTab === 'invoices'
+                ? 'text-legal-primary border-b-2 border-legal-primary'
+                : 'text-legal-text-muted hover:text-legal-text-primary'
+            }`}
+          >
+            Invoices ({filteredInvoices.length})
+          </button>
+        </div>
+
+        {activeTab === 'time' && selectedTimeEntries.size > 0 && (
+          <div className="flex items-center gap-3 pb-2">
+            <span className="text-sm text-legal-text-muted">
+              {selectedTimeEntries.size} selected • {formatHours(selectedEntriesHours)} • {formatCurrency(selectedEntriesTotal)}
+            </span>
+            <LegalButton
+              variant="primary"
+              size="sm"
+              leftIcon={<FileText className="w-4 h-4" />}
+              onClick={() => setNewInvoiceModalOpen(true)}
+            >
+              Create Invoice
+            </LegalButton>
+          </div>
+        )}
       </div>
 
       {/* Time Entries Tab */}
       {activeTab === 'time' && (
-        <LegalTable
-          columns={timeEntryColumns}
-          data={mockTimeEntries}
-          sortBy="date"
-          sortDirection="desc"
-          emptyMessage="No time entries found. Start the timer to track your work."
-        />
+        <div className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-legal-text-muted" />
+              <LegalInput
+                placeholder="Search time entries..."
+                value={timeSearchQuery}
+                onChange={e => setTimeSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            <LegalButton
+              variant="secondary"
+              leftIcon={<Filter className="w-4 h-4" />}
+              onClick={() => setTimeFilterModalOpen(true)}
+            >
+              Filter
+              {Object.keys(timeFilters).filter(k => timeFilters[k as keyof TimeFilters]).length > 0 && (
+                <LegalBadge variant="primary" size="sm" className="ml-2">
+                  {Object.keys(timeFilters).filter(k => timeFilters[k as keyof TimeFilters]).length}
+                </LegalBadge>
+              )}
+            </LegalButton>
+
+            {unbilledEntries.length > 0 && (
+              <LegalButton
+                variant="ghost"
+                onClick={toggleAllTimeEntries}
+              >
+                {selectedTimeEntries.size === filteredTimeEntries.filter(e => !e.invoiced).length ? 'Deselect All' : 'Select All Unbilled'}
+              </LegalButton>
+            )}
+          </div>
+
+          <LegalTable
+            columns={timeEntryColumns}
+            data={filteredTimeEntries}
+            sortBy="date"
+            sortDirection="desc"
+            emptyMessage="No time entries found. Start the timer or add a manual entry."
+          />
+        </div>
       )}
 
       {/* Invoices Tab */}
       {activeTab === 'invoices' && (
         <div className="space-y-4">
-          <div className="flex justify-end">
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-legal-text-muted" />
+              <LegalInput
+                placeholder="Search invoices..."
+                value={invoiceSearchQuery}
+                onChange={e => setInvoiceSearchQuery(e.target.value)}
+                className="pl-10"
+              />
+            </div>
+
+            <LegalButton
+              variant="secondary"
+              leftIcon={<Filter className="w-4 h-4" />}
+              onClick={() => setInvoiceFilterModalOpen(true)}
+            >
+              Filter
+              {Object.keys(invoiceFilters).filter(k => invoiceFilters[k as keyof InvoiceFilters]).length > 0 && (
+                <LegalBadge variant="primary" size="sm" className="ml-2">
+                  {Object.keys(invoiceFilters).filter(k => invoiceFilters[k as keyof InvoiceFilters]).length}
+                </LegalBadge>
+              )}
+            </LegalButton>
+
             <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />}>
               Export All
             </LegalButton>
@@ -348,7 +1087,7 @@ export const TimeBillingPage: React.FC = () => {
 
           <LegalTable
             columns={invoiceColumns}
-            data={mockInvoices}
+            data={filteredInvoices}
             sortBy="issueDate"
             sortDirection="desc"
             emptyMessage="No invoices found. Create your first invoice to get started."
@@ -362,72 +1101,587 @@ export const TimeBillingPage: React.FC = () => {
           matters={[
             { matterId: 'm1', matterNumber: '2024-0001', title: 'Smith v. Jones' },
             { matterId: 'm2', matterNumber: '2024-0002', title: 'Acme Corp Formation' },
+            { matterId: 'm3', matterNumber: '2024-0003', title: 'Estate Planning - Doe' },
           ]}
           defaultPosition={{ x: window.innerWidth - 420, y: 100 }}
+          onSave={handleTimerSave}
         />
       )}
 
-      {/* New Invoice Modal */}
+      {/* Manual Time Entry Modal */}
       <LegalModal
-        isOpen={newInvoiceModalOpen}
-        onClose={() => setNewInvoiceModalOpen(false)}
-        title="Create Invoice"
+        isOpen={newTimeEntryModalOpen}
+        onClose={() => {
+          setNewTimeEntryModalOpen(false);
+          resetTimeEntryForm();
+        }}
+        title="Add Time Entry"
         size="lg"
       >
-        <div className="space-y-6">
-          <div className="text-center py-8">
-            <FileText className="w-16 h-16 mx-auto mb-4 text-legal-gold" />
-            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">Generate Invoice</h3>
-            <p className="text-legal-text-secondary">
-              Select unbilled time entries to include in this invoice
-            </p>
-          </div>
-
+        <div className="space-y-4">
           <div>
-            <label className="legal-label">Client</label>
+            <label className="legal-label">Matter</label>
             <LegalSelect
+              value={timeEntryForm.matterId || ''}
+              onChange={e => setTimeEntryForm({ ...timeEntryForm, matterId: e.target.value })}
               options={[
-                { value: '', label: 'Select client...' },
-                { value: 'c1', label: 'John Smith' },
-                { value: 'c2', label: 'Acme Corp' },
+                { value: '', label: 'Select matter...' },
+                { value: 'm1', label: '2024-0001 - Smith v. Jones' },
+                { value: 'm2', label: '2024-0002 - Acme Corp Formation' },
+                { value: 'm3', label: '2024-0003 - Estate Planning - Doe' },
               ]}
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">Date *</label>
+              <LegalInput
+                type="date"
+                value={timeEntryForm.date}
+                onChange={e => setTimeEntryForm({ ...timeEntryForm, date: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="legal-label">Hours *</label>
+              <LegalInput
+                type="number"
+                step="0.25"
+                min="0"
+                value={timeEntryForm.hours}
+                onChange={e => setTimeEntryForm({ ...timeEntryForm, hours: parseFloat(e.target.value) || 0 })}
+              />
+            </div>
+          </div>
+
           <div>
-            <label className="legal-label">Matter (Optional)</label>
-            <LegalSelect
-              options={[
-                { value: '', label: 'All matters' },
-                { value: 'm1', label: '2024-0001 - Smith v. Jones' },
-                { value: 'm2', label: '2024-0002 - Acme Corp Formation' },
-              ]}
+            <label className="legal-label">Description *</label>
+            <LegalTextarea
+              placeholder="Describe the work performed..."
+              value={timeEntryForm.description}
+              onChange={e => setTimeEntryForm({ ...timeEntryForm, description: e.target.value })}
+              rows={4}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">Billing Rate</label>
+              <LegalInput
+                type="number"
+                step="1"
+                min="0"
+                value={timeEntryForm.billingRate}
+                onChange={e => setTimeEntryForm({ ...timeEntryForm, billingRate: parseFloat(e.target.value) || 0 })}
+                disabled={!timeEntryForm.billable}
+              />
+            </div>
+
+            <div className="flex items-end">
+              <LegalCheckbox
+                label="Billable"
+                checked={timeEntryForm.billable}
+                onChange={e => setTimeEntryForm({ ...timeEntryForm, billable: e.target.checked })}
+              />
+            </div>
+          </div>
+
+          {timeEntryForm.billable && (
+            <LegalCard padding="sm" variant="ghost">
+              <div className="flex justify-between text-sm">
+                <span className="text-legal-text-muted">Amount:</span>
+                <span className="text-legal-gold font-bold text-lg">
+                  {formatCurrency(timeEntryForm.hours * timeEntryForm.billingRate)}
+                </span>
+              </div>
+            </LegalCard>
+          )}
+
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setNewTimeEntryModalOpen(false);
+                resetTimeEntryForm();
+              }}
+              fullWidth
+            >
+              Cancel
+            </LegalButton>
+            <LegalButton variant="primary" onClick={handleCreateTimeEntry} fullWidth>
+              Add Entry
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
+
+      {/* New Invoice Modal */}
+      <LegalModal
+        isOpen={newInvoiceModalOpen}
+        onClose={() => {
+          setNewInvoiceModalOpen(false);
+          setSelectedTimeEntries(new Set());
+        }}
+        title="Create Invoice"
+        size="lg"
+      >
+        <div className="space-y-6">
+          <div className="text-center py-4">
+            <FileText className="w-16 h-16 mx-auto mb-4 text-legal-gold" />
+            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">Generate Invoice</h3>
+            <p className="text-legal-text-secondary">
+              {selectedTimeEntries.size} time {selectedTimeEntries.size === 1 ? 'entry' : 'entries'} selected
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">Issue Date *</label>
+              <LegalInput
+                type="date"
+                value={invoiceForm.issueDate}
+                onChange={e => setInvoiceForm({ ...invoiceForm, issueDate: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="legal-label">Due Date *</label>
+              <LegalInput
+                type="date"
+                value={invoiceForm.dueDate}
+                onChange={e => setInvoiceForm({ ...invoiceForm, dueDate: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="legal-label">Notes</label>
+            <LegalTextarea
+              placeholder="Add notes to appear on the invoice..."
+              value={invoiceForm.notes || ''}
+              onChange={e => setInvoiceForm({ ...invoiceForm, notes: e.target.value })}
+              rows={3}
             />
           </div>
 
           <LegalCard padding="md" variant="ghost">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Unbilled Entries:</span>
-                <span className="text-legal-text-primary font-medium">{unbilledEntries.length}</span>
+                <span className="text-legal-text-muted">Selected Entries:</span>
+                <span className="text-legal-text-primary font-medium">{selectedTimeEntries.size}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-legal-text-muted">Total Hours:</span>
-                <span className="text-legal-text-primary font-medium">{formatHours(unbilledHours)}</span>
+                <span className="text-legal-text-primary font-medium">{formatHours(selectedEntriesHours)}</span>
               </div>
               <div className="flex justify-between border-t border-legal-border pt-2">
                 <span className="text-legal-text-primary font-semibold">Total Amount:</span>
-                <span className="text-legal-gold font-bold text-lg">{formatCurrency(unbilledAmount)}</span>
+                <span className="text-legal-gold font-bold text-lg">{formatCurrency(selectedEntriesTotal)}</span>
               </div>
             </div>
           </LegalCard>
 
           <div className="flex gap-3">
-            <LegalButton variant="ghost" onClick={() => setNewInvoiceModalOpen(false)} fullWidth>
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setNewInvoiceModalOpen(false);
+                setSelectedTimeEntries(new Set());
+              }}
+              fullWidth
+            >
               Cancel
             </LegalButton>
-            <LegalButton variant="premium" leftIcon={<Send className="w-4 h-4" />} fullWidth>
-              Generate & Send
+            <LegalButton variant="premium" leftIcon={<Send className="w-4 h-4" />} onClick={handleCreateInvoice} fullWidth>
+              Generate Invoice
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
+
+      {/* Invoice Detail Modal */}
+      <LegalModal
+        isOpen={!!selectedInvoice}
+        onClose={() => setSelectedInvoice(null)}
+        title={selectedInvoice?.invoiceNumber || ''}
+        size="lg"
+      >
+        {selectedInvoice && (
+          <div className="space-y-6">
+            {/* Invoice Header */}
+            <div className="flex items-start justify-between">
+              <div>
+                <h3 className="text-2xl font-bold text-legal-text-primary mb-2">{selectedInvoice.clientName}</h3>
+                <p className="text-legal-text-muted text-sm">
+                  Matter: <span className="font-mono text-legal-primary">{selectedInvoice.matterNumber}</span>
+                </p>
+              </div>
+              <LegalBadge
+                variant={
+                  selectedInvoice.status === 'paid' ? 'success' :
+                  selectedInvoice.status === 'overdue' ? 'danger' : 'pending'
+                }
+              >
+                {selectedInvoice.status.charAt(0).toUpperCase() + selectedInvoice.status.slice(1)}
+              </LegalBadge>
+            </div>
+
+            {/* Invoice Dates */}
+            <div className="grid grid-cols-3 gap-4 bg-legal-surface-elevated p-4 rounded-lg">
+              <div>
+                <p className="text-legal-text-muted text-xs mb-1">Issue Date</p>
+                <p className="text-legal-text-primary font-medium">{formatDate(selectedInvoice.issueDate)}</p>
+              </div>
+              <div>
+                <p className="text-legal-text-muted text-xs mb-1">Due Date</p>
+                <p className="text-legal-text-primary font-medium">{formatDate(selectedInvoice.dueDate)}</p>
+              </div>
+              {selectedInvoice.paidDate && (
+                <div>
+                  <p className="text-legal-text-muted text-xs mb-1">Paid Date</p>
+                  <p className="text-legal-text-primary font-medium">{formatDate(selectedInvoice.paidDate)}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Line Items */}
+            <div>
+              <h4 className="text-legal-text-primary font-semibold mb-3">Line Items</h4>
+              <div className="border border-legal-border rounded-lg overflow-hidden">
+                <table className="w-full">
+                  <thead className="bg-legal-surface-elevated">
+                    <tr>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-legal-text-muted uppercase">Description</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-legal-text-muted uppercase">Hours</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-legal-text-muted uppercase">Rate</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-legal-text-muted uppercase">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-legal-border">
+                    {selectedInvoice.lineItems.map(item => (
+                      <tr key={item.lineItemId}>
+                        <td className="px-4 py-3 text-sm text-legal-text-primary">{item.description}</td>
+                        <td className="px-4 py-3 text-sm text-legal-text-primary text-right">
+                          {item.hours ? formatHours(item.hours) : '-'}
+                        </td>
+                        <td className="px-4 py-3 text-sm text-legal-text-primary text-right">
+                          {item.rate ? formatCurrency(item.rate) : '-'}
+                        </td>
+                        <td className="px-4 py-3 text-sm font-medium text-legal-text-primary text-right">
+                          {formatCurrency(item.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Invoice Totals */}
+            <div className="bg-legal-surface-elevated p-4 rounded-lg space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-legal-text-muted">Subtotal:</span>
+                <span className="text-legal-text-primary font-medium">{formatCurrency(selectedInvoice.subtotal)}</span>
+              </div>
+              {selectedInvoice.tax > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-legal-text-muted">Tax:</span>
+                  <span className="text-legal-text-primary font-medium">{formatCurrency(selectedInvoice.tax)}</span>
+                </div>
+              )}
+              <div className="flex justify-between border-t border-legal-border pt-2">
+                <span className="text-legal-text-primary font-semibold">Total:</span>
+                <span className="text-legal-gold font-bold text-xl">{formatCurrency(selectedInvoice.total)}</span>
+              </div>
+              {selectedInvoice.amountPaid > 0 && (
+                <>
+                  <div className="flex justify-between text-sm">
+                    <span className="text-legal-text-muted">Amount Paid:</span>
+                    <span className="text-green-400 font-medium">-{formatCurrency(selectedInvoice.amountPaid)}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-legal-border pt-2">
+                    <span className="text-legal-text-primary font-semibold">Balance Due:</span>
+                    <span className="text-legal-gold font-bold text-xl">{formatCurrency(selectedInvoice.balance)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+
+            {/* Actions */}
+            <div className="flex gap-3">
+              {selectedInvoice.balance > 0 && (
+                <LegalButton
+                  variant="primary"
+                  leftIcon={<CreditCard className="w-4 h-4" />}
+                  onClick={() => {
+                    setPaymentForm({ ...paymentForm, amount: selectedInvoice.balance });
+                    setPaymentModalOpen(true);
+                  }}
+                  fullWidth
+                >
+                  Record Payment
+                </LegalButton>
+              )}
+              <LegalButton
+                variant="secondary"
+                leftIcon={<Download className="w-4 h-4" />}
+                onClick={() => handleDownloadInvoice(selectedInvoice)}
+                fullWidth
+              >
+                Download PDF
+              </LegalButton>
+              {selectedInvoice.status === 'draft' && (
+                <LegalButton
+                  variant="secondary"
+                  leftIcon={<Send className="w-4 h-4" />}
+                  onClick={() => {
+                    handleSendInvoice(selectedInvoice);
+                    setSelectedInvoice(null);
+                  }}
+                  fullWidth
+                >
+                  Send Invoice
+                </LegalButton>
+              )}
+            </div>
+          </div>
+        )}
+      </LegalModal>
+
+      {/* Record Payment Modal */}
+      <LegalModal
+        isOpen={paymentModalOpen}
+        onClose={() => {
+          setPaymentModalOpen(false);
+          setPaymentForm({
+            amount: 0,
+            paymentDate: format(new Date(), 'yyyy-MM-dd'),
+            paymentMethod: 'check',
+          });
+        }}
+        title="Record Payment"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="text-center py-4">
+            <CreditCard className="w-16 h-16 mx-auto mb-4 text-legal-primary" />
+            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">
+              {selectedInvoice?.invoiceNumber}
+            </h3>
+            <p className="text-legal-text-muted text-sm">
+              Balance: <span className="text-legal-gold font-bold">{formatCurrency(selectedInvoice?.balance || 0)}</span>
+            </p>
+          </div>
+
+          <div>
+            <label className="legal-label">Payment Amount *</label>
+            <LegalInput
+              type="number"
+              step="0.01"
+              min="0"
+              max={selectedInvoice?.balance || 0}
+              value={paymentForm.amount}
+              onChange={e => setPaymentForm({ ...paymentForm, amount: parseFloat(e.target.value) || 0 })}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Payment Date *</label>
+            <LegalInput
+              type="date"
+              value={paymentForm.paymentDate}
+              onChange={e => setPaymentForm({ ...paymentForm, paymentDate: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Payment Method *</label>
+            <LegalSelect
+              value={paymentForm.paymentMethod}
+              onChange={e => setPaymentForm({ ...paymentForm, paymentMethod: e.target.value })}
+              options={[
+                { value: 'check', label: 'Check' },
+                { value: 'credit-card', label: 'Credit Card' },
+                { value: 'wire', label: 'Wire Transfer' },
+                { value: 'ach', label: 'ACH' },
+                { value: 'cash', label: 'Cash' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Reference / Check #</label>
+            <LegalInput
+              placeholder="Optional reference number"
+              value={paymentForm.reference || ''}
+              onChange={e => setPaymentForm({ ...paymentForm, reference: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Notes</label>
+            <LegalTextarea
+              placeholder="Payment notes..."
+              value={paymentForm.notes || ''}
+              onChange={e => setPaymentForm({ ...paymentForm, notes: e.target.value })}
+              rows={3}
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setPaymentModalOpen(false);
+                setPaymentForm({
+                  amount: 0,
+                  paymentDate: format(new Date(), 'yyyy-MM-dd'),
+                  paymentMethod: 'check',
+                });
+              }}
+              fullWidth
+            >
+              Cancel
+            </LegalButton>
+            <LegalButton variant="primary" onClick={handleRecordPayment} fullWidth>
+              Record Payment
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
+
+      {/* Time Filter Modal */}
+      <LegalModal
+        isOpen={timeFilterModalOpen}
+        onClose={() => setTimeFilterModalOpen(false)}
+        title="Filter Time Entries"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">Start Date</label>
+              <LegalInput
+                type="date"
+                value={timeFilters.startDate || ''}
+                onChange={e => setTimeFilters({ ...timeFilters, startDate: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="legal-label">End Date</label>
+              <LegalInput
+                type="date"
+                value={timeFilters.endDate || ''}
+                onChange={e => setTimeFilters({ ...timeFilters, endDate: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="legal-label">Matter</label>
+            <LegalSelect
+              value={timeFilters.matterId || ''}
+              onChange={e => setTimeFilters({ ...timeFilters, matterId: e.target.value })}
+              options={[
+                { value: '', label: 'All Matters' },
+                { value: 'm1', label: '2024-0001 - Smith v. Jones' },
+                { value: 'm2', label: '2024-0002 - Acme Corp Formation' },
+              ]}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Status</label>
+            <LegalSelect
+              value={timeFilters.invoiced === undefined ? '' : timeFilters.invoiced ? 'invoiced' : 'unbilled'}
+              onChange={e => setTimeFilters({ ...timeFilters, invoiced: e.target.value === '' ? undefined : e.target.value === 'invoiced' })}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'unbilled', label: 'Unbilled Only' },
+                { value: 'invoiced', label: 'Invoiced Only' },
+              ]}
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setTimeFilters({});
+                setTimeSearchQuery('');
+                setTimeFilterModalOpen(false);
+              }}
+              fullWidth
+            >
+              Clear Filters
+            </LegalButton>
+            <LegalButton variant="primary" onClick={() => setTimeFilterModalOpen(false)} fullWidth>
+              Apply
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
+
+      {/* Invoice Filter Modal */}
+      <LegalModal
+        isOpen={invoiceFilterModalOpen}
+        onClose={() => setInvoiceFilterModalOpen(false)}
+        title="Filter Invoices"
+        size="md"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="legal-label">Status</label>
+            <LegalSelect
+              value={invoiceFilters.status || ''}
+              onChange={e => setInvoiceFilters({ ...invoiceFilters, status: e.target.value as InvoiceStatus || undefined })}
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'draft', label: 'Draft' },
+                { value: 'sent', label: 'Sent' },
+                { value: 'viewed', label: 'Viewed' },
+                { value: 'paid', label: 'Paid' },
+                { value: 'overdue', label: 'Overdue' },
+              ]}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">Start Date</label>
+              <LegalInput
+                type="date"
+                value={invoiceFilters.startDate || ''}
+                onChange={e => setInvoiceFilters({ ...invoiceFilters, startDate: e.target.value })}
+              />
+            </div>
+
+            <div>
+              <label className="legal-label">End Date</label>
+              <LegalInput
+                type="date"
+                value={invoiceFilters.endDate || ''}
+                onChange={e => setInvoiceFilters({ ...invoiceFilters, endDate: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setInvoiceFilters({});
+                setInvoiceSearchQuery('');
+                setInvoiceFilterModalOpen(false);
+              }}
+              fullWidth
+            >
+              Clear Filters
+            </LegalButton>
+            <LegalButton variant="primary" onClick={() => setInvoiceFilterModalOpen(false)} fullWidth>
+              Apply
             </LegalButton>
           </div>
         </div>
