@@ -52,9 +52,53 @@ export default defineConfig({
     sourcemap: process.env.NODE_ENV === 'development', // Dev: easier debugging
     rollupOptions: {
       output: {
-        manualChunks: undefined, // Let Vite handle chunking
+        // Manual chunk splitting to optimize bundle size
+        manualChunks: (id) => {
+          // Vendor chunks for better caching
+          if (id.includes('node_modules')) {
+            // React ecosystem
+            if (id.includes('react') || id.includes('react-dom')) {
+              return 'react-vendor';
+            }
+            // Chart libraries (heavy dependencies)
+            if (id.includes('chart.js') || id.includes('recharts') || id.includes('react-chartjs')) {
+              return 'charts-vendor';
+            }
+            // Form libraries
+            if (id.includes('react-hook-form') || id.includes('zod')) {
+              return 'forms-vendor';
+            }
+            // UI component libraries
+            if (id.includes('lucide-react') || id.includes('framer-motion')) {
+              return 'ui-vendor';
+            }
+            // Calendar/date libraries
+            if (id.includes('fullcalendar') || id.includes('react-day-picker')) {
+              return 'calendar-vendor';
+            }
+            // Other large vendors
+            return 'vendor';
+          }
+
+          // Split Legal module (large feature)
+          if (id.includes('src/pages/Legal') || id.includes('src/components/legal')) {
+            return 'legal-module';
+          }
+
+          // Split modal components (lazy-loaded)
+          if (id.includes('src/components/modals')) {
+            return 'modals';
+          }
+
+          // Split analytics/dashboard cards
+          if (id.includes('src/components/analytics-cards') || id.includes('src/components/ui/cards')) {
+            return 'analytics-cards';
+          }
+        },
       },
     },
+    // Increase chunk size warning limit slightly (still want to catch large bundles)
+    chunkSizeWarningLimit: 600,
   },
 
   // OptimizeDeps ensures faster cold starts / CI builds

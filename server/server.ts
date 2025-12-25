@@ -22,6 +22,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { registerRoutes } from './routes';
 import { verifyToken, optionalAuth } from './middleware/authMiddleware';
+import { standardRateLimit, authRateLimit, webhookRateLimit } from './middleware/rateLimitMiddleware';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -105,6 +106,17 @@ async function main() {
     app.use(cors());
     app.use(express.json({ limit: '2mb' }));
     app.use(morgan('tiny'));
+
+    // Apply rate limiting to all routes
+    app.use('/api/', standardRateLimit);
+
+    // Stricter rate limiting for auth endpoints
+    app.use('/api/users/auth/', authRateLimit);
+
+    // Lenient rate limiting for webhooks (legitimate high-volume traffic)
+    app.use('/api/slack', webhookRateLimit);
+    app.use('/api/webhooks', webhookRateLimit);
+    app.use('/api/logger', webhookRateLimit);
 
     // Public routes (no authentication required)
     app.get('/', (req: Request, res: Response) => {
