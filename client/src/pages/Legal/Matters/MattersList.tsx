@@ -5,12 +5,14 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Filter } from 'lucide-react';
+import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTable';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
@@ -77,14 +79,29 @@ const mockMatters: Matter[] = [
 // COMPONENT
 // ============================================================================
 
+type ViewMode = 'table' | 'grid';
+
 export const MattersList: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
+
+  // Filters
   const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<MatterStatus | 'all'>('all');
-  const [practiceAreaFilter, setPracticeAreaFilter] = useState<PracticeArea | 'all'>('all');
+  const [statusFilter, setStatusFilter] = useState<MatterStatus[]>([]);
+  const [practiceAreaFilter, setPracticeAreaFilter] = useState<PracticeArea[]>([]);
+  const [attorneyFilter, setAttorneyFilter] = useState<string[]>([]);
+  const [billingTypeFilter, setBillingTypeFilter] = useState<string[]>([]);
+  const [dateRangeFilter, setDateRangeFilter] = useState<{ start?: string; end?: string }>({});
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+
+  // View options
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
   const [sortBy, setSortBy] = useState<string>('matterNumber');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+
+  // Bulk actions
+  const [selectedMatters, setSelectedMatters] = useState<Set<string>>(new Set());
+  const [showBulkActions, setShowBulkActions] = useState(false);
 
   const [matters, setMatters] = useState<Matter[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,8 +115,6 @@ export const MattersList: React.FC = () => {
 
       const response = await legalApi.getMatters(dataMode, {
         query: searchQuery || undefined,
-        status: statusFilter !== 'all' ? statusFilter : undefined,
-        practiceArea: practiceAreaFilter !== 'all' ? practiceAreaFilter : undefined,
       });
 
       if (response.success && response.data) {
@@ -112,10 +127,47 @@ export const MattersList: React.FC = () => {
     };
 
     fetchMatters();
-  }, [dataMode, searchQuery, statusFilter, practiceAreaFilter]);
+  }, [dataMode, searchQuery]);
 
-  // Sort matters (filtering is done by API)
-  const sortedMatters = [...matters].sort((a, b) => {
+  // Filter matters client-side
+  const filteredMatters = matters.filter((matter) => {
+    // Status filter
+    if (statusFilter.length > 0 && !statusFilter.includes(matter.status)) {
+      return false;
+    }
+
+    // Practice area filter
+    if (practiceAreaFilter.length > 0 && !practiceAreaFilter.includes(matter.practiceArea)) {
+      return false;
+    }
+
+    // Attorney filter
+    if (attorneyFilter.length > 0 && !attorneyFilter.includes(matter.responsibleAttorney)) {
+      return false;
+    }
+
+    // Billing type filter
+    if (billingTypeFilter.length > 0 && !billingTypeFilter.includes(matter.billingType)) {
+      return false;
+    }
+
+    // Date range filter
+    if (dateRangeFilter.start) {
+      if (new Date(matter.openDate) < new Date(dateRangeFilter.start)) {
+        return false;
+      }
+    }
+    if (dateRangeFilter.end) {
+      if (new Date(matter.openDate) > new Date(dateRangeFilter.end)) {
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  // Sort matters
+  const sortedMatters = [...filteredMatters].sort((a, b) => {
     const direction = sortDirection === 'asc' ? 1 : -1;
     if (sortBy === 'matterNumber') {
       return direction * a.matterNumber.localeCompare(b.matterNumber);
@@ -123,20 +175,97 @@ export const MattersList: React.FC = () => {
     if (sortBy === 'clientName') {
       return direction * a.clientName.localeCompare(b.clientName);
     }
+    if (sortBy === 'title') {
+      return direction * a.title.localeCompare(b.title);
+    }
     if (sortBy === 'openDate') {
       return direction * (new Date(a.openDate).getTime() - new Date(b.openDate).getTime());
+    }
+    if (sortBy === 'updatedAt') {
+      return direction * (new Date(a.updatedAt).getTime() - new Date(b.updatedAt).getTime());
     }
     return 0;
   });
 
-  // Table columns
+  // Get unique attorneys for filter
+  const uniqueAttorneys = Array.from(new Set(matters.map(m => m.responsibleAttorney)));
+
+  // Bulk action handlers
+  const handleSelectAll = () => {
+    if (selectedMatters.size === sortedMatters.length) {
+      setSelectedMatters(new Set());
+    } else {
+      setSelectedMatters(new Set(sortedMatters.map(m => m.matterId)));
+    }
+  };
+
+  const handleSelectMatter = (matterId: string) => {
+    const newSelected = new Set(selectedMatters);
+    if (newSelected.has(matterId)) {
+      newSelected.delete(matterId);
+    } else {
+      newSelected.add(matterId);
+    }
+    setSelectedMatters(newSelected);
+  };
+
+  const handleBulkStatusChange = (newStatus: MatterStatus) => {
+    console.log('Bulk status change:', Array.from(selectedMatters), newStatus);
+    // TODO: Implement API call
+    setSelectedMatters(new Set());
+    setShowBulkActions(false);
+  };
+
+  const handleExport = () => {
+    console.log('Export matters:', selectedMatters.size > 0 ? Array.from(selectedMatters) : 'all');
+    // TODO: Implement export functionality
+  };
+
+  const clearAllFilters = () => {
+    setStatusFilter([]);
+    setPracticeAreaFilter([]);
+    setAttorneyFilter([]);
+    setBillingTypeFilter([]);
+    setDateRangeFilter({});
+  };
+
+  const hasActiveFilters =
+    statusFilter.length > 0 ||
+    practiceAreaFilter.length > 0 ||
+    attorneyFilter.length > 0 ||
+    billingTypeFilter.length > 0 ||
+    dateRangeFilter.start ||
+    dateRangeFilter.end;
+
+  // Table columns with selection
   const columns: LegalTableColumn<Matter>[] = [
+    {
+      key: 'select',
+      label: (
+        <input
+          type="checkbox"
+          checked={selectedMatters.size === sortedMatters.length && sortedMatters.length > 0}
+          onChange={handleSelectAll}
+          className="rounded"
+        />
+      ) as any,
+      width: '50px',
+      render: (_value, matter) => (
+        <input
+          type="checkbox"
+          checked={selectedMatters.has(matter.matterId)}
+          onChange={() => handleSelectMatter(matter.matterId)}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded"
+        />
+      ),
+    },
     {
       key: 'matterNumber',
       label: 'Matter #',
       sortable: true,
       width: '120px',
-      render: value => <span className="font-mono text-legal-primary">{value}</span>,
+      render: value => <span className="font-mono text-legal-primary font-semibold">{value}</span>,
     },
     {
       key: 'clientName',
@@ -147,6 +276,7 @@ export const MattersList: React.FC = () => {
     {
       key: 'title',
       label: 'Matter Title',
+      sortable: true,
       render: value => <span className="text-legal-text-primary">{value}</span>,
     },
     {
@@ -197,19 +327,52 @@ export const MattersList: React.FC = () => {
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Matters</h1>
           <p className="text-legal-text-secondary mt-1">
-            {loading ? 'Loading...' : `${sortedMatters.length} ${sortedMatters.length === 1 ? 'matter' : 'matters'}`}
+            {loading
+              ? 'Loading...'
+              : `${sortedMatters.length} ${sortedMatters.length === 1 ? 'matter' : 'matters'}${
+                  matters.length !== sortedMatters.length ? ` (${matters.length} total)` : ''
+                }`}
           </p>
         </div>
 
-        <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
-          New Matter
-        </LegalButton>
+        <div className="flex items-center gap-3">
+          <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport}>
+            Export
+          </LegalButton>
+          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+            New Matter
+          </LegalButton>
+        </div>
       </div>
 
-      {/* Filters */}
+      {/* Bulk Actions Toolbar */}
+      {selectedMatters.size > 0 && (
+        <div className="legal-card p-4 bg-legal-primary/10 border-legal-primary">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-legal-text-primary">
+                {selectedMatters.size} {selectedMatters.size === 1 ? 'matter' : 'matters'} selected
+              </span>
+              <button
+                onClick={() => setSelectedMatters(new Set())}
+                className="text-sm text-legal-primary hover:underline"
+              >
+                Clear selection
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <LegalButton variant="secondary" size="sm" onClick={() => setShowBulkActions(true)}>
+                Bulk Actions
+              </LegalButton>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Search and Basic Filters */}
       <div className="legal-card p-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-5">
             <LegalInput
               placeholder="Search matters, clients..."
               value={searchQuery}
@@ -218,35 +381,242 @@ export const MattersList: React.FC = () => {
             />
           </div>
 
-          <LegalSelect
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value as MatterStatus | 'all')}
-            options={[
-              { value: 'all', label: 'All Statuses' },
-              { value: 'active', label: 'Active' },
-              { value: 'pending', label: 'Pending' },
-              { value: 'closed', label: 'Closed' },
-              { value: 'archived', label: 'Archived' },
-            ]}
-          />
+          <div className="md:col-span-5 flex gap-2">
+            <LegalButton
+              variant={showAdvancedFilters ? 'primary' : 'secondary'}
+              size="sm"
+              leftIcon={<SlidersHorizontal className="w-4 h-4" />}
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            >
+              Advanced Filters
+              {hasActiveFilters && (
+                <span className="ml-2 px-1.5 py-0.5 rounded-full bg-legal-primary text-xs text-white">
+                  {[
+                    statusFilter.length,
+                    practiceAreaFilter.length,
+                    attorneyFilter.length,
+                    billingTypeFilter.length,
+                    dateRangeFilter.start ? 1 : 0,
+                  ].reduce((a, b) => a + b, 0)}
+                </span>
+              )}
+            </LegalButton>
+            {hasActiveFilters && (
+              <LegalButton variant="ghost" size="sm" onClick={clearAllFilters}>
+                Clear All
+              </LegalButton>
+            )}
+          </div>
 
-          <LegalSelect
-            value={practiceAreaFilter}
-            onChange={e => setPracticeAreaFilter(e.target.value as PracticeArea | 'all')}
-            options={[
-              { value: 'all', label: 'All Practice Areas' },
-              { value: 'litigation', label: 'Litigation' },
-              { value: 'corporate', label: 'Corporate' },
-              { value: 'real-estate', label: 'Real Estate' },
-              { value: 'family-law', label: 'Family Law' },
-              { value: 'criminal', label: 'Criminal' },
-              { value: 'estate-planning', label: 'Estate Planning' },
-            ]}
-          />
+          <div className="md:col-span-2 flex justify-end gap-2">
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-2 rounded transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-legal-primary text-white'
+                  : 'bg-legal-surface-elevated text-legal-text-muted hover:text-legal-primary'
+              }`}
+              aria-label="Table view"
+            >
+              <List className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-legal-primary text-white'
+                  : 'bg-legal-surface-elevated text-legal-text-muted hover:text-legal-primary'
+              }`}
+              aria-label="Grid view"
+            >
+              <Grid className="w-4 h-4" />
+            </button>
+          </div>
         </div>
+
+        {/* Advanced Filters Panel */}
+        {showAdvancedFilters && (
+          <div className="mt-6 pt-6 border-t border-legal-border space-y-4">
+            <h3 className="text-sm font-semibold text-legal-text-primary mb-3">Advanced Filters</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Status Filter (Multi-select) */}
+              <div>
+                <label className="legal-label">Status (Multi-select)</label>
+                <div className="space-y-2 mt-2">
+                  {(['active', 'pending', 'closed', 'archived'] as MatterStatus[]).map(status => (
+                    <label key={status} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={statusFilter.includes(status)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setStatusFilter([...statusFilter, status]);
+                          } else {
+                            setStatusFilter(statusFilter.filter(s => s !== status));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <MatterStatusBadge status={status} size="sm" />
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Practice Area Filter (Multi-select) */}
+              <div>
+                <label className="legal-label">Practice Area (Multi-select)</label>
+                <div className="space-y-2 mt-2">
+                  {(['litigation', 'corporate', 'real-estate', 'estate-planning'] as PracticeArea[]).map(area => (
+                    <label key={area} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={practiceAreaFilter.includes(area)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setPracticeAreaFilter([...practiceAreaFilter, area]);
+                          } else {
+                            setPracticeAreaFilter(practiceAreaFilter.filter(a => a !== area));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <span className="text-legal-text-primary">{PracticeAreaConfig[area].label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Attorney Filter */}
+              <div>
+                <label className="legal-label">Attorney (Multi-select)</label>
+                <div className="space-y-2 mt-2">
+                  {uniqueAttorneys.map(attorney => (
+                    <label key={attorney} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={attorneyFilter.includes(attorney)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setAttorneyFilter([...attorneyFilter, attorney]);
+                          } else {
+                            setAttorneyFilter(attorneyFilter.filter(a => a !== attorney));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <span className="text-legal-text-primary">{attorney}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              {/* Billing Type Filter */}
+              <div>
+                <label className="legal-label">Billing Type (Multi-select)</label>
+                <div className="space-y-2 mt-2">
+                  {['hourly', 'flat-fee', 'contingency', 'retainer'].map(type => (
+                    <label key={type} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={billingTypeFilter.includes(type)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setBillingTypeFilter([...billingTypeFilter, type]);
+                          } else {
+                            setBillingTypeFilter(billingTypeFilter.filter(t => t !== type));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <span className="text-legal-text-primary capitalize">{type.replace('-', ' ')}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Date Range Filter */}
+              <div className="md:col-span-2">
+                <label className="legal-label">
+                  <Calendar className="w-4 h-4 inline mr-1" />
+                  Open Date Range
+                </label>
+                <div className="grid grid-cols-2 gap-3 mt-2">
+                  <div>
+                    <label className="text-xs text-legal-text-muted">From</label>
+                    <LegalInput
+                      type="date"
+                      value={dateRangeFilter.start || ''}
+                      onChange={e => setDateRangeFilter({ ...dateRangeFilter, start: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-legal-text-muted">To</label>
+                    <LegalInput
+                      type="date"
+                      value={dateRangeFilter.end || ''}
+                      onChange={e => setDateRangeFilter({ ...dateRangeFilter, end: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Active Filter Chips */}
+        {hasActiveFilters && !showAdvancedFilters && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {statusFilter.map(status => (
+              <span
+                key={status}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-legal-surface-elevated text-sm text-legal-text-primary"
+              >
+                Status: <MatterStatusBadge status={status} size="sm" />
+                <button
+                  onClick={() => setStatusFilter(statusFilter.filter(s => s !== status))}
+                  className="ml-1 hover:text-red-400"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {practiceAreaFilter.map(area => (
+              <span
+                key={area}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-legal-surface-elevated text-sm text-legal-text-primary"
+              >
+                Area: {PracticeAreaConfig[area].label}
+                <button
+                  onClick={() => setPracticeAreaFilter(practiceAreaFilter.filter(a => a !== area))}
+                  className="ml-1 hover:text-red-400"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {attorneyFilter.map(attorney => (
+              <span
+                key={attorney}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-legal-surface-elevated text-sm text-legal-text-primary"
+              >
+                Attorney: {attorney}
+                <button
+                  onClick={() => setAttorneyFilter(attorneyFilter.filter(a => a !== attorney))}
+                  className="ml-1 hover:text-red-400"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
-      {/* Table */}
+      {/* Content - Table or Grid View */}
       {loading ? (
         <div className="legal-card p-6 space-y-4">
           <LegalSkeleton height={60} />
@@ -255,11 +625,9 @@ export const MattersList: React.FC = () => {
         </div>
       ) : error ? (
         <div className="legal-card p-6">
-          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">
-            {error}
-          </div>
+          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">{error}</div>
         </div>
-      ) : (
+      ) : viewMode === 'table' ? (
         <LegalTable
           columns={columns}
           data={sortedMatters}
@@ -269,7 +637,111 @@ export const MattersList: React.FC = () => {
           onRowClick={handleRowClick}
           emptyMessage="No matters found. Create your first matter to get started."
         />
+      ) : (
+        /* Grid View */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sortedMatters.length === 0 ? (
+            <div className="col-span-full legal-card p-12 text-center">
+              <p className="text-legal-text-muted">No matters found. Create your first matter to get started.</p>
+            </div>
+          ) : (
+            sortedMatters.map(matter => {
+              const practiceAreaConfig = PracticeAreaConfig[matter.practiceArea];
+              const isSelected = selectedMatters.has(matter.matterId);
+              return (
+                <LegalCard
+                  key={matter.matterId}
+                  variant={isSelected ? 'premium' : 'default'}
+                  className="cursor-pointer hover:border-legal-primary transition-all"
+                  onClick={() => navigate(`/legal/matters/${matter.matterId}`)}
+                >
+                  <div className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2 mb-1">
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => handleSelectMatter(matter.matterId)}
+                            onClick={e => e.stopPropagation()}
+                            className="rounded"
+                          />
+                          <span className="text-xs font-mono text-legal-primary font-semibold">
+                            #{matter.matterNumber}
+                          </span>
+                        </div>
+                        <h3 className="text-base font-semibold text-legal-text-primary line-clamp-2 mb-2">
+                          {matter.title}
+                        </h3>
+                      </div>
+                      <MatterStatusBadge status={matter.status} size="sm" />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="text-legal-text-muted">Client:</span>
+                        <span className="font-medium text-legal-text-primary">{matter.clientName}</span>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        <LegalBadge variant="ghost" size="sm">
+                          <span>{practiceAreaConfig.icon}</span>
+                          <span>{practiceAreaConfig.label}</span>
+                        </LegalBadge>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-legal-text-muted">Attorney:</span>
+                        <span className="text-legal-text-secondary">{matter.responsibleAttorney}</span>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs pt-2 border-t border-legal-border">
+                        <span className="text-legal-text-muted">Opened:</span>
+                        <span className="text-legal-text-secondary">{formatDate(matter.openDate)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </LegalCard>
+              );
+            })
+          )}
+        </div>
       )}
+
+      {/* Bulk Actions Modal */}
+      <LegalModal
+        isOpen={showBulkActions}
+        onClose={() => setShowBulkActions(false)}
+        title="Bulk Actions"
+        size="md"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-legal-text-secondary">
+            Apply action to {selectedMatters.size} selected {selectedMatters.size === 1 ? 'matter' : 'matters'}
+          </p>
+
+          <div>
+            <label className="legal-label">Change Status To</label>
+            <div className="space-y-2 mt-2">
+              {(['active', 'pending', 'closed', 'archived'] as MatterStatus[]).map(status => (
+                <button
+                  key={status}
+                  onClick={() => handleBulkStatusChange(status)}
+                  className="w-full flex items-center gap-3 p-3 rounded-lg bg-legal-surface-elevated hover:bg-legal-surface-light transition-colors"
+                >
+                  <MatterStatusBadge status={status} />
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4">
+            <LegalButton variant="ghost" onClick={() => setShowBulkActions(false)}>
+              Cancel
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
     </div>
   );
 };
