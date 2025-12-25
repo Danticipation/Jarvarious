@@ -1,6 +1,7 @@
 /**
  * LegalFlow - Main Layout Component
  * Combines sidebar, topbar, and content area with global keyboard shortcuts
+ * WCAG 2.1 AA compliant with skip links and ARIA landmarks
  */
 
 import React, { useState, useEffect } from 'react';
@@ -10,6 +11,7 @@ import { LegalTopbar } from './LegalTopbar';
 import { CommandPalette } from '../widgets/CommandPalette';
 import { KeyboardShortcutsModal } from '../widgets/KeyboardShortcutsModal';
 import { useLegalFlowShortcuts } from '@/hooks/legal/useKeyboardShortcuts';
+import { ariaLabels } from '@/lib/legalAccessibility';
 import { cn } from '@/lib/utils';
 import '@/styles/legal.css';
 
@@ -63,20 +65,40 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({ children }) => {
 
   return (
     <div className="legal-app min-h-screen bg-black">
-      {/* Sidebar */}
-      <LegalSidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
+      {/* Skip Links for Accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-legal-primary focus:text-white focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to main content
+      </a>
+      <a
+        href="#navigation"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-40 focus:z-50 focus:px-4 focus:py-2 focus:bg-legal-primary focus:text-white focus:rounded-lg focus:shadow-lg"
+      >
+        Skip to navigation
+      </a>
+
+      {/* Sidebar - Navigation Landmark */}
+      <nav id="navigation" aria-label={ariaLabels.navigation.main}>
+        <LegalSidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
+      </nav>
 
       {/* Main Content Area */}
       <div className={cn('transition-all duration-300', sidebarCollapsed ? 'ml-20' : 'ml-72')}>
-        {/* Topbar */}
-        <LegalTopbar
-          sidebarCollapsed={sidebarCollapsed}
-          onMenuToggle={toggleSidebar}
-          onCommandPaletteOpen={openCommandPalette}
-        />
+        {/* Topbar - Banner Landmark */}
+        <header aria-label={ariaLabels.regions.header}>
+          <LegalTopbar
+            sidebarCollapsed={sidebarCollapsed}
+            onMenuToggle={toggleSidebar}
+            onCommandPaletteOpen={openCommandPalette}
+          />
+        </header>
 
-        {/* Page Content */}
-        <main className="p-6 min-h-[calc(100vh-4rem)]">{children || <Outlet />}</main>
+        {/* Page Content - Main Landmark */}
+        <main id="main-content" aria-label={ariaLabels.regions.main} className="p-6 min-h-[calc(100vh-4rem)]">
+          {children || <Outlet />}
+        </main>
       </div>
 
       {/* Command Palette */}
