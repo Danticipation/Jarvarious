@@ -304,6 +304,29 @@ class LegalApiClient {
     });
   }
 
+  async createMatter(dataMode: DataMode, matterData: Partial<Matter>): Promise<ApiResponse<Matter>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createMatter', matterData);
+      const newMatter: Matter = {
+        ...matterData,
+        matterId: `m_${Date.now()}`,
+        matterNumber: `2024-${String(mockMatters.length + 1).padStart(4, '0')}`,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        status: matterData.status || 'active',
+      } as Matter;
+
+      mockMatters.push(newMatter);
+      return { success: true, data: newMatter };
+    }
+
+    // Live mode
+    return this.fetch<Matter>('/matters', {
+      method: 'POST',
+      body: JSON.stringify(matterData),
+    });
+  }
+
   // ==========================================================================
   // CLIENTS
   // ==========================================================================
@@ -358,6 +381,32 @@ class LegalApiClient {
 
     // Live mode
     return this.fetch<Client>(`/clients/${clientId}`);
+  }
+
+  async createClient(dataMode: DataMode, clientData: Partial<Client>): Promise<ApiResponse<Client>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createClient', clientData);
+      const newClient: Client = {
+        ...clientData,
+        clientId: `c_${Date.now()}`,
+        fullName: clientData.isCompany
+          ? clientData.companyName || ''
+          : `${clientData.firstName || ''} ${clientData.lastName || ''}`.trim(),
+        status: clientData.status || 'active',
+        conflictCheckStatus: clientData.conflictCheckStatus || 'cleared',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      } as Client;
+
+      mockClients.push(newClient);
+      return { success: true, data: newClient };
+    }
+
+    // Live mode
+    return this.fetch<Client>('/clients', {
+      method: 'POST',
+      body: JSON.stringify(clientData),
+    });
   }
 
   // ==========================================================================

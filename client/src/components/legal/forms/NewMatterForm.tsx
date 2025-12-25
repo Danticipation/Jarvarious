@@ -82,19 +82,14 @@ export const NewMatterForm: React.FC<NewMatterFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      // In mock mode, simulate API call
-      if (dataMode === 'mock') {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        const mockMatterId = `m${Date.now()}`;
+      const response = await legalApi.createMatter(dataMode, data);
+
+      if (response.success && response.data) {
         showSuccess('Matter Created', 'New matter has been successfully created');
         reset();
-        onSuccess?.(mockMatterId);
+        onSuccess?.(response.data.matterId);
       } else {
-        // TODO: Implement live API call
-        console.log('Create matter:', data);
-        showSuccess('Matter Created', 'New matter has been successfully created');
-        reset();
-        onSuccess?.('new-matter-id');
+        showError('Error', response.error || 'Failed to create matter');
       }
     } catch (error: any) {
       showError('Error', error.message || 'Failed to create matter');

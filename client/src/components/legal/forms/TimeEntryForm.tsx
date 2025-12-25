@@ -94,25 +94,17 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      // In mock mode, simulate API call
-      if (dataMode === 'mock') {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        const mockEntryId = `te${Date.now()}`;
+      const response = await legalApi.createTimeEntry(dataMode, data);
+
+      if (response.success && response.data) {
         showSuccess(
           'Time Entry Logged',
           `${data.hours} hours logged successfully`
         );
         reset({ ...data, description: '', hours: 0 });
-        onSuccess?.(mockEntryId);
+        onSuccess?.(response.data.timeEntryId);
       } else {
-        // TODO: Implement live API call
-        console.log('Log time entry:', data);
-        showSuccess(
-          'Time Entry Logged',
-          `${data.hours} hours logged successfully`
-        );
-        reset({ ...data, description: '', hours: 0 });
-        onSuccess?.('new-entry-id');
+        showError('Error', response.error || 'Failed to log time entry');
       }
     } catch (error: any) {
       showError('Error', error.message || 'Failed to log time entry');

@@ -12,6 +12,7 @@ import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { legalApi } from '@/services/legalApi';
 
 // ============================================================================
 // TYPES
@@ -61,19 +62,14 @@ export const NewClientForm: React.FC<NewClientFormProps> = ({
     setIsSubmitting(true);
 
     try {
-      // In mock mode, simulate API call
-      if (dataMode === 'mock') {
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        const mockClientId = `c${Date.now()}`;
+      const response = await legalApi.createClient(dataMode, data);
+
+      if (response.success && response.data) {
         showSuccess('Client Created', 'New client has been successfully added');
         reset();
-        onSuccess?.(mockClientId);
+        onSuccess?.(response.data.clientId);
       } else {
-        // TODO: Implement live API call
-        console.log('Create client:', data);
-        showSuccess('Client Created', 'New client has been successfully added');
-        reset();
-        onSuccess?.('new-client-id');
+        showError('Error', response.error || 'Failed to create client');
       }
     } catch (error: any) {
       showError('Error', error.message || 'Failed to create client');
