@@ -5,12 +5,14 @@
 
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Users } from 'lucide-react';
+import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTable';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { LegalCard } from '@/components/legal/ui/LegalCard';
+import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
 
@@ -48,33 +50,223 @@ const mockClients: Client[] = [
   },
 ];
 
+type ViewMode = 'table' | 'grid';
+type ConflictStatus = 'clear' | 'potential' | 'conflict';
+
 export const ClientsList: React.FC = () => {
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<ClientType | 'all'>('all');
 
+  // Search and basic filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState<ClientType[]>([]);
+
+  // Advanced filters
+  const [portalAccessFilter, setPortalAccessFilter] = useState<'all' | 'enabled' | 'disabled'>('all');
+  const [conflictStatusFilter, setConflictStatusFilter] = useState<ConflictStatus[]>([]);
+  const [activeMattersMin, setActiveMattersMin] = useState<string>('');
+  const [activeMattersMax, setActiveMattersMax] = useState<string>('');
+  const [trustBalanceMin, setTrustBalanceMin] = useState<string>('');
+  const [trustBalanceMax, setTrustBalanceMax] = useState<string>('');
+  const [lastContactRange, setLastContactRange] = useState<{ start?: string; end?: string }>({});
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+
+  // View and sorting
+  const [viewMode, setViewMode] = useState<ViewMode>('table');
+  const [sortBy, setSortBy] = useState<string>('lastName');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+
+  // Bulk selection
+  const [selectedClients, setSelectedClients] = useState<Set<string>>(new Set());
+  const [showBulkActions, setShowBulkActions] = useState(false);
+
+  // Filter clients
   const filteredClients = mockClients.filter(client => {
+    // Search
     const matchesSearch =
       searchQuery === '' ||
       client.lastName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      client.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       client.businessName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.email?.toLowerCase().includes(searchQuery.toLowerCase());
+      client.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      client.phone?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    const matchesType = typeFilter === 'all' || client.clientType === typeFilter;
+    // Type filter
+    if (typeFilter.length > 0 && !typeFilter.includes(client.clientType)) {
+      return false;
+    }
 
-    return matchesSearch && matchesType;
+    // Portal access filter
+    if (portalAccessFilter === 'enabled' && !client.portalAccess) {
+      return false;
+    }
+    if (portalAccessFilter === 'disabled' && client.portalAccess) {
+      return false;
+    }
+
+    // Conflict status filter
+    if (conflictStatusFilter.length > 0 && !conflictStatusFilter.includes(client.conflictStatus)) {
+      return false;
+    }
+
+    // Active matters range
+    if (activeMattersMin && client.activeMattersCount < parseInt(activeMattersMin)) {
+      return false;
+    }
+    if (activeMattersMax && client.activeMattersCount > parseInt(activeMattersMax)) {
+      return false;
+    }
+
+    // Trust balance range
+    if (trustBalanceMin && client.trustBalance < parseFloat(trustBalanceMin)) {
+      return false;
+    }
+    if (trustBalanceMax && client.trustBalance > parseFloat(trustBalanceMax)) {
+      return false;
+    }
+
+    // Last contact date range
+    if (lastContactRange.start && client.lastContact) {
+      if (new Date(client.lastContact) < new Date(lastContactRange.start)) {
+        return false;
+      }
+    }
+    if (lastContactRange.end && client.lastContact) {
+      if (new Date(client.lastContact) > new Date(lastContactRange.end)) {
+        return false;
+      }
+    }
+
+    return matchesSearch;
   });
+
+  // Sort clients
+  const sortedClients = [...filteredClients].sort((a, b) => {
+    const direction = sortDirection === 'asc' ? 1 : -1;
+
+    if (sortBy === 'lastName') {
+      const aName = a.clientType === 'individual' ? a.lastName || '' : a.businessName || '';
+      const bName = b.clientType === 'individual' ? b.lastName || '' : b.businessName || '';
+      return direction * aName.localeCompare(bName);
+    }
+    if (sortBy === 'activeMattersCount') {
+      return direction * (a.activeMattersCount - b.activeMattersCount);
+    }
+    if (sortBy === 'trustBalance') {
+      return direction * (a.trustBalance - b.trustBalance);
+    }
+    if (sortBy === 'lastContact') {
+      if (!a.lastContact) return 1;
+      if (!b.lastContact) return -1;
+      return direction * (new Date(a.lastContact).getTime() - new Date(b.lastContact).getTime());
+    }
+    if (sortBy === 'createdAt') {
+      return direction * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    }
+
+    return 0;
+  });
+
+  // Bulk selection handlers
+  const handleSelectAll = () => {
+    if (selectedClients.size === sortedClients.length) {
+      setSelectedClients(new Set());
+    } else {
+      setSelectedClients(new Set(sortedClients.map(c => c.clientId)));
+    }
+  };
+
+  const handleSelectClient = (clientId: string) => {
+    const newSelected = new Set(selectedClients);
+    if (newSelected.has(clientId)) {
+      newSelected.delete(clientId);
+    } else {
+      newSelected.add(clientId);
+    }
+    setSelectedClients(newSelected);
+  };
+
+  const handleExport = () => {
+    console.log('Export clients:', selectedClients.size > 0 ? Array.from(selectedClients) : 'all');
+  };
+
+  const clearAllFilters = () => {
+    setTypeFilter([]);
+    setPortalAccessFilter('all');
+    setConflictStatusFilter([]);
+    setActiveMattersMin('');
+    setActiveMattersMax('');
+    setTrustBalanceMin('');
+    setTrustBalanceMax('');
+    setLastContactRange({});
+  };
+
+  const hasActiveFilters =
+    typeFilter.length > 0 ||
+    portalAccessFilter !== 'all' ||
+    conflictStatusFilter.length > 0 ||
+    activeMattersMin ||
+    activeMattersMax ||
+    trustBalanceMin ||
+    trustBalanceMax ||
+    lastContactRange.start ||
+    lastContactRange.end;
+
+  const handleSort = (key: string, direction: 'asc' | 'desc') => {
+    setSortBy(key);
+    setSortDirection(direction);
+  };
+
+  const getConflictBadge = (status: ConflictStatus) => {
+    const variants = {
+      clear: { variant: 'success' as const, label: 'Clear' },
+      potential: { variant: 'warning' as const, label: 'Potential' },
+      conflict: { variant: 'danger' as const, label: 'Conflict' },
+    };
+    const info = variants[status];
+    return <LegalBadge variant={info.variant} size="sm">{info.label}</LegalBadge>;
+  };
 
   const columns: LegalTableColumn<Client>[] = [
     {
+      key: 'select',
+      label: (
+        <input
+          type="checkbox"
+          checked={selectedClients.size === sortedClients.length && sortedClients.length > 0}
+          onChange={handleSelectAll}
+          className="rounded"
+        />
+      ) as any,
+      width: '50px',
+      render: (_value, client) => (
+        <input
+          type="checkbox"
+          checked={selectedClients.has(client.clientId)}
+          onChange={() => handleSelectClient(client.clientId)}
+          onClick={(e) => e.stopPropagation()}
+          className="rounded"
+        />
+      ),
+    },
+    {
       key: 'name',
       label: 'Client Name',
+      sortable: true,
       render: (_, client) => (
         <div>
           <p className="font-medium text-legal-text-primary">
             {client.clientType === 'individual' ? `${client.firstName} ${client.lastName || ''}` : client.businessName}
           </p>
-          <p className="text-xs text-legal-text-muted mt-0.5">{client.email}</p>
+          <div className="flex items-center gap-3 mt-1">
+            <span className="text-xs text-legal-text-muted flex items-center gap-1">
+              <Mail className="w-3 h-3" />
+              {client.email}
+            </span>
+            <span className="text-xs text-legal-text-muted flex items-center gap-1">
+              <Phone className="w-3 h-3" />
+              {client.phone}
+            </span>
+          </div>
         </div>
       ),
     },
@@ -90,15 +282,22 @@ export const ClientsList: React.FC = () => {
     {
       key: 'activeMattersCount',
       label: 'Active Matters',
+      sortable: true,
       align: 'center',
-      render: value => <span className="text-sm font-semibold text-legal-primary">{value}</span>,
+      render: value => (
+        <div className="flex items-center justify-center gap-1">
+          <FileText className="w-4 h-4 text-legal-primary" />
+          <span className="text-sm font-semibold text-legal-primary">{value}</span>
+        </div>
+      ),
     },
     {
       key: 'trustBalance',
       label: 'Trust Balance',
+      sortable: true,
       align: 'right',
       render: value => (
-        <span className={`text-sm font-mono ${value > 0 ? 'text-legal-gold' : 'text-legal-text-muted'}`}>
+        <span className={`text-sm font-mono ${value > 0 ? 'text-legal-gold font-semibold' : 'text-legal-text-muted'}`}>
           {formatCurrency(value)}
         </span>
       ),
@@ -106,11 +305,17 @@ export const ClientsList: React.FC = () => {
     {
       key: 'lastContact',
       label: 'Last Contact',
+      sortable: true,
       render: value => <span className="text-sm text-legal-text-muted">{value ? formatDate(value) : 'Never'}</span>,
     },
     {
+      key: 'conflictStatus',
+      label: 'Conflict',
+      render: value => getConflictBadge(value),
+    },
+    {
       key: 'portalAccess',
-      label: 'Portal Access',
+      label: 'Portal',
       align: 'center',
       render: value => (
         <LegalBadge variant={value ? 'success' : 'ghost'} size="sm">
@@ -122,48 +327,422 @@ export const ClientsList: React.FC = () => {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Clients</h1>
           <p className="text-legal-text-secondary mt-1">
-            {filteredClients.length} {filteredClients.length === 1 ? 'client' : 'clients'}
+            {sortedClients.length} {sortedClients.length === 1 ? 'client' : 'clients'}
+            {mockClients.length !== sortedClients.length && ` (${mockClients.length} total)`}
           </p>
         </div>
 
-        <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
-          New Client
-        </LegalButton>
+        <div className="flex items-center gap-3">
+          <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport}>
+            Export
+          </LegalButton>
+          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+            New Client
+          </LegalButton>
+        </div>
       </div>
 
+      {/* Bulk Actions Toolbar */}
+      {selectedClients.size > 0 && (
+        <div className="legal-card p-4 bg-legal-primary/10 border-legal-primary">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-legal-text-primary">
+                {selectedClients.size} {selectedClients.size === 1 ? 'client' : 'clients'} selected
+              </span>
+              <button onClick={() => setSelectedClients(new Set())} className="text-sm text-legal-primary hover:underline">
+                Clear selection
+              </button>
+            </div>
+            <LegalButton variant="secondary" size="sm" onClick={() => setShowBulkActions(true)}>
+              Bulk Actions
+            </LegalButton>
+          </div>
+        </div>
+      )}
+
+      {/* Search and Filters */}
       <div className="legal-card p-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="md:col-span-5">
             <LegalInput
-              placeholder="Search clients..."
+              placeholder="Search clients by name, email, phone..."
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}
             />
           </div>
 
-          <LegalSelect
-            value={typeFilter}
-            onChange={e => setTypeFilter(e.target.value as ClientType | 'all')}
-            options={[
-              { value: 'all', label: 'All Types' },
-              { value: 'individual', label: 'Individual' },
-              { value: 'business', label: 'Business' },
-            ]}
-          />
+          <div className="md:col-span-5 flex gap-2">
+            <LegalButton
+              variant={showAdvancedFilters ? 'primary' : 'secondary'}
+              size="sm"
+              leftIcon={<SlidersHorizontal className="w-4 h-4" />}
+              onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            >
+              Advanced Filters
+              {hasActiveFilters && (
+                <span className="ml-2 px-1.5 py-0.5 rounded-full bg-legal-primary text-xs text-white">
+                  {[
+                    typeFilter.length,
+                    portalAccessFilter !== 'all' ? 1 : 0,
+                    conflictStatusFilter.length,
+                    activeMattersMin || activeMattersMax ? 1 : 0,
+                    trustBalanceMin || trustBalanceMax ? 1 : 0,
+                    lastContactRange.start || lastContactRange.end ? 1 : 0,
+                  ].reduce((a, b) => a + b, 0)}
+                </span>
+              )}
+            </LegalButton>
+            {hasActiveFilters && (
+              <LegalButton variant="ghost" size="sm" onClick={clearAllFilters}>
+                Clear All
+              </LegalButton>
+            )}
+          </div>
+
+          <div className="md:col-span-2 flex justify-end gap-2">
+            <button
+              onClick={() => setViewMode('table')}
+              className={`p-2 rounded transition-colors ${
+                viewMode === 'table'
+                  ? 'bg-legal-primary text-white'
+                  : 'bg-legal-surface-elevated text-legal-text-muted hover:text-legal-primary'
+              }`}
+              aria-label="Table view"
+            >
+              <List className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => setViewMode('grid')}
+              className={`p-2 rounded transition-colors ${
+                viewMode === 'grid'
+                  ? 'bg-legal-primary text-white'
+                  : 'bg-legal-surface-elevated text-legal-text-muted hover:text-legal-primary'
+              }`}
+              aria-label="Grid view"
+            >
+              <Grid className="w-4 h-4" />
+            </button>
+          </div>
         </div>
+
+        {/* Advanced Filters Panel */}
+        {showAdvancedFilters && (
+          <div className="mt-6 pt-6 border-t border-legal-border space-y-4">
+            <h3 className="text-sm font-semibold text-legal-text-primary mb-3">Advanced Filters</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {/* Client Type */}
+              <div>
+                <label className="legal-label">Client Type</label>
+                <div className="space-y-2 mt-2">
+                  {(['individual', 'business'] as ClientType[]).map(type => (
+                    <label key={type} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={typeFilter.includes(type)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setTypeFilter([...typeFilter, type]);
+                          } else {
+                            setTypeFilter(typeFilter.filter(t => t !== type));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      <span className="text-legal-text-primary capitalize">{type}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Portal Access */}
+              <div>
+                <label className="legal-label">Portal Access</label>
+                <div className="space-y-2 mt-2">
+                  {(['all', 'enabled', 'disabled'] as const).map(access => (
+                    <label key={access} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="radio"
+                        name="portalAccess"
+                        checked={portalAccessFilter === access}
+                        onChange={() => setPortalAccessFilter(access)}
+                        className="rounded-full"
+                      />
+                      <span className="text-legal-text-primary capitalize">{access}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Conflict Status */}
+              <div>
+                <label className="legal-label">Conflict Status</label>
+                <div className="space-y-2 mt-2">
+                  {(['clear', 'potential', 'conflict'] as ConflictStatus[]).map(status => (
+                    <label key={status} className="flex items-center gap-2 text-sm">
+                      <input
+                        type="checkbox"
+                        checked={conflictStatusFilter.includes(status)}
+                        onChange={e => {
+                          if (e.target.checked) {
+                            setConflictStatusFilter([...conflictStatusFilter, status]);
+                          } else {
+                            setConflictStatusFilter(conflictStatusFilter.filter(s => s !== status));
+                          }
+                        }}
+                        className="rounded"
+                      />
+                      {getConflictBadge(status)}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+              {/* Active Matters Range */}
+              <div>
+                <label className="legal-label">
+                  <FileText className="w-4 h-4 inline mr-1" />
+                  Active Matters Range
+                </label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <LegalInput
+                    type="number"
+                    placeholder="Min"
+                    value={activeMattersMin}
+                    onChange={e => setActiveMattersMin(e.target.value)}
+                    min="0"
+                  />
+                  <LegalInput
+                    type="number"
+                    placeholder="Max"
+                    value={activeMattersMax}
+                    onChange={e => setActiveMattersMax(e.target.value)}
+                    min="0"
+                  />
+                </div>
+              </div>
+
+              {/* Trust Balance Range */}
+              <div>
+                <label className="legal-label">
+                  <DollarSign className="w-4 h-4 inline mr-1" />
+                  Trust Balance Range
+                </label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <LegalInput
+                    type="number"
+                    placeholder="Min"
+                    value={trustBalanceMin}
+                    onChange={e => setTrustBalanceMin(e.target.value)}
+                    min="0"
+                    step="100"
+                  />
+                  <LegalInput
+                    type="number"
+                    placeholder="Max"
+                    value={trustBalanceMax}
+                    onChange={e => setTrustBalanceMax(e.target.value)}
+                    min="0"
+                    step="100"
+                  />
+                </div>
+              </div>
+
+              {/* Last Contact Date Range */}
+              <div>
+                <label className="legal-label">
+                  <Calendar className="w-4 h-4 inline mr-1" />
+                  Last Contact Date Range
+                </label>
+                <div className="grid grid-cols-2 gap-2 mt-2">
+                  <div>
+                    <label className="text-xs text-legal-text-muted">From</label>
+                    <LegalInput
+                      type="date"
+                      value={lastContactRange.start || ''}
+                      onChange={e => setLastContactRange({ ...lastContactRange, start: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs text-legal-text-muted">To</label>
+                    <LegalInput
+                      type="date"
+                      value={lastContactRange.end || ''}
+                      onChange={e => setLastContactRange({ ...lastContactRange, end: e.target.value })}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Active Filter Chips */}
+        {hasActiveFilters && !showAdvancedFilters && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {typeFilter.map(type => (
+              <span
+                key={type}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-legal-surface-elevated text-sm text-legal-text-primary"
+              >
+                Type: {type}
+                <button onClick={() => setTypeFilter(typeFilter.filter(t => t !== type))} className="ml-1 hover:text-red-400">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {portalAccessFilter !== 'all' && (
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-legal-surface-elevated text-sm text-legal-text-primary">
+                Portal: {portalAccessFilter}
+                <button onClick={() => setPortalAccessFilter('all')} className="ml-1 hover:text-red-400">
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            )}
+          </div>
+        )}
       </div>
 
-      <LegalTable
-        columns={columns}
-        data={filteredClients}
-        onRowClick={client => navigate(`/legal/clients/${client.clientId}`)}
-        emptyMessage="No clients found. Add your first client to get started."
-      />
+      {/* Content - Table or Grid View */}
+      {viewMode === 'table' ? (
+        <LegalTable
+          columns={columns}
+          data={sortedClients}
+          sortBy={sortBy}
+          sortDirection={sortDirection}
+          onSort={handleSort}
+          onRowClick={client => navigate(`/legal/clients/${client.clientId}`)}
+          emptyMessage="No clients found. Add your first client to get started."
+        />
+      ) : (
+        /* Grid View */
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {sortedClients.length === 0 ? (
+            <div className="col-span-full legal-card p-12 text-center">
+              <Users className="w-12 h-12 text-legal-text-muted mx-auto mb-4 opacity-50" />
+              <p className="text-legal-text-muted">No clients found. Add your first client to get started.</p>
+            </div>
+          ) : (
+            sortedClients.map(client => {
+              const isSelected = selectedClients.has(client.clientId);
+              const clientName = client.clientType === 'individual' ? `${client.firstName} ${client.lastName || ''}` : client.businessName;
+              return (
+                <LegalCard
+                  key={client.clientId}
+                  variant={isSelected ? 'premium' : 'default'}
+                  className="cursor-pointer hover:border-legal-primary transition-all"
+                  onClick={() => navigate(`/legal/clients/${client.clientId}`)}
+                >
+                  <div className="p-4">
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2 flex-1">
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => handleSelectClient(client.clientId)}
+                          onClick={e => e.stopPropagation()}
+                          className="rounded"
+                        />
+                        <div>
+                          <h3 className="text-base font-semibold text-legal-text-primary line-clamp-1">{clientName}</h3>
+                        </div>
+                      </div>
+                      <LegalBadge variant={client.clientType === 'individual' ? 'default' : 'premium'} size="sm">
+                        {client.clientType === 'individual' ? 'Individual' : 'Business'}
+                      </LegalBadge>
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs text-legal-text-muted">
+                        <Mail className="w-3 h-3" />
+                        <span className="line-clamp-1">{client.email}</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-legal-text-muted">
+                        <Phone className="w-3 h-3" />
+                        <span>{client.phone}</span>
+                      </div>
+
+                      <div className="flex items-center justify-between pt-2 border-t border-legal-border">
+                        <div className="flex items-center gap-1">
+                          <FileText className="w-4 h-4 text-legal-primary" />
+                          <span className="text-sm font-semibold text-legal-primary">{client.activeMattersCount}</span>
+                          <span className="text-xs text-legal-text-muted">matters</span>
+                        </div>
+                        <span className={`text-sm font-mono ${client.trustBalance > 0 ? 'text-legal-gold font-semibold' : 'text-legal-text-muted'}`}>
+                          {formatCurrency(client.trustBalance)}
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between">
+                        {getConflictBadge(client.conflictStatus)}
+                        <LegalBadge variant={client.portalAccess ? 'success' : 'ghost'} size="sm">
+                          {client.portalAccess ? 'Portal' : 'No Portal'}
+                        </LegalBadge>
+                      </div>
+
+                      <div className="text-xs text-legal-text-muted pt-2">
+                        Last contact: {client.lastContact ? formatDate(client.lastContact) : 'Never'}
+                      </div>
+                    </div>
+                  </div>
+                </LegalCard>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* Bulk Actions Modal */}
+      <LegalModal isOpen={showBulkActions} onClose={() => setShowBulkActions(false)} title="Bulk Actions" size="md">
+        <div className="space-y-4">
+          <p className="text-sm text-legal-text-secondary">
+            Apply action to {selectedClients.size} selected {selectedClients.size === 1 ? 'client' : 'clients'}
+          </p>
+
+          <div>
+            <label className="legal-label">Enable/Disable Portal Access</label>
+            <div className="space-y-2 mt-2">
+              <button
+                onClick={() => {
+                  console.log('Enable portal for:', Array.from(selectedClients));
+                  setShowBulkActions(false);
+                  setSelectedClients(new Set());
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-lg bg-legal-surface-elevated hover:bg-legal-surface-light transition-colors"
+              >
+                <Check className="w-4 h-4 text-green-400" />
+                <span className="text-legal-text-primary">Enable Portal Access</span>
+              </button>
+              <button
+                onClick={() => {
+                  console.log('Disable portal for:', Array.from(selectedClients));
+                  setShowBulkActions(false);
+                  setSelectedClients(new Set());
+                }}
+                className="w-full flex items-center gap-3 p-3 rounded-lg bg-legal-surface-elevated hover:bg-legal-surface-light transition-colors"
+              >
+                <X className="w-4 h-4 text-red-400" />
+                <span className="text-legal-text-primary">Disable Portal Access</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-3 pt-4">
+            <LegalButton variant="ghost" onClick={() => setShowBulkActions(false)}>
+              Cancel
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
     </div>
   );
 };
