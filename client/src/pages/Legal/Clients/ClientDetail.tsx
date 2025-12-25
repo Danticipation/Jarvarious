@@ -31,6 +31,7 @@ import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTa
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
 import { Client, Matter, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
@@ -189,6 +190,7 @@ export const ClientDetail: React.FC = () => {
   const { clientId } = useParams<{ clientId: string }>();
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
+  const { error: showError } = useToastActions();
 
   const [activeTab, setActiveTab] = useState('overview');
   const [client, setClient] = useState<Client | null>(null);
@@ -203,24 +205,27 @@ export const ClientDetail: React.FC = () => {
       setLoading(true);
       setError(null);
 
-      // For now, use mock data
-      // TODO: Replace with API call when backend is ready
-      // const response = await legalApi.getClientById(dataMode, clientId);
-      // if (response.success && response.data) {
-      //   setClient(response.data);
-      // } else {
-      //   setError(response.error || 'Failed to load client');
-      // }
+      try {
+        const response = await legalApi.getClientById(dataMode, clientId);
 
-      // Mock delay for UX
-      setTimeout(() => {
-        setClient(mockClient);
+        if (response.success && response.data) {
+          setClient(response.data);
+        } else {
+          const errorMsg = response.error || 'Failed to load client';
+          setError(errorMsg);
+          showError('Error', errorMsg);
+        }
+      } catch (err: any) {
+        const errorMsg = err.message || 'Failed to load client';
+        setError(errorMsg);
+        showError('Error', errorMsg);
+      } finally {
         setLoading(false);
-      }, 500);
+      }
     };
 
     fetchClient();
-  }, [clientId, dataMode]);
+  }, [clientId, dataMode, showError]);
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: <User className="w-4 h-4" /> },
