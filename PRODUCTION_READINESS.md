@@ -179,11 +179,11 @@ NODE_ENV=production JWT_SECRET=<your-secret> npm start
 
 ## Recent Commits
 
-1. `de31f63c` - feat(database): comprehensive error handling with retry logic
-2. `4e781163` - feat(auth): token refresh and production security hardening
-3. `30f7c590` - feat(legalflow): MattersList bulk status update and CSV export
-4. `dc8ff42c` - fix(typescript): resolve module import path errors
-5. `11bab960` - feat(legalflow): comprehensive Trust Accounting page
-6. `3cc5a1c7` - feat(legalflow): comprehensive Time & Billing page
+1. `74fee062` - feat(testing): optimize Jest memory configuration and add legal UI components
+2. `edaf10ee` - docs(production): comprehensive production readiness checklist and deployment guide
+3. `de31f63c` - feat(database): comprehensive error handling with retry logic
+4. `4e781163` - feat(auth): token refresh and production security hardening
+5. `30f7c590` - feat(legalflow): MattersList bulk status update and CSV export
+6. `dc8ff42c` - fix(typescript): resolve module import path errors
 
 All major production-ready features implemented and tested.
