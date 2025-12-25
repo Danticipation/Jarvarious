@@ -53,7 +53,7 @@ import { EventTypeConfig, formatDateTime } from '@/lib/legalTheme';
 import { cn } from '@/lib/utils';
 import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToast } from '@/contexts/ToastContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 
 // ============================================================================
 // TYPES
@@ -178,7 +178,7 @@ const generateMockEvents = (): CalendarEvent[] => {
 
 export const CalendarPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const { showToast } = useToast();
+  const toast = useToastActions();
 
   // State
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -276,7 +276,7 @@ export const CalendarPage: React.FC = () => {
 
   const handleCreateEvent = async () => {
     if (!formData.title.trim()) {
-      showToast('Please enter an event title', 'error');
+      toast.error('Please enter an event title');
       return;
     }
 
@@ -284,7 +284,7 @@ export const CalendarPage: React.FC = () => {
       const response = await legalApi.createEvent(dataMode, formData);
       if (response.success && response.data) {
         setEvents([...events, response.data]);
-        showToast('Event created successfully', 'success');
+        toast.success('Event created successfully');
         setNewEventModalOpen(false);
         resetForm();
       } else {
@@ -296,12 +296,12 @@ export const CalendarPage: React.FC = () => {
           createdAt: new Date().toISOString(),
         };
         setEvents([...events, newEvent]);
-        showToast('Event created successfully', 'success');
+        toast.success('Event created successfully');
         setNewEventModalOpen(false);
         resetForm();
       }
     } catch (err) {
-      showToast('Failed to create event', 'error');
+      toast.error('Failed to create event');
     }
   };
 
@@ -312,13 +312,13 @@ export const CalendarPage: React.FC = () => {
       const response = await legalApi.createEvent(dataMode, { ...editingEvent, ...formData });
       if (response.success) {
         setEvents(events.map(e => e.eventId === editingEvent.eventId ? { ...e, ...formData } : e));
-        showToast('Event updated successfully', 'success');
+        toast.success('Event updated successfully');
         setEditingEvent(null);
         setSelectedEvent(null);
         resetForm();
       }
     } catch (err) {
-      showToast('Failed to update event', 'error');
+      toast.error('Failed to update event');
     }
   };
 
@@ -327,10 +327,10 @@ export const CalendarPage: React.FC = () => {
 
     try {
       setEvents(events.filter(e => e.eventId !== eventId));
-      showToast('Event deleted successfully', 'success');
+      toast.success('Event deleted successfully');
       setSelectedEvent(null);
     } catch (err) {
-      showToast('Failed to delete event', 'error');
+      toast.error('Failed to delete event');
     }
   };
 

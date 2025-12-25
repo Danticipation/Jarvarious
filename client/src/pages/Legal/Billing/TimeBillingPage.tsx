@@ -41,7 +41,7 @@ import { TimeEntry, Invoice, InvoiceStatus } from '@/types/legal';
 import { formatCurrency, formatHours, formatDate, formatDateTime } from '@/lib/legalTheme';
 import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToast } from '@/contexts/ToastContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -262,7 +262,7 @@ const generateMockInvoices = (): Invoice[] => {
 
 export const TimeBillingPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const { showToast } = useToast();
+  const toast = useToastActions();
 
   // State
   const [activeTab, setActiveTab] = useState<'time' | 'invoices'>('time');
@@ -438,7 +438,7 @@ export const TimeBillingPage: React.FC = () => {
 
   const handleCreateTimeEntry = async () => {
     if (!timeEntryForm.description.trim()) {
-      showToast('Please enter a description', 'error');
+      toast.error('Please enter a description');
       return;
     }
 
@@ -451,7 +451,7 @@ export const TimeBillingPage: React.FC = () => {
 
       if (response.success && response.data) {
         setTimeEntries([response.data, ...timeEntries]);
-        showToast('Time entry created successfully', 'success');
+        toast.success('Time entry created successfully');
         setNewTimeEntryModalOpen(false);
         resetTimeEntryForm();
       } else {
@@ -465,12 +465,12 @@ export const TimeBillingPage: React.FC = () => {
           createdAt: new Date().toISOString(),
         };
         setTimeEntries([newEntry, ...timeEntries]);
-        showToast('Time entry created successfully', 'success');
+        toast.success('Time entry created successfully');
         setNewTimeEntryModalOpen(false);
         resetTimeEntryForm();
       }
     } catch (err) {
-      showToast('Failed to create time entry', 'error');
+      toast.error('Failed to create time entry');
     }
   };
 
@@ -479,9 +479,9 @@ export const TimeBillingPage: React.FC = () => {
 
     try {
       setTimeEntries(timeEntries.filter(e => e.entryId !== entryId));
-      showToast('Time entry deleted successfully', 'success');
+      toast.success('Time entry deleted successfully');
     } catch (err) {
-      showToast('Failed to delete time entry', 'error');
+      toast.error('Failed to delete time entry');
     }
   };
 
@@ -499,7 +499,7 @@ export const TimeBillingPage: React.FC = () => {
       createdAt: new Date().toISOString(),
     };
     setTimeEntries([newEntry, ...timeEntries]);
-    showToast('Time entry saved from timer', 'success');
+    toast.success('Time entry saved from timer');
   };
 
   const resetTimeEntryForm = () => {
@@ -522,7 +522,7 @@ export const TimeBillingPage: React.FC = () => {
     ).filter(Boolean) as TimeEntry[];
 
     if (entriesToInvoice.length === 0) {
-      showToast('Please select time entries to invoice', 'error');
+      toast.error('Please select time entries to invoice');
       return;
     }
 
@@ -563,7 +563,7 @@ export const TimeBillingPage: React.FC = () => {
         setTimeEntries(timeEntries.map(e =>
           selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: response.data!.invoiceId } : e
         ));
-        showToast('Invoice created successfully', 'success');
+        toast.success('Invoice created successfully');
         setNewInvoiceModalOpen(false);
         setSelectedTimeEntries(new Set());
       } else {
@@ -572,12 +572,12 @@ export const TimeBillingPage: React.FC = () => {
         setTimeEntries(timeEntries.map(e =>
           selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: newInvoice.invoiceId } : e
         ));
-        showToast('Invoice created successfully', 'success');
+        toast.success('Invoice created successfully');
         setNewInvoiceModalOpen(false);
         setSelectedTimeEntries(new Set());
       }
     } catch (err) {
-      showToast('Failed to create invoice', 'error');
+      toast.error('Failed to create invoice');
     }
   };
 
@@ -585,7 +585,7 @@ export const TimeBillingPage: React.FC = () => {
     if (!selectedInvoice) return;
 
     if (paymentForm.amount <= 0 || paymentForm.amount > selectedInvoice.balance) {
-      showToast('Invalid payment amount', 'error');
+      toast.error('Invalid payment amount');
       return;
     }
 
@@ -600,7 +600,7 @@ export const TimeBillingPage: React.FC = () => {
           : inv
       ));
 
-      showToast(`Payment of ${formatCurrency(paymentForm.amount)} recorded successfully`, 'success');
+      toast.success(`Payment of ${formatCurrency(paymentForm.amount)} recorded successfully`);
       setPaymentModalOpen(false);
       setSelectedInvoice(null);
       setPaymentForm({
@@ -609,7 +609,7 @@ export const TimeBillingPage: React.FC = () => {
         paymentMethod: 'check',
       });
     } catch (err) {
-      showToast('Failed to record payment', 'error');
+      toast.error('Failed to record payment');
     }
   };
 
@@ -618,14 +618,14 @@ export const TimeBillingPage: React.FC = () => {
       setInvoices(invoices.map(inv =>
         inv.invoiceId === invoice.invoiceId ? { ...inv, status: 'sent' } : inv
       ));
-      showToast(`Invoice ${invoice.invoiceNumber} sent successfully`, 'success');
+      toast.success(`Invoice ${invoice.invoiceNumber} sent successfully`);
     } catch (err) {
-      showToast('Failed to send invoice', 'error');
+      toast.error('Failed to send invoice');
     }
   };
 
   const handleDownloadInvoice = (invoice: Invoice) => {
-    showToast(`Downloading invoice ${invoice.invoiceNumber}...`, 'info');
+    toast.info(`Downloading invoice ${invoice.invoiceNumber}...`);
     // In production, this would generate and download a PDF
   };
 

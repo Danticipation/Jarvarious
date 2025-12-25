@@ -40,7 +40,7 @@ import { TrustTransaction } from '@/types/legal';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
 import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToast } from '@/contexts/ToastContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -215,7 +215,7 @@ const calculateClientBalances = (transactions: TrustTransaction[]): ClientBalanc
 
 export const TrustAccountingPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const { showToast } = useToast();
+  const toast = useToastActions();
 
   // State
   const [loading, setLoading] = useState(true);
@@ -331,7 +331,7 @@ export const TrustAccountingPage: React.FC = () => {
 
   const handleCreateTransaction = async () => {
     if (!transactionForm.clientId || transactionForm.amount <= 0) {
-      showToast('Please fill in all required fields', 'error');
+      toast.error('Please fill in all required fields');
       return;
     }
 
@@ -353,11 +353,11 @@ export const TrustAccountingPage: React.FC = () => {
       };
 
       setTransactions([...transactions, newTransaction]);
-      showToast('Transaction recorded successfully', 'success');
+      toast.success('Transaction recorded successfully');
       setNewTransactionModalOpen(false);
       resetTransactionForm();
     } catch (err) {
-      showToast('Failed to record transaction', 'error');
+      toast.error('Failed to record transaction');
     }
   };
 
@@ -377,10 +377,10 @@ export const TrustAccountingPage: React.FC = () => {
 
     try {
       setTransactions(transactions.filter(tx => tx.transactionId !== transactionId));
-      showToast('Transaction voided successfully', 'success');
+      toast.success('Transaction voided successfully');
       setSelectedTransaction(null);
     } catch (err) {
-      showToast('Failed to void transaction', 'error');
+      toast.error('Failed to void transaction');
     }
   };
 
@@ -403,10 +403,10 @@ export const TrustAccountingPage: React.FC = () => {
         lastReconciledDate: format(new Date(), 'yyyy-MM-dd'),
         unreconciledTransactions: 0,
       });
-      showToast('Reconciliation completed successfully', 'success');
+      toast.success('Reconciliation completed successfully');
       setReconciliationModalOpen(false);
     } else {
-      showToast('Balances do not match. Please review before completing reconciliation.', 'error');
+      toast.error('Balances do not match. Please review before completing reconciliation.');
     }
   };
 

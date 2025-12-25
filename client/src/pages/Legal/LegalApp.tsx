@@ -7,6 +7,7 @@ import React, { useEffect } from 'react';
 import { LegalRoutes } from './routes';
 import { LegalSettingsProvider } from '@/contexts/LegalSettingsContext';
 import { ToastProvider } from '@/components/legal/ui/LegalToast';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import '@/styles/legal.css';
 
 // ============================================================================
@@ -43,13 +44,15 @@ export const LegalApp: React.FC = () => {
   }, []);
 
   return (
-    <LegalSettingsProvider>
-      <ToastProvider>
-        <div className="legalflow-app">
-          <LegalRoutes />
-        </div>
-      </ToastProvider>
-    </LegalSettingsProvider>
+    <ErrorBoundary>
+      <LegalSettingsProvider>
+        <ToastProvider>
+          <div className="legalflow-app">
+            <LegalRoutes />
+          </div>
+        </ToastProvider>
+      </LegalSettingsProvider>
+    </ErrorBoundary>
   );
 };
 

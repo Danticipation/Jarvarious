@@ -35,7 +35,7 @@ import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
 import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToast } from '@/contexts/ToastContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 
 // ============================================================================
 // TYPES
@@ -232,7 +232,7 @@ const generateCollectionAnalysis = () => [
 
 export const ReportsPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const { showToast } = useToast();
+  const toast = useToastActions();
 
   // State
   const [loading, setLoading] = useState(true);
@@ -291,13 +291,13 @@ export const ReportsPage: React.FC = () => {
       // For now, using mock data
       setTimeout(() => setLoading(false), 500);
     } catch (err) {
-      showToast('Failed to load report data', 'error');
+      toast.error('Failed to load report data');
       setLoading(false);
     }
   };
 
   const handleExportReport = () => {
-    showToast('Exporting report...', 'info');
+    toast.info('Exporting report...');
     // In production, this would generate and download a PDF/Excel report
   };
 

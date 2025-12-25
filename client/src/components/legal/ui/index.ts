@@ -5,6 +5,7 @@
 
 export * from './LegalButton';
 export * from './LegalCard';
+export * from './LegalCheckbox';
 export * from './LegalInput';
 export * from './LegalSelect';
 export * from './LegalTextarea';
