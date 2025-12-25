@@ -1,52 +1,229 @@
 /**
  * LegalBot.ai - Reports Page
- * Analytics, insights, and custom reports
+ * Analytics, insights, and custom reports with comprehensive data visualization
+ * Financial reports, productivity metrics, and client analytics
  */
 
-import React, { useState } from 'react';
-import { BarChart3, Download, Calendar, TrendingUp, Users, DollarSign, FileText } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import {
+  BarChart3,
+  Download,
+  Calendar,
+  TrendingUp,
+  Users,
+  DollarSign,
+  FileText,
+  Filter,
+  Clock,
+  AlertCircle,
+  Target,
+  PieChart,
+  Activity
+} from 'lucide-react';
+import { format, subMonths, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
 import { LegalChart } from '@/components/legal/widgets/LegalChart';
 import { LegalProgressRing } from '@/components/legal/widgets/LegalProgressRing';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
-import { formatCurrency } from '@/lib/legalTheme';
+import { LegalInput } from '@/components/legal/ui/LegalInput';
+import { LegalTabs } from '@/components/legal/ui/LegalTabs';
+import { LegalTable, LegalTableColumn } from '@/components/legal/ui/LegalTable';
+import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
+import { legalApi } from '@/services/legalApi';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToast } from '@/contexts/ToastContext';
 
 // ============================================================================
-// MOCK DATA
+// TYPES
 // ============================================================================
 
-const monthlyRevenueData = [
-  { name: 'Jan', value: 45000 },
-  { name: 'Feb', value: 52000 },
-  { name: 'Mar', value: 48000 },
-  { name: 'Apr', value: 61000 },
-  { name: 'May', value: 58000 },
-  { name: 'Jun', value: 65000 },
-  { name: 'Jul', value: 72000 },
-  { name: 'Aug', value: 68000 },
-  { name: 'Sep', value: 75000 },
-  { name: 'Oct', value: 82000 },
-  { name: 'Nov', value: 79000 },
-  { name: 'Dec', value: 88000 },
+interface DateRange {
+  startDate: string;
+  endDate: string;
+}
+
+interface RevenueMetrics {
+  totalRevenue: number;
+  totalInvoiced: number;
+  totalCollected: number;
+  outstandingAR: number;
+  averageInvoiceAmount: number;
+  averageDaysToPayment: number;
+}
+
+interface ProductivityMetrics {
+  totalHours: number;
+  billableHours: number;
+  nonBillableHours: number;
+  averageHourlyRate: number;
+  utilizationRate: number;
+  realization_rate: number;
+}
+
+interface MatterPerformance {
+  matterId: string;
+  matterNumber: string;
+  matterTitle: string;
+  revenue: number;
+  hours: number;
+  profitMargin: number;
+  status: string;
+}
+
+// ============================================================================
+// MOCK DATA GENERATORS
+// ============================================================================
+
+const generateMonthlyRevenueData = () => {
+  const months = [];
+  for (let i = 11; i >= 0; i--) {
+    const date = subMonths(new Date(), i);
+    const baseRevenue = 45000 + (11 - i) * 3500;
+    const variance = Math.random() * 10000 - 5000;
+    months.push({
+      name: format(date, 'MMM'),
+      revenue: Math.round(baseRevenue + variance),
+      expenses: Math.round((baseRevenue + variance) * 0.35),
+      profit: Math.round((baseRevenue + variance) * 0.65),
+    });
+  }
+  return months;
+};
+
+const generatePracticeAreaData = () => [
+  { name: 'Litigation', value: 45, revenue: 356000, matters: 18 },
+  { name: 'Corporate', value: 25, revenue: 198000, matters: 12 },
+  { name: 'Real Estate', value: 15, revenue: 118800, matters: 8 },
+  { name: 'Family Law', value: 10, revenue: 79200, matters: 6 },
+  { name: 'Estate Planning', value: 5, revenue: 39600, matters: 4 },
 ];
 
-const practiceAreaData = [
-  { name: 'Litigation', value: 45 },
-  { name: 'Corporate', value: 25 },
-  { name: 'Real Estate', value: 15 },
-  { name: 'Family Law', value: 10 },
-  { name: 'Other', value: 5 },
+const generateBillableVsNonBillable = () => {
+  const data = [];
+  for (let i = 5; i >= 0; i--) {
+    const date = subMonths(new Date(), i);
+    data.push({
+      name: format(date, 'MMM'),
+      billable: Math.round(120 + i * 5 + Math.random() * 20),
+      nonBillable: Math.round(25 + Math.random() * 10),
+    });
+  }
+  return data;
+};
+
+const generateAttorneyPerformance = () => [
+  {
+    attorney: 'Sarah Johnson',
+    hours: 165,
+    billableHours: 142,
+    revenue: 49700,
+    utilizationRate: 86,
+    averageRate: 350,
+  },
+  {
+    attorney: 'Michael Chen',
+    hours: 158,
+    billableHours: 135,
+    revenue: 40500,
+    utilizationRate: 85,
+    averageRate: 300,
+  },
+  {
+    attorney: 'Emily Davis',
+    hours: 145,
+    billableHours: 118,
+    revenue: 32450,
+    utilizationRate: 81,
+    averageRate: 275,
+  },
+  {
+    attorney: 'Robert Martinez',
+    hours: 152,
+    billableHours: 128,
+    revenue: 35840,
+    utilizationRate: 84,
+    averageRate: 280,
+  },
 ];
 
-const billableVsNonBillable = [
-  { name: 'Jan', billable: 120, nonBillable: 25 },
-  { name: 'Feb', billable: 135, nonBillable: 30 },
-  { name: 'Mar', billable: 125, nonBillable: 28 },
-  { name: 'Apr', billable: 150, nonBillable: 32 },
-  { name: 'May', billable: 145, nonBillable: 35 },
-  { name: 'Jun', billable: 160, nonBillable: 38 },
+const generateClientMetrics = () => [
+  {
+    clientId: 'c1',
+    clientName: 'Acme Corporation',
+    totalRevenue: 125000,
+    activeMatters: 5,
+    lastActivity: format(subDays(new Date(), 2), 'yyyy-MM-dd'),
+    totalHours: 357,
+    averageRate: 350,
+  },
+  {
+    clientId: 'c2',
+    clientName: 'TechStart Inc',
+    totalRevenue: 95000,
+    activeMatters: 3,
+    lastActivity: format(subDays(new Date(), 5), 'yyyy-MM-dd'),
+    totalHours: 285,
+    averageRate: 333,
+  },
+  {
+    clientId: 'c3',
+    clientName: 'Smith Family Trust',
+    totalRevenue: 42000,
+    activeMatters: 2,
+    lastActivity: format(subDays(new Date(), 1), 'yyyy-MM-dd'),
+    totalHours: 140,
+    averageRate: 300,
+  },
+];
+
+const generateTopMatters = (): MatterPerformance[] => [
+  {
+    matterId: 'm1',
+    matterNumber: '2024-0015',
+    matterTitle: 'Johnson v. Corp',
+    revenue: 52000,
+    hours: 145,
+    profitMargin: 42,
+    status: 'active',
+  },
+  {
+    matterId: 'm2',
+    matterNumber: '2024-0022',
+    matterTitle: 'Estate Planning - Smith',
+    revenue: 35000,
+    hours: 95,
+    profitMargin: 38,
+    status: 'active',
+  },
+  {
+    matterId: 'm3',
+    matterNumber: '2024-0018',
+    matterTitle: 'Real Estate Closing',
+    revenue: 28000,
+    hours: 72,
+    profitMargin: 35,
+    status: 'closed',
+  },
+  {
+    matterId: 'm4',
+    matterNumber: '2024-0031',
+    matterTitle: 'Corporate Formation',
+    revenue: 24500,
+    hours: 68,
+    profitMargin: 33,
+    status: 'active',
+  },
+];
+
+const generateCollectionAnalysis = () => [
+  { ageRange: '0-30 days', amount: 45000, percentage: 35, count: 12 },
+  { ageRange: '31-60 days', amount: 32000, percentage: 25, count: 8 },
+  { ageRange: '61-90 days', amount: 25000, percentage: 19, count: 6 },
+  { ageRange: '90+ days', amount: 27000, percentage: 21, count: 7 },
 ];
 
 // ============================================================================
@@ -54,17 +231,181 @@ const billableVsNonBillable = [
 // ============================================================================
 
 export const ReportsPage: React.FC = () => {
-  const [dateRange, setDateRange] = useState('year');
+  const { dataMode } = useLegalSettings();
+  const { showToast } = useToast();
 
-  const totalRevenue = 793000;
-  const totalMatters = 48;
-  const averageRealization = 92;
-  const collectionRate = 88;
+  // State
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<string>('overview');
+  const [dateRange, setDateRange] = useState('year');
+  const [customDateRange, setCustomDateRange] = useState<DateRange>({
+    startDate: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
+    endDate: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
+  });
+
+  // Data
+  const [monthlyRevenueData] = useState(generateMonthlyRevenueData());
+  const [practiceAreaData] = useState(generatePracticeAreaData());
+  const [billableData] = useState(generateBillableVsNonBillable());
+  const [attorneyPerformance] = useState(generateAttorneyPerformance());
+  const [clientMetrics] = useState(generateClientMetrics());
+  const [topMatters] = useState(generateTopMatters());
+  const [collectionAnalysis] = useState(generateCollectionAnalysis());
+
+  // Metrics
+  const [revenueMetrics, setRevenueMetrics] = useState<RevenueMetrics>({
+    totalRevenue: 793000,
+    totalInvoiced: 856000,
+    totalCollected: 698000,
+    outstandingAR: 129000,
+    averageInvoiceAmount: 4280,
+    averageDaysToPayment: 42,
+  });
+
+  const [productivityMetrics, setProductivityMetrics] = useState<ProductivityMetrics>({
+    totalHours: 1520,
+    billableHours: 1243,
+    nonBillableHours: 277,
+    averageHourlyRate: 318,
+    utilizationRate: 82,
+    realization_rate: 92,
+  });
+
+  // ============================================================================
+  // DATA FETCHING
+  // ============================================================================
+
+  useEffect(() => {
+    fetchReportData();
+  }, [dataMode, dateRange]);
+
+  const fetchReportData = async () => {
+    setLoading(true);
+    try {
+      // In production, this would fetch from API based on date range
+      const response = await legalApi.getReportData(dataMode, 'financial', {
+        startDate: customDateRange.startDate,
+        endDate: customDateRange.endDate,
+      });
+
+      // For now, using mock data
+      setTimeout(() => setLoading(false), 500);
+    } catch (err) {
+      showToast('Failed to load report data', 'error');
+      setLoading(false);
+    }
+  };
+
+  const handleExportReport = () => {
+    showToast('Exporting report...', 'info');
+    // In production, this would generate and download a PDF/Excel report
+  };
+
+  // ============================================================================
+  // TABLE COLUMNS
+  // ============================================================================
+
+  const attorneyColumns: LegalTableColumn<typeof attorneyPerformance[0]>[] = [
+    {
+      key: 'attorney',
+      label: 'Attorney',
+      render: value => <span className="font-medium text-legal-text-primary">{value}</span>,
+    },
+    {
+      key: 'hours',
+      label: 'Total Hours',
+      width: '120px',
+      render: value => formatHours(value),
+    },
+    {
+      key: 'billableHours',
+      label: 'Billable',
+      width: '120px',
+      render: value => formatHours(value),
+    },
+    {
+      key: 'utilizationRate',
+      label: 'Utilization',
+      width: '120px',
+      render: value => `${value}%`,
+    },
+    {
+      key: 'averageRate',
+      label: 'Avg Rate',
+      width: '120px',
+      render: value => formatCurrency(value),
+    },
+    {
+      key: 'revenue',
+      label: 'Revenue',
+      width: '140px',
+      render: value => <span className="font-semibold text-legal-gold">{formatCurrency(value)}</span>,
+    },
+  ];
+
+  const clientColumns: LegalTableColumn<typeof clientMetrics[0]>[] = [
+    {
+      key: 'clientName',
+      label: 'Client',
+      render: value => <span className="font-medium text-legal-text-primary">{value}</span>,
+    },
+    {
+      key: 'activeMatters',
+      label: 'Active Matters',
+      width: '140px',
+    },
+    {
+      key: 'totalHours',
+      label: 'Total Hours',
+      width: '120px',
+      render: value => formatHours(value),
+    },
+    {
+      key: 'averageRate',
+      label: 'Avg Rate',
+      width: '120px',
+      render: value => formatCurrency(value),
+    },
+    {
+      key: 'totalRevenue',
+      label: 'Total Revenue',
+      width: '140px',
+      render: value => <span className="font-semibold text-legal-gold">{formatCurrency(value)}</span>,
+    },
+    {
+      key: 'lastActivity',
+      label: 'Last Activity',
+      width: '120px',
+      render: value => formatDate(value),
+    },
+  ];
+
+  // ============================================================================
+  // RENDER
+  // ============================================================================
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <LegalSkeleton height={60} />
+        <div className="grid grid-cols-4 gap-6">
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+        </div>
+        <div className="grid grid-cols-2 gap-6">
+          <LegalSkeleton height={350} />
+          <LegalSkeleton height={350} />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Reports & Analytics</h1>
           <p className="text-legal-text-secondary mt-1">Practice insights and performance metrics</p>
@@ -83,143 +424,402 @@ export const ReportsPage: React.FC = () => {
             className="w-40"
           />
 
-          <LegalButton variant="secondary" leftIcon={<Download className="w-4 h-4" />}>
+          {dateRange === 'custom' && (
+            <>
+              <LegalInput
+                type="date"
+                value={customDateRange.startDate}
+                onChange={e => setCustomDateRange({ ...customDateRange, startDate: e.target.value })}
+                className="w-40"
+              />
+              <LegalInput
+                type="date"
+                value={customDateRange.endDate}
+                onChange={e => setCustomDateRange({ ...customDateRange, endDate: e.target.value })}
+                className="w-40"
+              />
+            </>
+          )}
+
+          <LegalButton variant="secondary" leftIcon={<Download className="w-4 h-4" />} onClick={handleExportReport}>
             Export Report
           </LegalButton>
         </div>
       </div>
 
-      {/* Key Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <LegalMetricsCard
-          title="Total Revenue"
-          value={formatCurrency(totalRevenue)}
-          icon={DollarSign}
-          variant="premium"
-          trend={{
-            direction: 'up',
-            value: '+15%',
-            label: 'vs last year',
-          }}
-        />
+      {/* Tabs */}
+      <LegalTabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        tabs={[
+          { id: 'overview', label: 'Overview', icon: <BarChart3 className="w-4 h-4" /> },
+          { id: 'financial', label: 'Financial', icon: <DollarSign className="w-4 h-4" /> },
+          { id: 'productivity', label: 'Productivity', icon: <Clock className="w-4 h-4" /> },
+          { id: 'clients', label: 'Clients', icon: <Users className="w-4 h-4" /> },
+        ]}
+      />
 
-        <LegalMetricsCard
-          title="Active Matters"
-          value={totalMatters.toString()}
-          icon={FileText}
-          variant="default"
-          trend={{
-            direction: 'up',
-            value: '+8',
-            label: 'this quarter',
-          }}
-        />
-
-        <LegalMetricsCard
-          title="Realization Rate"
-          value={`${averageRealization}%`}
-          icon={TrendingUp}
-          variant="success"
-          subtitle="Average across all matters"
-        />
-
-        <LegalMetricsCard
-          title="Collection Rate"
-          value={`${collectionRate}%`}
-          icon={Users}
-          variant="default"
-          subtitle="Of invoiced amounts"
-        />
-      </div>
-
-      {/* Charts Row 1 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Monthly Revenue */}
-        <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Monthly Revenue</h3>
-          <LegalChart type="area" data={monthlyRevenueData} height={300} />
-        </LegalCard>
-
-        {/* Practice Area Distribution */}
-        <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Revenue by Practice Area</h3>
-          <LegalChart type="donut" data={practiceAreaData} height={300} showLegend />
-        </LegalCard>
-      </div>
-
-      {/* Charts Row 2 */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Billable vs Non-Billable */}
-        <LegalCard padding="md" className="lg:col-span-2">
-          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Billable vs Non-Billable Hours</h3>
-          <LegalChart
-            type="bar"
-            data={billableVsNonBillable}
-            dataKeys={['billable', 'nonBillable']}
-            height={300}
-            showLegend
-          />
-        </LegalCard>
-
-        {/* Performance Rings */}
-        <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Performance Metrics</h3>
-
-          <div className="space-y-6">
-            <LegalProgressRing
-              percentage={averageRealization}
-              size={140}
-              color="primary"
-              label="Realization Rate"
+      {/* Overview Tab */}
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
+          {/* Key Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <LegalMetricsCard
+              title="Total Revenue"
+              value={formatCurrency(revenueMetrics.totalRevenue)}
+              icon={DollarSign}
+              variant="premium"
+              trend={{
+                direction: 'up',
+                value: '+15%',
+                label: 'vs last year',
+              }}
             />
 
-            <LegalProgressRing
-              percentage={collectionRate}
-              size={140}
-              color="gold"
-              label="Collection Rate"
+            <LegalMetricsCard
+              title="Billable Hours"
+              value={formatHours(productivityMetrics.billableHours)}
+              icon={Clock}
+              variant="default"
+              trend={{
+                direction: 'up',
+                value: '+12%',
+                label: 'vs last month',
+              }}
+            />
+
+            <LegalMetricsCard
+              title="Utilization Rate"
+              value={`${productivityMetrics.utilizationRate}%`}
+              icon={Target}
+              variant="success"
+              subtitle="Target: 80%"
+            />
+
+            <LegalMetricsCard
+              title="Collection Rate"
+              value={`${Math.round((revenueMetrics.totalCollected / revenueMetrics.totalInvoiced) * 100)}%`}
+              icon={TrendingUp}
+              variant="default"
+              subtitle="Of invoiced amounts"
             />
           </div>
-        </LegalCard>
-      </div>
 
-      {/* Matter Profitability */}
-      <LegalCard padding="md">
-        <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Top Performing Matters</h3>
+          {/* Charts Row 1 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Monthly Revenue Trend */}
+            <LegalCard padding="md">
+              <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Revenue Trend (12 Months)</h3>
+              <LegalChart
+                type="area"
+                data={monthlyRevenueData}
+                dataKeys={['revenue']}
+                height={300}
+              />
+            </LegalCard>
 
-        <div className="space-y-3">
-          {[
-            { matter: '2024-0015 - Johnson v. Corp', revenue: 52000, hours: 145, profitMargin: 42 },
-            { matter: '2024-0022 - Estate Planning - Smith', revenue: 35000, hours: 95, profitMargin: 38 },
-            { matter: '2024-0018 - Real Estate Closing', revenue: 28000, hours: 72, profitMargin: 35 },
-          ].map((matter, index) => (
-            <div
-              key={index}
-              className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border hover:border-legal-primary transition-colors"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <h4 className="text-legal-text-primary font-medium">{matter.matter}</h4>
-                <span className="text-legal-gold font-bold">{formatCurrency(matter.revenue)}</span>
-              </div>
+            {/* Practice Area Distribution */}
+            <LegalCard padding="md">
+              <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Revenue by Practice Area</h3>
+              <LegalChart type="donut" data={practiceAreaData} height={300} showLegend />
+            </LegalCard>
+          </div>
 
-              <div className="flex items-center gap-4 text-sm text-legal-text-muted">
-                <span>{matter.hours} hours</span>
-                <span>•</span>
-                <span>{matter.profitMargin}% margin</span>
-              </div>
+          {/* Top Performing Matters */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Top Performing Matters</h3>
 
-              <div className="mt-3">
-                <div className="legal-progress">
-                  <div
-                    className="legal-progress-bar legal-progress-bar-gold"
-                    style={{ width: `${matter.profitMargin}%` }}
-                  />
+            <div className="space-y-3">
+              {topMatters.map((matter) => (
+                <div
+                  key={matter.matterId}
+                  className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border hover:border-legal-primary transition-colors"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center gap-3">
+                      <h4 className="text-legal-text-primary font-medium">
+                        {matter.matterNumber} - {matter.matterTitle}
+                      </h4>
+                      <LegalBadge variant={matter.status === 'active' ? 'success' : 'default'} size="sm">
+                        {matter.status}
+                      </LegalBadge>
+                    </div>
+                    <span className="text-legal-gold font-bold text-lg">{formatCurrency(matter.revenue)}</span>
+                  </div>
+
+                  <div className="flex items-center gap-4 text-sm text-legal-text-muted mb-3">
+                    <span>{formatHours(matter.hours)}</span>
+                    <span>•</span>
+                    <span>{matter.profitMargin}% profit margin</span>
+                    <span>•</span>
+                    <span>{formatCurrency(matter.revenue / matter.hours)}/hr effective rate</span>
+                  </div>
+
+                  <div className="legal-progress">
+                    <div
+                      className="legal-progress-bar legal-progress-bar-gold"
+                      style={{ width: `${matter.profitMargin}%` }}
+                    />
+                  </div>
                 </div>
-              </div>
+              ))}
             </div>
-          ))}
+          </LegalCard>
         </div>
-      </LegalCard>
+      )}
+
+      {/* Financial Tab */}
+      {activeTab === 'financial' && (
+        <div className="space-y-6">
+          {/* Financial Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <LegalMetricsCard
+              title="Total Invoiced"
+              value={formatCurrency(revenueMetrics.totalInvoiced)}
+              icon={FileText}
+              variant="default"
+            />
+
+            <LegalMetricsCard
+              title="Total Collected"
+              value={formatCurrency(revenueMetrics.totalCollected)}
+              icon={DollarSign}
+              variant="success"
+            />
+
+            <LegalMetricsCard
+              title="Outstanding A/R"
+              value={formatCurrency(revenueMetrics.outstandingAR)}
+              icon={AlertCircle}
+              variant="danger"
+            />
+
+            <LegalMetricsCard
+              title="Avg Days to Payment"
+              value={`${revenueMetrics.averageDaysToPayment} days`}
+              icon={Calendar}
+              variant="default"
+            />
+          </div>
+
+          {/* Revenue & Profit Chart */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Revenue & Profit Analysis</h3>
+            <LegalChart
+              type="bar"
+              data={monthlyRevenueData}
+              dataKeys={['revenue', 'expenses', 'profit']}
+              height={350}
+              showLegend
+            />
+          </LegalCard>
+
+          {/* Accounts Receivable Aging */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Accounts Receivable Aging</h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+              {collectionAnalysis.map((item, index) => (
+                <div
+                  key={index}
+                  className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border"
+                >
+                  <p className="text-legal-text-muted text-sm mb-1">{item.ageRange}</p>
+                  <p className="text-2xl font-bold text-legal-text-primary mb-1">
+                    {formatCurrency(item.amount)}
+                  </p>
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-legal-text-muted">{item.count} invoices</span>
+                    <span className="text-legal-gold font-semibold">{item.percentage}%</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <LegalChart
+              type="donut"
+              data={collectionAnalysis.map(item => ({ name: item.ageRange, value: item.amount }))}
+              height={300}
+              showLegend
+            />
+          </LegalCard>
+        </div>
+      )}
+
+      {/* Productivity Tab */}
+      {activeTab === 'productivity' && (
+        <div className="space-y-6">
+          {/* Productivity Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <LegalMetricsCard
+              title="Total Hours"
+              value={formatHours(productivityMetrics.totalHours)}
+              icon={Clock}
+              variant="default"
+            />
+
+            <LegalMetricsCard
+              title="Billable Hours"
+              value={formatHours(productivityMetrics.billableHours)}
+              icon={Target}
+              variant="success"
+              subtitle={`${productivityMetrics.utilizationRate}% utilization`}
+            />
+
+            <LegalMetricsCard
+              title="Avg Hourly Rate"
+              value={formatCurrency(productivityMetrics.averageHourlyRate)}
+              icon={DollarSign}
+              variant="premium"
+            />
+
+            <LegalMetricsCard
+              title="Realization Rate"
+              value={`${productivityMetrics.realization_rate}%`}
+              icon={TrendingUp}
+              variant="default"
+              subtitle="Billed vs standard rates"
+            />
+          </div>
+
+          {/* Billable vs Non-Billable */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Billable vs Non-Billable Hours (6 Months)</h3>
+            <LegalChart
+              type="bar"
+              data={billableData}
+              dataKeys={['billable', 'nonBillable']}
+              height={350}
+              showLegend
+            />
+          </LegalCard>
+
+          {/* Attorney Performance */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Attorney Performance</h3>
+            <LegalTable
+              columns={attorneyColumns}
+              data={attorneyPerformance}
+              sortBy="revenue"
+              sortDirection="desc"
+            />
+          </LegalCard>
+
+          {/* Performance Rings */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <LegalCard padding="md">
+              <h3 className="text-lg font-semibold text-legal-text-primary mb-4 text-center">
+                Utilization Rate
+              </h3>
+              <div className="flex justify-center">
+                <LegalProgressRing
+                  percentage={productivityMetrics.utilizationRate}
+                  size={180}
+                  color="primary"
+                  label={`${productivityMetrics.utilizationRate}%`}
+                />
+              </div>
+              <p className="text-legal-text-muted text-sm text-center mt-4">
+                Target: 80% | Current: {productivityMetrics.utilizationRate}%
+              </p>
+            </LegalCard>
+
+            <LegalCard padding="md">
+              <h3 className="text-lg font-semibold text-legal-text-primary mb-4 text-center">
+                Realization Rate
+              </h3>
+              <div className="flex justify-center">
+                <LegalProgressRing
+                  percentage={productivityMetrics.realization_rate}
+                  size={180}
+                  color="gold"
+                  label={`${productivityMetrics.realization_rate}%`}
+                />
+              </div>
+              <p className="text-legal-text-muted text-sm text-center mt-4">
+                Billed vs Standard Rates
+              </p>
+            </LegalCard>
+
+            <LegalCard padding="md">
+              <h3 className="text-lg font-semibold text-legal-text-primary mb-4 text-center">
+                Collection Rate
+              </h3>
+              <div className="flex justify-center">
+                <LegalProgressRing
+                  percentage={Math.round((revenueMetrics.totalCollected / revenueMetrics.totalInvoiced) * 100)}
+                  size={180}
+                  color="success"
+                  label={`${Math.round((revenueMetrics.totalCollected / revenueMetrics.totalInvoiced) * 100)}%`}
+                />
+              </div>
+              <p className="text-legal-text-muted text-sm text-center mt-4">
+                Of Invoiced Amounts
+              </p>
+            </LegalCard>
+          </div>
+        </div>
+      )}
+
+      {/* Clients Tab */}
+      {activeTab === 'clients' && (
+        <div className="space-y-6">
+          {/* Client Metrics */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <LegalMetricsCard
+              title="Total Clients"
+              value={clientMetrics.length.toString()}
+              icon={Users}
+              variant="default"
+            />
+
+            <LegalMetricsCard
+              title="Active Clients"
+              value={clientMetrics.length.toString()}
+              icon={Activity}
+              variant="success"
+            />
+
+            <LegalMetricsCard
+              title="Avg Revenue/Client"
+              value={formatCurrency(
+                clientMetrics.reduce((sum, c) => sum + c.totalRevenue, 0) / clientMetrics.length
+              )}
+              icon={DollarSign}
+              variant="premium"
+            />
+
+            <LegalMetricsCard
+              title="Avg Matters/Client"
+              value={(clientMetrics.reduce((sum, c) => sum + c.activeMatters, 0) / clientMetrics.length).toFixed(1)}
+              icon={FileText}
+              variant="default"
+            />
+          </div>
+
+          {/* Client Revenue Distribution */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Revenue by Client</h3>
+            <LegalChart
+              type="donut"
+              data={clientMetrics.map(c => ({ name: c.clientName, value: c.totalRevenue }))}
+              height={350}
+              showLegend
+            />
+          </LegalCard>
+
+          {/* Client Performance Table */}
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Client Performance</h3>
+            <LegalTable
+              columns={clientColumns}
+              data={clientMetrics}
+              sortBy="totalRevenue"
+              sortDirection="desc"
+            />
+          </LegalCard>
+        </div>
+      )}
     </div>
   );
 };
