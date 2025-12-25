@@ -47,23 +47,95 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   });
 
   // Dashboard metrics
-  app.get('/api/dashboard-metrics', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: 'Live data - Airtable integration required',
-    });
+  app.get('/api/dashboard-metrics', async (req, res) => {
+    try {
+      // Aggregate metrics from database
+      const [{ value: totalCalls }] = await db.select({ value: count() }).from(callLogs);
+      const [{ value: activeCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'active'));
+      const [{ value: completedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'completed'));
+      const [{ value: failedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'failed'));
+
+      // Get latest metrics summary
+      const latestMetrics = await db
+        .select()
+        .from(metricsTable)
+        .orderBy(desc(metricsTable.date))
+        .limit(1);
+
+      const metricsData = latestMetrics[0] || {
+        callsToday: 0,
+        conversions: 0,
+        newLeads: 0,
+        failedCalls: 0,
+      };
+
+      res.json({
+        success: true,
+        data: {
+          calls: {
+            total: totalCalls,
+            active: activeCalls,
+            completed: completedCalls,
+            failed: failedCalls,
+          },
+          metrics: metricsData,
+        },
+        mode: systemMode,
+      });
+    } catch (error) {
+      logger.error('Error fetching dashboard metrics:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch dashboard metrics',
+      });
+    }
   });
 
   // Live activity
-  app.get('/api/live-activity', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: 'Live data - API integration required',
-    });
+  app.get('/api/live-activity', async (req, res) => {
+    try {
+      // Get recent calls (last 24 hours)
+      const oneDayAgo = new Date();
+      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
+
+      const recentCalls = await db
+        .select({
+          id: callLogs.id,
+          callId: callLogs.callId,
+          timestamp: callLogs.timestamp,
+          botName: callLogs.botName,
+          clientName: callLogs.clientName,
+          status: callLogs.status,
+          sentiment: callLogs.sentiment,
+          duration: callLogs.duration,
+        })
+        .from(callLogs)
+        .where(sql`${callLogs.timestamp} >= ${oneDayAgo}`)
+        .orderBy(desc(callLogs.timestamp))
+        .limit(20);
+
+      // Get active users count
+      const [{ value: activeUsersCount }] = await db
+        .select({ value: count() })
+        .from(users)
+        .where(eq(users.isActive, true));
+
+      res.json({
+        success: true,
+        data: {
+          recentActivity: recentCalls,
+          activeUsers: activeUsersCount,
+          lastUpdate: new Date().toISOString(),
+        },
+        mode: systemMode,
+      });
+    } catch (error) {
+      logger.error('Error fetching live activity:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch live activity',
+      });
+    }
   });
 
   // System health
@@ -75,13 +147,47 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   });
 
   // Automation performance
-  app.get('/api/automation-performance', (req, res) => {
-    res.json({
-      success: true,
-      data: {},
-      mode: systemMode,
-      message: 'Live data - API integration required',
-    });
+  app.get('/api/automation-performance', async (req, res) => {
+    try {
+      // Get automation performance metrics from database
+      const latestMetrics = await db
+        .select()
+        .from(metricsTable)
+        .orderBy(desc(metricsTable.date))
+        .limit(7); // Last 7 days
+
+      const performanceData = latestMetrics.map(m => ({
+        date: m.date,
+        callsToday: m.callsToday,
+        conversions: m.conversions,
+        newLeads: m.newLeads,
+        failedCalls: m.failedCalls,
+        successRate: m.callsToday > 0
+          ? Math.round(((m.callsToday - m.failedCalls) / m.callsToday) * 100)
+          : 0,
+      }));
+
+      res.json({
+        success: true,
+        data: {
+          performanceTrend: performanceData,
+          summary: {
+            avgSuccessRate: performanceData.length > 0
+              ? Math.round(performanceData.reduce((sum, d) => sum + d.successRate, 0) / performanceData.length)
+              : 0,
+            totalLeads: performanceData.reduce((sum, d) => sum + (d.newLeads || 0), 0),
+            totalConversions: performanceData.reduce((sum, d) => sum + (d.conversions || 0), 0),
+          },
+        },
+        mode: systemMode,
+      });
+    } catch (error) {
+      logger.error('Error fetching automation performance:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch automation performance',
+      });
+    }
   });
 
   // Knowledge stats

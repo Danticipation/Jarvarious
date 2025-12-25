@@ -13,6 +13,7 @@ import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTa
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { NewClientForm } from '@/components/legal/forms/NewClientForm';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
 
@@ -78,6 +79,9 @@ export const ClientsList: React.FC = () => {
   // Bulk selection
   const [selectedClients, setSelectedClients] = useState<Set<string>>(new Set());
   const [showBulkActions, setShowBulkActions] = useState(false);
+
+  // Modal state
+  const [showNewClientModal, setShowNewClientModal] = useState(false);
 
   // Filter clients
   const filteredClients = mockClients.filter(client => {
@@ -341,7 +345,11 @@ export const ClientsList: React.FC = () => {
           <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport}>
             Export
           </LegalButton>
-          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setShowNewClientModal(true)}
+          >
             New Client
           </LegalButton>
         </div>
@@ -742,6 +750,23 @@ export const ClientsList: React.FC = () => {
             </LegalButton>
           </div>
         </div>
+      </LegalModal>
+
+      {/* New Client Modal */}
+      <LegalModal
+        isOpen={showNewClientModal}
+        onClose={() => setShowNewClientModal(false)}
+        title="Create New Client"
+        size="lg"
+      >
+        <NewClientForm
+          onSuccess={(clientId) => {
+            setShowNewClientModal(false);
+            // TODO: Refetch clients when API integration is added
+            navigate(`/legal/clients/${clientId}`);
+          }}
+          onCancel={() => setShowNewClientModal(false)}
+        />
       </LegalModal>
     </div>
   );

@@ -112,24 +112,24 @@ export const MattersList: React.FC = () => {
   const [showNewMatterModal, setShowNewMatterModal] = useState(false);
 
   // Fetch matters from API
+  const fetchMatters = async () => {
+    setLoading(true);
+    setError(null);
+
+    const response = await legalApi.getMatters(dataMode, {
+      query: searchQuery || undefined,
+    });
+
+    if (response.success && response.data) {
+      setMatters(response.data);
+    } else {
+      setError(response.error || 'Failed to load matters');
+    }
+
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchMatters = async () => {
-      setLoading(true);
-      setError(null);
-
-      const response = await legalApi.getMatters(dataMode, {
-        query: searchQuery || undefined,
-      });
-
-      if (response.success && response.data) {
-        setMatters(response.data);
-      } else {
-        setError(response.error || 'Failed to load matters');
-      }
-
-      setLoading(false);
-    };
-
     fetchMatters();
   }, [dataMode, searchQuery]);
 
@@ -343,7 +343,11 @@ export const MattersList: React.FC = () => {
           <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport}>
             Export
           </LegalButton>
-          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setShowNewMatterModal(true)}
+          >
             New Matter
           </LegalButton>
         </div>
@@ -745,6 +749,23 @@ export const MattersList: React.FC = () => {
             </LegalButton>
           </div>
         </div>
+      </LegalModal>
+
+      {/* New Matter Modal */}
+      <LegalModal
+        isOpen={showNewMatterModal}
+        onClose={() => setShowNewMatterModal(false)}
+        title="Create New Matter"
+        size="xl"
+      >
+        <NewMatterForm
+          onSuccess={(matterId) => {
+            setShowNewMatterModal(false);
+            fetchMatters();
+            navigate(`/legal/matters/${matterId}`);
+          }}
+          onCancel={() => setShowNewMatterModal(false)}
+        />
       </LegalModal>
     </div>
   );

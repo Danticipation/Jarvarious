@@ -8,7 +8,9 @@ import { Link } from 'react-router-dom';
 import { Scale, Users, DollarSign, Clock, AlertCircle, Plus, Sparkles, TrendingUp, FileText, Calendar, Landmark } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
+import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
+import { TimeEntryForm } from '@/components/legal/forms/TimeEntryForm';
 import { LegalChart } from '@/components/legal/widgets/LegalChart';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
@@ -39,6 +41,9 @@ export const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // Modal state
+  const [showTimeEntryModal, setShowTimeEntryModal] = useState(false);
 
   const today = new Date();
   const userName = 'Attorney'; // Could be fetched from user context
@@ -86,7 +91,11 @@ export const Dashboard: React.FC = () => {
           <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => window.location.href = '/legal/matters'}>
             New Matter
           </LegalButton>
-          <LegalButton variant="premium" leftIcon={<Clock className="w-4 h-4" />} onClick={() => window.location.href = '/legal/billing'}>
+          <LegalButton
+            variant="premium"
+            leftIcon={<Clock className="w-4 h-4" />}
+            onClick={() => setShowTimeEntryModal(true)}
+          >
             Log Time
           </LegalButton>
           <LegalButton variant="secondary" leftIcon={<Users className="w-4 h-4" />} onClick={() => window.location.href = '/legal/clients'}>
@@ -251,6 +260,22 @@ export const Dashboard: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Time Entry Modal */}
+      <LegalModal
+        isOpen={showTimeEntryModal}
+        onClose={() => setShowTimeEntryModal(false)}
+        title="Log Time Entry"
+        size="lg"
+      >
+        <TimeEntryForm
+          onSuccess={(entryId) => {
+            setShowTimeEntryModal(false);
+            // TODO: Show success toast and optionally refresh dashboard stats
+          }}
+          onCancel={() => setShowTimeEntryModal(false)}
+        />
+      </LegalModal>
     </div>
   );
 };
