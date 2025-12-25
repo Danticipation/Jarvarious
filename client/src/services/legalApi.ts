@@ -425,6 +425,374 @@ class LegalApiClient {
     const queryString = params.toString() ? `?${params.toString()}` : '';
     return this.fetch<{ total: number; entries: TimeEntry[] }>(`/unbilled-time${queryString}`);
   }
+
+  async getTimeEntries(
+    dataMode: DataMode,
+    filters?: { matterId?: string; startDate?: string; endDate?: string }
+  ): Promise<ApiResponse<TimeEntry[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getTimeEntries');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+    if (filters?.startDate) params.append('startDate', filters.startDate);
+    if (filters?.endDate) params.append('endDate', filters.endDate);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<TimeEntry[]>(`/time-entries${queryString}`);
+  }
+
+  async createTimeEntry(dataMode: DataMode, entry: Partial<TimeEntry>): Promise<ApiResponse<TimeEntry>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createTimeEntry', entry);
+      return {
+        success: true,
+        data: { ...entry, timeEntryId: `te_${Date.now()}` } as TimeEntry,
+      };
+    }
+
+    return this.fetch<TimeEntry>('/time-entries', {
+      method: 'POST',
+      body: JSON.stringify(entry),
+    });
+  }
+
+  async getInvoices(
+    dataMode: DataMode,
+    filters?: { matterId?: string; clientId?: string; status?: string }
+  ): Promise<ApiResponse<Invoice[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getInvoices');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+    if (filters?.status) params.append('status', filters.status);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<Invoice[]>(`/invoices${queryString}`);
+  }
+
+  async createInvoice(dataMode: DataMode, invoice: Partial<Invoice>): Promise<ApiResponse<Invoice>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createInvoice', invoice);
+      return {
+        success: true,
+        data: { ...invoice, invoiceId: `inv_${Date.now()}` } as Invoice,
+      };
+    }
+
+    return this.fetch<Invoice>('/invoices', {
+      method: 'POST',
+      body: JSON.stringify(invoice),
+    });
+  }
+
+  // ==========================================================================
+  // DOCUMENTS
+  // ==========================================================================
+
+  async getDocuments(
+    dataMode: DataMode,
+    filters?: { matterId?: string; clientId?: string; folderId?: string }
+  ): Promise<ApiResponse<any[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getDocuments');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+    if (filters?.folderId) params.append('folderId', filters.folderId);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<any[]>(`/documents${queryString}`);
+  }
+
+  async uploadDocument(dataMode: DataMode, file: File, metadata: any): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: uploadDocument', file.name, metadata);
+      return {
+        success: true,
+        data: {
+          documentId: `doc_${Date.now()}`,
+          fileName: file.name,
+          ...metadata,
+        },
+      };
+    }
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('metadata', JSON.stringify(metadata));
+
+    return this.fetch<any>('/documents/upload', {
+      method: 'POST',
+      body: formData,
+      headers: {}, // Let browser set Content-Type for FormData
+    });
+  }
+
+  // ==========================================================================
+  // COMMUNICATIONS
+  // ==========================================================================
+
+  async getCommunications(
+    dataMode: DataMode,
+    filters?: { matterId?: string; clientId?: string; type?: string }
+  ): Promise<ApiResponse<any[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getCommunications');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+    if (filters?.type) params.append('type', filters.type);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<any[]>(`/communications${queryString}`);
+  }
+
+  async logCommunication(dataMode: DataMode, communication: any): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: logCommunication', communication);
+      return {
+        success: true,
+        data: { ...communication, communicationId: `comm_${Date.now()}` },
+      };
+    }
+
+    return this.fetch<any>('/communications', {
+      method: 'POST',
+      body: JSON.stringify(communication),
+    });
+  }
+
+  // ==========================================================================
+  // NOTES
+  // ==========================================================================
+
+  async getNotes(dataMode: DataMode, filters?: { matterId?: string; clientId?: string }): Promise<ApiResponse<any[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getNotes');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<any[]>(`/notes${queryString}`);
+  }
+
+  async createNote(dataMode: DataMode, note: any): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createNote', note);
+      return {
+        success: true,
+        data: { ...note, noteId: `note_${Date.now()}` },
+      };
+    }
+
+    return this.fetch<any>('/notes', {
+      method: 'POST',
+      body: JSON.stringify(note),
+    });
+  }
+
+  async updateNote(dataMode: DataMode, noteId: string, updates: any): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: updateNote', noteId, updates);
+      return {
+        success: true,
+        data: { noteId, ...updates },
+      };
+    }
+
+    return this.fetch<any>(`/notes/${noteId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates),
+    });
+  }
+
+  async deleteNote(dataMode: DataMode, noteId: string): Promise<ApiResponse<void>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: deleteNote', noteId);
+      return { success: true };
+    }
+
+    return this.fetch<void>(`/notes/${noteId}`, {
+      method: 'DELETE',
+    });
+  }
+
+  // ==========================================================================
+  // CALENDAR / EVENTS
+  // ==========================================================================
+
+  async getCalendarEvents(
+    dataMode: DataMode,
+    filters?: { startDate?: string; endDate?: string; matterId?: string }
+  ): Promise<ApiResponse<any[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getCalendarEvents');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.startDate) params.append('startDate', filters.startDate);
+    if (filters?.endDate) params.append('endDate', filters.endDate);
+    if (filters?.matterId) params.append('matterId', filters.matterId);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<any[]>(`/calendar/events${queryString}`);
+  }
+
+  async createEvent(dataMode: DataMode, event: any): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: createEvent', event);
+      return {
+        success: true,
+        data: { ...event, eventId: `event_${Date.now()}` },
+      };
+    }
+
+    return this.fetch<any>('/calendar/events', {
+      method: 'POST',
+      body: JSON.stringify(event),
+    });
+  }
+
+  // ==========================================================================
+  // TRUST ACCOUNTING
+  // ==========================================================================
+
+  async getTrustTransactions(
+    dataMode: DataMode,
+    filters?: { clientId?: string; startDate?: string; endDate?: string }
+  ): Promise<ApiResponse<any[]>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getTrustTransactions');
+      return { success: true, data: [] };
+    }
+
+    const params = new URLSearchParams();
+    if (filters?.clientId) params.append('clientId', filters.clientId);
+    if (filters?.startDate) params.append('startDate', filters.startDate);
+    if (filters?.endDate) params.append('endDate', filters.endDate);
+
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    return this.fetch<any[]>(`/trust/transactions${queryString}`);
+  }
+
+  async getTrustBalance(dataMode: DataMode, clientId?: string): Promise<ApiResponse<number>> {
+    if (dataMode === 'mock') {
+      return { success: true, data: 45280 };
+    }
+
+    const queryString = clientId ? `?clientId=${clientId}` : '';
+    return this.fetch<number>(`/trust/balance${queryString}`);
+  }
+
+  // ==========================================================================
+  // REPORTS
+  // ==========================================================================
+
+  async getReportData(
+    dataMode: DataMode,
+    reportType: string,
+    filters?: { startDate?: string; endDate?: string }
+  ): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: getReportData', reportType);
+      return {
+        success: true,
+        data: {
+          reportType,
+          generatedAt: new Date().toISOString(),
+          data: [],
+        },
+      };
+    }
+
+    const params = new URLSearchParams();
+    params.append('type', reportType);
+    if (filters?.startDate) params.append('startDate', filters.startDate);
+    if (filters?.endDate) params.append('endDate', filters.endDate);
+
+    return this.fetch<any>(`/reports?${params.toString()}`);
+  }
+
+  // ==========================================================================
+  // BULK OPERATIONS
+  // ==========================================================================
+
+  async bulkUpdateMatters(
+    dataMode: DataMode,
+    matterIds: string[],
+    updates: Partial<Matter>
+  ): Promise<ApiResponse<{ updated: number }>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: bulkUpdateMatters', matterIds, updates);
+      return {
+        success: true,
+        data: { updated: matterIds.length },
+      };
+    }
+
+    return this.fetch<{ updated: number }>('/matters/bulk-update', {
+      method: 'PATCH',
+      body: JSON.stringify({ matterIds, updates }),
+    });
+  }
+
+  async bulkUpdateClients(
+    dataMode: DataMode,
+    clientIds: string[],
+    updates: Partial<Client>
+  ): Promise<ApiResponse<{ updated: number }>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: bulkUpdateClients', clientIds, updates);
+      return {
+        success: true,
+        data: { updated: clientIds.length },
+      };
+    }
+
+    return this.fetch<{ updated: number }>('/clients/bulk-update', {
+      method: 'PATCH',
+      body: JSON.stringify({ clientIds, updates }),
+    });
+  }
+
+  // ==========================================================================
+  // SEARCH
+  // ==========================================================================
+
+  async globalSearch(dataMode: DataMode, query: string): Promise<ApiResponse<any>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: globalSearch', query);
+      return {
+        success: true,
+        data: {
+          matters: [],
+          clients: [],
+          documents: [],
+          deadlines: [],
+        },
+      };
+    }
+
+    return this.fetch<any>(`/search?q=${encodeURIComponent(query)}`);
+  }
 }
 
 // ============================================================================

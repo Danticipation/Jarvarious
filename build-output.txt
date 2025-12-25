@@ -1,0 +1,19 @@
+
+> rest-express@1.0.0 build
+> cd client && vite build
+
+[dotenv@17.2.3] injecting env (10) from .env -- tip: ⚙️  load multiple .env files with { path: ['.env.local', '.env'] }
+[36mvite v7.0.6 [32mbuilding for production...[36m[39m
+transforming...
+[32m✓[39m 3632 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m    1.33 kB[22m[1m[22m[2m │ gzip:   0.63 kB[22m
+[2mdist/[22m[35massets/index-SGMyJSIT.css  [39m[1m[2m   87.79 kB[22m[1m[22m[2m │ gzip:  14.67 kB[22m
+[2mdist/[22m[36massets/index-DivQr93b.js   [39m[1m[33m1,183.93 kB[39m[22m[2m │ gzip: 324.65 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 5m 42s[39m

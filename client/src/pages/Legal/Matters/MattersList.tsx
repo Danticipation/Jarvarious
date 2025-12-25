@@ -14,6 +14,7 @@ import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
+import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { legalApi } from '@/services/legalApi';
@@ -106,6 +107,9 @@ export const MattersList: React.FC = () => {
   const [matters, setMatters] = useState<Matter[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  // Modal state
+  const [showNewMatterModal, setShowNewMatterModal] = useState(false);
 
   // Fetch matters from API
   useEffect(() => {

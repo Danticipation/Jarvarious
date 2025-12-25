@@ -1,11 +1,12 @@
 /**
- * LegalBot.ai - Modal Component
- * Dialog/Modal overlay for legal interface
+ * LegalFlow - Modal Dialog Component
+ * Accessible modal with focus trap and ARIA attributes
  */
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { LegalButton } from './LegalButton';
+import { trapFocus, createFocusManager, ariaLabels } from '@/lib/legalAccessibility';
 
 // ============================================================================
 // TYPES
@@ -14,13 +15,12 @@ import { cn } from '@/lib/utils';
 export interface LegalModalProps {
   isOpen: boolean;
   onClose: () => void;
-  title?: string;
-  description?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
+  title: string;
   children: React.ReactNode;
-  footer?: React.ReactNode;
-  closeOnBackdropClick?: boolean;
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'full';
   showCloseButton?: boolean;
+  closeOnOverlayClick?: boolean;
+  closeOnEscape?: boolean;
 }
 
 // ============================================================================
@@ -31,37 +31,54 @@ export const LegalModal: React.FC<LegalModalProps> = ({
   isOpen,
   onClose,
   title,
-  description,
-  size = 'md',
   children,
-  footer,
-  closeOnBackdropClick = true,
+  size = 'md',
   showCloseButton = true,
+  closeOnOverlayClick = true,
+  closeOnEscape = true,
 }) => {
-  const modalRef = React.useRef<HTMLDivElement>(null);
+  const modalRef = useRef<HTMLDivElement>(null);
+  const focusManager = useRef(createFocusManager());
 
-  // Handle Escape key
-  React.useEffect(() => {
+  // Handle escape key
+  useEffect(() => {
+    if (!isOpen || !closeOnEscape) return;
+
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape') {
         onClose();
       }
     };
 
-    window.addEventListener('keydown', handleEscape);
-    return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isOpen, closeOnEscape, onClose]);
 
-  // Lock body scroll when modal is open
-  React.useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+  // Focus trap and body scroll lock
+  useEffect(() => {
+    if (!isOpen || !modalRef.current) return;
+
+    // Save current focus
+    focusManager.current.save();
+
+    // Lock body scroll
+    document.body.style.overflow = 'hidden';
+
+    // Setup focus trap
+    const cleanup = trapFocus(modalRef.current);
+
+    // Focus first element
+    const firstFocusable = modalRef.current.querySelector<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    if (firstFocusable) {
+      firstFocusable.focus();
     }
 
     return () => {
+      cleanup();
       document.body.style.overflow = '';
+      focusManager.current.restore();
     };
   }, [isOpen]);
 
@@ -72,57 +89,53 @@ export const LegalModal: React.FC<LegalModalProps> = ({
     md: 'max-w-2xl',
     lg: 'max-w-4xl',
     xl: 'max-w-6xl',
-    full: 'max-w-[95vw]',
+    full: 'max-w-7xl',
   };
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (closeOnBackdropClick && e.target === e.currentTarget) {
+  const handleOverlayClick = (e: React.MouseEvent) => {
+    if (closeOnOverlayClick && e.target === e.currentTarget) {
       onClose();
     }
   };
 
   return (
     <div
-      className="fixed inset-0 z-[var(--legal-z-modal-backdrop)] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-[fadeIn_200ms_ease-out]"
-      onClick={handleBackdropClick}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      onClick={handleOverlayClick}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
     >
       <div
         ref={modalRef}
-        className={cn(
-          'legal-card relative w-full p-0 max-h-[90vh] flex flex-col animate-[slideInFromBottom_300ms_ease-out]',
-          sizeClasses[size]
-        )}
+        className={`relative w-full ${sizeClasses[size]} bg-legal-bg-primary border border-legal-border rounded-xl shadow-2xl transform transition-all`}
+        role="document"
       >
         {/* Header */}
-        {(title || showCloseButton) && (
-          <div className="flex items-start justify-between p-6 pb-4 border-b border-legal-primary/20">
-            <div className="flex-1">
-              {title && <h2 className="text-2xl font-display font-bold text-legal-text-primary">{title}</h2>}
-              {description && <p className="text-sm text-legal-text-secondary mt-1">{description}</p>}
-            </div>
+        <div className="flex items-center justify-between p-6 border-b border-legal-border">
+          <h2
+            id="modal-title"
+            className="text-2xl font-display font-bold text-legal-text-primary"
+          >
+            {title}
+          </h2>
 
-            {showCloseButton && (
-              <button
-                onClick={onClose}
-                className="ml-4 p-2 rounded-lg hover:bg-legal-primary/10 transition-colors"
-                aria-label="Close modal"
-              >
-                <X className="w-5 h-5 text-legal-text-secondary" />
-              </button>
-            )}
-          </div>
-        )}
+          {showCloseButton && (
+            <LegalButton
+              variant="ghost"
+              size="sm"
+              onClick={onClose}
+              leftIcon={<X className="w-5 h-5" />}
+              aria-label={ariaLabels.buttons.close}
+            />
+          )}
+        </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-6 legal-scrollbar">{children}</div>
-
-        {/* Footer */}
-        {footer && (
-          <div className="flex items-center justify-end gap-3 p-6 pt-4 border-t border-legal-primary/20">{footer}</div>
-        )}
+        <div className="p-6 max-h-[calc(100vh-12rem)] overflow-y-auto">
+          {children}
+        </div>
       </div>
     </div>
   );
 };
-
-LegalModal.displayName = 'LegalModal';

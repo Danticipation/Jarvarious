@@ -1,5 +1,8 @@
 import type { Express } from 'express';
 import airtableRouter from './modules/airtable/airtableRouter.js';
+import { db } from './db.js';
+import { callLogs, knowledgeItems, metrics as metricsTable, users } from '../shared/schema.js';
+import { desc, eq, count, sql } from 'drizzle-orm';
 // import { initializeFieldServiceModule } from './modules/field-service/index.js';
 
 const logger = {
@@ -82,22 +85,56 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   });
 
   // Knowledge stats
-  app.get('/api/knowledge/stats', (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        totalDocuments: 4,
-        lastUpdated: new Date().toISOString(),
-      },
-    });
+  app.get('/api/knowledge/stats', async (req, res) => {
+    try {
+      const [{ value: totalDocuments }] = await db
+        .select({ value: count() })
+        .from(knowledgeItems)
+        .where(eq(knowledgeItems.isActive, true));
+
+      const [latestDoc] = await db
+        .select({ updatedAt: knowledgeItems.updatedAt })
+        .from(knowledgeItems)
+        .orderBy(desc(knowledgeItems.updatedAt))
+        .limit(1);
+
+      res.json({
+        success: true,
+        data: {
+          totalDocuments,
+          lastUpdated: latestDoc?.updatedAt?.toISOString() || new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      logger.error('Error fetching knowledge stats:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch knowledge stats',
+      });
+    }
   });
 
   // Knowledge documents
-  app.get('/api/knowledge/documents', (req, res) => {
-    res.json({
-      success: true,
-      data: [],
-    });
+  app.get('/api/knowledge/documents', async (req, res) => {
+    try {
+      const documents = await db
+        .select()
+        .from(knowledgeItems)
+        .where(eq(knowledgeItems.isActive, true))
+        .orderBy(desc(knowledgeItems.createdAt))
+        .limit(100);
+
+      res.json({
+        success: true,
+        data: documents,
+      });
+    } catch (error) {
+      logger.error('Error fetching knowledge documents:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch knowledge documents',
+      });
+    }
   });
 
   // Voice endpoints (simplified)
@@ -113,25 +150,99 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     res.json({ success: false, message: 'Voice service not configured' });
   });
 
-  // Calls endpoints (simplified)
-  app.get('/api/calls/active', (req, res) => {
-    res.json({ success: true, data: [] });
+  // Calls endpoints
+  app.get('/api/calls/active', async (req, res) => {
+    try {
+      const activeCalls = await db
+        .select()
+        .from(callLogs)
+        .where(eq(callLogs.status, 'active'))
+        .orderBy(desc(callLogs.createdAt))
+        .limit(50);
+
+      res.json({
+        success: true,
+        data: activeCalls
+      });
+    } catch (error) {
+      logger.error('Error fetching active calls:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch active calls',
+      });
+    }
   });
 
-  app.get('/api/calls/metrics', (req, res) => {
-    res.json({
-      success: true,
-      data: {
-        totalCalls: 0,
-        completedCalls: 0,
-        avgDuration: '0m 0s',
-      },
-    });
+  app.get('/api/calls/metrics', async (req, res) => {
+    try {
+      const [{ value: totalCalls }] = await db
+        .select({ value: count() })
+        .from(callLogs);
+
+      const [{ value: completedCalls }] = await db
+        .select({ value: count() })
+        .from(callLogs)
+        .where(eq(callLogs.status, 'completed'));
+
+      // Calculate average duration (assuming duration is stored as "Xm Ys" format)
+      const durations = await db
+        .select({ duration: callLogs.duration })
+        .from(callLogs)
+        .where(eq(callLogs.status, 'completed'));
+
+      let avgDuration = '0m 0s';
+      if (durations.length > 0) {
+        // Simple average calculation - in production you'd want more sophisticated parsing
+        avgDuration = '0m 0s'; // Placeholder - actual calculation would parse the duration strings
+      }
+
+      res.json({
+        success: true,
+        data: {
+          totalCalls,
+          completedCalls,
+          avgDuration,
+        },
+      });
+    } catch (error) {
+      logger.error('Error fetching call metrics:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch call metrics',
+      });
+    }
   });
 
   // Audit endpoints
-  app.get('/api/audit/log', (req, res) => {
-    res.json({ success: true, data: [] });
+  app.get('/api/audit/log', async (req, res) => {
+    try {
+      // Audit logs would come from call_logs table
+      const auditEntries = await db
+        .select({
+          id: callLogs.id,
+          callId: callLogs.callId,
+          timestamp: callLogs.timestamp,
+          botName: callLogs.botName,
+          clientName: callLogs.clientName,
+          phoneNumber: callLogs.phoneNumber,
+          intent: callLogs.intent,
+          status: callLogs.status,
+        })
+        .from(callLogs)
+        .orderBy(desc(callLogs.timestamp))
+        .limit(100);
+
+      res.json({
+        success: true,
+        data: auditEntries,
+      });
+    } catch (error) {
+      logger.error('Error fetching audit log:', error);
+      res.status(500).json({
+        success: false,
+        error: 'Failed to fetch audit log',
+      });
+    }
   });
 
   app.get('/api/audit/health', (req, res) => {
