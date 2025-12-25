@@ -1,6 +1,6 @@
 import { Express, Request, Response } from 'express';
-import { leadsStorage } from './storage';
-import { insertUniversalLeadSchema } from '../../shared/schema';
+import { leadsStorage } from './storage.js';
+import { insertUniversalLeadSchema } from '../shared/schema.js';
 import { z } from 'zod';
 
 export function registerLeadsEndpoints(app: Express) {
