@@ -958,3 +958,263 @@ h1, h2, h3, h4, h5, h6 {
     padding: 0.5rem 0.75rem;
   }
 }
+}
+
+/* ============================================================================
+   ACCESSIBILITY UTILITIES - WCAG 2.1 AA Compliance
+   ========================================================================= */
+
+/* Screen Reader Only - Visually hidden but accessible to screen readers */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* Remove sr-only on focus (for skip links) */
+.focus\:not-sr-only:focus {
+  position: static;
+  width: auto;
+  height: auto;
+  padding: inherit;
+  margin: inherit;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Focus Visible Indicators - Enhanced for keyboard navigation */
+*:focus-visible {
+  outline: 2px solid var(--legal-primary);
+  outline-offset: 2px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--legal-primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--legal-primary-alpha-20);
+}
+
+/* Skip Links */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--legal-primary);
+  color: white;
+  padding: var(--legal-space-sm) var(--legal-space-md);
+  text-decoration: none;
+  border-radius: var(--legal-border-radius);
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: var(--legal-space-sm);
+}
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  :root {
+    --legal-text-primary: #000000;
+    --legal-bg-primary: #ffffff;
+    --legal-border: #000000;
+  }
+
+  .dark {
+    --legal-text-primary: #ffffff;
+    --legal-bg-primary: #000000;
+    --legal-border: #ffffff;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Touch Target Sizes - Minimum 44x44px for WCAG 2.1 AA */
+button,
+a,
+input[type='checkbox'],
+input[type='radio'],
+select {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Exception for inline elements */
+p a,
+li a {
+  min-height: auto;
+  min-width: auto;
+}
+
+/* Color Contrast Improvements */
+.legal-text-muted {
+  /* Ensure 4.5:1 contrast ratio on dark backgrounds */
+  color: #9ca3af;
+}
+
+.dark .legal-text-muted {
+  /* Ensure 4.5:1 contrast ratio on dark backgrounds */
+  color: #9ca3af;
+}
+
+/* Mobile Responsiveness Enhancements */
+@media (max-width: 640px) {
+  /* Increase touch targets on mobile */
+  button,
+  .legal-button {
+    min-height: 48px;
+    padding: var(--legal-space-md);
+  }
+
+  /* Increase font size for better readability */
+  body {
+    font-size: 16px;
+  }
+
+  .legal-text-xs {
+    font-size: 14px;
+  }
+
+  .legal-text-sm {
+    font-size: 15px;
+  }
+
+  /* Stack forms vertically on mobile */
+  .legal-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Full width cards on mobile */
+  .legal-card {
+    margin-left: calc(-1 * var(--legal-space-md));
+    margin-right: calc(-1 * var(--legal-space-md));
+    border-radius: 0;
+  }
+
+  /* Reduce padding on mobile */
+  .legal-app main {
+    padding: var(--legal-space-md);
+  }
+}
+
+/* Tablet Responsiveness */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .legal-grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .legal-grid-cols-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .legal-grid-cols-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Print Styles */
+@media print {
+  .legal-sidebar,
+  .legal-topbar,
+  .skip-link,
+  button {
+    display: none !important;
+  }
+
+  .legal-app main {
+    margin-left: 0 !important;
+    padding: 0 !important;
+  }
+
+  .legal-card {
+    page-break-inside: avoid;
+    border: 1px solid #000;
+  }
+
+  a[href]::after {
+    content: ' (' attr(href) ')';
+  }
+}
+
+/* Dark Mode Color Contrast Adjustments */
+.dark {
+  /* Ensure all text meets 4.5:1 contrast ratio */
+  --legal-text-primary: #f9fafb;
+  --legal-text-secondary: #e5e7eb;
+  --legal-text-muted: #9ca3af;
+
+  /* Ensure interactive elements are visible */
+  --legal-border: #374151;
+  --legal-surface: #1f2937;
+}
+
+/* Focus Indicators for Components */
+.legal-button:focus-visible,
+.legal-input:focus-visible,
+.legal-select:focus-visible {
+  outline: 2px solid var(--legal-primary);
+  outline-offset: 2px;
+}
+
+.legal-card:focus-within {
+  outline: 2px solid var(--legal-primary-alpha-30);
+  outline-offset: 2px;
+}
+
+/* Ensure proper heading hierarchy */
+h1 {
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+}
+
+h2 {
+  font-size: 1.875rem;
+  line-height: 2.25rem;
+}
+
+h3 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+
+h4 {
+  font-size: 1.25rem;
+  line-height: 1.75rem;
+}
+
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+    line-height: 2rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}
