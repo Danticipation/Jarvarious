@@ -5,7 +5,7 @@
 
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Plus, Clock, FileText, Calendar, DollarSign, MessageSquare } from 'lucide-react';
+import { ArrowLeft, Plus, Clock, FileText, Calendar, DollarSign, MessageSquare, StickyNote } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard, LegalCardHeader, LegalCardTitle, LegalCardContent } from '@/components/legal/ui/LegalCard';
 import { LegalTabs, LegalTabPanel } from '@/components/legal/ui/LegalTabs';
@@ -16,6 +16,14 @@ import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
 import { Matter } from '@/types/legal';
 import { formatDate, formatCurrency, PracticeAreaConfig } from '@/lib/legalTheme';
+
+// Tab Components
+import { DocumentsTab } from '@/components/legal/matter-tabs/DocumentsTab';
+import { TimeEntriesTab } from '@/components/legal/matter-tabs/TimeEntriesTab';
+import { BillingTab } from '@/components/legal/matter-tabs/BillingTab';
+import { DeadlinesTab } from '@/components/legal/matter-tabs/DeadlinesTab';
+import { CommunicationsTab } from '@/components/legal/matter-tabs/CommunicationsTab';
+import { NotesTab } from '@/components/legal/matter-tabs/NotesTab';
 
 // ============================================================================
 // MOCK DATA
@@ -71,6 +79,7 @@ export const MatterDetail: React.FC = () => {
     { id: 'billing', label: 'Billing', icon: <DollarSign className="w-4 h-4" /> },
     { id: 'deadlines', label: 'Deadlines', icon: <Calendar className="w-4 h-4" />, badge: 3 },
     { id: 'communications', label: 'Communications', icon: <MessageSquare className="w-4 h-4" /> },
+    { id: 'notes', label: 'Notes', icon: <StickyNote className="w-4 h-4" />, badge: 5 },
   ];
 
   const practiceAreaConfig = PracticeAreaConfig[mockMatter.practiceArea];
@@ -292,50 +301,32 @@ export const MatterDetail: React.FC = () => {
 
         {/* Documents Tab */}
         <LegalTabPanel tabId="documents" activeTab={activeTab}>
-          <LegalEmptyState
-            icon={<FileText className="w-16 h-16" />}
-            title="No Documents Yet"
-            description="Upload documents or generate them with AI to get started."
-            action={
-              <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
-                Add Document
-              </LegalButton>
-            }
-          />
+          <DocumentsTab />
         </LegalTabPanel>
 
         {/* Time Entries Tab */}
         <LegalTabPanel tabId="time" activeTab={activeTab}>
-          <LegalCard>
-            <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">Time entry management coming soon...</p>
-            </LegalCardContent>
-          </LegalCard>
+          <TimeEntriesTab />
         </LegalTabPanel>
 
-        {/* Other Tabs (Placeholders) */}
+        {/* Billing Tab */}
         <LegalTabPanel tabId="billing" activeTab={activeTab}>
-          <LegalCard>
-            <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">Billing details coming soon...</p>
-            </LegalCardContent>
-          </LegalCard>
+          <BillingTab />
         </LegalTabPanel>
 
+        {/* Deadlines Tab */}
         <LegalTabPanel tabId="deadlines" activeTab={activeTab}>
-          <LegalCard>
-            <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">Deadline management coming soon...</p>
-            </LegalCardContent>
-          </LegalCard>
+          <DeadlinesTab />
         </LegalTabPanel>
 
+        {/* Communications Tab */}
         <LegalTabPanel tabId="communications" activeTab={activeTab}>
-          <LegalCard>
-            <LegalCardContent>
-              <p className="text-legal-text-secondary text-center py-8">Communication log coming soon...</p>
-            </LegalCardContent>
-          </LegalCard>
+          <CommunicationsTab />
+        </LegalTabPanel>
+
+        {/* Notes Tab */}
+        <LegalTabPanel tabId="notes" activeTab={activeTab}>
+          <NotesTab />
         </LegalTabPanel>
       </LegalTabs>
     </div>
