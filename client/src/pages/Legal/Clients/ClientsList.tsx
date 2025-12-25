@@ -1,9 +1,9 @@
 /**
  * LegalBot.ai - Clients List Page
- * Browse and manage clients
+ * Browse and manage clients with full API integration
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -13,49 +13,24 @@ import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTa
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { NewClientForm } from '@/components/legal/forms/NewClientForm';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { legalApi } from '@/services/legalApi';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
-
-// Mock data
-const mockClients: Client[] = [
-  {
-    clientId: 'c1',
-    firstName: 'John',
-    lastName: 'Smith',
-    clientType: 'individual',
-    email: 'john.smith@email.com',
-    phone: '(555) 123-4567',
-    createdAt: '2024-01-10T00:00:00Z',
-    updatedAt: '2024-12-15T00:00:00Z',
-    portalAccess: true,
-    trustBalance: 5000,
-    activeMattersCount: 2,
-    lastContact: '2024-12-15T00:00:00Z',
-    conflictStatus: 'clear',
-  },
-  {
-    clientId: 'c2',
-    firstName: '',
-    businessName: 'Acme Corporation',
-    clientType: 'business',
-    email: 'legal@acmecorp.com',
-    phone: '(555) 987-6543',
-    createdAt: '2024-02-01T00:00:00Z',
-    updatedAt: '2024-12-10T00:00:00Z',
-    portalAccess: true,
-    trustBalance: 0,
-    activeMattersCount: 1,
-    lastContact: '2024-12-10T00:00:00Z',
-    conflictStatus: 'clear',
-  },
-];
 
 type ViewMode = 'table' | 'grid';
 type ConflictStatus = 'clear' | 'potential' | 'conflict';
 
 export const ClientsList: React.FC = () => {
   const navigate = useNavigate();
+  const { dataMode } = useLegalSettings();
+
+  // Data state
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   // Search and basic filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -83,8 +58,30 @@ export const ClientsList: React.FC = () => {
   // Modal state
   const [showNewClientModal, setShowNewClientModal] = useState(false);
 
+  // Fetch clients from API
+  const fetchClients = async () => {
+    setLoading(true);
+    setError(null);
+
+    const response = await legalApi.getClients(dataMode, {
+      query: searchQuery || undefined,
+    });
+
+    if (response.success && response.data) {
+      setClients(response.data);
+    } else {
+      setError(response.error || 'Failed to load clients');
+    }
+
+    setLoading(false);
+  };
+
+  useEffect(() => {
+    fetchClients();
+  }, [dataMode, searchQuery]);
+
   // Filter clients
-  const filteredClients = mockClients.filter(client => {
+  const filteredClients = clients.filter(client => {
     // Search
     const matchesSearch =
       searchQuery === '' ||
@@ -336,8 +333,11 @@ export const ClientsList: React.FC = () => {
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Clients</h1>
           <p className="text-legal-text-secondary mt-1">
-            {sortedClients.length} {sortedClients.length === 1 ? 'client' : 'clients'}
-            {mockClients.length !== sortedClients.length && ` (${mockClients.length} total)`}
+            {loading
+              ? 'Loading...'
+              : `${sortedClients.length} ${sortedClients.length === 1 ? 'client' : 'clients'}${
+                  clients.length !== sortedClients.length ? ` (${clients.length} total)` : ''
+                }`}
           </p>
         </div>
 
@@ -621,7 +621,17 @@ export const ClientsList: React.FC = () => {
       </div>
 
       {/* Content - Table or Grid View */}
-      {viewMode === 'table' ? (
+      {loading ? (
+        <div className="legal-card p-6 space-y-4">
+          <LegalSkeleton height={60} />
+          <LegalSkeleton height={60} />
+          <LegalSkeleton height={60} />
+        </div>
+      ) : error ? (
+        <div className="legal-card p-6">
+          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">{error}</div>
+        </div>
+      ) : viewMode === 'table' ? (
         <LegalTable
           columns={columns}
           data={sortedClients}
@@ -762,7 +772,7 @@ export const ClientsList: React.FC = () => {
         <NewClientForm
           onSuccess={(clientId) => {
             setShowNewClientModal(false);
-            // TODO: Refetch clients when API integration is added
+            fetchClients();
             navigate(`/legal/clients/${clientId}`);
           }}
           onCancel={() => setShowNewClientModal(false)}

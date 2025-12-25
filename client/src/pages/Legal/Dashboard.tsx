@@ -48,23 +48,23 @@ export const Dashboard: React.FC = () => {
   const today = new Date();
   const userName = 'Attorney'; // Could be fetched from user context
 
-  // Fetch dashboard stats on mount or when dataMode changes
+  // Fetch dashboard stats from API
+  const fetchDashboardStats = async () => {
+    setLoading(true);
+    setError(null);
+
+    const response = await legalApi.getDashboardStats(dataMode);
+
+    if (response.success && response.data) {
+      setStats(response.data);
+    } else {
+      setError(response.error || 'Failed to load dashboard data');
+    }
+
+    setLoading(false);
+  };
+
   useEffect(() => {
-    const fetchDashboardStats = async () => {
-      setLoading(true);
-      setError(null);
-
-      const response = await legalApi.getDashboardStats(dataMode);
-
-      if (response.success && response.data) {
-        setStats(response.data);
-      } else {
-        setError(response.error || 'Failed to load dashboard data');
-      }
-
-      setLoading(false);
-    };
-
     fetchDashboardStats();
   }, [dataMode]);
 
@@ -271,7 +271,7 @@ export const Dashboard: React.FC = () => {
         <TimeEntryForm
           onSuccess={(entryId) => {
             setShowTimeEntryModal(false);
-            // TODO: Show success toast and optionally refresh dashboard stats
+            fetchDashboardStats();
           }}
           onCancel={() => setShowTimeEntryModal(false)}
         />
