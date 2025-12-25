@@ -403,15 +403,15 @@ export const ReportsPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Reports & Analytics</h1>
-          <p className="text-legal-text-secondary mt-1">Practice insights and performance metrics</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">Reports & Analytics</h1>
+          <p className="text-sm sm:text-base text-legal-text-secondary mt-1">Practice insights and performance metrics</p>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <LegalSelect
             value={dateRange}
             onChange={e => setDateRange(e.target.value)}
@@ -706,7 +706,7 @@ export const ReportsPage: React.FC = () => {
           </LegalCard>
 
           {/* Performance Rings */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <LegalCard padding="md">
               <h3 className="text-lg font-semibold text-legal-text-primary mb-4 text-center">
                 Utilization Rate

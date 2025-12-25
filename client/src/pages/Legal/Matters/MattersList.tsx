@@ -372,12 +372,12 @@ export const MattersList: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Matters</h1>
-          <p className="text-legal-text-secondary mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">Matters</h1>
+          <p className="text-sm sm:text-base text-legal-text-secondary mt-1">
             {loading
               ? 'Loading...'
               : `${sortedMatters.length} ${sortedMatters.length === 1 ? 'matter' : 'matters'}${
@@ -386,25 +386,41 @@ export const MattersList: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
-          <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />} onClick={handleExport}>
+        <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <LegalButton
+            variant="ghost"
+            leftIcon={<Download className="w-4 h-4" />}
+            onClick={handleExport}
+            className="hidden sm:flex"
+          >
             Export
+          </LegalButton>
+          <LegalButton
+            variant="ghost"
+            size="icon"
+            onClick={handleExport}
+            className="sm:hidden"
+          >
+            <Download className="w-4 h-4" />
           </LegalButton>
           <LegalButton
             variant="primary"
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setShowNewMatterModal(true)}
+            fullWidth
+            className="sm:w-auto"
           >
-            New Matter
+            <span className="hidden sm:inline">New Matter</span>
+            <span className="sm:hidden">New</span>
           </LegalButton>
         </div>
       </div>
 
       {/* Bulk Actions Toolbar */}
       {selectedMatters.size > 0 && (
-        <div className="legal-card p-4 bg-legal-primary/10 border-legal-primary">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
+        <div className="legal-card p-3 sm:p-4 bg-legal-primary/10 border-legal-primary">
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
               <span className="text-sm font-medium text-legal-text-primary">
                 {selectedMatters.size} {selectedMatters.size === 1 ? 'matter' : 'matters'} selected
               </span>
@@ -415,8 +431,14 @@ export const MattersList: React.FC = () => {
                 Clear selection
               </button>
             </div>
-            <div className="flex items-center gap-2">
-              <LegalButton variant="secondary" size="sm" onClick={() => setShowBulkActions(true)}>
+            <div className="flex items-center gap-2 w-full sm:w-auto">
+              <LegalButton
+                variant="secondary"
+                size="sm"
+                onClick={() => setShowBulkActions(true)}
+                fullWidth
+                className="sm:w-auto"
+              >
                 Bulk Actions
               </LegalButton>
             </div>
@@ -425,8 +447,8 @@ export const MattersList: React.FC = () => {
       )}
 
       {/* Search and Basic Filters */}
-      <div className="legal-card p-6">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
+      <div className="legal-card p-4 sm:p-6">
+        <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
           <div className="md:col-span-5">
             <LegalInput
               placeholder="Search matters, clients..."
@@ -442,8 +464,10 @@ export const MattersList: React.FC = () => {
               size="sm"
               leftIcon={<SlidersHorizontal className="w-4 h-4" />}
               onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+              className="flex-1 sm:flex-initial"
             >
-              Advanced Filters
+              <span className="hidden sm:inline">Advanced Filters</span>
+              <span className="sm:hidden">Filters</span>
               {hasActiveFilters && (
                 <span className="ml-2 px-1.5 py-0.5 rounded-full bg-legal-primary text-xs text-white">
                   {[
@@ -458,7 +482,7 @@ export const MattersList: React.FC = () => {
             </LegalButton>
             {hasActiveFilters && (
               <LegalButton variant="ghost" size="sm" onClick={clearAllFilters}>
-                Clear All
+                Clear
               </LegalButton>
             )}
           </div>
@@ -491,10 +515,10 @@ export const MattersList: React.FC = () => {
 
         {/* Advanced Filters Panel */}
         {showAdvancedFilters && (
-          <div className="mt-6 pt-6 border-t border-legal-border space-y-4">
+          <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-legal-border space-y-4">
             <h3 className="text-sm font-semibold text-legal-text-primary mb-3">Advanced Filters</h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {/* Status Filter (Multi-select) */}
               <div>
                 <label className="legal-label">Status (Multi-select)</label>
@@ -568,7 +592,7 @@ export const MattersList: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mt-4">
               {/* Billing Type Filter */}
               <div>
                 <label className="legal-label">Billing Type (Multi-select)</label>
@@ -694,7 +718,7 @@ export const MattersList: React.FC = () => {
         />
       ) : (
         /* Grid View */
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {sortedMatters.length === 0 ? (
             <div className="col-span-full legal-card p-12 text-center">
               <p className="text-legal-text-muted">No matters found. Create your first matter to get started.</p>

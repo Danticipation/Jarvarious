@@ -887,15 +887,15 @@ export const TimeBillingPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Time & Billing</h1>
-          <p className="text-legal-text-secondary mt-1">Track time and manage invoices</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">Time & Billing</h1>
+          <p className="text-sm sm:text-base text-legal-text-secondary mt-1">Track time and manage invoices</p>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <LegalButton
             variant="secondary"
             leftIcon={<Plus className="w-4 h-4" />}

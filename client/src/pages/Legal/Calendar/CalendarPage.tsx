@@ -476,11 +476,12 @@ export const CalendarPage: React.FC = () => {
     const daysInView = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
 
     return (
-      <div className="grid grid-cols-7 gap-2">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {/* Day headers */}
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} className="text-center text-legal-text-muted font-semibold text-sm py-2">
-            {day}
+          <div key={day} className="text-center text-legal-text-muted font-semibold text-xs sm:text-sm py-2">
+            <span className="hidden sm:inline">{day}</span>
+            <span className="sm:hidden">{day.charAt(0)}</span>
           </div>
         ))}
 
@@ -495,7 +496,7 @@ export const CalendarPage: React.FC = () => {
             <div
               key={day.toISOString()}
               className={cn(
-                'min-h-[120px] p-2 rounded-lg border transition-all cursor-pointer',
+                'min-h-[80px] sm:min-h-[120px] p-1 sm:p-2 rounded-lg border transition-all cursor-pointer',
                 isCurrentMonth ? 'bg-legal-surface-elevated border-legal-border' : 'bg-legal-surface/30 border-transparent',
                 isDayToday && 'ring-2 ring-legal-primary border-legal-primary',
                 isSelected && 'bg-legal-primary/10',
@@ -677,18 +678,18 @@ export const CalendarPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Calendar</h1>
-          <p className="text-legal-text-secondary mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">Calendar</h1>
+          <p className="text-sm sm:text-base text-legal-text-secondary mt-1">
             {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''}
             {filters.eventType || searchQuery ? ' (filtered)' : ''}
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-legal-text-muted" />
             <LegalInput
@@ -733,8 +734,8 @@ export const CalendarPage: React.FC = () => {
       )}
 
       {/* Calendar Controls */}
-      <LegalCard padding="md">
-        <div className="flex items-center justify-between flex-wrap gap-4">
+      <LegalCard padding="sm" className="sm:p-6">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <LegalButton variant="ghost" size="icon" onClick={handlePrevPeriod}>
               <ChevronLeft className="w-5 h-5" />

@@ -326,7 +326,7 @@ export const ClientDetail: React.FC = () => {
       : client.businessName || client.companyName;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Breadcrumb */}
       <div>
         <button
@@ -339,18 +339,18 @@ export const ClientDetail: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex items-start gap-4">
-          <div className="p-4 rounded-lg bg-legal-primary/20">
+      <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row items-start gap-4 w-full sm:w-auto">
+          <div className="p-3 sm:p-4 rounded-lg bg-legal-primary/20">
             {client.clientType === 'individual' ? (
-              <User className="w-8 h-8 text-legal-primary" />
+              <User className="w-6 h-6 sm:w-8 sm:h-8 text-legal-primary" />
             ) : (
-              <Building className="w-8 h-8 text-legal-primary" />
+              <Building className="w-6 h-6 sm:w-8 sm:h-8 text-legal-primary" />
             )}
           </div>
-          <div>
-            <h1 className="text-3xl font-display font-bold text-legal-text-primary">{clientName}</h1>
-            <div className="flex items-center gap-3 mt-2">
+          <div className="flex-1">
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">{clientName}</h1>
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2">
               <LegalBadge variant={client.clientType === 'individual' ? 'default' : 'premium'} size="sm">
                 {client.clientType === 'individual' ? 'Individual' : 'Business'}
               </LegalBadge>
@@ -359,18 +359,30 @@ export const ClientDetail: React.FC = () => {
               </LegalBadge>
               {getConflictBadge(client.conflictStatus)}
             </div>
-            <p className="text-sm text-legal-text-muted mt-2">
+            <p className="text-xs sm:text-sm text-legal-text-muted mt-2">
               Client since {formatDate(client.createdAt)} • Last contact {formatDate(client.lastContact || '')}
             </p>
           </div>
         </div>
 
-        <div className="flex gap-3">
-          <LegalButton variant="ghost" leftIcon={<Edit className="w-4 h-4" />}>
-            Edit Client
+        <div className="flex gap-2 sm:gap-3 w-full sm:w-auto">
+          <LegalButton
+            variant="ghost"
+            leftIcon={<Edit className="w-4 h-4" />}
+            fullWidth
+            className="sm:w-auto"
+          >
+            <span className="hidden sm:inline">Edit Client</span>
+            <span className="sm:hidden">Edit</span>
           </LegalButton>
-          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
-            New Matter
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            fullWidth
+            className="sm:w-auto"
+          >
+            <span className="hidden sm:inline">New Matter</span>
+            <span className="sm:hidden">New</span>
           </LegalButton>
         </div>
       </div>
@@ -379,7 +391,7 @@ export const ClientDetail: React.FC = () => {
       <LegalTabs tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab}>
         {/* Overview Tab */}
         <LegalTabPanel tabId="overview" activeTab={activeTab}>
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
             {/* Main Content */}
             <div className="lg:col-span-2 space-y-6">
               {/* Contact Information */}
