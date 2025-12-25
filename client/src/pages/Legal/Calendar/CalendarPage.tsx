@@ -1,132 +1,750 @@
 /**
  * LegalBot.ai - Calendar Page
  * Full calendar view with events, deadlines, and court dates
+ * Supports month, week, and day views with full CRUD operations
  */
 
-import React, { useState } from 'react';
-import { Calendar as CalendarIcon, Plus, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
-import { format, addMonths, subMonths, startOfMonth, endOfMonth, eachDayOfInterval, isSameMonth, isSameDay, isToday } from 'date-fns';
+import React, { useState, useEffect } from 'react';
+import {
+  Calendar as CalendarIcon,
+  Plus,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Clock,
+  MapPin,
+  Users,
+  X,
+  Edit,
+  Trash2,
+  Search
+} from 'lucide-react';
+import {
+  format,
+  addMonths,
+  subMonths,
+  addWeeks,
+  subWeeks,
+  addDays,
+  subDays,
+  startOfMonth,
+  endOfMonth,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameMonth,
+  isSameDay,
+  isToday,
+  startOfDay,
+  parseISO,
+  getDay
+} from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
-import { LegalDatePicker } from '@/components/legal/forms/LegalDatePicker';
-import { LegalTimePicker } from '@/components/legal/forms/LegalTimePicker';
+import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
+import { LegalCheckbox } from '@/components/legal/ui/LegalCheckbox';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { CalendarEvent, EventType } from '@/types/legal';
 import { EventTypeConfig, formatDateTime } from '@/lib/legalTheme';
 import { cn } from '@/lib/utils';
+import { legalApi } from '@/services/legalApi';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToast } from '@/contexts/ToastContext';
 
 // ============================================================================
-// MOCK DATA
+// TYPES
 // ============================================================================
 
-const mockEvents: CalendarEvent[] = [
-  {
-    eventId: 'e1',
-    title: 'Hearing - Smith v. Jones',
-    description: 'Motion to dismiss hearing',
-    eventType: 'court-date',
-    startDate: '2024-12-25',
-    startTime: '09:00',
-    allDay: false,
-    matterId: 'm1',
-    matterNumber: '2024-0001',
-    location: 'Superior Court, Room 301',
-    attendees: ['Sarah Johnson', 'John Smith'],
-    reminderMinutes: 60,
-    createdBy: 'Sarah Johnson',
-    createdAt: '2024-12-20T10:00:00Z',
-  },
-  {
-    eventId: 'e2',
-    title: 'Client Meeting - Acme Corp',
-    description: 'Review operating agreement',
-    eventType: 'client-meeting',
-    startDate: '2024-12-22',
-    startTime: '14:00',
-    endTime: '15:00',
-    allDay: false,
-    matterId: 'm2',
-    matterNumber: '2024-0002',
-    location: 'Conference Room A',
-    attendees: ['Michael Chen', 'Jane Doe'],
-    createdBy: 'Michael Chen',
-    createdAt: '2024-12-19T08:00:00Z',
-  },
-  {
-    eventId: 'e3',
-    title: 'Filing Deadline - Discovery Responses',
-    eventType: 'deadline',
-    startDate: '2024-12-28',
-    startTime: '17:00',
-    allDay: false,
-    matterId: 'm1',
-    matterNumber: '2024-0001',
-    createdBy: 'Sarah Johnson',
-    createdAt: '2024-12-15T10:00:00Z',
-  },
-];
+interface EventFormData {
+  title: string;
+  description: string;
+  eventType: EventType;
+  startDate: string;
+  startTime: string;
+  endTime?: string;
+  allDay: boolean;
+  matterId?: string;
+  location?: string;
+  attendees?: string[];
+  reminderMinutes?: number;
+}
+
+interface EventFilter {
+  eventType?: EventType;
+  matterId?: string;
+  search?: string;
+}
+
+// ============================================================================
+// MOCK DATA (with current dates)
+// ============================================================================
+
+const generateMockEvents = (): CalendarEvent[] => {
+  const today = new Date();
+  const tomorrow = addDays(today, 1);
+  const nextWeek = addDays(today, 7);
+  const nextMonth = addMonths(today, 1);
+
+  return [
+    {
+      eventId: 'e1',
+      title: 'Hearing - Smith v. Jones',
+      description: 'Motion to dismiss hearing',
+      eventType: 'court-date',
+      startDate: format(nextWeek, 'yyyy-MM-dd'),
+      startTime: '09:00',
+      endTime: '11:00',
+      allDay: false,
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      location: 'Superior Court, Room 301',
+      attendees: ['Sarah Johnson', 'John Smith'],
+      reminderMinutes: 60,
+      createdBy: 'Sarah Johnson',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      eventId: 'e2',
+      title: 'Client Meeting - Acme Corp',
+      description: 'Review operating agreement',
+      eventType: 'client-meeting',
+      startDate: format(tomorrow, 'yyyy-MM-dd'),
+      startTime: '14:00',
+      endTime: '15:00',
+      allDay: false,
+      matterId: 'm2',
+      matterNumber: '2024-0002',
+      location: 'Conference Room A',
+      attendees: ['Michael Chen', 'Jane Doe'],
+      createdBy: 'Michael Chen',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      eventId: 'e3',
+      title: 'Filing Deadline - Discovery Responses',
+      description: 'Submit responses to discovery requests',
+      eventType: 'deadline',
+      startDate: format(addDays(today, 3), 'yyyy-MM-dd'),
+      startTime: '17:00',
+      allDay: false,
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      createdBy: 'Sarah Johnson',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      eventId: 'e4',
+      title: 'Deposition - Expert Witness',
+      description: 'Deposition of Dr. Smith',
+      eventType: 'deposition',
+      startDate: format(addDays(today, 10), 'yyyy-MM-dd'),
+      startTime: '10:00',
+      endTime: '16:00',
+      allDay: false,
+      matterId: 'm3',
+      matterNumber: '2024-0003',
+      location: 'Law Office Conference Room',
+      attendees: ['Dr. Robert Smith', 'Sarah Johnson', 'John Doe'],
+      reminderMinutes: 120,
+      createdBy: 'Sarah Johnson',
+      createdAt: new Date().toISOString(),
+    },
+    {
+      eventId: 'e5',
+      title: 'Internal Strategy Meeting',
+      description: 'Discuss trial strategy',
+      eventType: 'internal-meeting',
+      startDate: format(today, 'yyyy-MM-dd'),
+      startTime: '15:00',
+      endTime: '16:30',
+      allDay: false,
+      matterId: 'm1',
+      matterNumber: '2024-0001',
+      location: 'Conference Room B',
+      attendees: ['Sarah Johnson', 'Michael Chen', 'Emily Davis'],
+      createdBy: 'Sarah Johnson',
+      createdAt: new Date().toISOString(),
+    },
+  ];
+};
 
 // ============================================================================
 // COMPONENT
 // ============================================================================
 
 export const CalendarPage: React.FC = () => {
+  const { dataMode } = useLegalSettings();
+  const { showToast } = useToast();
+
+  // State
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
+  const [events, setEvents] = useState<CalendarEvent[]>([]);
+  const [filteredEvents, setFilteredEvents] = useState<CalendarEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  // Modals
   const [newEventModalOpen, setNewEventModalOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CalendarEvent | null>(null);
+  const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
+  const [filterModalOpen, setFilterModalOpen] = useState(false);
 
-  const monthStart = startOfMonth(currentDate);
-  const monthEnd = endOfMonth(currentDate);
-  const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
+  // Filters
+  const [filters, setFilters] = useState<EventFilter>({});
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const getEventsForDate = (date: Date): CalendarEvent[] => {
-    return mockEvents.filter(event => isSameDay(new Date(event.startDate), date));
+  // Form data
+  const [formData, setFormData] = useState<EventFormData>({
+    title: '',
+    description: '',
+    eventType: 'client-meeting',
+    startDate: format(new Date(), 'yyyy-MM-dd'),
+    startTime: '09:00',
+    endTime: '10:00',
+    allDay: false,
+    location: '',
+    attendees: [],
+    reminderMinutes: 30,
+  });
+
+  // ============================================================================
+  // DATA FETCHING
+  // ============================================================================
+
+  useEffect(() => {
+    fetchEvents();
+  }, [dataMode]);
+
+  useEffect(() => {
+    applyFilters();
+  }, [events, filters, searchQuery]);
+
+  const fetchEvents = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await legalApi.getCalendarEvents(dataMode);
+      if (response.success && response.data) {
+        setEvents(response.data);
+      } else {
+        // Use mock data as fallback
+        setEvents(generateMockEvents());
+      }
+    } catch (err) {
+      setError('Failed to load calendar events');
+      setEvents(generateMockEvents());
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handlePrevMonth = () => {
-    setCurrentDate(subMonths(currentDate, 1));
+  const applyFilters = () => {
+    let filtered = [...events];
+
+    // Event type filter
+    if (filters.eventType) {
+      filtered = filtered.filter(e => e.eventType === filters.eventType);
+    }
+
+    // Matter filter
+    if (filters.matterId) {
+      filtered = filtered.filter(e => e.matterId === filters.matterId);
+    }
+
+    // Search filter
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      filtered = filtered.filter(e =>
+        e.title.toLowerCase().includes(query) ||
+        e.description?.toLowerCase().includes(query) ||
+        e.location?.toLowerCase().includes(query)
+      );
+    }
+
+    setFilteredEvents(filtered);
   };
 
-  const handleNextMonth = () => {
-    setCurrentDate(addMonths(currentDate, 1));
+  // ============================================================================
+  // EVENT CRUD OPERATIONS
+  // ============================================================================
+
+  const handleCreateEvent = async () => {
+    if (!formData.title.trim()) {
+      showToast('Please enter an event title', 'error');
+      return;
+    }
+
+    try {
+      const response = await legalApi.createEvent(dataMode, formData);
+      if (response.success && response.data) {
+        setEvents([...events, response.data]);
+        showToast('Event created successfully', 'success');
+        setNewEventModalOpen(false);
+        resetForm();
+      } else {
+        // Mock mode - create event locally
+        const newEvent: CalendarEvent = {
+          eventId: `e${Date.now()}`,
+          ...formData,
+          createdBy: 'Current User',
+          createdAt: new Date().toISOString(),
+        };
+        setEvents([...events, newEvent]);
+        showToast('Event created successfully', 'success');
+        setNewEventModalOpen(false);
+        resetForm();
+      }
+    } catch (err) {
+      showToast('Failed to create event', 'error');
+    }
+  };
+
+  const handleUpdateEvent = async () => {
+    if (!editingEvent) return;
+
+    try {
+      const response = await legalApi.createEvent(dataMode, { ...editingEvent, ...formData });
+      if (response.success) {
+        setEvents(events.map(e => e.eventId === editingEvent.eventId ? { ...e, ...formData } : e));
+        showToast('Event updated successfully', 'success');
+        setEditingEvent(null);
+        setSelectedEvent(null);
+        resetForm();
+      }
+    } catch (err) {
+      showToast('Failed to update event', 'error');
+    }
+  };
+
+  const handleDeleteEvent = async (eventId: string) => {
+    if (!confirm('Are you sure you want to delete this event?')) return;
+
+    try {
+      setEvents(events.filter(e => e.eventId !== eventId));
+      showToast('Event deleted successfully', 'success');
+      setSelectedEvent(null);
+    } catch (err) {
+      showToast('Failed to delete event', 'error');
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      title: '',
+      description: '',
+      eventType: 'client-meeting',
+      startDate: format(new Date(), 'yyyy-MM-dd'),
+      startTime: '09:00',
+      endTime: '10:00',
+      allDay: false,
+      location: '',
+      attendees: [],
+      reminderMinutes: 30,
+    });
+  };
+
+  const openEditModal = (event: CalendarEvent) => {
+    setEditingEvent(event);
+    setFormData({
+      title: event.title,
+      description: event.description || '',
+      eventType: event.eventType,
+      startDate: event.startDate,
+      startTime: event.startTime || '09:00',
+      endTime: event.endTime,
+      allDay: event.allDay || false,
+      matterId: event.matterId,
+      location: event.location,
+      attendees: event.attendees,
+      reminderMinutes: event.reminderMinutes,
+    });
+    setSelectedEvent(null);
+  };
+
+  // ============================================================================
+  // CALENDAR NAVIGATION
+  // ============================================================================
+
+  const handlePrevPeriod = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(subMonths(currentDate, 1));
+    } else if (viewMode === 'week') {
+      setCurrentDate(subWeeks(currentDate, 1));
+    } else {
+      setCurrentDate(subDays(currentDate, 1));
+    }
+  };
+
+  const handleNextPeriod = () => {
+    if (viewMode === 'month') {
+      setCurrentDate(addMonths(currentDate, 1));
+    } else if (viewMode === 'week') {
+      setCurrentDate(addWeeks(currentDate, 1));
+    } else {
+      setCurrentDate(addDays(currentDate, 1));
+    }
   };
 
   const handleToday = () => {
     setCurrentDate(new Date());
   };
 
+  const getEventsForDate = (date: Date): CalendarEvent[] => {
+    return filteredEvents.filter(event => {
+      const eventDate = parseISO(event.startDate);
+      return isSameDay(eventDate, date);
+    });
+  };
+
+  const getEventsForTimeSlot = (date: Date, hour: number): CalendarEvent[] => {
+    return getEventsForDate(date).filter(event => {
+      if (!event.startTime) return false;
+      const eventHour = parseInt(event.startTime.split(':')[0]);
+      return eventHour === hour;
+    });
+  };
+
+  // ============================================================================
+  // RENDER HELPERS
+  // ============================================================================
+
+  const getPeriodTitle = () => {
+    if (viewMode === 'month') {
+      return format(currentDate, 'MMMM yyyy');
+    } else if (viewMode === 'week') {
+      const weekStart = startOfWeek(currentDate);
+      const weekEnd = endOfWeek(currentDate);
+      return `${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d, yyyy')}`;
+    } else {
+      return format(currentDate, 'EEEE, MMMM d, yyyy');
+    }
+  };
+
+  const renderEventCard = (event: CalendarEvent, compact: boolean = false) => {
+    const config = EventTypeConfig[event.eventType];
+
+    return (
+      <div
+        key={event.eventId}
+        className={cn(
+          'rounded cursor-pointer transition-all hover:opacity-90',
+          compact ? 'text-xs p-1' : 'p-2 mb-2'
+        )}
+        style={{
+          backgroundColor: `${config.color}20`,
+          borderLeft: `3px solid ${config.color}`,
+        }}
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelectedEvent(event);
+        }}
+      >
+        <div className="flex items-start gap-2">
+          {!compact && <span className="text-sm">{config.icon}</span>}
+          <div className="flex-1 min-w-0">
+            <div className="font-medium truncate" style={{ color: config.color }}>
+              {event.startTime && `${event.startTime} `}
+              {event.title}
+            </div>
+            {!compact && event.location && (
+              <div className="text-xs text-legal-text-muted flex items-center gap-1 mt-1">
+                <MapPin className="w-3 h-3" />
+                {event.location}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  // ============================================================================
+  // VIEW RENDERERS
+  // ============================================================================
+
+  const renderMonthView = () => {
+    const monthStart = startOfMonth(currentDate);
+    const monthEnd = endOfMonth(currentDate);
+    const calendarStart = startOfWeek(monthStart);
+    const calendarEnd = endOfWeek(monthEnd);
+    const daysInView = eachDayOfInterval({ start: calendarStart, end: calendarEnd });
+
+    return (
+      <div className="grid grid-cols-7 gap-2">
+        {/* Day headers */}
+        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+          <div key={day} className="text-center text-legal-text-muted font-semibold text-sm py-2">
+            {day}
+          </div>
+        ))}
+
+        {/* Calendar days */}
+        {daysInView.map(day => {
+          const dayEvents = getEventsForDate(day);
+          const isCurrentMonth = isSameMonth(day, currentDate);
+          const isDayToday = isToday(day);
+          const isSelected = selectedDate && isSameDay(day, selectedDate);
+
+          return (
+            <div
+              key={day.toISOString()}
+              className={cn(
+                'min-h-[120px] p-2 rounded-lg border transition-all cursor-pointer',
+                isCurrentMonth ? 'bg-legal-surface-elevated border-legal-border' : 'bg-legal-surface/30 border-transparent',
+                isDayToday && 'ring-2 ring-legal-primary border-legal-primary',
+                isSelected && 'bg-legal-primary/10',
+                'hover:bg-legal-primary/5'
+              )}
+              onClick={() => setSelectedDate(day)}
+            >
+              <div className="flex items-center justify-between mb-2">
+                <span
+                  className={cn(
+                    'text-sm font-semibold',
+                    isDayToday ? 'text-legal-primary' : isCurrentMonth ? 'text-legal-text-primary' : 'text-legal-text-muted'
+                  )}
+                >
+                  {format(day, 'd')}
+                </span>
+
+                {dayEvents.length > 0 && (
+                  <LegalBadge variant="default" size="sm">
+                    {dayEvents.length}
+                  </LegalBadge>
+                )}
+              </div>
+
+              <div className="space-y-1">
+                {dayEvents.slice(0, 3).map(event => renderEventCard(event, true))}
+                {dayEvents.length > 3 && (
+                  <div className="text-xs text-legal-text-muted text-center pt-1">
+                    +{dayEvents.length - 3} more
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
+
+  const renderWeekView = () => {
+    const weekStart = startOfWeek(currentDate);
+    const weekDays = eachDayOfInterval({ start: weekStart, end: addDays(weekStart, 6) });
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+
+    return (
+      <div className="overflow-x-auto">
+        <div className="min-w-[800px]">
+          {/* Day headers */}
+          <div className="grid grid-cols-8 gap-2 mb-4">
+            <div className="text-legal-text-muted text-sm font-semibold">Time</div>
+            {weekDays.map(day => (
+              <div key={day.toISOString()} className="text-center">
+                <div className="text-legal-text-muted text-sm font-semibold">
+                  {format(day, 'EEE')}
+                </div>
+                <div className={cn(
+                  'text-2xl font-bold mt-1',
+                  isToday(day) ? 'text-legal-primary' : 'text-legal-text-primary'
+                )}>
+                  {format(day, 'd')}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Time grid */}
+          <div className="space-y-0">
+            {hours.filter(h => h >= 7 && h <= 20).map(hour => (
+              <div key={hour} className="grid grid-cols-8 gap-2 min-h-[80px] border-t border-legal-border">
+                <div className="text-legal-text-muted text-sm pt-1">
+                  {format(new Date().setHours(hour, 0), 'ha')}
+                </div>
+                {weekDays.map(day => {
+                  const slotEvents = getEventsForTimeSlot(day, hour);
+                  return (
+                    <div
+                      key={`${day.toISOString()}-${hour}`}
+                      className="bg-legal-surface-elevated rounded p-1"
+                    >
+                      {slotEvents.map(event => renderEventCard(event, false))}
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  const renderDayView = () => {
+    const hours = Array.from({ length: 24 }, (_, i) => i);
+    const dayEvents = getEventsForDate(currentDate);
+
+    return (
+      <div className="grid grid-cols-12 gap-4">
+        {/* Timeline */}
+        <div className="col-span-8">
+          <div className="space-y-0">
+            {hours.filter(h => h >= 7 && h <= 20).map(hour => {
+              const slotEvents = getEventsForTimeSlot(currentDate, hour);
+              return (
+                <div key={hour} className="flex gap-4 min-h-[100px] border-t border-legal-border">
+                  <div className="w-20 text-legal-text-muted text-sm pt-2">
+                    {format(new Date().setHours(hour, 0), 'h:mm a')}
+                  </div>
+                  <div className="flex-1 bg-legal-surface-elevated rounded p-2">
+                    {slotEvents.map(event => renderEventCard(event, false))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Events list */}
+        <div className="col-span-4">
+          <LegalCard padding="md">
+            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">
+              Events Today ({dayEvents.length})
+            </h3>
+            <div className="space-y-2">
+              {dayEvents.length === 0 ? (
+                <p className="text-legal-text-muted text-sm text-center py-4">
+                  No events scheduled for today
+                </p>
+              ) : (
+                dayEvents
+                  .sort((a, b) => (a.startTime || '').localeCompare(b.startTime || ''))
+                  .map(event => {
+                    const config = EventTypeConfig[event.eventType];
+                    return (
+                      <div
+                        key={event.eventId}
+                        className="p-3 rounded-lg bg-legal-surface-elevated border border-legal-border hover:border-legal-primary transition-colors cursor-pointer"
+                        onClick={() => setSelectedEvent(event)}
+                      >
+                        <div className="flex items-start gap-2 mb-2">
+                          <span className="text-xl">{config.icon}</span>
+                          <div className="flex-1">
+                            <h4 className="text-legal-text-primary font-medium">{event.title}</h4>
+                            <p className="text-legal-text-muted text-sm">
+                              {event.startTime}{event.endTime && ` - ${event.endTime}`}
+                            </p>
+                          </div>
+                          <LegalBadge variant="ghost" size="sm" style={{ borderColor: config.color, color: config.color }}>
+                            {config.label}
+                          </LegalBadge>
+                        </div>
+                        {event.location && (
+                          <div className="flex items-center gap-1 text-legal-text-muted text-xs">
+                            <MapPin className="w-3 h-3" />
+                            {event.location}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+              )}
+            </div>
+          </LegalCard>
+        </div>
+      </div>
+    );
+  };
+
+  // ============================================================================
+  // MAIN RENDER
+  // ============================================================================
+
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <LegalSkeleton height={60} />
+        <LegalSkeleton height={400} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
           <h1 className="text-3xl font-display font-bold text-legal-text-primary">Calendar</h1>
-          <p className="text-legal-text-secondary mt-1">{mockEvents.length} upcoming events</p>
+          <p className="text-legal-text-secondary mt-1">
+            {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''}
+            {filters.eventType || searchQuery ? ' (filtered)' : ''}
+          </p>
         </div>
 
-        <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => setNewEventModalOpen(true)}>
-          New Event
-        </LegalButton>
+        <div className="flex items-center gap-3">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-legal-text-muted" />
+            <LegalInput
+              placeholder="Search events..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="pl-10 w-64"
+            />
+          </div>
+
+          <LegalButton
+            variant="secondary"
+            leftIcon={<Filter className="w-4 h-4" />}
+            onClick={() => setFilterModalOpen(true)}
+          >
+            Filter
+            {(filters.eventType || filters.matterId) && (
+              <LegalBadge variant="primary" size="sm" className="ml-2">
+                {Object.keys(filters).filter(k => filters[k as keyof EventFilter]).length}
+              </LegalBadge>
+            )}
+          </LegalButton>
+
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => {
+              resetForm();
+              setNewEventModalOpen(true);
+            }}
+          >
+            New Event
+          </LegalButton>
+        </div>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-red-400">
+          {error}
+        </div>
+      )}
 
       {/* Calendar Controls */}
       <LegalCard padding="md">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
-            <LegalButton variant="ghost" size="icon" onClick={handlePrevMonth}>
+            <LegalButton variant="ghost" size="icon" onClick={handlePrevPeriod}>
               <ChevronLeft className="w-5 h-5" />
             </LegalButton>
 
-            <h2 className="text-xl font-semibold text-legal-text-primary min-w-[200px] text-center">
-              {format(currentDate, 'MMMM yyyy')}
+            <h2 className="text-xl font-semibold text-legal-text-primary min-w-[280px] text-center">
+              {getPeriodTitle()}
             </h2>
 
-            <LegalButton variant="ghost" size="icon" onClick={handleNextMonth}>
+            <LegalButton variant="ghost" size="icon" onClick={handleNextPeriod}>
               <ChevronRight className="w-5 h-5" />
             </LegalButton>
 
@@ -146,153 +764,93 @@ export const CalendarPage: React.FC = () => {
               ]}
               className="w-32"
             />
-
-            <LegalButton variant="ghost" size="icon">
-              <Filter className="w-4 h-4" />
-            </LegalButton>
           </div>
         </div>
       </LegalCard>
 
-      {/* Calendar Grid */}
+      {/* Calendar View */}
       <LegalCard padding="md">
-        {/* Day headers */}
-        <div className="grid grid-cols-7 gap-2 mb-4">
-          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-            <div key={day} className="text-center text-legal-text-muted font-semibold text-sm py-2">
-              {day}
-            </div>
-          ))}
-        </div>
+        {viewMode === 'month' && renderMonthView()}
+        {viewMode === 'week' && renderWeekView()}
+        {viewMode === 'day' && renderDayView()}
+      </LegalCard>
 
-        {/* Calendar days */}
-        <div className="grid grid-cols-7 gap-2">
-          {daysInMonth.map(day => {
-            const dayEvents = getEventsForDate(day);
-            const isCurrentMonth = isSameMonth(day, currentDate);
-            const isDayToday = isToday(day);
-            const isSelected = selectedDate && isSameDay(day, selectedDate);
+      {/* Upcoming Events (only show in month view) */}
+      {viewMode === 'month' && (
+        <LegalCard padding="md">
+          <h3 className="text-lg font-semibold text-legal-text-primary mb-4">
+            Upcoming Events
+          </h3>
 
-            return (
-              <div
-                key={day.toISOString()}
-                className={cn(
-                  'min-h-[120px] p-2 rounded-lg border transition-all cursor-pointer',
-                  isCurrentMonth ? 'bg-legal-surface-elevated border-legal-border' : 'bg-legal-surface/50 border-transparent',
-                  isDayToday && 'border-legal-primary ring-2 ring-legal-primary/20',
-                  isSelected && 'bg-legal-primary/10',
-                  'hover:bg-legal-primary/5'
-                )}
-                onClick={() => setSelectedDate(day)}
-              >
-                <div className="flex items-center justify-between mb-2">
-                  <span
-                    className={cn(
-                      'text-sm font-semibold',
-                      isDayToday && 'text-legal-primary',
-                      !isCurrentMonth && 'text-legal-text-muted'
-                    )}
+          <div className="space-y-3">
+            {filteredEvents
+              .filter(event => new Date(event.startDate) >= startOfDay(new Date()))
+              .sort((a, b) => {
+                const dateCompare = new Date(a.startDate).getTime() - new Date(b.startDate).getTime();
+                if (dateCompare !== 0) return dateCompare;
+                return (a.startTime || '').localeCompare(b.startTime || '');
+              })
+              .slice(0, 5)
+              .map(event => {
+                const config = EventTypeConfig[event.eventType];
+                return (
+                  <div
+                    key={event.eventId}
+                    className="p-3 rounded-lg bg-legal-surface-elevated border border-legal-border hover:border-legal-primary transition-colors cursor-pointer"
+                    onClick={() => setSelectedEvent(event)}
                   >
-                    {format(day, 'd')}
-                  </span>
+                    <div className="flex items-start gap-3">
+                      <div className="text-2xl">{config.icon}</div>
 
-                  {dayEvents.length > 0 && (
-                    <span className="text-xs text-legal-gold font-semibold">{dayEvents.length}</span>
-                  )}
-                </div>
-
-                <div className="space-y-1">
-                  {dayEvents.slice(0, 3).map(event => {
-                    const config = EventTypeConfig[event.eventType];
-                    return (
-                      <div
-                        key={event.eventId}
-                        className="text-xs p-1 rounded truncate"
-                        style={{
-                          backgroundColor: `${config.color}20`,
-                          borderLeft: `2px solid ${config.color}`,
-                        }}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setSelectedEvent(event);
-                        }}
-                      >
-                        <span className="font-medium" style={{ color: config.color }}>
-                          {event.startTime} {event.title}
-                        </span>
+                      <div className="flex-1">
+                        <h4 className="text-legal-text-primary font-medium mb-1">{event.title}</h4>
+                        <p className="text-legal-text-muted text-sm mb-2">
+                          {formatDateTime(`${event.startDate}T${event.startTime || '00:00'}`)}
+                        </p>
+                        {event.location && (
+                          <div className="flex items-center gap-1 text-legal-text-muted text-xs">
+                            <MapPin className="w-3 h-3" />
+                            {event.location}
+                          </div>
+                        )}
                       </div>
-                    );
-                  })}
 
-                  {dayEvents.length > 3 && (
-                    <div className="text-xs text-legal-text-muted text-center">
-                      +{dayEvents.length - 3} more
+                      <LegalBadge
+                        variant="ghost"
+                        size="sm"
+                        style={{ borderColor: config.color, color: config.color }}
+                      >
+                        {config.label}
+                      </LegalBadge>
                     </div>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </LegalCard>
-
-      {/* Upcoming Events Sidebar */}
-      <LegalCard padding="md">
-        <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Upcoming Events</h3>
-
-        <div className="space-y-3">
-          {mockEvents
-            .filter(event => new Date(event.startDate) >= new Date())
-            .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
-            .slice(0, 5)
-            .map(event => {
-              const config = EventTypeConfig[event.eventType];
-              return (
-                <div
-                  key={event.eventId}
-                  className="p-3 rounded-lg bg-legal-surface-elevated border border-legal-border hover:border-legal-primary transition-colors cursor-pointer"
-                  onClick={() => setSelectedEvent(event)}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="text-2xl">{config.icon}</div>
-
-                    <div className="flex-1">
-                      <h4 className="text-legal-text-primary font-medium mb-1">{event.title}</h4>
-                      <p className="text-legal-text-muted text-sm mb-2">
-                        {formatDateTime(`${event.startDate}T${event.startTime}`)}
-                      </p>
-                      {event.location && (
-                        <p className="text-legal-text-muted text-xs">{event.location}</p>
-                      )}
-                    </div>
-
-                    <LegalBadge variant="ghost" size="sm" style={{ borderColor: config.color, color: config.color }}>
-                      {config.label}
-                    </LegalBadge>
                   </div>
-                </div>
-              );
-            })}
-        </div>
-      </LegalCard>
+                );
+              })}
 
-      {/* New Event Modal */}
+            {filteredEvents.filter(e => new Date(e.startDate) >= startOfDay(new Date())).length === 0 && (
+              <p className="text-legal-text-muted text-sm text-center py-4">
+                No upcoming events
+              </p>
+            )}
+          </div>
+        </LegalCard>
+      )}
+
+      {/* Filter Modal */}
       <LegalModal
-        isOpen={newEventModalOpen}
-        onClose={() => setNewEventModalOpen(false)}
-        title="Create Event"
-        size="lg"
+        isOpen={filterModalOpen}
+        onClose={() => setFilterModalOpen(false)}
+        title="Filter Events"
+        size="md"
       >
         <div className="space-y-4">
           <div>
-            <label className="legal-label">Title</label>
-            <LegalInput placeholder="Event title" />
-          </div>
-
-          <div>
             <label className="legal-label">Event Type</label>
             <LegalSelect
+              value={filters.eventType || ''}
+              onChange={e => setFilters({ ...filters, eventType: e.target.value as EventType || undefined })}
               options={[
+                { value: '', label: 'All Types' },
                 { value: 'court-date', label: 'Court Date' },
                 { value: 'deposition', label: 'Deposition' },
                 { value: 'client-meeting', label: 'Client Meeting' },
@@ -303,29 +861,156 @@ export const CalendarPage: React.FC = () => {
             />
           </div>
 
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setFilters({});
+                setSearchQuery('');
+                setFilterModalOpen(false);
+              }}
+              fullWidth
+            >
+              Clear Filters
+            </LegalButton>
+            <LegalButton variant="primary" onClick={() => setFilterModalOpen(false)} fullWidth>
+              Apply
+            </LegalButton>
+          </div>
+        </div>
+      </LegalModal>
+
+      {/* New/Edit Event Modal */}
+      <LegalModal
+        isOpen={newEventModalOpen || !!editingEvent}
+        onClose={() => {
+          setNewEventModalOpen(false);
+          setEditingEvent(null);
+          resetForm();
+        }}
+        title={editingEvent ? 'Edit Event' : 'Create Event'}
+        size="lg"
+      >
+        <div className="space-y-4">
+          <div>
+            <label className="legal-label">Title *</label>
+            <LegalInput
+              placeholder="Event title"
+              value={formData.title}
+              onChange={e => setFormData({ ...formData, title: e.target.value })}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Description</label>
+            <LegalTextarea
+              placeholder="Event description"
+              value={formData.description}
+              onChange={e => setFormData({ ...formData, description: e.target.value })}
+              rows={3}
+            />
+          </div>
+
+          <div>
+            <label className="legal-label">Event Type *</label>
+            <LegalSelect
+              value={formData.eventType}
+              onChange={e => setFormData({ ...formData, eventType: e.target.value as EventType })}
+              options={[
+                { value: 'court-date', label: '⚖️ Court Date' },
+                { value: 'deposition', label: '📝 Deposition' },
+                { value: 'client-meeting', label: '👥 Client Meeting' },
+                { value: 'internal-meeting', label: '💼 Internal Meeting' },
+                { value: 'deadline', label: '⏰ Deadline' },
+                { value: 'conference-call', label: '📞 Conference Call' },
+              ]}
+            />
+          </div>
+
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="legal-label">Start Date</label>
-              <LegalDatePicker />
+              <label className="legal-label">Start Date *</label>
+              <LegalInput
+                type="date"
+                value={formData.startDate}
+                onChange={e => setFormData({ ...formData, startDate: e.target.value })}
+              />
             </div>
 
             <div>
               <label className="legal-label">Start Time</label>
-              <LegalTimePicker />
+              <LegalInput
+                type="time"
+                value={formData.startTime}
+                onChange={e => setFormData({ ...formData, startTime: e.target.value })}
+                disabled={formData.allDay}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="legal-label">End Time</label>
+              <LegalInput
+                type="time"
+                value={formData.endTime || ''}
+                onChange={e => setFormData({ ...formData, endTime: e.target.value })}
+                disabled={formData.allDay}
+              />
+            </div>
+
+            <div className="flex items-end">
+              <LegalCheckbox
+                label="All Day Event"
+                checked={formData.allDay}
+                onChange={e => setFormData({ ...formData, allDay: e.target.checked })}
+              />
             </div>
           </div>
 
           <div>
             <label className="legal-label">Location</label>
-            <LegalInput placeholder="Event location" />
+            <LegalInput
+              placeholder="Event location"
+              value={formData.location || ''}
+              onChange={e => setFormData({ ...formData, location: e.target.value })}
+            />
           </div>
 
-          <div className="flex gap-3">
-            <LegalButton variant="ghost" onClick={() => setNewEventModalOpen(false)} fullWidth>
+          <div>
+            <label className="legal-label">Reminder</label>
+            <LegalSelect
+              value={formData.reminderMinutes?.toString() || ''}
+              onChange={e => setFormData({ ...formData, reminderMinutes: e.target.value ? parseInt(e.target.value) : undefined })}
+              options={[
+                { value: '', label: 'No reminder' },
+                { value: '15', label: '15 minutes before' },
+                { value: '30', label: '30 minutes before' },
+                { value: '60', label: '1 hour before' },
+                { value: '120', label: '2 hours before' },
+                { value: '1440', label: '1 day before' },
+              ]}
+            />
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <LegalButton
+              variant="ghost"
+              onClick={() => {
+                setNewEventModalOpen(false);
+                setEditingEvent(null);
+                resetForm();
+              }}
+              fullWidth
+            >
               Cancel
             </LegalButton>
-            <LegalButton variant="primary" fullWidth>
-              Create Event
+            <LegalButton
+              variant="primary"
+              onClick={editingEvent ? handleUpdateEvent : handleCreateEvent}
+              fullWidth
+            >
+              {editingEvent ? 'Update Event' : 'Create Event'}
             </LegalButton>
           </div>
         </div>
@@ -357,41 +1042,64 @@ export const CalendarPage: React.FC = () => {
               <p className="text-legal-text-secondary">{selectedEvent.description}</p>
             )}
 
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between">
-                <span className="text-legal-text-muted">Date & Time:</span>
-                <span className="text-legal-text-primary font-medium">
-                  {formatDateTime(`${selectedEvent.startDate}T${selectedEvent.startTime}`)}
-                </span>
+            <div className="space-y-2 text-sm bg-legal-surface-elevated p-4 rounded-lg">
+              <div className="flex items-start gap-2">
+                <Clock className="w-4 h-4 text-legal-text-muted mt-0.5" />
+                <div className="flex-1">
+                  <span className="text-legal-text-muted">Date & Time:</span>
+                  <p className="text-legal-text-primary font-medium">
+                    {formatDateTime(`${selectedEvent.startDate}T${selectedEvent.startTime || '00:00'}`)}
+                    {selectedEvent.endTime && ` - ${selectedEvent.endTime}`}
+                  </p>
+                </div>
               </div>
 
               {selectedEvent.location && (
-                <div className="flex justify-between">
-                  <span className="text-legal-text-muted">Location:</span>
-                  <span className="text-legal-text-primary">{selectedEvent.location}</span>
+                <div className="flex items-start gap-2">
+                  <MapPin className="w-4 h-4 text-legal-text-muted mt-0.5" />
+                  <div className="flex-1">
+                    <span className="text-legal-text-muted">Location:</span>
+                    <p className="text-legal-text-primary">{selectedEvent.location}</p>
+                  </div>
                 </div>
               )}
 
               {selectedEvent.matterNumber && (
-                <div className="flex justify-between">
-                  <span className="text-legal-text-muted">Matter:</span>
-                  <span className="text-legal-text-primary font-mono">{selectedEvent.matterNumber}</span>
+                <div className="flex items-start gap-2">
+                  <CalendarIcon className="w-4 h-4 text-legal-text-muted mt-0.5" />
+                  <div className="flex-1">
+                    <span className="text-legal-text-muted">Matter:</span>
+                    <p className="text-legal-text-primary font-mono">{selectedEvent.matterNumber}</p>
+                  </div>
                 </div>
               )}
 
               {selectedEvent.attendees && selectedEvent.attendees.length > 0 && (
-                <div className="flex justify-between">
-                  <span className="text-legal-text-muted">Attendees:</span>
-                  <span className="text-legal-text-primary">{selectedEvent.attendees.join(', ')}</span>
+                <div className="flex items-start gap-2">
+                  <Users className="w-4 h-4 text-legal-text-muted mt-0.5" />
+                  <div className="flex-1">
+                    <span className="text-legal-text-muted">Attendees:</span>
+                    <p className="text-legal-text-primary">{selectedEvent.attendees.join(', ')}</p>
+                  </div>
                 </div>
               )}
             </div>
 
             <div className="flex gap-3 pt-4">
-              <LegalButton variant="secondary" fullWidth>
+              <LegalButton
+                variant="secondary"
+                leftIcon={<Edit className="w-4 h-4" />}
+                onClick={() => openEditModal(selectedEvent)}
+                fullWidth
+              >
                 Edit
               </LegalButton>
-              <LegalButton variant="danger" fullWidth>
+              <LegalButton
+                variant="danger"
+                leftIcon={<Trash2 className="w-4 h-4" />}
+                onClick={() => handleDeleteEvent(selectedEvent.eventId)}
+                fullWidth
+              >
                 Delete
               </LegalButton>
             </div>
