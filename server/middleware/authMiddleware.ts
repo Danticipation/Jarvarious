@@ -6,11 +6,24 @@ import { eq } from 'drizzle-orm';
 import { AuthRequest } from '../auth.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
+const JWT_REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || process.env.JWT_SECRET || 'your-refresh-secret-key-change-in-production';
+
+// Security check: Warn if using default secrets in production
+if (process.env.NODE_ENV === 'production') {
+  if (!process.env.JWT_SECRET || process.env.JWT_SECRET === 'your-secret-key-change-in-production') {
+    console.error('⚠️ CRITICAL SECURITY WARNING: JWT_SECRET not set or using default value in production!');
+    console.error('⚠️ Set JWT_SECRET environment variable immediately!');
+  }
+  if (!process.env.JWT_REFRESH_SECRET) {
+    console.warn('⚠️ WARNING: JWT_REFRESH_SECRET not set. Using JWT_SECRET for refresh tokens.');
+  }
+}
 
 interface JWTPayload {
   userId: string;
   email: string;
   role: string;
+  type?: 'access' | 'refresh';
 }
 
 /**
@@ -182,7 +195,99 @@ export function generateToken(userId: string, email: string, role: string): stri
 export function generateRefreshToken(userId: string): string {
   return jwt.sign(
     { userId, type: 'refresh' },
-    JWT_SECRET,
+    JWT_REFRESH_SECRET,
     { expiresIn: '30d' }
   );
+}
+
+/**
+ * Verify and decode a refresh token
+ */
+export function verifyRefreshToken(token: string): JWTPayload | null {
+  try {
+    const decoded = jwt.verify(token, JWT_REFRESH_SECRET) as JWTPayload;
+    if (decoded.type !== 'refresh') {
+      return null;
+    }
+    return decoded;
+  } catch (error) {
+    return null;
+  }
+}
+
+/**
+ * Middleware for token refresh endpoint
+ * Validates refresh token and issues new access token
+ */
+export async function refreshAccessToken(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      res.status(400).json({
+        success: false,
+        error: 'Refresh token is required',
+      });
+      return;
+    }
+
+    // Verify the refresh token
+    const decoded = verifyRefreshToken(refreshToken);
+
+    if (!decoded) {
+      res.status(401).json({
+        success: false,
+        error: 'Invalid or expired refresh token',
+        code: 'INVALID_REFRESH_TOKEN',
+      });
+      return;
+    }
+
+    // Fetch user from database to ensure they still exist and are active
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, parseInt(decoded.userId)))
+      .limit(1);
+
+    if (!user) {
+      res.status(401).json({
+        success: false,
+        error: 'User not found',
+        code: 'USER_NOT_FOUND',
+      });
+      return;
+    }
+
+    if (!user.isActive) {
+      res.status(403).json({
+        success: false,
+        error: 'User account is inactive',
+        code: 'ACCOUNT_INACTIVE',
+      });
+      return;
+    }
+
+    // Generate new access token
+    const newAccessToken = generateToken(
+      user.id.toString(),
+      user.email,
+      user.role
+    );
+
+    res.json({
+      success: true,
+      accessToken: newAccessToken,
+      message: 'Token refreshed successfully',
+    });
+  } catch (error) {
+    console.error('Token refresh error:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Token refresh failed',
+    });
+  }
 }

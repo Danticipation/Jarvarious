@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import userService from './userService.js';
 import teamService from './teamService.js';
 import { validate } from '../../middleware/validationMiddleware.js';
+import { refreshAccessToken } from '../../middleware/authMiddleware.js';
 import {
   loginSchema,
   verifyTokenSchema,
@@ -83,6 +84,12 @@ router.post('/auth/verify', validate(verifyTokenSchema, 'body'), (req: Request, 
     });
   }
 });
+
+/**
+ * POST /api/users/auth/refresh
+ * Refresh access token using refresh token
+ */
+router.post('/auth/refresh', refreshAccessToken);
 
 // ============================================================================
 // USER ENDPOINTS

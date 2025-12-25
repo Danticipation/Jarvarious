@@ -136,6 +136,7 @@ async function main() {
         '/api/feature-status',
         '/api/users/auth/login',
         '/api/users/auth/verify',
+        '/api/users/auth/refresh',
         '/api/users/health'
       ];
 
