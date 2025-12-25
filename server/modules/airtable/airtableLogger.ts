@@ -4,8 +4,7 @@
  */
 
 import axios from 'axios';
-import { COMMAND_CENTER_BASE_ID } from '@shared/airtableConfig';
-import { AIRTABLE_BASES } from './airtableConfig';
+import { COMMAND_CENTER_BASE_ID, AIRTABLE_BASES } from './airtableConfig.js';
 
 interface LogEntry {
   functionId: number;

@@ -3,8 +3,8 @@
  * Rich text notes with categories, search, and collaboration
  */
 
-import React, { useState } from 'react';
-import { FileText, Plus, Search, Pin, Edit, Trash2, Tag, Clock, User, Filter } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { FileText, Plus, Search, Pin, Edit, Trash2, Tag, Clock, User, Filter, AlertTriangle } from 'lucide-react';
 import { LegalButton } from '../ui/LegalButton';
 import { LegalCard } from '../ui/LegalCard';
 import { LegalBadge } from '../ui/LegalBadge';
@@ -13,6 +13,9 @@ import { LegalSelect } from '../ui/LegalSelect';
 import { LegalTextarea } from '../ui/LegalTextarea';
 import { LegalModal } from '../ui/LegalModal';
 import { formatDateTime } from '@/lib/legalTheme';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToastActions } from '../ui/LegalToast';
+import { legalApi } from '@/services/legalApi';
 
 // ============================================================================
 // TYPES
@@ -195,14 +198,51 @@ const noteCategories: { value: NoteCategory; label: string; color: string }[] = 
 // ============================================================================
 
 export const NotesTab: React.FC = () => {
+  const { dataMode } = useLegalSettings();
+  const { success: showSuccess, error: showError } = useToastActions();
+
+  const [notes, setNotes] = useState<Note[]>([]);
+  const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterCategory, setFilterCategory] = useState<'all' | NoteCategory>('all');
   const [showNewNote, setShowNewNote] = useState(false);
   const [selectedNote, setSelectedNote] = useState<Note | null>(null);
   const [editingNote, setEditingNote] = useState<Note | null>(null);
+  const [deleteConfirmNote, setDeleteConfirmNote] = useState<Note | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form refs for collecting data
+  const titleRef = useRef<HTMLInputElement>(null);
+  const categoryRef = useRef<HTMLSelectElement>(null);
+  const contentRef = useRef<HTMLTextAreaElement>(null);
+  const tagsRef = useRef<HTMLInputElement>(null);
+  const pinnedRef = useRef<HTMLInputElement>(null);
+
+  // Fetch notes
+  useEffect(() => {
+    const fetchNotes = async () => {
+      setLoading(true);
+
+      try {
+        const response = await legalApi.getNotes(dataMode);
+
+        if (response.success && response.data) {
+          setNotes(response.data);
+        } else {
+          showError('Error', response.error || 'Failed to load notes');
+        }
+      } catch (error: any) {
+        showError('Error', error.message || 'Failed to load notes');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchNotes();
+  }, [dataMode, showError]);
 
   // Filter and search logic
-  const filteredNotes = mockNotes.filter((note) => {
+  const filteredNotes = notes.filter((note) => {
     const matchesSearch =
       searchQuery === '' ||
       note.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -225,14 +265,64 @@ export const NotesTab: React.FC = () => {
     return noteCategories.find(c => c.value === category) || noteCategories[6];
   };
 
-  const handleTogglePin = (noteId: string) => {
-    // TODO: Implement pin toggle
-    console.log('Toggle pin for note:', noteId);
+  const fetchNotes = async () => {
+    try {
+      const response = await legalApi.getNotes(dataMode);
+      if (response.success && response.data) {
+        setNotes(response.data);
+      }
+    } catch (error) {
+      // Silent refresh - don't show error toast for background refresh
+      console.error('Failed to refresh notes:', error);
+    }
   };
 
-  const handleDeleteNote = (noteId: string) => {
-    // TODO: Implement delete with confirmation
-    console.log('Delete note:', noteId);
+  const handleTogglePin = async (noteId: string) => {
+    const note = notes.find(n => n.id === noteId);
+    if (!note) return;
+
+    try {
+      const response = await legalApi.updateNote(dataMode, noteId, {
+        isPinned: !note.isPinned,
+      });
+
+      if (response.success) {
+        // Optimistically update local state
+        setNotes(prevNotes =>
+          prevNotes.map(n => (n.id === noteId ? { ...n, isPinned: !n.isPinned } : n))
+        );
+        showSuccess(
+          note.isPinned ? 'Note Unpinned' : 'Note Pinned',
+          note.isPinned ? 'Note removed from pinned items' : 'Note pinned to top'
+        );
+      } else {
+        showError('Error', response.error || 'Failed to update note');
+      }
+    } catch (error: any) {
+      showError('Error', error.message || 'Failed to update note');
+    }
+  };
+
+  const handleDeleteNote = (note: Note) => {
+    setDeleteConfirmNote(note);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteConfirmNote) return;
+
+    try {
+      const response = await legalApi.deleteNote(dataMode, deleteConfirmNote.id);
+
+      if (response.success) {
+        setNotes(prevNotes => prevNotes.filter(n => n.id !== deleteConfirmNote.id));
+        showSuccess('Note Deleted', 'Note has been permanently deleted');
+        setDeleteConfirmNote(null);
+      } else {
+        showError('Error', response.error || 'Failed to delete note');
+      }
+    } catch (error: any) {
+      showError('Error', error.message || 'Failed to delete note');
+    }
   };
 
   const handleEditNote = (note: Note) => {
@@ -240,11 +330,78 @@ export const NotesTab: React.FC = () => {
     setShowNewNote(true);
   };
 
-  const handleSaveNote = () => {
-    // TODO: Implement save logic
-    console.log('Save note');
-    setShowNewNote(false);
-    setEditingNote(null);
+  const handleSaveNote = async () => {
+    if (!titleRef.current || !contentRef.current || !categoryRef.current || !tagsRef.current || !pinnedRef.current) {
+      showError('Error', 'Form data not available');
+      return;
+    }
+
+    const title = titleRef.current.value.trim();
+    const content = contentRef.current.value.trim();
+    const category = categoryRef.current.value as NoteCategory;
+    const tags = tagsRef.current.value
+      .split(',')
+      .map(t => t.trim())
+      .filter(t => t.length > 0);
+    const isPinned = pinnedRef.current.checked;
+
+    // Validation
+    if (!title) {
+      showError('Validation Error', 'Title is required');
+      return;
+    }
+    if (!content) {
+      showError('Validation Error', 'Content is required');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      if (editingNote) {
+        // Update existing note
+        const response = await legalApi.updateNote(dataMode, editingNote.id, {
+          title,
+          content,
+          category,
+          tags,
+          isPinned,
+        });
+
+        if (response.success && response.data) {
+          setNotes(prevNotes => prevNotes.map(n => (n.id === editingNote.id ? response.data! : n)));
+          showSuccess('Note Updated', 'Note has been successfully updated');
+          setShowNewNote(false);
+          setEditingNote(null);
+        } else {
+          showError('Error', response.error || 'Failed to update note');
+        }
+      } else {
+        // Create new note
+        const response = await legalApi.createNote(dataMode, {
+          title,
+          content,
+          category,
+          tags,
+          isPinned,
+          author: 'Current User', // TODO: Get from auth context
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+
+        if (response.success && response.data) {
+          setNotes(prevNotes => [response.data!, ...prevNotes]);
+          showSuccess('Note Created', 'New note has been created successfully');
+          setShowNewNote(false);
+        } else {
+          showError('Error', response.error || 'Failed to create note');
+        }
+      }
+    } catch (error: any) {
+      showError('Error', error.message || 'Failed to save note');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -360,7 +517,7 @@ export const NotesTab: React.FC = () => {
                         <Edit className="w-4 h-4 text-legal-primary" />
                       </button>
                       <button
-                        onClick={() => handleDeleteNote(note.id)}
+                        onClick={() => handleDeleteNote(note)}
                         className="p-1 hover:bg-legal-surface-elevated rounded transition-colors"
                         aria-label="Delete note"
                       >
@@ -510,6 +667,7 @@ export const NotesTab: React.FC = () => {
           <div>
             <label className="legal-label">Title</label>
             <LegalInput
+              ref={titleRef}
               placeholder="Enter a descriptive title..."
               defaultValue={editingNote?.title}
             />
@@ -517,7 +675,7 @@ export const NotesTab: React.FC = () => {
 
           <div>
             <label className="legal-label">Category</label>
-            <LegalSelect defaultValue={editingNote?.category || 'general'}>
+            <LegalSelect ref={categoryRef} defaultValue={editingNote?.category || 'general'}>
               {noteCategories.map(cat => (
                 <option key={cat.value} value={cat.value}>{cat.label}</option>
               ))}
@@ -527,6 +685,7 @@ export const NotesTab: React.FC = () => {
           <div>
             <label className="legal-label">Content</label>
             <LegalTextarea
+              ref={contentRef}
               rows={16}
               placeholder="Write your note here... Supports markdown formatting."
               defaultValue={editingNote?.content}
@@ -540,6 +699,7 @@ export const NotesTab: React.FC = () => {
           <div>
             <label className="legal-label">Tags (comma-separated)</label>
             <LegalInput
+              ref={tagsRef}
               placeholder="e.g., settlement, mediation, expert-witness"
               defaultValue={editingNote?.tags.join(', ')}
             />
@@ -547,6 +707,7 @@ export const NotesTab: React.FC = () => {
 
           <div className="flex items-center gap-2">
             <input
+              ref={pinnedRef}
               type="checkbox"
               id="pin-note"
               defaultChecked={editingNote?.isPinned}
@@ -565,15 +726,54 @@ export const NotesTab: React.FC = () => {
                 setShowNewNote(false);
                 setEditingNote(null);
               }}
+              disabled={isSubmitting}
             >
               Cancel
             </LegalButton>
-            <LegalButton variant="primary" onClick={handleSaveNote}>
-              {editingNote ? 'Update Note' : 'Create Note'}
+            <LegalButton variant="primary" onClick={handleSaveNote} disabled={isSubmitting}>
+              {isSubmitting ? 'Saving...' : editingNote ? 'Update Note' : 'Create Note'}
             </LegalButton>
           </div>
         </div>
       </LegalModal>
+
+      {/* Delete Confirmation Modal */}
+      {deleteConfirmNote && (
+        <LegalModal
+          isOpen={true}
+          onClose={() => setDeleteConfirmNote(null)}
+          title="Delete Note"
+          size="sm"
+        >
+          <div className="space-y-4">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-lg bg-red-500/20">
+                <AlertTriangle className="w-6 h-6 text-red-400" />
+              </div>
+              <div className="flex-1">
+                <p className="text-sm text-legal-text-primary mb-2">
+                  Are you sure you want to delete this note?
+                </p>
+                <p className="text-sm font-semibold text-legal-text-primary mb-1">
+                  "{deleteConfirmNote.title}"
+                </p>
+                <p className="text-xs text-legal-text-muted">
+                  This action cannot be undone. The note will be permanently deleted.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-legal-border">
+              <LegalButton variant="ghost" onClick={() => setDeleteConfirmNote(null)}>
+                Cancel
+              </LegalButton>
+              <LegalButton variant="danger" onClick={confirmDelete}>
+                Delete Note
+              </LegalButton>
+            </div>
+          </div>
+        </LegalModal>
+      )}
     </div>
   );
 };

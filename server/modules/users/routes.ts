@@ -1,6 +1,23 @@
 import { Router, Request, Response } from 'express';
 import userService from './userService.js';
 import teamService from './teamService.js';
+import { validate } from '../../middleware/validationMiddleware.js';
+import { refreshAccessToken } from '../../middleware/authMiddleware.js';
+import {
+  loginSchema,
+  verifyTokenSchema,
+  createUserSchema,
+  updateUserSchema,
+  changePasswordSchema,
+  resetPasswordSchema,
+  listUsersQuerySchema,
+  createTeamSchema,
+  updateTeamSchema,
+  addTeamMemberSchema,
+  updateMemberRoleSchema,
+  userIdSchema,
+  teamIdSchema,
+} from '../../schemas/userSchemas.js';
 
 const router = Router();
 
@@ -12,16 +29,9 @@ const router = Router();
  * POST /api/users/auth/login
  * Authenticate user
  */
-router.post('/auth/login', async (req: Request, res: Response) => {
+router.post('/auth/login', validate(loginSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({
-        success: false,
-        error: 'Email and password are required',
-      });
-    }
 
     const result = await userService.authenticate(email, password);
 
@@ -50,16 +60,9 @@ router.post('/auth/login', async (req: Request, res: Response) => {
  * POST /api/users/auth/verify
  * Verify JWT token
  */
-router.post('/auth/verify', (req: Request, res: Response) => {
+router.post('/auth/verify', validate(verifyTokenSchema, 'body'), (req: Request, res: Response) => {
   try {
     const { token } = req.body;
-
-    if (!token) {
-      return res.status(400).json({
-        success: false,
-        error: 'Token is required',
-      });
-    }
 
     const decoded = userService.verifyToken(token);
 
@@ -82,6 +85,12 @@ router.post('/auth/verify', (req: Request, res: Response) => {
   }
 });
 
+/**
+ * POST /api/users/auth/refresh
+ * Refresh access token using refresh token
+ */
+router.post('/auth/refresh', refreshAccessToken);
+
 // ============================================================================
 // USER ENDPOINTS
 // ============================================================================
@@ -90,16 +99,9 @@ router.post('/auth/verify', (req: Request, res: Response) => {
  * POST /api/users
  * Create a new user
  */
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', validate(createUserSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const user = req.body;
-
-    if (!user.email || !user.password || !user.firstName || !user.lastName || !user.role) {
-      return res.status(400).json({
-        success: false,
-        error: 'Missing required fields: email, password, firstName, lastName, role',
-      });
-    }
 
     const result = await userService.createUser(user);
 
@@ -219,7 +221,7 @@ router.get('/', async (req: Request, res: Response) => {
  * PATCH /api/users/:userId
  * Update user
  */
-router.patch('/:userId', async (req: Request, res: Response) => {
+router.patch('/:userId', validate(updateUserSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
     const updates = req.body;
@@ -277,17 +279,10 @@ router.delete('/:userId', async (req: Request, res: Response) => {
  * POST /api/users/:userId/change-password
  * Change user password
  */
-router.post('/:userId/change-password', async (req: Request, res: Response) => {
+router.post('/:userId/change-password', validate(changePasswordSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
     const { currentPassword, newPassword } = req.body;
-
-    if (!currentPassword || !newPassword) {
-      return res.status(400).json({
-        success: false,
-        error: 'Current password and new password are required',
-      });
-    }
 
     const result = await userService.changePassword(userId, currentPassword, newPassword);
 
@@ -314,17 +309,10 @@ router.post('/:userId/change-password', async (req: Request, res: Response) => {
  * POST /api/users/:userId/reset-password
  * Reset user password (admin function)
  */
-router.post('/:userId/reset-password', async (req: Request, res: Response) => {
+router.post('/:userId/reset-password', validate(resetPasswordSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { userId } = req.params;
     const { newPassword } = req.body;
-
-    if (!newPassword) {
-      return res.status(400).json({
-        success: false,
-        error: 'New password is required',
-      });
-    }
 
     const result = await userService.resetPassword(userId, newPassword);
 
@@ -388,16 +376,9 @@ router.get('/stats/overview', async (req: Request, res: Response) => {
  * POST /api/users/teams
  * Create a new team
  */
-router.post('/teams', async (req: Request, res: Response) => {
+router.post('/teams', validate(createTeamSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const team = req.body;
-
-    if (!team.name || !team.teamType) {
-      return res.status(400).json({
-        success: false,
-        error: 'Missing required fields: name, teamType',
-      });
-    }
 
     const result = await teamService.createTeam(team);
 
@@ -489,7 +470,7 @@ router.get('/teams', async (req: Request, res: Response) => {
  * PATCH /api/users/teams/:teamId
  * Update team
  */
-router.patch('/teams/:teamId', async (req: Request, res: Response) => {
+router.patch('/teams/:teamId', validate(updateTeamSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { teamId } = req.params;
     const updates = req.body;
@@ -551,17 +532,10 @@ router.delete('/teams/:teamId', async (req: Request, res: Response) => {
  * POST /api/users/teams/:teamId/members
  * Add member to team
  */
-router.post('/teams/:teamId/members', async (req: Request, res: Response) => {
+router.post('/teams/:teamId/members', validate(addTeamMemberSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { teamId } = req.params;
     const { userId, role, addedBy } = req.body;
-
-    if (!userId) {
-      return res.status(400).json({
-        success: false,
-        error: 'userId is required',
-      });
-    }
 
     const result = await teamService.addMember(teamId, userId, role || 'member', addedBy);
 
@@ -639,17 +613,10 @@ router.get('/teams/:teamId/members', async (req: Request, res: Response) => {
  * PATCH /api/users/teams/:teamId/members/:userId/role
  * Update member role
  */
-router.patch('/teams/:teamId/members/:userId/role', async (req: Request, res: Response) => {
+router.patch('/teams/:teamId/members/:userId/role', validate(updateMemberRoleSchema, 'body'), async (req: Request, res: Response) => {
   try {
     const { teamId, userId } = req.params;
     const { role } = req.body;
-
-    if (!role) {
-      return res.status(400).json({
-        success: false,
-        error: 'role is required',
-      });
-    }
 
     const result = await teamService.updateMemberRole(teamId, userId, role);
 

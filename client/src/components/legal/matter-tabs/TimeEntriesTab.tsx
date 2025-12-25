@@ -3,7 +3,7 @@
  * Time tracking with running timer, manual entry, and time log
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Clock, Play, Pause, Plus, Edit, Trash2, Calendar } from 'lucide-react';
 import { LegalButton } from '../ui/LegalButton';
 import { LegalCard } from '../ui/LegalCard';
@@ -14,6 +14,9 @@ import { LegalTextarea } from '../ui/LegalTextarea';
 import { LegalSelect } from '../ui/LegalSelect';
 import { LegalModal } from '../ui/LegalModal';
 import { formatCurrency, formatDateTime } from '@/lib/legalTheme';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToastActions } from '../ui/LegalToast';
+import { legalApi } from '@/services/legalApi';
 
 // ============================================================================
 // TYPES
@@ -104,10 +107,22 @@ const taskCodes = [
 // ============================================================================
 
 export const TimeEntriesTab: React.FC = () => {
+  const { dataMode } = useLegalSettings();
+  const { success: showSuccess, error: showError } = useToastActions();
+
   const [isTimerRunning, setIsTimerRunning] = useState(false);
   const [timerSeconds, setTimerSeconds] = useState(0);
   const [timerDescription, setTimerDescription] = useState('');
   const [showManualEntry, setShowManualEntry] = useState(false);
+  const [showTimerSave, setShowTimerSave] = useState(false);
+  const [timerSaveData, setTimerSaveData] = useState<{ hours: number; description: string } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // Form refs for timer save dialog
+  const timerTaskCodeRef = useRef<HTMLSelectElement>(null);
+  const timerAttorneyRef = useRef<HTMLInputElement>(null);
+  const timerRateRef = useRef<HTMLInputElement>(null);
+  const timerBillableRef = useRef<HTMLInputElement>(null);
 
   // Timer logic
   useEffect(() => {
@@ -137,13 +152,75 @@ export const TimeEntriesTab: React.FC = () => {
 
   const handleStopTimer = () => {
     setIsTimerRunning(false);
-    // TODO: Open save dialog
-    console.log('Save time entry:', {
-      hours: (timerSeconds / 3600).toFixed(2),
+    const hours = parseFloat((timerSeconds / 3600).toFixed(2));
+    setTimerSaveData({
+      hours,
       description: timerDescription,
     });
-    setTimerSeconds(0);
-    setTimerDescription('');
+    setShowTimerSave(true);
+  };
+
+  const handleSaveTimerEntry = async () => {
+    if (
+      !timerSaveData ||
+      !timerTaskCodeRef.current ||
+      !timerAttorneyRef.current ||
+      !timerRateRef.current ||
+      !timerBillableRef.current
+    ) {
+      showError('Error', 'Form data not available');
+      return;
+    }
+
+    const attorney = timerAttorneyRef.current.value.trim();
+    const taskCode = timerTaskCodeRef.current.value;
+    const rate = parseFloat(timerRateRef.current.value);
+    const isBillable = timerBillableRef.current.checked;
+
+    // Validation
+    if (!attorney) {
+      showError('Validation Error', 'Attorney is required');
+      return;
+    }
+    if (!taskCode) {
+      showError('Validation Error', 'Task code is required');
+      return;
+    }
+    if (isNaN(rate) || rate < 0) {
+      showError('Validation Error', 'Valid hourly rate is required');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const response = await legalApi.createTimeEntry(dataMode, {
+        date: new Date().toISOString(),
+        attorney,
+        taskCode,
+        description: timerSaveData.description,
+        hours: timerSaveData.hours,
+        rate,
+        billable: isBillable,
+      });
+
+      if (response.success) {
+        showSuccess(
+          'Time Entry Saved',
+          `${timerSaveData.hours.toFixed(2)} hours logged successfully`
+        );
+        setShowTimerSave(false);
+        setTimerSaveData(null);
+        setTimerSeconds(0);
+        setTimerDescription('');
+      } else {
+        showError('Error', response.error || 'Failed to save time entry');
+      }
+    } catch (error: any) {
+      showError('Error', error.message || 'Failed to save time entry');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Calculate totals
@@ -393,6 +470,96 @@ export const TimeEntriesTab: React.FC = () => {
           </div>
         </div>
       </LegalModal>
+
+      {/* Timer Save Dialog */}
+      {timerSaveData && (
+        <LegalModal
+          isOpen={showTimerSave}
+          onClose={() => {
+            setShowTimerSave(false);
+            setTimerSaveData(null);
+            setTimerSeconds(0);
+            setTimerDescription('');
+          }}
+          title="Save Time Entry"
+          size="lg"
+        >
+          <div className="space-y-4">
+            <div className="p-4 bg-legal-surface-elevated rounded-lg">
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-sm text-legal-text-muted">Time Tracked:</span>
+                <span className="text-2xl font-mono font-bold text-legal-primary">
+                  {timerSaveData.hours.toFixed(2)} hrs
+                </span>
+              </div>
+              <p className="text-sm text-legal-text-secondary">{timerSaveData.description}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="legal-label">Attorney</label>
+                <LegalInput
+                  ref={timerAttorneyRef}
+                  placeholder="Attorney name"
+                  defaultValue="Current User"
+                />
+              </div>
+              <div>
+                <label className="legal-label">Hourly Rate</label>
+                <LegalInput
+                  ref={timerRateRef}
+                  type="number"
+                  step="0.01"
+                  defaultValue="350"
+                  placeholder="350.00"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="legal-label">Task Code</label>
+              <LegalSelect ref={timerTaskCodeRef} defaultValue={taskCodes[0]}>
+                {taskCodes.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </LegalSelect>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <input
+                ref={timerBillableRef}
+                type="checkbox"
+                id="timer-billable"
+                defaultChecked
+                className="rounded"
+              />
+              <label htmlFor="timer-billable" className="text-sm text-legal-text-primary">
+                Billable Time
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-legal-border">
+              <LegalButton
+                variant="ghost"
+                onClick={() => {
+                  setShowTimerSave(false);
+                  setTimerSaveData(null);
+                  setTimerSeconds(0);
+                  setTimerDescription('');
+                }}
+                disabled={isSubmitting}
+              >
+                Cancel
+              </LegalButton>
+              <LegalButton variant="primary" onClick={handleSaveTimerEntry} disabled={isSubmitting}>
+                {isSubmitting ? 'Saving...' : 'Save Entry'}
+              </LegalButton>
+            </div>
+          </div>
+        </LegalModal>
+      )}
     </div>
   );
 };

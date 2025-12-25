@@ -3,6 +3,9 @@ import airtableRouter from './modules/airtable/airtableRouter.js';
 import { db } from './db.js';
 import { callLogs, knowledgeItems, metrics as metricsTable, users } from '../shared/schema.js';
 import { desc, eq, count, sql } from 'drizzle-orm';
+import { validate } from './middleware/validationMiddleware.js';
+import { systemModeSchema, systemEventSchema, contentCreationSchema, pipelineStartSchema } from './schemas/commonSchemas.js';
+import { handleDatabaseError, withRetry } from './utils/dbErrorHandler.js';
 // import { initializeFieldServiceModule } from './modules/field-service/index.js';
 
 const logger = {
@@ -36,58 +39,54 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     });
   });
 
-  app.post('/api/system-mode', (req, res) => {
+  app.post('/api/system-mode', validate(systemModeSchema, 'body'), (req, res) => {
     const { mode } = req.body;
-    if (mode === 'live' || mode === 'test') {
-      systemMode = mode;
-      res.json({ success: true, systemMode });
-    } else {
-      res.status(400).json({ error: 'Invalid mode' });
-    }
+    systemMode = mode;
+    res.json({ success: true, systemMode });
   });
 
   // Dashboard metrics
   app.get('/api/dashboard-metrics', async (req, res) => {
     try {
-      // Aggregate metrics from database
-      const [{ value: totalCalls }] = await db.select({ value: count() }).from(callLogs);
-      const [{ value: activeCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'active'));
-      const [{ value: completedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'completed'));
-      const [{ value: failedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'failed'));
+      // Aggregate metrics from database with retry for transient failures
+      const metricsData = await withRetry(async () => {
+        const [{ value: totalCalls }] = await db.select({ value: count() }).from(callLogs);
+        const [{ value: activeCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'active'));
+        const [{ value: completedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'completed'));
+        const [{ value: failedCalls }] = await db.select({ value: count() }).from(callLogs).where(eq(callLogs.status, 'failed'));
 
-      // Get latest metrics summary
-      const latestMetrics = await db
-        .select()
-        .from(metricsTable)
-        .orderBy(desc(metricsTable.date))
-        .limit(1);
+        // Get latest metrics summary
+        const latestMetrics = await db
+          .select()
+          .from(metricsTable)
+          .orderBy(desc(metricsTable.date))
+          .limit(1);
 
-      const metricsData = latestMetrics[0] || {
-        callsToday: 0,
-        conversions: 0,
-        newLeads: 0,
-        failedCalls: 0,
-      };
+        const metrics = latestMetrics[0] || {
+          callsToday: 0,
+          conversions: 0,
+          newLeads: 0,
+          failedCalls: 0,
+        };
 
-      res.json({
-        success: true,
-        data: {
+        return {
           calls: {
             total: totalCalls,
             active: activeCalls,
             completed: completedCalls,
             failed: failedCalls,
           },
-          metrics: metricsData,
-        },
+          metrics,
+        };
+      }, 3, 1000, 'dashboard-metrics');
+
+      res.json({
+        success: true,
+        data: metricsData,
         mode: systemMode,
       });
     } catch (error) {
-      logger.error('Error fetching dashboard metrics:', error);
-      res.status(500).json({
-        success: false,
-        error: 'Failed to fetch dashboard metrics',
-      });
+      handleDatabaseError(error, res, 'dashboard-metrics');
     }
   });
 
@@ -193,30 +192,30 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   // Knowledge stats
   app.get('/api/knowledge/stats', async (req, res) => {
     try {
-      const [{ value: totalDocuments }] = await db
-        .select({ value: count() })
-        .from(knowledgeItems)
-        .where(eq(knowledgeItems.isActive, true));
+      const stats = await withRetry(async () => {
+        const [{ value: totalDocuments }] = await db
+          .select({ value: count() })
+          .from(knowledgeItems)
+          .where(eq(knowledgeItems.isActive, true));
 
-      const [latestDoc] = await db
-        .select({ updatedAt: knowledgeItems.updatedAt })
-        .from(knowledgeItems)
-        .orderBy(desc(knowledgeItems.updatedAt))
-        .limit(1);
+        const [latestDoc] = await db
+          .select({ updatedAt: knowledgeItems.updatedAt })
+          .from(knowledgeItems)
+          .orderBy(desc(knowledgeItems.updatedAt))
+          .limit(1);
+
+        return {
+          totalDocuments,
+          lastUpdated: latestDoc?.updatedAt?.toISOString() || new Date().toISOString(),
+        };
+      }, 3, 1000, 'knowledge-stats');
 
       res.json({
         success: true,
-        data: {
-          totalDocuments,
-          lastUpdated: latestDoc?.updatedAt?.toISOString() || new Date().toISOString(),
-        },
+        data: stats,
       });
     } catch (error) {
-      logger.error('Error fetching knowledge stats:', error);
-      res.status(500).json({
-        success: false,
-        error: 'Failed to fetch knowledge stats',
-      });
+      handleDatabaseError(error, res, 'knowledge-stats');
     }
   });
 
@@ -361,7 +360,7 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   });
 
   // System log event endpoint (for CommandCenter logging)
-  app.post('/api/system/log-event', (req, res) => {
+  app.post('/api/system/log-event', validate(systemEventSchema, 'body'), (req, res) => {
     const { module, trigger } = req.body;
     logger.info(`System event logged - Module: ${module}, Trigger: ${trigger}`);
     res.json({

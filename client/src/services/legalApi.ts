@@ -327,6 +327,37 @@ class LegalApiClient {
     });
   }
 
+  async bulkUpdateMatterStatus(
+    dataMode: DataMode,
+    matterIds: string[],
+    status: string
+  ): Promise<ApiResponse<{ updated: number }>> {
+    if (dataMode === 'mock') {
+      console.log('[LegalAPI] Mock mode: bulkUpdateMatterStatus', matterIds, status);
+      let updated = 0;
+
+      matterIds.forEach(matterId => {
+        const index = mockMatters.findIndex((m) => m.matterId === matterId);
+        if (index >= 0) {
+          mockMatters[index] = {
+            ...mockMatters[index],
+            status: status as any,
+            updatedAt: new Date().toISOString(),
+          };
+          updated++;
+        }
+      });
+
+      return { success: true, data: { updated } };
+    }
+
+    // Live mode
+    return this.fetch<{ updated: number }>('/matters/bulk-update', {
+      method: 'PATCH',
+      body: JSON.stringify({ matterIds, status }),
+    });
+  }
+
   // ==========================================================================
   // CLIENTS
   // ==========================================================================

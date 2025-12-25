@@ -17,6 +17,7 @@ import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
@@ -85,6 +86,7 @@ type ViewMode = 'table' | 'grid';
 export const MattersList: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
+  const { success: showSuccess, error: showError } = useToastActions();
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -213,16 +215,61 @@ export const MattersList: React.FC = () => {
     setSelectedMatters(newSelected);
   };
 
-  const handleBulkStatusChange = (newStatus: MatterStatus) => {
-    console.log('Bulk status change:', Array.from(selectedMatters), newStatus);
-    // TODO: Implement API call
-    setSelectedMatters(new Set());
-    setShowBulkActions(false);
+  const handleBulkStatusChange = async (newStatus: MatterStatus) => {
+    const matterIds = Array.from(selectedMatters);
+
+    const response = await legalApi.bulkUpdateMatterStatus(dataMode, matterIds, newStatus);
+
+    if (response.success && response.data) {
+      showSuccess(
+        'Status Updated',
+        `Successfully updated ${response.data.updated} ${response.data.updated === 1 ? 'matter' : 'matters'}`
+      );
+      fetchMatters();
+      setSelectedMatters(new Set());
+      setShowBulkActions(false);
+    } else {
+      showError('Error', response.error || 'Failed to update matter status');
+    }
   };
 
   const handleExport = () => {
-    console.log('Export matters:', selectedMatters.size > 0 ? Array.from(selectedMatters) : 'all');
-    // TODO: Implement export functionality
+    const mattersToExport = selectedMatters.size > 0
+      ? sortedMatters.filter(m => selectedMatters.has(m.matterId))
+      : sortedMatters;
+
+    // Create CSV content
+    const headers = ['Matter #', 'Client', 'Title', 'Practice Area', 'Status', 'Attorney', 'Billing Type', 'Open Date'];
+    const rows = mattersToExport.map(m => [
+      m.matterNumber,
+      m.clientName,
+      m.title,
+      PracticeAreaConfig[m.practiceArea].label,
+      m.status,
+      m.responsibleAttorney,
+      m.billingType,
+      formatDate(m.openDate),
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
+    ].join('\n');
+
+    // Create download
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+
+    link.setAttribute('href', url);
+    link.setAttribute('download', `matters-export-${new Date().toISOString().split('T')[0]}.csv`);
+    link.style.visibility = 'hidden';
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showSuccess('Export Complete', `Exported ${mattersToExport.length} ${mattersToExport.length === 1 ? 'matter' : 'matters'}`);
   };
 
   const clearAllFilters = () => {

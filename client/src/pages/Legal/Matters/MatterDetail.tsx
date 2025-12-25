@@ -14,8 +14,11 @@ import { MatterWorkflow } from '@/components/legal/domain/MatterWorkflow';
 import { DeadlineIndicator } from '@/components/legal/domain/DeadlineIndicator';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
-import { Matter } from '@/types/legal';
+import { Matter, MatterStatus } from '@/types/legal';
 import { formatDate, formatCurrency, PracticeAreaConfig } from '@/lib/legalTheme';
+import { useLegalSettings } from '@/contexts/LegalSettingsContext';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { legalApi } from '@/services/legalApi';
 
 // Tab Components
 import { DocumentsTab } from '@/components/legal/matter-tabs/DocumentsTab';
@@ -70,7 +73,11 @@ const mockDeadlines = [
 export const MatterDetail: React.FC = () => {
   const { matterId } = useParams<{ matterId: string }>();
   const navigate = useNavigate();
+  const { dataMode } = useLegalSettings();
+  const { success: showSuccess, error: showError } = useToastActions();
   const [activeTab, setActiveTab] = useState('overview');
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [currentMatter, setCurrentMatter] = useState<Matter>(mockMatter);
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: <FileText className="w-4 h-4" /> },
@@ -82,7 +89,37 @@ export const MatterDetail: React.FC = () => {
     { id: 'notes', label: 'Notes', icon: <StickyNote className="w-4 h-4" />, badge: 5 },
   ];
 
-  const practiceAreaConfig = PracticeAreaConfig[mockMatter.practiceArea];
+  const practiceAreaConfig = PracticeAreaConfig[currentMatter.practiceArea];
+
+  const handleStatusChange = async (newStatus: MatterStatus) => {
+    if (!matterId) return;
+
+    setIsUpdatingStatus(true);
+
+    try {
+      const response = await legalApi.updateMatterStatus(dataMode, matterId, newStatus);
+
+      if (response.success && response.data) {
+        // Update local state with new status
+        setCurrentMatter(prev => ({
+          ...prev,
+          status: newStatus,
+          updatedAt: new Date().toISOString(),
+        }));
+
+        showSuccess(
+          'Status Updated',
+          `Matter status changed to ${newStatus}`
+        );
+      } else {
+        showError('Error', response.error || 'Failed to update matter status');
+      }
+    } catch (error: any) {
+      showError('Error', error.message || 'Failed to update matter status');
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -101,16 +138,16 @@ export const MatterDetail: React.FC = () => {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-display font-bold text-legal-text-primary">{mockMatter.title}</h1>
-            <MatterStatusBadge status={mockMatter.status} />
+            <h1 className="text-3xl font-display font-bold text-legal-text-primary">{currentMatter.title}</h1>
+            <MatterStatusBadge status={currentMatter.status} />
           </div>
 
           <div className="flex items-center gap-4 text-sm text-legal-text-secondary">
-            <span className="font-mono text-legal-primary">#{mockMatter.matterNumber}</span>
+            <span className="font-mono text-legal-primary">#{currentMatter.matterNumber}</span>
             <span>•</span>
-            <span>Client: {mockMatter.clientName}</span>
+            <span>Client: {currentMatter.clientName}</span>
             <span>•</span>
-            <span>Opened {formatDate(mockMatter.openDate)}</span>
+            <span>Opened {formatDate(currentMatter.openDate)}</span>
           </div>
         </div>
 
@@ -143,7 +180,7 @@ export const MatterDetail: React.FC = () => {
                   <div className="space-y-4">
                     <div>
                       <label className="text-xs text-legal-text-muted uppercase tracking-wide">Description</label>
-                      <p className="text-sm text-legal-text-primary mt-1 legal-content">{mockMatter.description}</p>
+                      <p className="text-sm text-legal-text-primary mt-1 legal-content">{currentMatter.description}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -160,12 +197,12 @@ export const MatterDetail: React.FC = () => {
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">Billing Type</label>
                         <p className="text-sm text-legal-text-primary mt-1">
-                          {mockMatter.billingType === 'contingency' &&
-                            `Contingency (${mockMatter.contingencyPercentage}%)`}
-                          {mockMatter.billingType === 'hourly' &&
-                            `Hourly (${formatCurrency(mockMatter.billingRate || 0)}/hr)`}
-                          {mockMatter.billingType === 'flat-fee' &&
-                            `Flat Fee (${formatCurrency(mockMatter.flatFeeAmount || 0)})`}
+                          {currentMatter.billingType === 'contingency' &&
+                            `Contingency (${currentMatter.contingencyPercentage}%)`}
+                          {currentMatter.billingType === 'hourly' &&
+                            `Hourly (${formatCurrency(currentMatter.billingRate || 0)}/hr)`}
+                          {currentMatter.billingType === 'flat-fee' &&
+                            `Flat Fee (${formatCurrency(currentMatter.flatFeeAmount || 0)})`}
                         </p>
                       </div>
 
@@ -173,14 +210,14 @@ export const MatterDetail: React.FC = () => {
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">
                           Responsible Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.responsibleAttorney}</p>
+                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.responsibleAttorney}</p>
                       </div>
 
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">
                           Originating Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.originatingAttorney}</p>
+                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.originatingAttorney}</p>
                       </div>
                     </div>
                   </div>
@@ -191,17 +228,15 @@ export const MatterDetail: React.FC = () => {
               <LegalCard>
                 <LegalCardContent>
                   <MatterWorkflow
-                    currentStatus={mockMatter.status}
-                    onStatusChange={(newStatus) => {
-                      console.log('Status change requested:', newStatus);
-                      // TODO: Implement status update API call
-                    }}
+                    currentStatus={currentMatter.status}
+                    onStatusChange={handleStatusChange}
+                    disabled={isUpdatingStatus}
                   />
                 </LegalCardContent>
               </LegalCard>
 
               {/* Court Information */}
-              {mockMatter.courtInfo && (
+              {currentMatter.courtInfo && (
                 <LegalCard>
                   <LegalCardHeader>
                     <LegalCardTitle>Court Information</LegalCardTitle>
@@ -210,17 +245,17 @@ export const MatterDetail: React.FC = () => {
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">Court</label>
-                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.courtInfo.courtName}</p>
+                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.courtInfo.courtName}</p>
                       </div>
 
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">Case Number</label>
-                        <p className="text-sm font-mono text-legal-primary mt-1">{mockMatter.courtInfo.caseNumber}</p>
+                        <p className="text-sm font-mono text-legal-primary mt-1">{currentMatter.courtInfo.caseNumber}</p>
                       </div>
 
                       <div>
                         <label className="text-xs text-legal-text-muted uppercase tracking-wide">Judge</label>
-                        <p className="text-sm text-legal-text-primary mt-1">{mockMatter.courtInfo.judge}</p>
+                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.courtInfo.judge}</p>
                       </div>
                     </div>
                   </LegalCardContent>
@@ -228,14 +263,14 @@ export const MatterDetail: React.FC = () => {
               )}
 
               {/* Related Parties */}
-              {mockMatter.relatedParties && mockMatter.relatedParties.length > 0 && (
+              {currentMatter.relatedParties && currentMatter.relatedParties.length > 0 && (
                 <LegalCard>
                   <LegalCardHeader>
                     <LegalCardTitle>Related Parties</LegalCardTitle>
                   </LegalCardHeader>
                   <LegalCardContent>
                     <div className="space-y-3">
-                      {mockMatter.relatedParties.map(party => (
+                      {currentMatter.relatedParties.map(party => (
                         <div
                           key={party.partyId}
                           className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"

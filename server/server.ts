@@ -21,6 +21,8 @@ console.log('Slack Events API imported successfully');
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { registerRoutes } from './routes';
+import { verifyToken, optionalAuth } from './middleware/authMiddleware';
+import { standardRateLimit, authRateLimit, webhookRateLimit } from './middleware/rateLimitMiddleware';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -105,13 +107,45 @@ async function main() {
     app.use(express.json({ limit: '2mb' }));
     app.use(morgan('tiny'));
 
-    // API Routes
+    // Apply rate limiting to all routes
+    app.use('/api/', standardRateLimit);
+
+    // Stricter rate limiting for auth endpoints
+    app.use('/api/users/auth/', authRateLimit);
+
+    // Lenient rate limiting for webhooks (legitimate high-volume traffic)
+    app.use('/api/slack', webhookRateLimit);
+    app.use('/api/webhooks', webhookRateLimit);
+    app.use('/api/logger', webhookRateLimit);
+
+    // Public routes (no authentication required)
     app.get('/', (req: Request, res: Response) => {
       res.json({ message: 'Advanced server is working!' });
     });
 
     app.get('/healthz', (req: Request, res: Response) => {
       res.json({ status: 'ok', timestamp: new Date().toISOString() });
+    });
+
+    // Protect all /api routes except public endpoints
+    app.use('/api/*', (req: Request, res: Response, next: NextFunction) => {
+      // Whitelist public endpoints that don't require authentication
+      const publicEndpoints = [
+        '/api/slack',
+        '/api/webhooks',
+        '/api/feature-status',
+        '/api/users/auth/login',
+        '/api/users/auth/verify',
+        '/api/users/auth/refresh',
+        '/api/users/health'
+      ];
+
+      if (publicEndpoints.some(endpoint => req.path.startsWith(endpoint))) {
+        return next();
+      }
+
+      // Apply authentication to all other /api routes
+      return verifyToken(req, res, next);
     });
 
     app.get('/api/feature-status', (req: Request, res: Response) => {
