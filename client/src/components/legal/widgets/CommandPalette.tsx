@@ -216,13 +216,16 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
     <div
       className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[var(--legal-z-modal-backdrop)] flex items-start justify-center pt-24 animate-fade-in"
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Command palette"
     >
       <div
-        className="legal-card w-full max-w-2xl p-0 border-2 border-legal-primary shadow-2xl animate-slide-in-down"
+        className="bg-gradient-to-br from-[#1e4778]/95 to-[#0f2140]/95 backdrop-blur-xl w-full max-w-2xl p-0 border-2 border-[#d4a017]/60 rounded-2xl shadow-2xl shadow-[#d4a017]/30 animate-slide-in-down"
         onClick={e => e.stopPropagation()}
       >
         {/* Search Input */}
-        <div className="p-4 border-b border-legal-border">
+        <div className="p-4 border-b-2 border-[#d4a017]/20">
           <LegalInput
             value={query}
             onChange={e => {
@@ -239,14 +242,15 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         {/* Results */}
         <div className="max-h-96 overflow-y-auto legal-scrollbar">
           {Object.keys(groupedCommands).length === 0 ? (
-            <div className="p-8 text-center text-legal-text-muted">
-              <Search className="w-12 h-12 mx-auto mb-3 opacity-50" />
-              <p>No commands found</p>
+            <div className="p-8 text-center text-gray-400">
+              <Search className="w-12 h-12 mx-auto mb-3 opacity-30 text-[#d4a017]" />
+              <p className="text-sm">No commands found</p>
+              <p className="text-xs mt-1 opacity-60">Try a different search term</p>
             </div>
           ) : (
             Object.entries(groupedCommands).map(([category, commands]) => (
               <div key={category} className="p-2">
-                <div className="px-3 py-2 text-xs font-semibold text-legal-text-muted uppercase tracking-wide">
+                <div className="px-3 py-2 text-xs font-bold text-[#d4a017] uppercase tracking-wider">
                   {category}
                 </div>
 
@@ -263,21 +267,21 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
                       }}
                       onMouseEnter={() => setSelectedIndex(globalIndex)}
                       className={cn(
-                        'w-full flex items-center gap-3 px-3 py-3 rounded-lg transition-all',
-                        'hover:bg-legal-primary/20',
-                        isSelected && 'bg-legal-primary/20 border border-legal-primary'
+                        'w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200',
+                        'hover:bg-gradient-to-r hover:from-[#1e4778]/40 hover:to-[#d4a017]/20',
+                        isSelected && 'bg-gradient-to-r from-[#d4a017]/20 to-[#e6b422]/10 border-2 border-[#d4a017]/60 shadow-lg shadow-[#d4a017]/20'
                       )}
                     >
-                      {cmd.icon && <div className="text-legal-primary">{cmd.icon}</div>}
+                      {cmd.icon && <div className="text-[#d4a017]">{cmd.icon}</div>}
 
                       <div className="flex-1 text-left">
-                        <div className="text-legal-text-primary font-medium">{cmd.label}</div>
+                        <div className="text-white font-semibold">{cmd.label}</div>
                         {cmd.description && (
-                          <div className="text-legal-text-muted text-sm">{cmd.description}</div>
+                          <div className="text-gray-400 text-xs mt-0.5">{cmd.description}</div>
                         )}
                       </div>
 
-                      <ArrowRight className="w-4 h-4 text-legal-text-muted" />
+                      <ArrowRight className={cn("w-4 h-4 transition-all", isSelected ? "text-[#d4a017]" : "text-gray-500")} />
                     </button>
                   );
                 })}
@@ -287,24 +291,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
         </div>
 
         {/* Footer */}
-        <div className="px-4 py-3 border-t border-legal-border flex items-center justify-between text-xs text-legal-text-muted">
+        <div className="px-4 py-3 border-t-2 border-[#d4a017]/20 flex items-center justify-between text-xs text-gray-400">
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              <kbd className="px-2 py-1 bg-legal-surface-elevated rounded border border-legal-border">↑</kbd>
-              <kbd className="px-2 py-1 bg-legal-surface-elevated rounded border border-legal-border">↓</kbd>
-              Navigate
+            <span className="flex items-center gap-1.5">
+              <kbd className="px-2 py-1 bg-gradient-to-br from-[#1e4778]/40 to-[#0f2140]/60 rounded-md border border-[#d4a017]/30 text-[#d4a017] font-semibold">↑</kbd>
+              <kbd className="px-2 py-1 bg-gradient-to-br from-[#1e4778]/40 to-[#0f2140]/60 rounded-md border border-[#d4a017]/30 text-[#d4a017] font-semibold">↓</kbd>
+              <span className="text-gray-300">Navigate</span>
             </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-2 py-1 bg-legal-surface-elevated rounded border border-legal-border">Enter</kbd>
-              Select
+            <span className="flex items-center gap-1.5">
+              <kbd className="px-2 py-1 bg-gradient-to-br from-[#1e4778]/40 to-[#0f2140]/60 rounded-md border border-[#d4a017]/30 text-[#d4a017] font-semibold">Enter</kbd>
+              <span className="text-gray-300">Select</span>
             </span>
-            <span className="flex items-center gap-1">
-              <kbd className="px-2 py-1 bg-legal-surface-elevated rounded border border-legal-border">Esc</kbd>
-              Close
+            <span className="flex items-center gap-1.5">
+              <kbd className="px-2 py-1 bg-gradient-to-br from-[#1e4778]/40 to-[#0f2140]/60 rounded-md border border-[#d4a017]/30 text-[#d4a017] font-semibold">Esc</kbd>
+              <span className="text-gray-300">Close</span>
             </span>
           </div>
 
-          <div className="text-legal-text-muted">
+          <div className="text-gray-300 font-semibold">
             {filteredCommands.length} {filteredCommands.length === 1 ? 'result' : 'results'}
           </div>
         </div>

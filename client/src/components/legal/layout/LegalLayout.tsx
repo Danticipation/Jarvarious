@@ -1,5 +1,5 @@
 /**
- * LegalFlow - Main Layout Component
+ * LegalFlo - Main Layout Component
  * Clean, professional layout for legal practice management
  */
 
@@ -22,6 +22,7 @@ import {
   User,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { CommandPalette } from '../widgets/CommandPalette';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -57,6 +58,20 @@ export const LegalLayout: React.FC = () => {
 
   const sidebarWidth = sidebarCollapsed ? 'w-16' : 'w-64';
   const mainMargin = sidebarCollapsed ? 'ml-16' : 'ml-64';
+
+  // Keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setShowCommandPalette(true);
+        setSearchQuery(''); // Clear search input when opening command palette
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#0a1628] via-[#0f2140] to-[#1a2f4f] text-gray-100">
@@ -291,6 +306,12 @@ export const LegalLayout: React.FC = () => {
           <Outlet />
         </main>
       </div>
+
+      {/* Command Palette */}
+      <CommandPalette
+        isOpen={showCommandPalette}
+        onClose={() => setShowCommandPalette(false)}
+      />
     </div>
   );
 };
