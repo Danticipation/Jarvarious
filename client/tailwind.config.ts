@@ -20,9 +20,9 @@ export default {
           white: '#ffffff',
           gray: '#c3c3c3',
         },
-        // Legal Module Colors
+        // Legal Module Colors (Unified with legalTheme.ts)
         legal: {
-          // Navy Scale (professional authority)
+          // Navy Scale (professional authority) - Unified
           navy: {
             50: '#f0f4f8',
             100: '#d9e2ec',
@@ -31,32 +31,30 @@ export default {
             400: '#829ab1',
             500: '#627d98',
             600: '#486581',
-            700: '#334e68',
-            800: '#243b53',
-            900: '#102a43',
+            700: '#3d72b4',  // Navy light - matches legalTheme
+            800: '#1e4778',  // Navy primary - matches legalTheme
+            900: '#0f2140',  // Navy dark - matches legalTheme
           },
-          // Primary (YoBot brand blue - maintains brand consistency)
+          // Primary (Navy #1e4778 - professional legal authority)
           primary: {
-            DEFAULT: '#0d82da',
-            hover: '#0b6ab5',
-            light: '#3d9ae3',
-            dark: '#0a5a9e',
-            glow: 'rgba(13, 130, 218, 0.5)',
+            DEFAULT: '#1e4778',
+            hover: '#3d72b4',
+            light: '#3d72b4',
+            dark: '#0f2140',
           },
-          // Gold Scale (premium features)
+          // Gold Scale (premium features) - Unified
           gold: {
             50: '#fffbea',
             100: '#fff3c4',
             200: '#fce588',
             300: '#fadb5f',
-            400: '#f7c948',
-            DEFAULT: '#f0b429',
-            500: '#f0b429',
-            600: '#de911d',
-            700: '#cb6e17',
-            800: '#b44d12',
-            900: '#8d2b0b',
-            glow: 'rgba(240, 180, 41, 0.4)',
+            400: '#e6b422',  // Gold light - matches legalTheme
+            DEFAULT: '#d4a017',  // Gold primary - matches legalTheme
+            500: '#d4a017',
+            600: '#b88815',
+            700: '#9c7013',
+            800: '#805811',
+            900: '#64400f',
           },
           // Status colors
           status: {
@@ -92,10 +90,10 @@ export default {
           },
           // Borders
           border: {
-            DEFAULT: 'rgba(13, 130, 218, 0.3)',
+            DEFAULT: 'rgba(212, 160, 23, 0.2)',  // Gold borders - unified
             light: 'rgba(255, 255, 255, 0.1)',
-            strong: '#0d82da',
-            gold: 'rgba(240, 180, 41, 0.4)',
+            strong: '#d4a017',  // Gold - unified
+            gold: 'rgba(212, 160, 23, 0.3)',
           },
           // Accents
           accent: {
