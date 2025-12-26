@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Risk Score Indicator Component
+ * LegalFlo - Risk Score Indicator Component
  * Visual indicator for AI-assessed risk levels
  */
 

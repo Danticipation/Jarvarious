@@ -1,5 +1,5 @@
 /**
- * LegalBot Voice Integration Service
+ * LegalFlo Voice Integration Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles voice calls via Twilio and transcription via OpenAI Whisper

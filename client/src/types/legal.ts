@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - TypeScript Type Definitions
+ * LegalFlo - TypeScript Type Definitions
  * Core types for legal practice management
  */
 

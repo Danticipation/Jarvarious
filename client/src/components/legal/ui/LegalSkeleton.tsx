@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Skeleton Component
+ * LegalFlo - Skeleton Component
  * Loading placeholder with shimmer animation
  */
 

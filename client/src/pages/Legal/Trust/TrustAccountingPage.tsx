@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Trust Accounting Page
+ * LegalFlo - Trust Accounting Page
  * IOLTA compliance, trust ledger, and three-way reconciliation
  * Full transaction management with audit trail and compliance reporting
  */

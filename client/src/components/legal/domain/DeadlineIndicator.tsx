@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Deadline Indicator Component
+ * LegalFlo - Deadline Indicator Component
  * Visual indicator for deadline urgency
  */
 

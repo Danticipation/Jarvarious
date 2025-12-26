@@ -1,5 +1,5 @@
 /**
- * LegalBot Module - TypeScript Type Definitions
+ * LegalFlo Module - TypeScript Type Definitions
  * YoBot Command Center - Legal Practice Management
  *
  * VERIFIED: Field names use emoji prefixes matching YoBot conventions

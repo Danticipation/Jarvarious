@@ -1,5 +1,5 @@
 /**
- * LegalBot Trust Accounting Service
+ * LegalFlo Trust Accounting Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles trust transactions and IOLTA compliance

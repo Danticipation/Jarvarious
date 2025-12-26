@@ -1,5 +1,5 @@
 /**
- * LegalBot Deadline Service
+ * LegalFlo Deadline Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles deadline tracking, reminders, and court rule calculations

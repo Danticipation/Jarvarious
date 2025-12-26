@@ -1,5 +1,5 @@
 /**
- * LegalBot Billing Service
+ * LegalFlo Billing Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles time entries, invoicing, and payments

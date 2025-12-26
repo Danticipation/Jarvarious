@@ -1,5 +1,5 @@
 /**
- * LegalBot Automation Workflows Service
+ * LegalFlo Automation Workflows Service
  * YoBot Command Center - Legal Practice Management
  *
  * Automated task triggers and workflow management

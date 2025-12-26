@@ -1,8 +1,8 @@
-# LegalBot.ai - Integration Guide
+# LegalFlo - Integration Guide
 
 ## Overview
 
-LegalBot.ai is a complete legal practice management UI/UX module for YoBot Command Center. This guide explains how to integrate the legal module into the main application.
+LegalFlo is a complete legal practice management UI/UX module for YoBot Command Center. This guide explains how to integrate the legal module into the main application.
 
 ---
 
@@ -431,6 +431,6 @@ For issues or questions:
 
 ## License
 
-Part of YoBot Command Center - LegalBot.ai Module
+Part of YoBot Command Center - LegalFlo Module
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

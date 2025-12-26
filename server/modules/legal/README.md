@@ -1,4 +1,4 @@
-# LegalBot Module - YoBot Command Center
+# LegalFlo Module - YoBot Command Center
 
 Complete legal practice management system with AI-powered features.
 

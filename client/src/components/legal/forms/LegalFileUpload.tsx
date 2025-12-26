@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - File Upload Component
+ * LegalFlo - File Upload Component
  * Drag-and-drop file upload with preview and validation
  */
 

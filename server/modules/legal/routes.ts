@@ -1,5 +1,5 @@
 /**
- * LegalBot API Routes
+ * LegalFlo API Routes
  * YoBot Command Center - Legal Practice Management
  *
  * Complete REST API for all legal services
@@ -992,7 +992,7 @@ router.post('/sms/send', async (req: Request, res: Response) => {
 router.get('/health', (req, res) => {
   res.json({
     success: true,
-    module: 'LegalBot',
+    module: 'LegalFlo',
     status: 'operational',
     version: '1.0.0',
     services: [

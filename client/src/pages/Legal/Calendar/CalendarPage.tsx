@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Calendar Page
+ * LegalFlo - Calendar Page
  * Full calendar view with events, deadlines, and court dates
  * Supports month, week, and day views with full CRUD operations
  */

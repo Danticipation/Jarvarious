@@ -6,8 +6,8 @@ import { z } from 'zod';
 
 // Pagination and filtering
 export const paginationSchema = z.object({
-  limit: z.string().regex(/^\d+$/).transform(Number).max(1000).default('100'),
-  offset: z.string().regex(/^\d+$/).transform(Number).default('0'),
+  limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().max(1000)).default(100),
+  offset: z.string().regex(/^\d+$/).transform(Number).default(0),
 });
 
 export const dateRangeSchema = z.object({
@@ -87,7 +87,7 @@ export const analyticsFilterSchema = z.object({
   endDate: z.string().datetime().optional(),
   status: callStatusSchema.optional(),
   sentiment: sentimentSchema.optional(),
-  limit: z.string().regex(/^\d+$/).transform(Number).max(1000).default('100'),
+  limit: z.string().regex(/^\d+$/).transform(Number).pipe(z.number().max(1000)).default(100),
 });
 
 // Validation for common error codes

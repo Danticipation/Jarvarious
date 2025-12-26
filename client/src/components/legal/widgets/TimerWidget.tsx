@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Timer Widget Component
+ * LegalFlo - Timer Widget Component
  * Floating timer for tracking billable time with matter selection
  */
 

@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Matter Status Badge Component
+ * LegalFlo - Matter Status Badge Component
  * Status indicator for legal matters
  */
 

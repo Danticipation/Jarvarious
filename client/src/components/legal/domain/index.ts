@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Domain Components Index
+ * LegalFlo - Domain Components Index
  * Central export point for legal-specific components
  */
 

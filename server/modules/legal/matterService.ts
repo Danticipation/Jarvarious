@@ -1,5 +1,5 @@
 /**
- * LegalBot Matter Service
+ * LegalFlo Matter Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles all matter-related CRUD operations

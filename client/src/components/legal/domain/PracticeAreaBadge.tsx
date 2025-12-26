@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Practice Area Badge Component
+ * LegalFlo - Practice Area Badge Component
  * Display practice area with icon and color coding
  */
 

@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Matter Detail Page
+ * LegalFlo - Matter Detail Page
  * Detailed view of a single matter with tabs
  */
 

@@ -1,5 +1,5 @@
 /**
- * LegalBot Client Service
+ * LegalFlo Client Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles all client-related CRUD operations

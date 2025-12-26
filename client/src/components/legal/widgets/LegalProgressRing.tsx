@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Progress Ring Component
+ * LegalFlo - Progress Ring Component
  * Circular progress indicator for visual metrics
  */
 

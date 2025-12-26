@@ -1,5 +1,5 @@
 /**
- * LegalBot Conflict Checking Service
+ * LegalFlo Conflict Checking Service
  * YoBot Command Center - Legal Practice Management
  *
  * Comprehensive conflict of interest checking with fuzzy name matching

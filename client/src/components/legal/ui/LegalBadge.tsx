@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Badge Component
+ * LegalFlo - Badge Component
  * Status badges and labels
  */
 

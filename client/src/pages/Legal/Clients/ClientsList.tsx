@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Clients List Page
+ * LegalFlo - Clients List Page
  * Browse and manage clients with full API integration
  */
 

@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Date Picker Component
+ * LegalFlo - Date Picker Component
  * Enhanced date picker with legal-specific styling
  */
 

@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Layout Components Index
+ * LegalFlo - Layout Components Index
  * Central export point for layout components
  */
 

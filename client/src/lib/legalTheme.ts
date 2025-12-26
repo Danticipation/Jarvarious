@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Theme Configuration
+ * LegalFlo - Theme Configuration
  * Centralized theme constants and utilities
  */
 

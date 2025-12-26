@@ -1,5 +1,5 @@
 /**
- * LegalBot Document Service
+ * LegalFlo Document Service
  * YoBot Command Center - Legal Practice Management
  *
  * Handles document storage, versioning, and AI analysis

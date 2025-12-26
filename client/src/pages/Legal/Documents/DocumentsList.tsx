@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Documents List Page
+ * LegalFlo - Documents List Page
  * Browse, search, and manage legal documents with AI analysis
  */
 

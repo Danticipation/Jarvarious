@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Metrics Card Component
+ * LegalFlo - Metrics Card Component
  * Display KPI metrics with trend indicators and visual styling
  */
 

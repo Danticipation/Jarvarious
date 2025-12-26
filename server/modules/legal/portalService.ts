@@ -1,5 +1,5 @@
 /**
- * LegalBot Client Portal Service
+ * LegalFlo Client Portal Service
  * YoBot Command Center - Legal Practice Management
  *
  * Client portal backend with JWT authentication

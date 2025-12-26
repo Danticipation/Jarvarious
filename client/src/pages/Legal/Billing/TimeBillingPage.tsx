@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Time & Billing Page
+ * LegalFlo - Time & Billing Page
  * Time tracking, time entries, and invoice management
  * Full CRUD operations with invoice generation and payment tracking
  */

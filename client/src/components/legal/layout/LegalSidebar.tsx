@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Sidebar Navigation Component
+ * LegalFlo - Sidebar Navigation Component
  * Collapsible sidebar with legal module navigation
  */
 
@@ -126,7 +126,7 @@ export const LegalSidebar: React.FC<LegalSidebarProps> = ({ collapsed = false, o
         <div className="flex items-center justify-between">
           {!collapsed && (
             <div className="flex-1">
-              <h1 className="text-2xl font-display font-bold legal-text-gradient-blue">LegalBot.ai</h1>
+              <h1 className="text-2xl font-display font-bold legal-text-gradient-blue">LegalFlo</h1>
               <p className="text-xs text-legal-text-muted mt-1">Practice Management</p>
             </div>
           )}

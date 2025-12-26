@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Time Entry Timer Component
+ * LegalFlo - Time Entry Timer Component
  * Timer widget for tracking billable time
  */
 

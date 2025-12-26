@@ -1,5 +1,5 @@
 /**
- * LegalBot Airtable Base Service
+ * LegalFlo Airtable Base Service
  * YoBot Command Center - Legal Practice Management
  *
  * VERIFIED: Matches patterns from airtableRouter.ts and airtable.ts
@@ -15,11 +15,11 @@ const AIRTABLE_API_KEY = process.env.AIRTABLE_API_KEY || '';
 const LEGAL_BASE_ID = process.env.LEGAL_BASE_ID || '';
 
 if (!AIRTABLE_API_KEY) {
-  console.warn('⚠️ AIRTABLE_API_KEY not configured for LegalBot');
+  console.warn('⚠️ AIRTABLE_API_KEY not configured for LegalFlo');
 }
 
 if (!LEGAL_BASE_ID) {
-  console.warn('⚠️ LEGAL_BASE_ID not configured for LegalBot');
+  console.warn('⚠️ LEGAL_BASE_ID not configured for LegalFlo');
 }
 
 // ============================================================================
@@ -27,7 +27,7 @@ if (!LEGAL_BASE_ID) {
 // ============================================================================
 
 export const LEGAL_TABLES = {
-  CLIENTS: '⚖️ LegalBot Clients',
+  CLIENTS: '⚖️ LegalFlo Clients',
   MATTERS: '📂 Legal Matters',
   ATTORNEYS: '👨‍⚖️ Attorneys',
   DOCUMENTS: '📄 Legal Documents',

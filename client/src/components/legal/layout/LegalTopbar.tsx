@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Topbar Component
+ * LegalFlo - Topbar Component
  * Top navigation with search, timer, notifications, and user menu
  */
 

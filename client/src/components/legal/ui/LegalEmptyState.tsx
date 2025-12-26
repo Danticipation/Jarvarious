@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Empty State Component
+ * LegalFlo - Empty State Component
  * Placeholder for empty data states
  */
 

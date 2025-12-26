@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - API Integration Hooks
+ * LegalFlo - API Integration Hooks
  * React Query hooks for legal module data fetching
  */
 

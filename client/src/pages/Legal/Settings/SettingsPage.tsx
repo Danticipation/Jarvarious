@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Settings Page
+ * LegalFlo - Settings Page
  * Firm configuration, user management, and integrations
  */
 

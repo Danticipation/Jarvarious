@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Time Picker Component
+ * LegalFlo - Time Picker Component
  * Time selection with hour/minute inputs
  */
 

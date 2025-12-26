@@ -1,5 +1,5 @@
 /**
- * LegalBot AI Legal Research Service
+ * LegalFlo AI Legal Research Service
  * YoBot Command Center - Legal Practice Management
  *
  * AI-powered legal research using CourtListener API + OpenAI GPT-4o

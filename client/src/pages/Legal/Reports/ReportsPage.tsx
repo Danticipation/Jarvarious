@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Reports Page
+ * LegalFlo - Reports Page
  * Analytics, insights, and custom reports with comprehensive data visualization
  * Financial reports, productivity metrics, and client analytics
  */

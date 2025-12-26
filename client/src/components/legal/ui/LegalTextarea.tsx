@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Textarea Component
+ * LegalFlo - Textarea Component
  * Multi-line text input with legal styling
  */
 
@@ -23,8 +23,11 @@ export interface LegalTextareaProps extends React.TextareaHTMLAttributes<HTMLTex
 // ============================================================================
 
 export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextareaProps>(
-  ({ className, label, error, helperText, showCharCount, maxLength, disabled, value, ...props }, ref) => {
+  ({ className, label, error, helperText, showCharCount, maxLength, disabled, value, required, ...props }, ref) => {
     const textareaId = React.useId();
+    const errorId = React.useId();
+    const helperTextId = React.useId();
+    const charCountId = React.useId();
     const charCount = typeof value === 'string' ? value.length : 0;
 
     return (
@@ -32,6 +35,7 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
         {label && (
           <label htmlFor={textareaId} className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary">
             {label}
+            {required && <span className="text-legal-status-urgent ml-1" aria-label="required">*</span>}
           </label>
         )}
 
@@ -39,8 +43,15 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
           id={textareaId}
           ref={ref}
           disabled={disabled}
+          required={required}
           maxLength={maxLength}
           value={value}
+          aria-invalid={error ? 'true' : 'false'}
+          aria-describedby={cn(
+            error && errorId,
+            helperText && helperTextId,
+            showCharCount && maxLength && charCountId
+          )}
           className={cn(
             'legal-textarea w-full bg-white/5 border rounded-lg px-3 py-2.5 text-sm text-legal-text-primary transition-all duration-200 resize-y min-h-[100px]',
             'focus:outline-none focus:ring-2 focus:ring-legal-primary/50',
@@ -55,13 +66,21 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
 
         <div className="flex items-center justify-between mt-1.5">
           <div className="flex-1">
-            {error && <p className="legal-error-message text-xs text-legal-status-urgent">{error}</p>}
+            {error && (
+              <p id={errorId} className="legal-error-message text-xs text-legal-status-urgent" role="alert">
+                {error}
+              </p>
+            )}
 
-            {!error && helperText && <p className="text-xs text-legal-text-muted">{helperText}</p>}
+            {!error && helperText && (
+              <p id={helperTextId} className="text-xs text-legal-text-muted">
+                {helperText}
+              </p>
+            )}
           </div>
 
           {showCharCount && maxLength && (
-            <p className="text-xs text-legal-text-muted ml-2">
+            <p id={charCountId} className="text-xs text-legal-text-muted ml-2" aria-live="polite">
               {charCount} / {maxLength}
             </p>
           )}

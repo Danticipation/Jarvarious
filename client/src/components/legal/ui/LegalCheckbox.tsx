@@ -22,8 +22,10 @@ export interface LegalCheckboxProps extends Omit<React.InputHTMLAttributes<HTMLI
 // ============================================================================
 
 export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxProps>(
-  ({ className, label, error, helperText, disabled, checked, ...props }, ref) => {
+  ({ className, label, error, helperText, disabled, checked, required, ...props }, ref) => {
     const inputId = React.useId();
+    const errorId = React.useId();
+    const helperTextId = React.useId();
 
     return (
       <div className="w-full">
@@ -35,10 +37,14 @@ export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxPro
               type="checkbox"
               disabled={disabled}
               checked={checked}
+              required={required}
+              aria-invalid={error ? 'true' : 'false'}
+              aria-describedby={cn(error && errorId, helperText && helperTextId)}
               className={cn('peer sr-only', className)}
               {...props}
             />
-            <div
+            <label
+              htmlFor={inputId}
               className={cn(
                 'w-5 h-5 rounded border-2 transition-all duration-200 flex items-center justify-center cursor-pointer',
                 error
@@ -47,9 +53,10 @@ export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxPro
                 checked && 'bg-legal-primary border-legal-primary',
                 disabled && 'opacity-50 cursor-not-allowed'
               )}
+              aria-label={!label ? 'Checkbox' : undefined}
             >
-              {checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
-            </div>
+              {checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} aria-hidden="true" />}
+            </label>
           </div>
           {label && (
             <label
@@ -60,16 +67,21 @@ export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxPro
               )}
             >
               {label}
+              {required && <span className="text-legal-status-urgent ml-1" aria-label="required">*</span>}
             </label>
           )}
         </div>
 
         {helperText && !error && (
-          <p className="mt-1.5 text-xs text-legal-text-secondary ml-8">{helperText}</p>
+          <p id={helperTextId} className="mt-1.5 text-xs text-legal-text-secondary ml-8">
+            {helperText}
+          </p>
         )}
 
         {error && (
-          <p className="mt-1.5 text-xs text-legal-status-urgent ml-8">{error}</p>
+          <p id={errorId} className="mt-1.5 text-xs text-legal-status-urgent ml-8" role="alert">
+            {error}
+          </p>
         )}
       </div>
     );

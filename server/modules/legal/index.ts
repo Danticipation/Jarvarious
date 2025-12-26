@@ -1,5 +1,5 @@
 /**
- * LegalBot Module Exports
+ * LegalFlo Module Exports
  * YoBot Command Center - Legal Practice Management
  */
 

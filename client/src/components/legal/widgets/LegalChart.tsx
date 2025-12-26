@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Chart Component
+ * LegalFlo - Chart Component
  * Recharts wrapper with legal styling for analytics and reports
  */
 

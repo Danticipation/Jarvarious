@@ -1,5 +1,5 @@
 /**
- * LegalBot AI Document Analysis Service
+ * LegalFlo AI Document Analysis Service
  * YoBot Command Center - Legal Practice Management
  *
  * AI-powered document analysis using OpenAI GPT-4o

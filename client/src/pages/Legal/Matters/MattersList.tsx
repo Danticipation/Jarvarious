@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Matters List Page
+ * LegalFlo - Matters List Page
  * Browse and filter legal matters
  */
 

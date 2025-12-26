@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Billing Type Indicator Component
+ * LegalFlo - Billing Type Indicator Component
  * Display billing type with appropriate styling
  */
 

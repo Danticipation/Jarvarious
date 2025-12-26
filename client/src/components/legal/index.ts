@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Components Main Index
+ * LegalFlo - Components Main Index
  * Root export point for all legal components
  */
 

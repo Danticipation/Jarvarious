@@ -1,5 +1,5 @@
 /**
- * LegalBot.ai - Command Palette Component
+ * LegalFlo - Command Palette Component
  * Quick search and navigation (Cmd+K / Ctrl+K)
  */
 

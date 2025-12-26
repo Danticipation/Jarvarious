@@ -1,5 +1,5 @@
 /**
- * LegalBot Communication Service
+ * LegalFlo Communication Service
  * YoBot Command Center - Legal Practice Management
  *
  * Unified communication routing for email, SMS, and portal notifications

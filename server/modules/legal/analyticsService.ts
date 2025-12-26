@@ -1,5 +1,5 @@
 /**
- * LegalBot Analytics & Real-Time Dashboard Service
+ * LegalFlo Analytics & Real-Time Dashboard Service
  * YoBot Command Center - Legal Practice Management
  *
  * Metrics tracking and WebSocket updates for live dashboards
