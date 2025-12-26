@@ -1,6 +1,6 @@
 /**
- * LegalFlo - Main Layout Component
- * Clean, professional layout for legal practice management
+ * LegalFlow - Main Layout Component
+ * Enterprise-grade layout with CSS Grid architecture
  */
 
 import React, { useState, useEffect } from 'react';
@@ -41,11 +41,23 @@ const navigationItems = [
 ];
 
 // ============================================================================
+// CONSTANTS
+// ============================================================================
+
+const SIDEBAR_WIDTH_EXPANDED = 260; // 16.25rem
+const SIDEBAR_WIDTH_COLLAPSED = 76;  // 4.75rem
+const STORAGE_KEY = 'legalflow-sidebar-collapsed';
+
+// ============================================================================
 // COMPONENT
 // ============================================================================
 
 export const LegalLayout: React.FC = () => {
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  // Initialize from localStorage
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored ? JSON.parse(stored) : false;
+  });
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -56,16 +68,24 @@ export const LegalLayout: React.FC = () => {
     return location.pathname === path || location.pathname.startsWith(path + '/');
   };
 
-  const sidebarWidth = sidebarCollapsed ? 'w-16' : 'w-64';
-  const mainMargin = sidebarCollapsed ? 'ml-16' : 'ml-64';
+  // Persist sidebar state
+  useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sidebarCollapsed));
+  }, [sidebarCollapsed]);
 
-  // Keyboard shortcut for Command Palette (Cmd+K / Ctrl+K)
+  // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl+K for command palette
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setShowCommandPalette(true);
-        setSearchQuery(''); // Clear search input when opening command palette
+        setSearchQuery('');
+      }
+      // Cmd/Ctrl+B for sidebar toggle
+      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
+        e.preventDefault();
+        setSidebarCollapsed(prev => !prev);
       }
     };
 
@@ -74,41 +94,50 @@ export const LegalLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0a1628] via-[#0f2140] to-[#1a2f4f] text-gray-100">
+    <div
+      className="min-h-screen bg-[var(--legal-bg-primary)] text-[var(--legal-text-primary)]"
+      style={{
+        display: 'grid',
+        gridTemplateColumns: `${sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px 1fr`,
+        gridTemplateRows: 'auto 1fr',
+        gridTemplateAreas: `
+          "sidebar header"
+          "sidebar main"
+        `,
+      }}
+    >
       {/* ================================================================== */}
       {/* SIDEBAR */}
       {/* ================================================================== */}
       <aside
-        className={cn(
-          'fixed left-0 top-0 h-screen bg-gradient-to-b from-[#0f2140] to-[#1a2f4f] border-r-2 border-[#d4a017]/30 z-40 transition-all duration-300 flex flex-col shadow-2xl',
-          sidebarWidth
-        )}
+        className="bg-[var(--legal-surface-sidebar)] border-r border-[var(--legal-border)] transition-all duration-300 flex flex-col"
         style={{
-          boxShadow: '4px 0 24px rgba(212, 160, 23, 0.15)',
+          gridArea: 'sidebar',
+          width: sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
         }}
       >
         {/* Logo Section */}
-        <div className="h-16 flex items-center justify-between px-4 border-b-2 border-[#d4a017]/20 bg-gradient-to-r from-[#0f2140] to-[#1e4778]">
+        <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--legal-border)]">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-[#d4a017] to-[#e6b422] rounded-xl flex items-center justify-center shadow-lg">
-                <Scale className="w-6 h-6 text-[#0f2140]" strokeWidth={2.5} />
+              <div className="w-10 h-10 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center">
+                <Scale className="w-6 h-6 text-white" strokeWidth={2.5} />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-xl text-white tracking-tight">LegalFlo</span>
-                <span className="text-[10px] text-[#d4a017] font-semibold tracking-wider uppercase">Practice Suite</span>
+                <span className="font-semibold text-lg text-[var(--legal-text-primary)]">LegalFlow</span>
+                <span className="text-[10px] text-[var(--legal-text-muted)] font-medium tracking-wide uppercase">Practice Suite</span>
               </div>
             </div>
           )}
           {sidebarCollapsed && (
-            <div className="w-10 h-10 bg-gradient-to-br from-[#d4a017] to-[#e6b422] rounded-xl flex items-center justify-center mx-auto shadow-lg">
-              <Scale className="w-6 h-6 text-[#0f2140]" strokeWidth={2.5} />
+            <div className="w-10 h-10 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center mx-auto">
+              <Scale className="w-6 h-6 text-white" strokeWidth={2.5} />
             </div>
           )}
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto scrollbar-thin scrollbar-thumb-[#d4a017]/30">
+        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
           {navigationItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
@@ -118,35 +147,25 @@ export const LegalLayout: React.FC = () => {
                 key={item.id}
                 to={item.path}
                 className={cn(
-                  'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium group relative overflow-hidden',
+                  'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors duration-150 font-medium relative',
                   active
-                    ? 'bg-gradient-to-r from-[#d4a017] to-[#e6b422] text-[#0f2140] shadow-lg'
-                    : 'text-gray-300 hover:bg-[#1e4778]/40 hover:text-white hover:shadow-md hover:shadow-[#d4a017]/10',
+                    ? 'bg-[var(--legal-primary)] text-white'
+                    : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]',
                   sidebarCollapsed && 'justify-center px-3'
                 )}
                 title={sidebarCollapsed ? item.label : undefined}
-                style={active ? {
-                  boxShadow: '0 4px 14px rgba(212, 160, 23, 0.4)'
-                } : undefined}
               >
-                {/* Active indicator bar */}
+                {/* Active indicator */}
                 {active && (
-                  <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#0f2140] rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[var(--legal-gold)] rounded-r-full" />
                 )}
 
-                <Icon className={cn(
-                  "w-5 h-5 flex-shrink-0 transition-transform duration-200",
-                  active ? "scale-110" : "group-hover:scale-110"
-                )}
-                strokeWidth={active ? 2.5 : 2}
+                <Icon
+                  className="w-5 h-5 flex-shrink-0"
+                  strokeWidth={active ? 2.5 : 2}
                 />
                 {!sidebarCollapsed && (
-                  <span className="text-sm font-semibold tracking-wide">{item.label}</span>
-                )}
-
-                {/* Hover glow effect */}
-                {!active && (
-                  <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200 bg-gradient-to-r from-[#d4a017]/5 to-transparent rounded-xl pointer-events-none" />
+                  <span className="text-sm">{item.label}</span>
                 )}
               </Link>
             );
@@ -154,17 +173,18 @@ export const LegalLayout: React.FC = () => {
         </nav>
 
         {/* Collapse Toggle */}
-        <div className="p-3 border-t-2 border-[#d4a017]/20">
+        <div className="p-3 border-t border-[var(--legal-border)]">
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-gray-300 hover:text-white hover:bg-[#1e4778]/40 rounded-xl transition-all duration-200 hover:shadow-md"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
           >
             {sidebarCollapsed ? (
               <ChevronRight className="w-5 h-5" strokeWidth={2} />
             ) : (
               <>
                 <ChevronLeft className="w-5 h-5" strokeWidth={2} />
-                <span className="text-sm font-semibold">Collapse</span>
+                <span className="text-sm font-medium">Collapse</span>
               </>
             )}
           </button>
@@ -172,140 +192,145 @@ export const LegalLayout: React.FC = () => {
 
         {/* Footer */}
         {!sidebarCollapsed && (
-          <div className="p-4 border-t-2 border-[#d4a017]/20 bg-[#0f2140]/50">
+          <div className="p-4 border-t border-[var(--legal-border)]">
             <div className="text-center">
-              <p className="text-xs text-[#d4a017] font-bold tracking-wider uppercase">LegalFlo v1.0</p>
-              <p className="text-xs text-gray-400 mt-1">Enterprise Practice Suite</p>
+              <p className="text-xs text-[var(--legal-gold)] font-semibold">LegalFlow v1.0</p>
+              <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">Enterprise Practice Suite</p>
             </div>
           </div>
         )}
       </aside>
 
       {/* ================================================================== */}
-      {/* MAIN CONTENT AREA */}
+      {/* HEADER */}
       {/* ================================================================== */}
-      <div className={cn('transition-all duration-300', mainMargin)}>
-        {/* Top Bar */}
-        <header className="h-16 bg-gradient-to-r from-[#0f2140] via-[#1a2f4f] to-[#0f2140] border-b-2 border-[#d4a017]/30 flex items-center justify-between px-6 sticky top-0 z-30 shadow-xl backdrop-blur-sm">
-          {/* Search */}
-          <div className="flex-1 max-w-xl">
-            <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[#d4a017]" strokeWidth={2} />
-              <input
-                type="text"
-                placeholder="Search matters, clients, documents... (Cmd+K)"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onFocus={() => setShowCommandPalette(true)}
-                className="w-full pl-12 pr-4 py-2.5 bg-[#1e4778]/30 border-2 border-[#d4a017]/20 rounded-xl text-sm text-white placeholder-gray-400 focus:outline-none focus:border-[#d4a017] focus:shadow-lg focus:shadow-[#d4a017]/20 transition-all duration-200 hover:bg-[#1e4778]/40"
-              />
-            </div>
+      <header
+        className="h-16 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0 z-30"
+        style={{ gridArea: 'header' }}
+      >
+        {/* Search */}
+        <div className="flex-1 max-w-xl">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--legal-text-muted)]" strokeWidth={2} />
+            <input
+              type="text"
+              placeholder="Search matters, clients, documents... (Cmd+K)"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setShowCommandPalette(true)}
+              className="w-full pl-10 pr-4 py-2 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-sm text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent transition-all duration-150"
+            />
           </div>
+        </div>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-3 ml-6">
-            {/* Notifications */}
-            <div className="relative">
-              <button
-                onClick={() => setShowNotifications(!showNotifications)}
-                className="p-2.5 text-gray-300 hover:text-white hover:bg-[#1e4778]/60 rounded-xl transition-all duration-200 relative hover:shadow-md"
-              >
-                <Bell className="w-5 h-5" strokeWidth={2} />
-                <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 bg-gradient-to-br from-red-500 to-red-600 rounded-full animate-pulse shadow-lg shadow-red-500/50"></span>
-              </button>
+        {/* Right Actions */}
+        <div className="flex items-center gap-3 ml-6">
+          {/* Notifications */}
+          <div className="relative">
+            <button
+              onClick={() => setShowNotifications(!showNotifications)}
+              className="p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 relative"
+            >
+              <Bell className="w-5 h-5" strokeWidth={2} />
+              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+            </button>
 
-              {/* Notifications Dropdown */}
-              {showNotifications && (
-                <div className="absolute right-0 mt-2 w-80 bg-gradient-to-b from-[#1e4778] to-[#0f2140] border-2 border-[#d4a017]/30 rounded-xl shadow-2xl py-2 max-h-96 overflow-y-auto">
-                  <div className="px-4 py-3 border-b border-[#d4a017]/20">
-                    <h3 className="font-bold text-white text-sm">Notifications</h3>
-                    <p className="text-xs text-gray-400 mt-0.5">You have 3 unread notifications</p>
-                  </div>
-                  <div className="py-1">
-                    {[
-                      { title: 'New deadline approaching', desc: 'Smith v. Jones - Due in 2 days', time: '10 min ago', urgent: true },
-                      { title: 'Invoice paid', desc: 'Client payment received - $2,500', time: '1 hour ago', urgent: false },
-                      { title: 'Document signed', desc: 'Settlement agreement executed', time: '3 hours ago', urgent: false },
-                    ].map((notif, i) => (
-                      <button
-                        key={i}
-                        className="w-full px-4 py-3 hover:bg-[#1e4778]/40 transition-colors text-left border-b border-[#d4a017]/10 last:border-0"
-                      >
-                        <div className="flex items-start gap-3">
-                          <div className={`w-2 h-2 rounded-full mt-1.5 ${notif.urgent ? 'bg-red-500 animate-pulse' : 'bg-[#d4a017]'}`} />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-sm font-semibold text-white truncate">{notif.title}</p>
-                            <p className="text-xs text-gray-400 mt-0.5">{notif.desc}</p>
-                            <p className="text-xs text-gray-500 mt-1">{notif.time}</p>
-                          </div>
+            {/* Notifications Dropdown */}
+            {showNotifications && (
+              <div className="absolute right-0 mt-2 w-80 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto">
+                <div className="px-4 py-3 border-b border-[var(--legal-border)]">
+                  <h3 className="font-semibold text-[var(--legal-text-primary)] text-sm">Notifications</h3>
+                  <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">You have 3 unread notifications</p>
+                </div>
+                <div className="py-1">
+                  {[
+                    { title: 'New deadline approaching', desc: 'Smith v. Jones - Due in 2 days', time: '10 min ago', urgent: true },
+                    { title: 'Invoice paid', desc: 'Client payment received - $2,500', time: '1 hour ago', urgent: false },
+                    { title: 'Document signed', desc: 'Settlement agreement executed', time: '3 hours ago', urgent: false },
+                  ].map((notif, i) => (
+                    <button
+                      key={i}
+                      className="w-full px-4 py-3 hover:bg-[var(--legal-surface-hover)] transition-colors text-left border-b border-[var(--legal-border)] last:border-0"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className={`w-2 h-2 rounded-full mt-1.5 ${notif.urgent ? 'bg-red-500' : 'bg-[var(--legal-gold)]'}`} />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-[var(--legal-text-primary)] truncate">{notif.title}</p>
+                          <p className="text-xs text-[var(--legal-text-secondary)] mt-0.5">{notif.desc}</p>
+                          <p className="text-xs text-[var(--legal-text-muted)] mt-1">{notif.time}</p>
                         </div>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="px-4 py-2 border-t border-[#d4a017]/20">
-                    <button className="text-xs text-[#d4a017] hover:text-[#e6b422] font-semibold">
-                      View all notifications →
+                      </div>
                     </button>
-                  </div>
+                  ))}
                 </div>
-              )}
-            </div>
-
-            {/* Profile Menu */}
-            <div className="relative">
-              <button
-                onClick={() => setShowProfileMenu(!showProfileMenu)}
-                className="flex items-center gap-2 px-3 py-2 text-gray-300 hover:text-white hover:bg-[#1e4778]/60 rounded-xl transition-all duration-200 hover:shadow-md"
-              >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#d4a017] to-[#e6b422] flex items-center justify-center font-bold text-[#0f2140] text-sm">
-                  JD
+                <div className="px-4 py-2 border-t border-[var(--legal-border)]">
+                  <button className="text-xs text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] font-medium">
+                    View all notifications →
+                  </button>
                 </div>
-                <span className="text-sm font-semibold">John Doe</span>
-              </button>
-
-              {/* Profile Dropdown */}
-              {showProfileMenu && (
-                <div className="absolute right-0 mt-2 w-64 bg-gradient-to-b from-[#1e4778] to-[#0f2140] border-2 border-[#d4a017]/30 rounded-xl shadow-2xl py-2">
-                  <div className="px-4 py-3 border-b border-[#d4a017]/20">
-                    <p className="font-bold text-white text-sm">John Doe</p>
-                    <p className="text-xs text-gray-400 mt-0.5">john.doe@lawfirm.com</p>
-                    <div className="mt-2">
-                      <span className="inline-block px-2 py-1 bg-[#d4a017]/20 text-[#d4a017] text-xs font-semibold rounded-md">
-                        Attorney
-                      </span>
-                    </div>
-                  </div>
-                  <div className="py-1">
-                    {[
-                      { label: 'My Profile', icon: User },
-                      { label: 'Settings', icon: Settings },
-                      { label: 'Help & Support', icon: FileText },
-                    ].map((item, i) => (
-                      <button
-                        key={i}
-                        className="w-full px-4 py-2.5 hover:bg-[#1e4778]/40 transition-colors text-left flex items-center gap-3 text-gray-300 hover:text-white"
-                      >
-                        <item.icon className="w-4 h-4" strokeWidth={2} />
-                        <span className="text-sm font-medium">{item.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <div className="px-4 py-2 border-t border-[#d4a017]/20">
-                    <button className="w-full px-3 py-2 bg-red-600/20 hover:bg-red-600/30 text-red-400 rounded-lg transition-colors text-sm font-semibold">
-                      Sign Out
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
+              </div>
+            )}
           </div>
-        </header>
 
-        {/* Page Content */}
-        <main className="p-6 min-h-[calc(100vh-4rem)]">
-          <Outlet />
-        </main>
-      </div>
+          {/* Profile Menu */}
+          <div className="relative">
+            <button
+              onClick={() => setShowProfileMenu(!showProfileMenu)}
+              className="flex items-center gap-2 px-3 py-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            >
+              <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)] flex items-center justify-center font-semibold text-white text-sm">
+                JD
+              </div>
+              <span className="text-sm font-medium">John Doe</span>
+            </button>
+
+            {/* Profile Dropdown */}
+            {showProfileMenu && (
+              <div className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2">
+                <div className="px-4 py-3 border-b border-[var(--legal-border)]">
+                  <p className="font-semibold text-[var(--legal-text-primary)] text-sm">John Doe</p>
+                  <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">john.doe@lawfirm.com</p>
+                  <div className="mt-2">
+                    <span className="inline-block px-2 py-1 bg-[var(--legal-gold)]/10 text-[var(--legal-gold)] text-xs font-medium rounded">
+                      Attorney
+                    </span>
+                  </div>
+                </div>
+                <div className="py-1">
+                  {[
+                    { label: 'My Profile', icon: User },
+                    { label: 'Settings', icon: Settings },
+                    { label: 'Help & Support', icon: FileText },
+                  ].map((item, i) => (
+                    <button
+                      key={i}
+                      className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                    >
+                      <item.icon className="w-4 h-4" strokeWidth={2} />
+                      <span className="text-sm font-medium">{item.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <div className="px-4 py-2 border-t border-[var(--legal-border)]">
+                  <button className="w-full px-3 py-2 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-lg transition-colors text-sm font-medium">
+                    Sign Out
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* ================================================================== */}
+      {/* MAIN CONTENT */}
+      {/* ================================================================== */}
+      <main
+        className="p-6 min-h-[calc(100vh-4rem)] bg-[var(--legal-bg-secondary)]"
+        style={{ gridArea: 'main' }}
+      >
+        <Outlet />
+      </main>
 
       {/* Command Palette */}
       <CommandPalette

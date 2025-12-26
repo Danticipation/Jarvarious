@@ -15,19 +15,33 @@
    ========================================================================= */
 
 :root {
-  /* Color Palette - Navy & Gold */
+  /* Color Palette - Navy & Gold (Unified) */
   --legal-navy-900: #0f2140;
   --legal-navy-800: #1e4778;
   --legal-navy-700: #3d72b4;
-  --legal-gold-500: #d4a017;
+  --legal-gold: #d4a017;
   --legal-gold-400: #e6b422;
 
   /* Primary Colors */
   --legal-primary: #1e4778;
   --legal-primary-hover: #3d72b4;
   --legal-primary-dark: #0f2140;
-  --legal-accent: #d4a017;
-  --legal-accent-light: #e6b422;
+
+  /* Backgrounds (Dark Mode Default) */
+  --legal-bg-primary: #0f2140;
+  --legal-bg-secondary: #0a1628;
+  --legal-surface-sidebar: #0f2140;
+  --legal-surface-elevated: #1a2f4f;
+  --legal-surface-hover: rgba(61, 114, 180, 0.15);
+  --legal-surface-input: rgba(30, 71, 120, 0.3);
+
+  /* Text Colors (Dark Mode Default) */
+  --legal-text-primary: #ffffff;
+  --legal-text-secondary: #d1d5db;
+  --legal-text-muted: #9ca3af;
+
+  /* Borders (Dark Mode Default) */
+  --legal-border: rgba(212, 160, 23, 0.2);
 
   /* Spacing System */
   --legal-space-xs: 0.5rem;    /* 8px */
@@ -82,21 +96,21 @@
    ========================================================================= */
 
 .light {
-  /* Light Theme Colors */
-  --legal-bg-primary: #ffffff;
-  --legal-bg-secondary: #f9fafb;
-  --legal-bg-tertiary: #f3f4f6;
-  --legal-bg-elevated: #ffffff;
-  --legal-bg-glass: rgba(255, 255, 255, 0.9);
+  /* Backgrounds (Light Mode) */
+  --legal-bg-primary: #f9fafb;
+  --legal-bg-secondary: #ffffff;
+  --legal-surface-sidebar: #ffffff;
+  --legal-surface-elevated: #ffffff;
+  --legal-surface-hover: rgba(30, 71, 120, 0.08);
+  --legal-surface-input: #f3f4f6;
 
-  /* Text Colors */
+  /* Text Colors (Light Mode) */
   --legal-text-primary: #0f2140;
   --legal-text-secondary: #1e4778;
   --legal-text-muted: #627d98;
 
-  /* Borders */
-  --legal-border-color: rgba(30, 71, 120, 0.2);
-  --legal-border-light: rgba(30, 71, 120, 0.1);
+  /* Borders (Light Mode) */
+  --legal-border: rgba(30, 71, 120, 0.15);
 
   /* Shadows */
   --legal-shadow-sm: 0 1px 3px rgba(15, 33, 64, 0.1);
