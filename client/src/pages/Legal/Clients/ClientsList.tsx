@@ -14,6 +14,7 @@ import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
 import { NewClientForm } from '@/components/legal/forms/NewClientForm';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { legalApi } from '@/services/legalApi';
@@ -669,9 +670,21 @@ export const ClientsList: React.FC = () => {
         /* Grid View */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {sortedClients.length === 0 ? (
-            <div className="col-span-full legal-card p-12 text-center">
-              <Users className="w-12 h-12 text-legal-text-muted mx-auto mb-4 opacity-50" />
-              <p className="text-legal-text-muted">No clients found. Add your first client to get started.</p>
+            <div className="col-span-full">
+              <LegalEmptyState
+                icon={<Users className="w-16 h-16" strokeWidth={1.5} />}
+                title="No Clients Found"
+                description="Build your client base by adding your first client. Manage contact information, track matters, and monitor billing all in one place."
+                action={
+                  <LegalButton
+                    variant="premium"
+                    leftIcon={<Plus className="w-4 h-4" />}
+                    onClick={() => setShowNewClientModal(true)}
+                  >
+                    Add New Client
+                  </LegalButton>
+                }
+              />
             </div>
           ) : (
             sortedClients.map(client => {

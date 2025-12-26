@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar } from 'lucide-react';
+import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar, Scale } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
@@ -13,6 +13,7 @@ import { LegalTable, type LegalTableColumn } from '@/components/legal/ui/LegalTa
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
+import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
@@ -720,8 +721,21 @@ export const MattersList: React.FC = () => {
         /* Grid View */
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {sortedMatters.length === 0 ? (
-            <div className="col-span-full legal-card p-12 text-center">
-              <p className="text-legal-text-muted">No matters found. Create your first matter to get started.</p>
+            <div className="col-span-full">
+              <LegalEmptyState
+                icon={<Scale className="w-16 h-16" strokeWidth={1.5} />}
+                title="No Matters Found"
+                description="Get started by creating your first matter. Organize cases, track deadlines, and manage your legal practice efficiently."
+                action={
+                  <LegalButton
+                    variant="premium"
+                    leftIcon={<Plus className="w-4 h-4" />}
+                    onClick={handleNewMatter}
+                  >
+                    Create New Matter
+                  </LegalButton>
+                }
+              />
             </div>
           ) : (
             sortedMatters.map(matter => {
