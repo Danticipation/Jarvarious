@@ -33,9 +33,9 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={textareaId} className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary">
+          <label htmlFor={textareaId} className="block mb-2 text-sm font-bold text-white tracking-wide">
             {label}
-            {required && <span className="text-legal-status-urgent ml-1" aria-label="required">*</span>}
+            {required && <span className="text-red-400 ml-1" aria-label="required">*</span>}
           </label>
         )}
 
@@ -53,34 +53,35 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
             showCharCount && maxLength && charCountId
           )}
           className={cn(
-            'legal-textarea w-full bg-white/5 border rounded-lg px-3 py-2.5 text-sm text-legal-text-primary transition-all duration-200 resize-y min-h-[100px]',
-            'focus:outline-none focus:ring-2 focus:ring-legal-primary/50',
+            'legal-textarea w-full bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 border-2 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 transition-all duration-300 resize-y min-h-[120px] backdrop-blur-sm',
+            'focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 focus:shadow-lg focus:shadow-[#d4a017]/20',
             error
-              ? 'border-legal-status-urgent focus:border-legal-status-urgent'
-              : 'border-legal-primary/30 focus:border-legal-primary',
-            disabled && 'opacity-50 cursor-not-allowed',
+              ? 'border-red-500/60 focus:border-red-500'
+              : 'border-[#1e4778]/40 focus:border-[#d4a017] hover:border-[#1e4778]/60',
+            disabled && 'opacity-40 cursor-not-allowed',
             className
           )}
           {...props}
         />
 
-        <div className="flex items-center justify-between mt-1.5">
+        <div className="flex items-center justify-between mt-2">
           <div className="flex-1">
             {error && (
-              <p id={errorId} className="legal-error-message text-xs text-legal-status-urgent" role="alert">
+              <p id={errorId} className="text-xs text-red-400 font-semibold flex items-center gap-1" role="alert">
+                <span className="inline-block w-1 h-1 bg-red-400 rounded-full"></span>
                 {error}
               </p>
             )}
 
             {!error && helperText && (
-              <p id={helperTextId} className="text-xs text-legal-text-muted">
+              <p id={helperTextId} className="text-xs text-gray-400">
                 {helperText}
               </p>
             )}
           </div>
 
           {showCharCount && maxLength && (
-            <p id={charCountId} className="text-xs text-legal-text-muted ml-2" aria-live="polite">
+            <p id={charCountId} className="text-xs text-[#d4a017] font-semibold ml-4 tabular-nums" aria-live="polite">
               {charCount} / {maxLength}
             </p>
           )}
