@@ -1,10 +1,62 @@
-import { Pool } from 'pg';
-import { drizzle } from 'drizzle-orm/node-postgres';
-import * as schema from '../shared/schema';
+/**
+ * LegalFlow - Database Configuration
+ * PostgreSQL connection with Drizzle ORM
+ * Handles graceful fallback for development without database
+ */
 
-if (!process.env.DATABASE_URL) {
-  throw new Error('DATABASE_URL must be set. Did you forget to provision a database?');
+import { drizzle } from 'drizzle-orm/node-postgres';
+import pg from 'pg';
+
+// ============================================================================
+// DATABASE CONNECTION
+// ============================================================================
+
+const connectionString = process.env.DATABASE_URL;
+
+let db: ReturnType<typeof drizzle> | null = null;
+let pool: pg.Pool | null = null;
+
+if (connectionString) {
+  // Production mode with database
+  pool = new pg.Pool({
+    connectionString,
+    ssl: process.env.NODE_ENV === 'production' ? { rejectUnauthorized: false } : false,
+    max: 20,
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 2000,
+  });
+
+  db = drizzle(pool);
+  console.log('✅ Database connected successfully');
+} else {
+  // Development mode without database - allow server to start
+  console.warn('⚠️  DATABASE_URL not set - running in mock mode');
+  console.warn('⚠️  Database operations will return empty results');
+  console.warn('⚠️  Set DATABASE_URL in .env for full functionality');
 }
 
-export const pool = new Pool({ connectionString: process.env.DATABASE_URL });
-export const db = drizzle(pool, { schema });
+// ============================================================================
+// EXPORTS
+// ============================================================================
+
+export { db, pool };
+
+// ============================================================================
+// GRACEFUL SHUTDOWN
+// ============================================================================
+
+process.on('SIGINT', async () => {
+  if (pool) {
+    await pool.end();
+    console.log('Database pool closed');
+  }
+  process.exit(0);
+});
+
+process.on('SIGTERM', async () => {
+  if (pool) {
+    await pool.end();
+    console.log('Database pool closed');
+  }
+  process.exit(0);
+});

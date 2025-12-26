@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Scale, Users, DollarSign, Clock, AlertCircle, Plus, Sparkles, TrendingUp, FileText, Calendar, Landmark } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
@@ -37,6 +37,7 @@ const matterStatusData = [
 // ============================================================================
 
 export const Dashboard: React.FC = () => {
+  const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -88,7 +89,11 @@ export const Dashboard: React.FC = () => {
 
         {/* Quick Actions - Per prompt: New Matter, Log Time, New Client */}
         <div className="flex gap-3">
-          <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />} onClick={() => window.location.href = '/legal/matters'}>
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => navigate('/legal/matters?action=new')}
+          >
             New Matter
           </LegalButton>
           <LegalButton
@@ -98,7 +103,11 @@ export const Dashboard: React.FC = () => {
           >
             Log Time
           </LegalButton>
-          <LegalButton variant="secondary" leftIcon={<Users className="w-4 h-4" />} onClick={() => window.location.href = '/legal/clients'}>
+          <LegalButton
+            variant="secondary"
+            leftIcon={<Users className="w-4 h-4" />}
+            onClick={() => navigate('/legal/clients?action=new')}
+          >
             New Client
           </LegalButton>
         </div>
