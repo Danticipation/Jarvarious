@@ -31,9 +31,9 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={selectId} className="legal-label block mb-2 text-sm font-medium text-legal-text-secondary">
+          <label htmlFor={selectId} className="block mb-2 text-sm font-bold text-white tracking-wide">
             {label}
-            {required && <span className="text-legal-status-urgent ml-1" aria-label="required">*</span>}
+            {required && <span className="text-red-400 ml-1" aria-label="required">*</span>}
           </label>
         )}
 
@@ -46,12 +46,12 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={cn(error && errorId, helperText && helperTextId)}
             className={cn(
-              'legal-select w-full bg-white/5 border rounded-lg px-3 py-2.5 pr-10 text-sm text-legal-text-primary appearance-none transition-all duration-200',
-              'focus:outline-none focus:ring-2 focus:ring-legal-primary/50',
+              'legal-select w-full bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 border-2 rounded-xl px-4 py-3 pr-12 text-sm text-white appearance-none transition-all duration-300 backdrop-blur-sm cursor-pointer',
+              'focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 focus:shadow-lg focus:shadow-[#d4a017]/20',
               error
-                ? 'border-legal-status-urgent focus:border-legal-status-urgent'
-                : 'border-legal-primary/30 focus:border-legal-primary',
-              disabled && 'opacity-50 cursor-not-allowed',
+                ? 'border-red-500/60 focus:border-red-500'
+                : 'border-[#1e4778]/40 focus:border-[#d4a017] hover:border-[#1e4778]/60',
+              disabled && 'opacity-40 cursor-not-allowed',
               className
             )}
             {...props}
@@ -61,7 +61,7 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
-                className="bg-legal-surface text-legal-text-primary"
+                className="bg-[#0f2140] text-white"
               >
                 {option.label}
               </option>
@@ -69,19 +69,20 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
           </select>
 
           <ChevronDown
-            className="absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-legal-text-muted pointer-events-none"
+            className="absolute right-4 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[#d4a017] pointer-events-none"
             aria-hidden="true"
           />
         </div>
 
         {error && (
-          <p id={errorId} className="legal-error-message mt-1.5 text-xs text-legal-status-urgent" role="alert">
+          <p id={errorId} className="mt-2 text-xs text-red-400 font-semibold flex items-center gap-1" role="alert">
+            <span className="inline-block w-1 h-1 bg-red-400 rounded-full"></span>
             {error}
           </p>
         )}
 
         {!error && helperText && (
-          <p id={helperTextId} className="mt-1.5 text-xs text-legal-text-muted">
+          <p id={helperTextId} className="mt-2 text-xs text-gray-400">
             {helperText}
           </p>
         )}
