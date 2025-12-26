@@ -74,7 +74,7 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
     <div className={cn('w-full', className)}>
       {/* Tab List */}
       <div
-        className={cn('flex gap-1', variant === 'default' && 'border-b-2 border-legal-primary/20')}
+        className={cn('flex gap-1', variant === 'default' && 'border-b-2 border-[#1e4778]/30')}
         role="tablist"
         aria-label="Content tabs"
       >
@@ -91,27 +91,32 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
             onKeyDown={e => handleKeyDown(e, index)}
             disabled={tab.disabled}
             className={cn(
-              'flex items-center gap-2 px-4 py-3 text-sm font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-legal-primary/50 rounded-t-lg',
+              'flex items-center gap-2 px-5 py-3 text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 rounded-t-xl',
               variant === 'default' && [
                 'border-b-2 -mb-0.5',
                 activeTab === tab.id
-                  ? 'border-legal-primary text-legal-primary'
-                  : 'border-transparent text-legal-text-secondary hover:text-legal-primary hover:border-legal-primary/50',
+                  ? 'border-[#d4a017] text-[#d4a017] shadow-lg shadow-[#d4a017]/20'
+                  : 'border-transparent text-gray-400 hover:text-white hover:border-[#1e4778]/60 hover:bg-[#1e4778]/10',
               ],
               variant === 'pills' && [
-                'rounded-lg',
+                'rounded-xl',
                 activeTab === tab.id
-                  ? 'bg-legal-primary text-white'
-                  : 'bg-legal-surface-light text-legal-text-secondary hover:bg-legal-primary/10 hover:text-legal-primary',
+                  ? 'bg-gradient-to-br from-[#d4a017] to-[#e6b422] text-[#0f2140] shadow-lg shadow-[#d4a017]/30'
+                  : 'bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 text-gray-300 hover:bg-[#1e4778]/40 hover:text-white backdrop-blur-sm',
               ],
-              tab.disabled && 'opacity-50 cursor-not-allowed'
+              tab.disabled && 'opacity-40 cursor-not-allowed'
             )}
           >
             {tab.icon && <span className="flex-shrink-0" aria-hidden="true">{tab.icon}</span>}
             <span>{tab.label}</span>
             {tab.badge !== undefined && (
               <span
-                className="px-2 py-0.5 text-xs font-bold bg-legal-primary/20 text-legal-primary rounded-full"
+                className={cn(
+                  'px-2 py-0.5 text-xs font-bold rounded-full',
+                  activeTab === tab.id
+                    ? 'bg-[#0f2140]/20 text-[#0f2140]'
+                    : 'bg-[#d4a017]/20 text-[#d4a017]'
+                )}
                 aria-label={`${tab.badge} items`}
               >
                 {tab.badge}
