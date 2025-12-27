@@ -12,31 +12,31 @@ import { cn } from '@/lib/utils';
 // ============================================================================
 
 const buttonVariants = cva(
-  'legal-btn inline-flex items-center justify-center gap-2 font-bold tracking-wide transition-all duration-300 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 active:scale-95',
+  'legal-btn inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)]/50 active:scale-[0.98]',
   {
     variants: {
       variant: {
         primary:
-          'bg-gradient-to-br from-[#1e4778] via-[#3d72b4] to-[#1e4778] text-white border-2 border-[#1e4778] hover:shadow-[0_8px_30px_rgba(30,71,120,0.8)] hover:-translate-y-1 hover:border-[#3d72b4] shadow-lg',
+          'bg-[var(--legal-primary)] text-white border border-[var(--legal-primary)] hover:bg-[var(--legal-primary-hover)] hover:border-[var(--legal-primary-hover)] shadow-sm hover:shadow-md',
         premium:
-          'bg-gradient-to-br from-[#d4a017] via-[#e6b422] to-[#d4a017] text-[#0f2140] border-2 border-[#d4a017] hover:shadow-[0_8px_30px_rgba(212,160,23,0.9)] hover:-translate-y-1 hover:border-[#e6b422] shadow-lg font-extrabold',
+          'bg-[var(--legal-gold)] text-[var(--legal-primary-dark)] border border-[var(--legal-gold)] hover:bg-[var(--legal-gold-light)] hover:border-[var(--legal-gold-light)] shadow-sm hover:shadow-md font-bold',
         secondary:
-          'bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/20 text-white border-2 border-[#1e4778]/40 hover:bg-gradient-to-br hover:from-[#1e4778]/30 hover:to-[#0f2140]/30 hover:border-[#d4a017]/60 hover:shadow-lg',
+          'bg-[var(--legal-primary)]/10 text-[var(--legal-text-primary)] border border-[var(--legal-border)] hover:bg-[var(--legal-primary)]/20 hover:border-[var(--legal-primary)]/50 shadow-sm hover:shadow-md',
         ghost:
-          'bg-transparent text-gray-300 border-2 border-transparent hover:bg-[#1e4778]/20 hover:text-white hover:border-[#d4a017]/30',
+          'bg-transparent text-[var(--legal-text-secondary)] border border-transparent hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]',
         danger:
-          'bg-gradient-to-br from-red-600 to-red-700 text-white border-2 border-red-600 hover:shadow-[0_8px_30px_rgba(239,68,68,0.8)] hover:-translate-y-1 hover:border-red-500 shadow-lg',
+          'bg-red-600 text-white border border-red-600 hover:bg-red-700 hover:border-red-700 shadow-sm hover:shadow-md',
         success:
-          'bg-gradient-to-br from-green-600 to-green-700 text-white border-2 border-green-600 hover:shadow-[0_8px_30px_rgba(16,185,129,0.8)] hover:-translate-y-1 hover:border-green-500 shadow-lg',
+          'bg-green-600 text-white border border-green-600 hover:bg-green-700 hover:border-green-700 shadow-sm hover:shadow-md',
         outline:
-          'bg-transparent text-[#d4a017] border-2 border-[#d4a017] hover:bg-[#d4a017] hover:text-[#0f2140] hover:shadow-lg shadow-md',
-        link: 'bg-transparent text-[#d4a017] underline-offset-4 hover:underline hover:text-[#e6b422] border-none shadow-none',
+          'bg-transparent text-[var(--legal-gold)] border border-[var(--legal-gold)] hover:bg-[var(--legal-gold)] hover:text-[var(--legal-primary-dark)] shadow-sm hover:shadow-md',
+        link: 'bg-transparent text-[var(--legal-gold)] underline-offset-4 hover:underline hover:text-[var(--legal-gold-light)] border-none shadow-none',
       },
       size: {
         sm: 'h-8 px-3 text-xs rounded-md',
         md: 'h-10 px-4 text-sm rounded-lg',
         lg: 'h-12 px-6 text-base rounded-lg',
-        xl: 'h-14 px-8 text-lg rounded-xl',
+        xl: 'h-14 px-8 text-lg rounded-lg',
         icon: 'h-10 w-10 p-0 rounded-lg',
       },
       fullWidth: {

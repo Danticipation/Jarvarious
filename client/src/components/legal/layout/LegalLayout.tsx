@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
+import { ThemeToggle } from '../widgets/ThemeToggle';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -225,6 +226,9 @@ export const LegalLayout: React.FC = () => {
 
         {/* Right Actions */}
         <div className="flex items-center gap-3 ml-6">
+          {/* Theme Toggle */}
+          <ThemeToggle />
+
           {/* Notifications */}
           <div className="relative">
             <button

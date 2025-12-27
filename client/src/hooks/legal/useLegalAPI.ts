@@ -22,6 +22,47 @@ import type {
 const API_BASE = '/api/legal';
 
 // ============================================================================
+// SAFE FETCH HELPER
+// ============================================================================
+
+/**
+ * Safe fetch wrapper that checks content-type before parsing JSON.
+ * Prevents JSON parse errors when server returns HTML error pages.
+ */
+async function safeFetch<T>(url: string, options?: RequestInit): Promise<ServiceResponse<T>> {
+  const response = await fetch(url, options);
+
+  // Check content-type before attempting to parse
+  const contentType = response.headers.get('content-type');
+  const isJson = contentType?.includes('application/json');
+
+  if (!response.ok) {
+    // Handle error responses
+    if (isJson) {
+      const errorData: ServiceResponse<T> = await response.json();
+      throw new Error(errorData.error || `HTTP ${response.status}: ${response.statusText}`);
+    } else {
+      // HTML or text error page - don't try to parse as JSON
+      const text = await response.text();
+      throw new Error(`HTTP ${response.status}: ${response.statusText}${text.length < 200 ? `\n${text}` : ''}`);
+    }
+  }
+
+  // For successful responses, verify JSON content-type
+  if (!isJson) {
+    throw new Error(`Expected JSON response but received ${contentType || 'unknown content type'}`);
+  }
+
+  const data: ServiceResponse<T> = await response.json();
+
+  if (!data.success) {
+    throw new Error(data.error || 'Request failed');
+  }
+
+  return data;
+}
+
+// ============================================================================
 // QUERY KEYS
 // ============================================================================
 
@@ -48,13 +89,7 @@ export function useMatters(filters?: Record<string, any>) {
     queryKey: [...legalQueryKeys.matters(), filters],
     queryFn: async () => {
       const params = new URLSearchParams(filters);
-      const response = await fetch(`${API_BASE}/matters?${params}`);
-      const data: ServiceResponse<Matter[]> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch matters');
-      }
-
+      const data = await safeFetch<Matter[]>(`${API_BASE}/matters?${params}`);
       return data.data || [];
     },
   });
@@ -64,13 +99,7 @@ export function useMatter(matterId: string) {
   return useQuery({
     queryKey: legalQueryKeys.matter(matterId),
     queryFn: async () => {
-      const response = await fetch(`${API_BASE}/matters/${matterId}`);
-      const data: ServiceResponse<Matter> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch matter');
-      }
-
+      const data = await safeFetch<Matter>(`${API_BASE}/matters/${matterId}`);
       return data.data;
     },
     enabled: !!matterId,
@@ -82,18 +111,11 @@ export function useCreateMatter() {
 
   return useMutation({
     mutationFn: async (matterData: Partial<Matter>) => {
-      const response = await fetch(`${API_BASE}/matters`, {
+      const data = await safeFetch<Matter>(`${API_BASE}/matters`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(matterData),
       });
-
-      const data: ServiceResponse<Matter> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to create matter');
-      }
-
       return data.data;
     },
     onSuccess: () => {
@@ -107,18 +129,11 @@ export function useUpdateMatter(matterId: string) {
 
   return useMutation({
     mutationFn: async (updates: Partial<Matter>) => {
-      const response = await fetch(`${API_BASE}/matters/${matterId}`, {
+      const data = await safeFetch<Matter>(`${API_BASE}/matters/${matterId}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
       });
-
-      const data: ServiceResponse<Matter> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to update matter');
-      }
-
       return data.data;
     },
     onSuccess: () => {
@@ -137,13 +152,7 @@ export function useClients(filters?: Record<string, any>) {
     queryKey: [...legalQueryKeys.clients(), filters],
     queryFn: async () => {
       const params = new URLSearchParams(filters);
-      const response = await fetch(`${API_BASE}/clients?${params}`);
-      const data: ServiceResponse<Client[]> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch clients');
-      }
-
+      const data = await safeFetch<Client[]>(`${API_BASE}/clients?${params}`);
       return data.data || [];
     },
   });
@@ -153,13 +162,7 @@ export function useClient(clientId: string) {
   return useQuery({
     queryKey: legalQueryKeys.client(clientId),
     queryFn: async () => {
-      const response = await fetch(`${API_BASE}/clients/${clientId}`);
-      const data: ServiceResponse<Client> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch client');
-      }
-
+      const data = await safeFetch<Client>(`${API_BASE}/clients/${clientId}`);
       return data.data;
     },
     enabled: !!clientId,
@@ -171,18 +174,11 @@ export function useCreateClient() {
 
   return useMutation({
     mutationFn: async (clientData: Partial<Client>) => {
-      const response = await fetch(`${API_BASE}/clients`, {
+      const data = await safeFetch<Client>(`${API_BASE}/clients`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(clientData),
       });
-
-      const data: ServiceResponse<Client> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to create client');
-      }
-
       return data.data;
     },
     onSuccess: () => {
@@ -200,14 +196,7 @@ export function useDocuments(matterId?: string) {
     queryKey: [...legalQueryKeys.documents(), { matterId }],
     queryFn: async () => {
       const url = matterId ? `${API_BASE}/documents?matterId=${matterId}` : `${API_BASE}/documents`;
-
-      const response = await fetch(url);
-      const data: ServiceResponse<Document[]> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch documents');
-      }
-
+      const data = await safeFetch<Document[]>(url);
       return data.data || [];
     },
   });
@@ -217,13 +206,7 @@ export function useDocument(documentId: string) {
   return useQuery({
     queryKey: legalQueryKeys.document(documentId),
     queryFn: async () => {
-      const response = await fetch(`${API_BASE}/documents/${documentId}`);
-      const data: ServiceResponse<Document> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch document');
-      }
-
+      const data = await safeFetch<Document>(`${API_BASE}/documents/${documentId}`);
       return data.data;
     },
     enabled: !!documentId,
@@ -239,14 +222,7 @@ export function useTimeEntries(matterId?: string) {
     queryKey: [...legalQueryKeys.timeEntries(), { matterId }],
     queryFn: async () => {
       const url = matterId ? `${API_BASE}/time-entries?matterId=${matterId}` : `${API_BASE}/time-entries`;
-
-      const response = await fetch(url);
-      const data: ServiceResponse<TimeEntry[]> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch time entries');
-      }
-
+      const data = await safeFetch<TimeEntry[]>(url);
       return data.data || [];
     },
   });
@@ -257,18 +233,11 @@ export function useCreateTimeEntry() {
 
   return useMutation({
     mutationFn: async (entryData: Partial<TimeEntry>) => {
-      const response = await fetch(`${API_BASE}/time-entries`, {
+      const data = await safeFetch<TimeEntry>(`${API_BASE}/time-entries`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entryData),
       });
-
-      const data: ServiceResponse<TimeEntry> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to create time entry');
-      }
-
       return data.data;
     },
     onSuccess: () => {
@@ -290,13 +259,7 @@ export function useDeadlines(matterId?: string, upcoming?: boolean) {
       if (matterId) params.append('matterId', matterId);
       if (upcoming) params.append('upcoming', 'true');
 
-      const response = await fetch(`${API_BASE}/deadlines?${params}`);
-      const data: ServiceResponse<Deadline[]> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch deadlines');
-      }
-
+      const data = await safeFetch<Deadline[]>(`${API_BASE}/deadlines?${params}`);
       return data.data || [];
     },
   });
@@ -307,18 +270,11 @@ export function useCreateDeadline() {
 
   return useMutation({
     mutationFn: async (deadlineData: Partial<Deadline>) => {
-      const response = await fetch(`${API_BASE}/deadlines`, {
+      const data = await safeFetch<Deadline>(`${API_BASE}/deadlines`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(deadlineData),
       });
-
-      const data: ServiceResponse<Deadline> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to create deadline');
-      }
-
       return data.data;
     },
     onSuccess: () => {
@@ -336,13 +292,7 @@ export function useDashboardMetrics() {
   return useQuery({
     queryKey: legalQueryKeys.dashboard(),
     queryFn: async () => {
-      const response = await fetch(`${API_BASE}/dashboard-metrics`);
-      const data: ServiceResponse<any> = await response.json();
-
-      if (!data.success) {
-        throw new Error(data.error || 'Failed to fetch dashboard metrics');
-      }
-
+      const data = await safeFetch<any>(`${API_BASE}/dashboard-metrics`);
       return data.data;
     },
     refetchInterval: 60000, // Refetch every minute
