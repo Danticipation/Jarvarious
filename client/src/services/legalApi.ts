@@ -163,35 +163,105 @@ class LegalApiClient {
   private baseUrl = '/api/legal';
 
   /**
-   * Generic fetch wrapper with error handling
+   * Generic fetch wrapper with error handling and safe JSON parsing
    */
   private async fetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
     try {
+      // Build headers, only set Content-Type if not FormData
+      const headers: Record<string, string> = {};
+      const isFormData = options?.body instanceof FormData;
+
+      if (!isFormData) {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      // Merge with provided headers
+      if (options?.headers) {
+        Object.assign(headers, options.headers);
+      }
+
       const response = await fetch(`${this.baseUrl}${endpoint}`, {
-        headers: {
-          'Content-Type': 'application/json',
-          ...options?.headers,
-        },
         ...options,
+        headers,
       });
 
-      const data = await response.json();
+      // Safe JSON parsing
+      let data: any = null;
+      const contentType = response.headers.get('content-type');
+      const contentLength = response.headers.get('content-length');
+
+      // Only attempt JSON parsing if we have content and it's JSON
+      if (contentLength !== '0' && response.status !== 204) {
+        if (contentType?.includes('application/json')) {
+          try {
+            data = await response.json();
+          } catch (parseError: any) {
+            // JSON parse failed - read as text for debugging
+            const textSnippet = await response.text().catch(() => '[Unable to read response body]');
+            console.error('[LegalAPI] JSON parse error:', {
+              endpoint,
+              status: response.status,
+              statusText: response.statusText,
+              contentType,
+              textSnippet: textSnippet.substring(0, 200),
+            });
+
+            if (!response.ok) {
+              return {
+                success: false,
+                error: `Server error (${response.status}): Unable to parse response`,
+              };
+            }
+
+            // Success but invalid JSON - treat as empty
+            data = null;
+          }
+        } else {
+          // Non-JSON response
+          const text = await response.text();
+          console.warn('[LegalAPI] Non-JSON response:', {
+            endpoint,
+            contentType,
+            textSnippet: text.substring(0, 200),
+          });
+
+          if (!response.ok) {
+            return {
+              success: false,
+              error: `Server error (${response.status}): ${response.statusText}`,
+            };
+          }
+
+          // Return text as data for successful non-JSON responses
+          data = { raw: text };
+        }
+      }
 
       if (!response.ok) {
         return {
           success: false,
-          error: data.error || `HTTP ${response.status}: ${response.statusText}`,
+          error: data?.error || data?.message || `HTTP ${response.status}: ${response.statusText}`,
         };
       }
 
+      // Handle different response shapes from backend
+      // If data has a 'data' property, unwrap it; otherwise use as-is
+      const responseData = data?.data !== undefined ? data.data : data;
+
       return {
         success: true,
-        data: data.data,
+        data: responseData,
       };
     } catch (error: any) {
+      console.error('[LegalAPI] Network error:', {
+        endpoint,
+        message: error.message,
+        stack: error.stack,
+      });
+
       return {
         success: false,
-        error: error.message || 'Network error',
+        error: error.message || 'Network error occurred. Please check your connection.',
       };
     }
   }
@@ -611,10 +681,10 @@ class LegalApiClient {
     formData.append('file', file);
     formData.append('metadata', JSON.stringify(metadata));
 
+    // Fetch wrapper automatically detects FormData and avoids setting Content-Type
     return this.fetch<any>('/documents/upload', {
       method: 'POST',
       body: formData,
-      headers: {}, // Let browser set Content-Type for FormData
     });
   }
 
