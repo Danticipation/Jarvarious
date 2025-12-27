@@ -19,7 +19,7 @@ const buttonVariants = cva(
         primary:
           'bg-[var(--legal-primary)] text-white border border-[var(--legal-primary)] hover:bg-[var(--legal-primary-hover)] hover:border-[var(--legal-primary-hover)] shadow-sm hover:shadow-md',
         premium:
-          'bg-[var(--legal-gold)] text-[var(--legal-primary-dark)] border border-[var(--legal-gold)] hover:bg-[var(--legal-gold-light)] hover:border-[var(--legal-gold-light)] shadow-sm hover:shadow-md font-bold',
+          'bg-[var(--legal-accent)] text-[var(--legal-text-inverse)] border border-[var(--legal-accent)] hover:bg-[var(--legal-accent-hover)] hover:border-[var(--legal-accent-hover)] shadow-sm hover:shadow-md font-bold',
         secondary:
           'bg-[var(--legal-primary)]/10 text-[var(--legal-text-primary)] border border-[var(--legal-border)] hover:bg-[var(--legal-primary)]/20 hover:border-[var(--legal-primary)]/50 shadow-sm hover:shadow-md',
         ghost:
@@ -29,8 +29,8 @@ const buttonVariants = cva(
         success:
           'bg-green-600 text-white border border-green-600 hover:bg-green-700 hover:border-green-700 shadow-sm hover:shadow-md',
         outline:
-          'bg-transparent text-[var(--legal-gold)] border border-[var(--legal-gold)] hover:bg-[var(--legal-gold)] hover:text-[var(--legal-primary-dark)] shadow-sm hover:shadow-md',
-        link: 'bg-transparent text-[var(--legal-gold)] underline-offset-4 hover:underline hover:text-[var(--legal-gold-light)] border-none shadow-none',
+          'bg-transparent text-[var(--legal-accent)] border border-[var(--legal-accent)] hover:bg-[var(--legal-accent)] hover:text-[var(--legal-text-inverse)] shadow-sm hover:shadow-md',
+        link: 'bg-transparent text-[var(--legal-accent)] underline-offset-4 hover:underline hover:text-[var(--legal-accent-hover)] border-none shadow-none',
       },
       size: {
         sm: 'h-8 px-3 text-xs rounded-md',

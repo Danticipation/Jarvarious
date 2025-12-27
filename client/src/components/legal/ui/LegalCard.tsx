@@ -28,17 +28,17 @@ export interface LegalCardFooterProps extends React.HTMLAttributes<HTMLDivElemen
 
 const variantStyles = {
   default: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] shadow-sm',
-  premium: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-gold)]/30 shadow-sm',
-  success: 'bg-[var(--legal-surface-elevated)] border border-green-600/30 shadow-sm',
-  danger: 'bg-[var(--legal-surface-elevated)] border border-red-600/30 shadow-sm',
+  premium: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-accent)]/30 shadow-sm',
+  success: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-success)]/30 shadow-sm',
+  danger: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-error)]/30 shadow-sm',
   ghost: 'bg-transparent border border-[var(--legal-border)]',
 };
 
 const hoverStyles = {
   default: 'hover:border-[var(--legal-primary)]/50 hover:shadow-md transition-all duration-150',
-  premium: 'hover:border-[var(--legal-gold)]/50 hover:shadow-md transition-all duration-150',
-  success: 'hover:border-green-600/50 hover:shadow-md transition-all duration-150',
-  danger: 'hover:border-red-600/50 hover:shadow-md transition-all duration-150',
+  premium: 'hover:border-[var(--legal-accent)]/50 hover:shadow-md transition-all duration-150',
+  success: 'hover:border-[var(--legal-success)]/50 hover:shadow-md transition-all duration-150',
+  danger: 'hover:border-[var(--legal-error)]/50 hover:shadow-md transition-all duration-150',
   ghost: 'hover:bg-[var(--legal-surface-hover)] transition-all duration-150',
 };
 

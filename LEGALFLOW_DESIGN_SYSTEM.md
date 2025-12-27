@@ -44,16 +44,27 @@ This document describes the LegalFlow design system - a premium, enterprise-grad
 ### Semantic Tokens
 
 #### Dark Mode (Default)
-- **Backgrounds**: Navy gradients, subtle depth
+- **Backgrounds**: Navy gradients (#0a1628 to #0f2140), subtle depth
 - **Surfaces**: Layered navy with opacity
-- **Text**: White to muted gray scale
-- **Borders**: Subtle navy with low opacity
+- **Sidebar**: Dark navy (#0f2140) with white/silver text
+- **Text**: White to muted gray scale (#ffffff to #9ca3af)
+- **Borders**: Subtle navy with low opacity (rgba 20%)
 
 #### Light Mode
-- **Backgrounds**: Off-white to pure white
-- **Surfaces**: White with subtle shadows
-- **Text**: Navy to gray scale
-- **Borders**: Navy with 15-20% opacity
+- **Backgrounds**: Off-white (#f8f9fa) to pure white (#ffffff)
+- **Surfaces**: White with crisp shadows
+- **Sidebar**: Stays dark navy (#0f2140) for professional contrast
+- **Text**:
+  - Main content: Dark navy (#0f2140) on white backgrounds
+  - Sidebar: White/silver text on dark backgrounds (same as dark mode)
+- **Borders**: Navy with 15% opacity
+- **Shadows**: More pronounced and crisp for better definition
+
+**Key Design Decision**: The sidebar maintains dark navy coloring in both light and dark modes to:
+- Provide consistent navigation experience
+- Create strong visual hierarchy
+- Maintain professional appearance
+- Ensure brand colors are always visible
 
 ## Typography
 
@@ -143,7 +154,15 @@ Single border approach:
 4. **Disabled**: 40% opacity
 
 ## Theme Toggle
-Users can switch between light and dark modes via Settings. The system detects user preference on first load.
+Users can switch between light and dark modes via:
+- **Header Toggle**: Quick access sun/moon icon in the top navigation bar
+- **Settings Page**: Persistent theme preference configuration
+
+The system:
+- Detects user preference on first load (defaults to dark mode)
+- Persists selection to localStorage for consistency across sessions
+- Applies theme instantly without page reload via `.light` class on document root
+- Maintains WCAG AA contrast ratios in both themes
 
 ## AI Integration Points
 

@@ -11,19 +11,19 @@ import { cn } from '@/lib/utils';
 // VARIANTS
 // ============================================================================
 
-const badgeVariants = cva('legal-badge inline-flex items-center gap-1.5 font-semibold transition-colors', {
+const badgeVariants = cva('legal-badge inline-flex items-center gap-1.5 font-semibold transition-colors uppercase tracking-wider', {
   variants: {
     variant: {
-      default: 'bg-legal-primary/20 text-legal-primary border border-legal-primary',
-      active: 'bg-legal-status-active/20 text-legal-status-active border border-legal-status-active',
-      pending: 'bg-legal-status-pending/20 text-legal-status-pending border border-legal-status-pending',
-      closed: 'bg-legal-status-closed/20 text-legal-status-closed border border-legal-status-closed',
-      urgent: 'bg-legal-status-urgent/20 text-legal-status-urgent border border-legal-status-urgent animate-pulse',
-      success: 'bg-legal-risk-low/20 text-legal-risk-low border border-legal-risk-low',
-      warning: 'bg-legal-risk-medium/20 text-legal-risk-medium border border-legal-risk-medium',
-      danger: 'bg-legal-risk-high/20 text-legal-risk-high border border-legal-risk-high',
-      premium: 'bg-legal-gold/20 text-legal-gold border border-legal-gold',
-      ghost: 'bg-transparent text-legal-text-secondary border border-legal-text-secondary/30',
+      default: 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)] border border-[var(--legal-primary)]',
+      active: 'bg-[var(--legal-success)]/20 text-[var(--legal-success)] border border-[var(--legal-success)]',
+      pending: 'bg-[var(--legal-warning)]/20 text-[var(--legal-warning)] border border-[var(--legal-warning)]',
+      closed: 'bg-[var(--legal-text-muted)]/20 text-[var(--legal-text-muted)] border border-[var(--legal-text-muted)]',
+      urgent: 'bg-[var(--legal-error)]/20 text-[var(--legal-error)] border border-[var(--legal-error)] animate-pulse',
+      success: 'bg-[var(--legal-success)]/20 text-[var(--legal-success)] border border-[var(--legal-success)]',
+      warning: 'bg-[var(--legal-warning)]/20 text-[var(--legal-warning)] border border-[var(--legal-warning)]',
+      danger: 'bg-[var(--legal-error)]/20 text-[var(--legal-error)] border border-[var(--legal-error)]',
+      premium: 'bg-[var(--legal-accent)]/20 text-[var(--legal-accent)] border border-[var(--legal-accent)]',
+      ghost: 'bg-transparent text-[var(--legal-text-secondary)] border border-[var(--legal-text-secondary)]/30',
     },
     size: {
       sm: 'px-2 py-0.5 text-xs rounded-full',

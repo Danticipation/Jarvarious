@@ -118,21 +118,21 @@ export const LegalLayout: React.FC = () => {
         }}
       >
         {/* Logo Section */}
-        <div className="h-16 flex items-center justify-between px-4 border-b border-[var(--legal-border)]">
+        <div className="h-20 flex items-center justify-between px-4 border-b border-[var(--legal-border)]">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center">
-                <Scale className="w-6 h-6 text-white" strokeWidth={2.5} />
+              <div className="w-12 h-12 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center">
+                <Scale className="w-7 h-7 text-white" strokeWidth={2.5} />
               </div>
               <div className="flex flex-col">
-                <span className="font-semibold text-lg text-[var(--legal-text-primary)]">LegalFlow</span>
-                <span className="text-[10px] text-[var(--legal-text-muted)] font-medium tracking-wide uppercase">Practice Suite</span>
+                <span className="font-bold text-xl text-[var(--legal-text-sidebar-primary)]">LegalFlow</span>
+                <span className="text-xs text-[var(--legal-accent)] font-semibold tracking-wider uppercase">Practice Suite</span>
               </div>
             </div>
           )}
           {sidebarCollapsed && (
-            <div className="w-10 h-10 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center mx-auto">
-              <Scale className="w-6 h-6 text-white" strokeWidth={2.5} />
+            <div className="w-12 h-12 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center mx-auto">
+              <Scale className="w-7 h-7 text-white" strokeWidth={2.5} />
             </div>
           )}
         </div>
@@ -151,7 +151,7 @@ export const LegalLayout: React.FC = () => {
                   'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors duration-150 font-medium relative',
                   active
                     ? 'bg-[var(--legal-primary)] text-white'
-                    : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]',
+                    : 'text-[var(--legal-text-sidebar-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-sidebar-primary)]',
                   sidebarCollapsed && 'justify-center px-3'
                 )}
                 title={sidebarCollapsed ? item.label : undefined}
@@ -177,7 +177,7 @@ export const LegalLayout: React.FC = () => {
         <div className="p-3 border-t border-[var(--legal-border)]">
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[var(--legal-text-sidebar-secondary)] hover:text-[var(--legal-text-sidebar-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
             title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
           >
             {sidebarCollapsed ? (
@@ -196,7 +196,7 @@ export const LegalLayout: React.FC = () => {
           <div className="p-4 border-t border-[var(--legal-border)]">
             <div className="text-center">
               <p className="text-xs text-[var(--legal-gold)] font-semibold">LegalFlow v1.0</p>
-              <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">Enterprise Practice Suite</p>
+              <p className="text-xs text-[var(--legal-text-sidebar-muted)] mt-0.5">Enterprise Practice Suite</p>
             </div>
           </div>
         )}
@@ -206,20 +206,20 @@ export const LegalLayout: React.FC = () => {
       {/* HEADER */}
       {/* ================================================================== */}
       <header
-        className="h-16 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0 z-30"
+        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0 z-30"
         style={{ gridArea: 'header' }}
       >
         {/* Search */}
-        <div className="flex-1 max-w-xl">
+        <div className="flex-1 max-w-2xl">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--legal-text-muted)]" strokeWidth={2} />
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--legal-text-muted)]" strokeWidth={2} />
             <input
               type="text"
               placeholder="Search matters, clients, documents... (Cmd+K)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setShowCommandPalette(true)}
-              className="w-full pl-10 pr-4 py-2 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-sm text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent transition-all duration-150"
+              className="w-full pl-12 pr-4 py-3 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-base text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent transition-all duration-150"
             />
           </div>
         </div>
@@ -330,7 +330,7 @@ export const LegalLayout: React.FC = () => {
       {/* MAIN CONTENT */}
       {/* ================================================================== */}
       <main
-        className="p-6 min-h-[calc(100vh-4rem)] bg-[var(--legal-bg-secondary)]"
+        className="p-6 min-h-[calc(100vh-5rem)] bg-[var(--legal-bg-secondary)]"
         style={{ gridArea: 'main' }}
       >
         <Outlet />
