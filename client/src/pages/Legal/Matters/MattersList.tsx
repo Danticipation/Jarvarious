@@ -730,7 +730,7 @@ export const MattersList: React.FC = () => {
                   <LegalButton
                     variant="premium"
                     leftIcon={<Plus className="w-4 h-4" />}
-                    onClick={handleNewMatter}
+                    onClick={() => setShowNewMatterModal(true)}
                   >
                     Create New Matter
                   </LegalButton>
