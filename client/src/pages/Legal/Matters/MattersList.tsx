@@ -22,6 +22,8 @@ import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
+import { AICopilot } from '@/components/legal/widgets/AICopilot';
+import { useAISuggestions } from '@/hooks/legal/useAISuggestions';
 
 // ============================================================================
 // MOCK DATA
@@ -113,6 +115,13 @@ export const MattersList: React.FC = () => {
 
   // Modal state
   const [showNewMatterModal, setShowNewMatterModal] = useState(false);
+
+  // AI Copilot
+  const { suggestions: aiSuggestions, loading: aiLoading } = useAISuggestions({
+    page: 'matters-list',
+    data: { matters: sortedMatters },
+    filters: { searchQuery, statusFilter, practiceAreaFilter },
+  });
 
   // Fetch matters from API
   const fetchMatters = async () => {
@@ -374,6 +383,19 @@ export const MattersList: React.FC = () => {
 
   return (
     <div className="space-y-4 sm:space-y-6">
+      {/* AI Copilot - Inline Position */}
+      <AICopilot
+        id="matters-list"
+        title="AI Insights"
+        context="Matters List"
+        suggestions={aiSuggestions}
+        loading={aiLoading}
+        position="inline"
+        defaultExpanded={false}
+        promptPlaceholder="Ask about your matters..."
+        onSendMessage={(msg) => console.log('AI Message:', msg)}
+      />
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>

@@ -17,6 +17,8 @@ import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { legalApi, DashboardStats } from '@/services/legalApi';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
+import { AICopilot } from '@/components/legal/widgets/AICopilot';
+import { useAISuggestions } from '@/hooks/legal/useAISuggestions';
 import '@/styles/legal.css';
 
 // Mock data for charts
@@ -48,6 +50,12 @@ export const Dashboard: React.FC = () => {
 
   const today = new Date();
   const userName = 'Attorney'; // Could be fetched from user context
+
+  // AI Copilot
+  const { suggestions: aiSuggestions, loading: aiLoading } = useAISuggestions({
+    page: 'dashboard',
+    data: stats,
+  });
 
   // Fetch dashboard stats from API
   const fetchDashboardStats = async () => {
@@ -285,6 +293,18 @@ export const Dashboard: React.FC = () => {
           onCancel={() => setShowTimeEntryModal(false)}
         />
       </LegalModal>
+
+      {/* AI Copilot - Fixed Position */}
+      <AICopilot
+        id="dashboard"
+        title="AI Copilot"
+        context="Dashboard Overview"
+        suggestions={aiSuggestions}
+        loading={aiLoading}
+        position="fixed"
+        promptPlaceholder="Ask about your practice metrics..."
+        onSendMessage={(msg) => console.log('AI Message:', msg)}
+      />
     </div>
   );
 };
