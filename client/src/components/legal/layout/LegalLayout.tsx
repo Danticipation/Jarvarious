@@ -210,16 +210,16 @@ export const LegalLayout: React.FC = () => {
         style={{ gridArea: 'header' }}
       >
         {/* Search */}
-        <div className="flex-1 max-w-2xl">
+        <div className="flex-1 max-w-3xl">
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--legal-text-muted)]" strokeWidth={2} />
+            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--legal-text-muted)]" strokeWidth={2} />
             <input
               type="text"
               placeholder="Search matters, clients, documents... (Cmd+K)"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onFocus={() => setShowCommandPalette(true)}
-              className="w-full pl-12 pr-4 py-3 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-base text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent transition-all duration-150"
+              className="w-full pl-14 pr-6 py-4 bg-[var(--legal-surface-input)] border-2 border-[var(--legal-border)] rounded-xl text-lg text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-[var(--legal-primary)] transition-all duration-150"
             />
           </div>
         </div>

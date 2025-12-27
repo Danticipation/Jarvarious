@@ -144,23 +144,23 @@
 
 .light {
   /* Main Content Backgrounds - Light & Clean */
-  --legal-bg-primary: #f8f9fa;
+  --legal-bg-primary: #f5f7fa;
   --legal-bg-secondary: #ffffff;
-  --legal-bg-tertiary: #f1f3f5;
+  --legal-bg-tertiary: #e8edf2;
 
   /* Sidebar Stays Dark - Professional Contrast */
   --legal-surface-sidebar: var(--legal-navy-900);
 
   /* Content Surfaces - White & Elevated */
   --legal-surface-elevated: #ffffff;
-  --legal-surface-raised: #f8f9fa;
-  --legal-surface-hover: rgba(30, 71, 120, 0.06);
+  --legal-surface-raised: #f5f7fa;
+  --legal-surface-hover: rgba(30, 71, 120, 0.08);
   --legal-surface-input: #ffffff;
 
-  /* Main Content Text - Dark Navy on Light Backgrounds */
-  --legal-text-primary: #0f2140;
-  --legal-text-secondary: #1e4778;
-  --legal-text-muted: #64748b;
+  /* Main Content Text - STRONG CONTRAST - Dark Navy on Light Backgrounds */
+  --legal-text-primary: #0a1628;
+  --legal-text-secondary: #0f2140;
+  --legal-text-muted: #475569;
   --legal-text-disabled: #94a3b8;
 
   /* Sidebar Text - Light on Dark (same as dark mode) */
@@ -171,11 +171,11 @@
   /* Inverse Text for Buttons/Badges */
   --legal-text-inverse: #ffffff;
 
-  /* Borders - Subtle Navy Tint */
-  --legal-border: rgba(15, 33, 64, 0.15);
-  --legal-border-subtle: rgba(15, 33, 64, 0.08);
-  --legal-border-strong: rgba(15, 33, 64, 0.25);
-  --legal-border-accent: rgba(166, 124, 0, 0.3);
+  /* Borders - Visible Navy Tint */
+  --legal-border: rgba(15, 33, 64, 0.20);
+  --legal-border-subtle: rgba(15, 33, 64, 0.12);
+  --legal-border-strong: rgba(15, 33, 64, 0.35);
+  --legal-border-accent: rgba(166, 124, 0, 0.4);
 
   /* Shadows - Crisp & Defined for Light Mode */
   --legal-shadow-sm: 0 1px 2px rgba(15, 33, 64, 0.06), 0 1px 3px rgba(15, 33, 64, 0.1);

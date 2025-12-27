@@ -137,8 +137,8 @@ export const DocumentsList: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-display font-bold text-legal-text-primary">Documents</h1>
-          <p className="text-legal-text-secondary mt-1">{filteredDocuments.length} documents</p>
+          <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">Documents</h1>
+          <p className="text-[var(--legal-text-secondary)] mt-1">{filteredDocuments.length} documents</p>
         </div>
 
         <div className="flex gap-3">
@@ -200,9 +200,9 @@ export const DocumentsList: React.FC = () => {
       {filteredDocuments.length === 0 ? (
         <LegalCard padding="lg">
           <div className="text-center py-12">
-            <FileText className="w-16 h-16 mx-auto mb-4 text-legal-text-muted opacity-50" />
-            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">No documents found</h3>
-            <p className="text-legal-text-secondary mb-6">Upload your first document to get started</p>
+            <FileText className="w-16 h-16 mx-auto mb-4 text-[var(--legal-text-muted)] opacity-50" />
+            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">No documents found</h3>
+            <p className="text-[var(--legal-text-secondary)] mb-6">Upload your first document to get started</p>
             <LegalButton variant="primary" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setUploadModalOpen(true)}>
               Upload Document
             </LegalButton>
@@ -215,8 +215,8 @@ export const DocumentsList: React.FC = () => {
               <div className="space-y-3">
                 {/* Icon & Type */}
                 <div className="flex items-start justify-between">
-                  <div className="p-3 bg-legal-primary/20 rounded-lg">
-                    <FileText className="w-6 h-6 text-legal-primary" />
+                  <div className="p-3 bg-[var(--legal-primary)]/20 rounded-lg">
+                    <FileText className="w-6 h-6 text-[var(--legal-primary)]" />
                   </div>
                   <LegalBadge variant="ghost" size="sm">
                     {doc.documentType}
@@ -225,20 +225,20 @@ export const DocumentsList: React.FC = () => {
 
                 {/* File Name */}
                 <div>
-                  <h3 className="text-legal-text-primary font-semibold truncate">{doc.fileName}</h3>
-                  <p className="text-legal-text-muted text-sm">{doc.matterNumber}</p>
+                  <h3 className="text-[var(--legal-text-primary)] font-semibold truncate">{doc.fileName}</h3>
+                  <p className="text-[var(--legal-text-muted)] text-sm">{doc.matterNumber}</p>
                 </div>
 
                 {/* AI Analysis Badge */}
                 {doc.aiAnalysis && (
-                  <div className="flex items-center gap-2 text-legal-gold text-sm">
+                  <div className="flex items-center gap-2 text-[var(--legal-accent)] text-sm">
                     <Sparkles className="w-4 h-4" />
                     <span>{doc.aiAnalysis.confidence}% AI Analyzed</span>
                   </div>
                 )}
 
                 {/* Metadata */}
-                <div className="pt-3 border-t border-legal-border text-xs text-legal-text-muted">
+                <div className="pt-3 border-t border-[var(--legal-border)] text-xs text-[var(--legal-text-muted)]">
                   <p>{formatFileSize(doc.fileSize)}</p>
                   <p>{formatDateTime(doc.uploadedAt)}</p>
                 </div>
@@ -248,27 +248,27 @@ export const DocumentsList: React.FC = () => {
         </div>
       ) : (
         <LegalCard padding="none">
-          <div className="divide-y divide-legal-border">
+          <div className="divide-y divide-[var(--legal-border)]">
             {filteredDocuments.map(doc => (
               <div
                 key={doc.documentId}
-                className="p-4 hover:bg-legal-surface-elevated transition-colors cursor-pointer"
+                className="p-4 hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer"
                 onClick={() => navigate(`/legal/documents/${doc.documentId}`)}
               >
                 <div className="flex items-center gap-4">
-                  <FileText className="w-8 h-8 text-legal-primary flex-shrink-0" />
+                  <FileText className="w-8 h-8 text-[var(--legal-primary)] flex-shrink-0" />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-legal-text-primary font-medium truncate">{doc.fileName}</h3>
+                      <h3 className="text-[var(--legal-text-primary)] font-medium truncate">{doc.fileName}</h3>
                       {doc.aiAnalysis && (
-                        <Sparkles className="w-4 h-4 text-legal-gold flex-shrink-0" />
+                        <Sparkles className="w-4 h-4 text-[var(--legal-accent)] flex-shrink-0" />
                       )}
                     </div>
-                    <p className="text-legal-text-muted text-sm">{doc.matterNumber} • {doc.documentType}</p>
+                    <p className="text-[var(--legal-text-muted)] text-sm">{doc.matterNumber} • {doc.documentType}</p>
                   </div>
 
-                  <div className="text-right text-sm text-legal-text-muted">
+                  <div className="text-right text-sm text-[var(--legal-text-muted)]">
                     <p>{formatFileSize(doc.fileSize)}</p>
                     <p>{formatDateTime(doc.uploadedAt)}</p>
                   </div>
@@ -312,9 +312,9 @@ export const DocumentsList: React.FC = () => {
       >
         <div className="space-y-6">
           <div className="text-center py-8">
-            <Sparkles className="w-16 h-16 mx-auto mb-4 text-legal-gold" />
-            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">AI Document Generation</h3>
-            <p className="text-legal-text-secondary">
+            <Sparkles className="w-16 h-16 mx-auto mb-4 text-[var(--legal-accent)]" />
+            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">AI Document Generation</h3>
+            <p className="text-[var(--legal-text-secondary)]">
               Generate legal documents using AI. Select a template and provide case details.
             </p>
           </div>
