@@ -493,7 +493,7 @@ export const TrustAccountingPage: React.FC = () => {
       label: 'Balance',
       width: '140px',
       render: value => (
-        <span className="font-mono font-bold text-legal-gold">
+        <span className="font-mono font-bold text-[var(--legal-accent)]">
           {formatCurrency(value || 0)}
         </span>
       ),
@@ -543,8 +543,8 @@ export const TrustAccountingPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-legal-text-primary">Trust Accounting</h1>
-          <p className="text-sm sm:text-base text-legal-text-secondary mt-1">IOLTA compliance and trust ledger management</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Trust Accounting</h1>
+          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">IOLTA compliance and trust ledger management</p>
         </div>
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
@@ -619,17 +619,17 @@ export const TrustAccountingPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <CheckCircle className="w-6 h-6 text-green-400" />
             <div className="flex-1">
-              <h3 className="text-legal-text-primary font-semibold">Trust Account Compliant</h3>
-              <p className="text-legal-text-secondary text-sm">
+              <h3 className="text-[var(--legal-text-primary)] font-semibold">Trust Account Compliant</h3>
+              <p className="text-[var(--legal-text-secondary)] text-sm">
                 All IOLTA requirements met. Last reconciliation: {formatDate(reconciliation.lastReconciledDate)}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-legal-text-muted">Book Balance</p>
+              <p className="text-sm text-[var(--legal-text-muted)]">Book Balance</p>
               <p className="text-xl font-bold text-green-400">{formatCurrency(totalTrustBalance)}</p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-legal-text-muted">Client Ledger</p>
+              <p className="text-sm text-[var(--legal-text-muted)]">Client Ledger</p>
               <p className="text-xl font-bold text-green-400">
                 {formatCurrency(clientBalances.reduce((sum, cb) => sum + cb.balance, 0))}
               </p>
@@ -641,13 +641,13 @@ export const TrustAccountingPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <AlertCircle className="w-6 h-6 text-red-400" />
             <div className="flex-1">
-              <h3 className="text-legal-text-primary font-semibold">Balance Discrepancy Detected</h3>
-              <p className="text-legal-text-secondary text-sm">
+              <h3 className="text-[var(--legal-text-primary)] font-semibold">Balance Discrepancy Detected</h3>
+              <p className="text-[var(--legal-text-secondary)] text-sm">
                 Book balance does not match client ledger total. Please review and reconcile.
               </p>
             </div>
             <div className="text-right">
-              <p className="text-sm text-legal-text-muted">Difference</p>
+              <p className="text-sm text-[var(--legal-text-muted)]">Difference</p>
               <p className="text-xl font-bold text-red-400">
                 {formatCurrency(Math.abs(totalTrustBalance - clientBalances.reduce((sum, cb) => sum + cb.balance, 0)))}
               </p>
@@ -675,7 +675,7 @@ export const TrustAccountingPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-legal-text-muted" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--legal-text-muted)]" />
               <LegalInput
                 placeholder="Search transactions..."
                 value={searchQuery}
@@ -716,10 +716,10 @@ export const TrustAccountingPage: React.FC = () => {
       {activeTab === 'balances' && (
         <div className="space-y-4">
           <LegalCard padding="md">
-            <h2 className="text-xl font-semibold text-legal-text-primary mb-4">Client Trust Balances</h2>
+            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-4">Client Trust Balances</h2>
 
             {clientBalances.length === 0 ? (
-              <div className="text-center py-8 text-legal-text-muted">
+              <div className="text-center py-8 text-[var(--legal-text-muted)]">
                 No client balances to display
               </div>
             ) : (
@@ -727,18 +727,18 @@ export const TrustAccountingPage: React.FC = () => {
                 {clientBalances.map((client) => (
                   <div
                     key={client.clientId}
-                    className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border hover:border-legal-primary transition-colors"
+                    className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] hover:border-[var(--legal-primary)] transition-colors"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
-                        <h3 className="text-legal-text-primary font-semibold mb-1">{client.clientName}</h3>
-                        <p className="text-legal-text-muted text-sm">
+                        <h3 className="text-[var(--legal-text-primary)] font-semibold mb-1">{client.clientName}</h3>
+                        <p className="text-[var(--legal-text-muted)] text-sm">
                           Last activity: {formatDate(client.lastActivity)}
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm text-legal-text-muted mb-1">Balance</p>
-                        <p className="text-2xl font-bold text-legal-gold">{formatCurrency(client.balance)}</p>
+                        <p className="text-sm text-[var(--legal-text-muted)] mb-1">Balance</p>
+                        <p className="text-2xl font-bold text-[var(--legal-accent)]">{formatCurrency(client.balance)}</p>
                       </div>
                       <div className="ml-4">
                         <LegalButton
@@ -753,10 +753,10 @@ export const TrustAccountingPage: React.FC = () => {
                   </div>
                 ))}
 
-                <div className="mt-6 p-4 bg-legal-surface-elevated rounded-lg border-2 border-legal-gold">
+                <div className="mt-6 p-4 bg-[var(--legal-surface-elevated)] rounded-lg border-2 border-legal-gold">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-legal-text-primary font-bold text-lg">Total Client Balances</h3>
-                    <p className="text-3xl font-bold text-legal-gold">
+                    <h3 className="text-[var(--legal-text-primary)] font-bold text-lg">Total Client Balances</h3>
+                    <p className="text-3xl font-bold text-[var(--legal-accent)]">
                       {formatCurrency(clientBalances.reduce((sum, cb) => sum + cb.balance, 0))}
                     </p>
                   </div>
@@ -771,12 +771,12 @@ export const TrustAccountingPage: React.FC = () => {
       {activeTab === 'reconciliation' && (
         <div className="space-y-6">
           <LegalCard padding="md">
-            <h2 className="text-xl font-semibold text-legal-text-primary mb-4">Three-Way Reconciliation</h2>
+            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-4">Three-Way Reconciliation</h2>
 
             <div className="grid grid-cols-3 gap-6 mb-6">
-              <div className="text-center p-6 bg-legal-surface-elevated rounded-lg border border-legal-border">
-                <p className="text-legal-text-muted text-sm mb-2">Bank Statement Balance</p>
-                <p className="text-3xl font-bold text-legal-text-primary mb-1">
+              <div className="text-center p-6 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+                <p className="text-[var(--legal-text-muted)] text-sm mb-2">Bank Statement Balance</p>
+                <p className="text-3xl font-bold text-[var(--legal-text-primary)] mb-1">
                   {formatCurrency(reconciliation.bankStatementBalance)}
                 </p>
                 <LegalButton variant="ghost" size="sm" leftIcon={<Upload className="w-3 h-3" />}>
@@ -784,20 +784,20 @@ export const TrustAccountingPage: React.FC = () => {
                 </LegalButton>
               </div>
 
-              <div className="text-center p-6 bg-legal-surface-elevated rounded-lg border border-legal-border">
-                <p className="text-legal-text-muted text-sm mb-2">Book Balance (Ledger)</p>
-                <p className="text-3xl font-bold text-legal-text-primary mb-1">
+              <div className="text-center p-6 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+                <p className="text-[var(--legal-text-muted)] text-sm mb-2">Book Balance (Ledger)</p>
+                <p className="text-3xl font-bold text-[var(--legal-text-primary)] mb-1">
                   {formatCurrency(reconciliation.bookBalance)}
                 </p>
-                <p className="text-xs text-legal-text-muted">Calculated from transactions</p>
+                <p className="text-xs text-[var(--legal-text-muted)]">Calculated from transactions</p>
               </div>
 
-              <div className="text-center p-6 bg-legal-surface-elevated rounded-lg border border-legal-border">
-                <p className="text-legal-text-muted text-sm mb-2">Client Ledger Total</p>
-                <p className="text-3xl font-bold text-legal-text-primary mb-1">
+              <div className="text-center p-6 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+                <p className="text-[var(--legal-text-muted)] text-sm mb-2">Client Ledger Total</p>
+                <p className="text-3xl font-bold text-[var(--legal-text-primary)] mb-1">
                   {formatCurrency(reconciliation.clientLedgerTotal)}
                 </p>
-                <p className="text-xs text-legal-text-muted">Sum of client balances</p>
+                <p className="text-xs text-[var(--legal-text-muted)]">Sum of client balances</p>
               </div>
             </div>
 
@@ -806,8 +806,8 @@ export const TrustAccountingPage: React.FC = () => {
               <div className="p-4 bg-green-950/30 border border-green-500/50 rounded-lg flex items-center gap-3">
                 <CheckCircle className="w-6 h-6 text-green-400" />
                 <div>
-                  <h3 className="text-legal-text-primary font-semibold">Balances Match</h3>
-                  <p className="text-legal-text-secondary text-sm">
+                  <h3 className="text-[var(--legal-text-primary)] font-semibold">Balances Match</h3>
+                  <p className="text-[var(--legal-text-secondary)] text-sm">
                     All three balances are in agreement. Trust account is properly reconciled.
                   </p>
                 </div>
@@ -816,8 +816,8 @@ export const TrustAccountingPage: React.FC = () => {
               <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg flex items-center gap-3">
                 <AlertCircle className="w-6 h-6 text-red-400" />
                 <div className="flex-1">
-                  <h3 className="text-legal-text-primary font-semibold">Balances Do Not Match</h3>
-                  <p className="text-legal-text-secondary text-sm">
+                  <h3 className="text-[var(--legal-text-primary)] font-semibold">Balances Do Not Match</h3>
+                  <p className="text-[var(--legal-text-secondary)] text-sm">
                     Please review transactions and client balances to identify discrepancies.
                   </p>
                 </div>
@@ -829,20 +829,20 @@ export const TrustAccountingPage: React.FC = () => {
           </LegalCard>
 
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-legal-text-primary mb-4">Reconciliation History</h3>
+            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Reconciliation History</h3>
 
             <div className="space-y-3">
-              <div className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border">
+              <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h4 className="text-legal-text-primary font-medium">
+                    <h4 className="text-[var(--legal-text-primary)] font-medium">
                       {formatDate(reconciliation.lastReconciledDate)}
                     </h4>
-                    <p className="text-legal-text-muted text-sm">Last successful reconciliation</p>
+                    <p className="text-[var(--legal-text-muted)] text-sm">Last successful reconciliation</p>
                   </div>
                   <div className="text-right">
-                    <p className="text-sm text-legal-text-muted">Balance</p>
-                    <p className="text-lg font-semibold text-legal-gold">
+                    <p className="text-sm text-[var(--legal-text-muted)]">Balance</p>
+                    <p className="text-lg font-semibold text-[var(--legal-accent)]">
                       {formatCurrency(totalTrustBalance)}
                     </p>
                   </div>
@@ -937,13 +937,13 @@ export const TrustAccountingPage: React.FC = () => {
             <LegalCard padding="sm" variant="ghost">
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-legal-text-muted">Current Balance:</span>
-                  <span className="text-legal-text-primary font-medium">
+                  <span className="text-[var(--legal-text-muted)]">Current Balance:</span>
+                  <span className="text-[var(--legal-text-primary)] font-medium">
                     {formatCurrency(clientBalances.find(cb => cb.clientId === transactionForm.clientId)?.balance || 0)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-legal-text-muted">Transaction Amount:</span>
+                  <span className="text-[var(--legal-text-muted)]">Transaction Amount:</span>
                   <span className={cn(
                     'font-medium',
                     transactionForm.type === 'deposit' ? 'text-green-400' : 'text-red-400'
@@ -951,9 +951,9 @@ export const TrustAccountingPage: React.FC = () => {
                     {transactionForm.type === 'deposit' ? '+' : '-'}{formatCurrency(transactionForm.amount)}
                   </span>
                 </div>
-                <div className="flex justify-between border-t border-legal-border pt-2">
-                  <span className="text-legal-text-primary font-semibold">New Balance:</span>
-                  <span className="text-legal-gold font-bold">
+                <div className="flex justify-between border-t border-[var(--legal-border)] pt-2">
+                  <span className="text-[var(--legal-text-primary)] font-semibold">New Balance:</span>
+                  <span className="text-[var(--legal-accent)] font-bold">
                     {formatCurrency(
                       (clientBalances.find(cb => cb.clientId === transactionForm.clientId)?.balance || 0) +
                       (transactionForm.type === 'deposit' ? transactionForm.amount : -transactionForm.amount)
@@ -997,53 +997,53 @@ export const TrustAccountingPage: React.FC = () => {
               >
                 {selectedTransaction.type === 'deposit' ? 'Deposit' : 'Withdrawal'}
               </LegalBadge>
-              <span className="text-3xl font-bold text-legal-gold">
+              <span className="text-3xl font-bold text-[var(--legal-accent)]">
                 {selectedTransaction.type === 'deposit' ? '+' : '-'}
                 {formatCurrency(selectedTransaction.amount)}
               </span>
             </div>
 
-            <div className="space-y-3 bg-legal-surface-elevated p-4 rounded-lg">
+            <div className="space-y-3 bg-[var(--legal-surface-elevated)] p-4 rounded-lg">
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Transaction ID:</span>
-                <span className="text-legal-text-primary font-mono">{selectedTransaction.transactionId}</span>
+                <span className="text-[var(--legal-text-muted)]">Transaction ID:</span>
+                <span className="text-[var(--legal-text-primary)] font-mono">{selectedTransaction.transactionId}</span>
               </div>
 
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Date:</span>
-                <span className="text-legal-text-primary">{formatDate(selectedTransaction.date)}</span>
+                <span className="text-[var(--legal-text-muted)]">Date:</span>
+                <span className="text-[var(--legal-text-primary)]">{formatDate(selectedTransaction.date)}</span>
               </div>
 
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Client:</span>
-                <span className="text-legal-text-primary">{selectedTransaction.clientName}</span>
+                <span className="text-[var(--legal-text-muted)]">Client:</span>
+                <span className="text-[var(--legal-text-primary)]">{selectedTransaction.clientName}</span>
               </div>
 
               {selectedTransaction.referenceNumber && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-legal-text-muted">Reference:</span>
-                  <span className="text-legal-text-primary font-mono">{selectedTransaction.referenceNumber}</span>
+                  <span className="text-[var(--legal-text-muted)]">Reference:</span>
+                  <span className="text-[var(--legal-text-primary)] font-mono">{selectedTransaction.referenceNumber}</span>
                 </div>
               )}
 
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Description:</span>
-                <span className="text-legal-text-primary text-right">{selectedTransaction.description}</span>
+                <span className="text-[var(--legal-text-muted)]">Description:</span>
+                <span className="text-[var(--legal-text-primary)] text-right">{selectedTransaction.description}</span>
               </div>
 
-              <div className="flex justify-between text-sm border-t border-legal-border pt-3">
-                <span className="text-legal-text-muted">Balance After:</span>
-                <span className="text-legal-gold font-bold">{formatCurrency(selectedTransaction.balance || 0)}</span>
-              </div>
-
-              <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Created By:</span>
-                <span className="text-legal-text-primary">{selectedTransaction.createdBy}</span>
+              <div className="flex justify-between text-sm border-t border-[var(--legal-border)] pt-3">
+                <span className="text-[var(--legal-text-muted)]">Balance After:</span>
+                <span className="text-[var(--legal-accent)] font-bold">{formatCurrency(selectedTransaction.balance || 0)}</span>
               </div>
 
               <div className="flex justify-between text-sm">
-                <span className="text-legal-text-muted">Created At:</span>
-                <span className="text-legal-text-primary">{formatDateTime(selectedTransaction.createdAt)}</span>
+                <span className="text-[var(--legal-text-muted)]">Created By:</span>
+                <span className="text-[var(--legal-text-primary)]">{selectedTransaction.createdBy}</span>
+              </div>
+
+              <div className="flex justify-between text-sm">
+                <span className="text-[var(--legal-text-muted)]">Created At:</span>
+                <span className="text-[var(--legal-text-primary)]">{formatDateTime(selectedTransaction.createdAt)}</span>
               </div>
             </div>
 
@@ -1149,16 +1149,16 @@ export const TrustAccountingPage: React.FC = () => {
       >
         <div className="space-y-6">
           <div className="text-center">
-            <RefreshCw className="w-16 h-16 mx-auto mb-4 text-legal-primary" />
-            <h3 className="text-xl font-semibold text-legal-text-primary mb-2">Three-Way Reconciliation</h3>
-            <p className="text-legal-text-muted">
+            <RefreshCw className="w-16 h-16 mx-auto mb-4 text-[var(--legal-primary)]" />
+            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">Three-Way Reconciliation</h3>
+            <p className="text-[var(--legal-text-muted)]">
               Verify that bank statement, book balance, and client ledger all match
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
-            <div className="text-center p-4 bg-legal-surface-elevated rounded-lg border border-legal-border">
-              <p className="text-legal-text-muted text-xs mb-2">Bank Statement</p>
+            <div className="text-center p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+              <p className="text-[var(--legal-text-muted)] text-xs mb-2">Bank Statement</p>
               <LegalInput
                 type="number"
                 step="0.01"
@@ -1168,16 +1168,16 @@ export const TrustAccountingPage: React.FC = () => {
               />
             </div>
 
-            <div className="text-center p-4 bg-legal-surface-elevated rounded-lg border border-legal-border">
-              <p className="text-legal-text-muted text-xs mb-2">Book Balance</p>
-              <p className="text-2xl font-bold text-legal-text-primary">
+            <div className="text-center p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+              <p className="text-[var(--legal-text-muted)] text-xs mb-2">Book Balance</p>
+              <p className="text-2xl font-bold text-[var(--legal-text-primary)]">
                 {formatCurrency(totalTrustBalance)}
               </p>
             </div>
 
-            <div className="text-center p-4 bg-legal-surface-elevated rounded-lg border border-legal-border">
-              <p className="text-legal-text-muted text-xs mb-2">Client Ledger</p>
-              <p className="text-2xl font-bold text-legal-text-primary">
+            <div className="text-center p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+              <p className="text-[var(--legal-text-muted)] text-xs mb-2">Client Ledger</p>
+              <p className="text-2xl font-bold text-[var(--legal-text-primary)]">
                 {formatCurrency(clientBalances.reduce((sum, cb) => sum + cb.balance, 0))}
               </p>
             </div>
@@ -1188,16 +1188,16 @@ export const TrustAccountingPage: React.FC = () => {
             <div className="p-4 bg-green-950/30 border border-green-500/50 rounded-lg flex items-center gap-3">
               <CheckCircle className="w-6 h-6 text-green-400" />
               <div>
-                <h4 className="text-legal-text-primary font-semibold">Ready to Complete</h4>
-                <p className="text-legal-text-secondary text-sm">All balances match. You can complete this reconciliation.</p>
+                <h4 className="text-[var(--legal-text-primary)] font-semibold">Ready to Complete</h4>
+                <p className="text-[var(--legal-text-secondary)] text-sm">All balances match. You can complete this reconciliation.</p>
               </div>
             </div>
           ) : (
             <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg flex items-center gap-3">
               <AlertCircle className="w-6 h-6 text-red-400" />
               <div>
-                <h4 className="text-legal-text-primary font-semibold">Balances Do Not Match</h4>
-                <p className="text-legal-text-secondary text-sm">
+                <h4 className="text-[var(--legal-text-primary)] font-semibold">Balances Do Not Match</h4>
+                <p className="text-[var(--legal-text-secondary)] text-sm">
                   Difference: {formatCurrency(Math.abs(reconciliation.bankStatementBalance - totalTrustBalance))}
                 </p>
               </div>

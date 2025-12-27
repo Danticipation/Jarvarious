@@ -36,8 +36,8 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-display font-bold text-legal-text-primary">Settings</h1>
-        <p className="text-legal-text-secondary mt-1">Configure your legal practice management system</p>
+        <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">Settings</h1>
+        <p className="text-[var(--legal-text-secondary)] mt-1">Configure your legal practice management system</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -54,8 +54,8 @@ export const SettingsPage: React.FC = () => {
                     className={cn(
                       'w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-left',
                       activeSection === section.id
-                        ? 'bg-legal-primary/20 text-legal-primary border border-legal-primary'
-                        : 'text-legal-text-secondary hover:bg-legal-surface-elevated hover:text-legal-text-primary'
+                        ? 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)] border border-[var(--legal-primary)]'
+                        : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-elevated)] hover:text-[var(--legal-text-primary)]'
                     )}
                   >
                     <Icon className="w-5 h-5" />
@@ -72,7 +72,7 @@ export const SettingsPage: React.FC = () => {
           {/* Appearance & Data Mode */}
           {activeSection === 'appearance' && (
             <div>
-              <h2 className="text-2xl font-semibold text-legal-text-primary mb-6">Appearance & Data Mode</h2>
+              <h2 className="text-2xl font-semibold text-[var(--legal-text-primary)] mb-6">Appearance & Data Mode</h2>
               <SettingsPanel />
             </div>
           )}
@@ -80,7 +80,7 @@ export const SettingsPage: React.FC = () => {
           {/* Firm Profile */}
           {activeSection === 'firm' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-legal-text-primary mb-6">Firm Profile</h2>
+              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Firm Profile</h2>
 
               <div className="space-y-4">
                 <div>
@@ -128,7 +128,7 @@ export const SettingsPage: React.FC = () => {
           {activeSection === 'users' && (
             <LegalCard padding="md">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-legal-text-primary">Users & Roles</h2>
+                <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Users & Roles</h2>
                 <LegalButton variant="primary" size="sm">
                   Add User
                 </LegalButton>
@@ -142,11 +142,11 @@ export const SettingsPage: React.FC = () => {
                 ].map((user, index) => (
                   <div
                     key={index}
-                    className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border flex items-center justify-between"
+                    className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
                   >
                     <div>
-                      <h4 className="text-legal-text-primary font-medium">{user.name}</h4>
-                      <p className="text-legal-text-muted text-sm">
+                      <h4 className="text-[var(--legal-text-primary)] font-medium">{user.name}</h4>
+                      <p className="text-[var(--legal-text-muted)] text-sm">
                         {user.role} • {user.email}
                       </p>
                     </div>
@@ -166,7 +166,7 @@ export const SettingsPage: React.FC = () => {
           {/* Billing Rates */}
           {activeSection === 'billing' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-legal-text-primary mb-6">Billing Rates</h2>
+              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Billing Rates</h2>
 
               <div className="space-y-4">
                 <div>
@@ -194,7 +194,7 @@ export const SettingsPage: React.FC = () => {
           {/* Integrations */}
           {activeSection === 'integrations' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-legal-text-primary mb-6">Integrations</h2>
+              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Integrations</h2>
 
               <div className="space-y-4">
                 {[
@@ -207,16 +207,16 @@ export const SettingsPage: React.FC = () => {
                   return (
                     <div
                       key={index}
-                      className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border flex items-center justify-between"
+                      className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="p-3 bg-legal-primary/20 rounded-lg">
-                          <Icon className="w-6 h-6 text-legal-primary" />
+                        <div className="p-3 bg-[var(--legal-primary)]/20 rounded-lg">
+                          <Icon className="w-6 h-6 text-[var(--legal-primary)]" />
                         </div>
 
                         <div>
-                          <h4 className="text-legal-text-primary font-medium">{integration.name}</h4>
-                          <p className="text-legal-text-muted text-sm">{integration.description}</p>
+                          <h4 className="text-[var(--legal-text-primary)] font-medium">{integration.name}</h4>
+                          <p className="text-[var(--legal-text-muted)] text-sm">{integration.description}</p>
                         </div>
                       </div>
 
@@ -239,7 +239,7 @@ export const SettingsPage: React.FC = () => {
           {/* Notifications */}
           {activeSection === 'notifications' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-legal-text-primary mb-6">Notification Preferences</h2>
+              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Notification Preferences</h2>
 
               <div className="space-y-4">
                 {[
@@ -250,11 +250,11 @@ export const SettingsPage: React.FC = () => {
                 ].map((pref, index) => (
                   <div
                     key={index}
-                    className="p-4 bg-legal-surface-elevated rounded-lg border border-legal-border flex items-center justify-between"
+                    className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
                   >
                     <div>
-                      <h4 className="text-legal-text-primary font-medium">{pref.label}</h4>
-                      <p className="text-legal-text-muted text-sm">{pref.description}</p>
+                      <h4 className="text-[var(--legal-text-primary)] font-medium">{pref.label}</h4>
+                      <p className="text-[var(--legal-text-muted)] text-sm">{pref.description}</p>
                     </div>
 
                     <div className="legal-toggle">
@@ -271,15 +271,15 @@ export const SettingsPage: React.FC = () => {
           {/* Security */}
           {activeSection === 'security' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-legal-text-primary mb-6">Security Settings</h2>
+              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Security Settings</h2>
 
               <div className="space-y-4">
                 <div>
                   <label className="legal-label">Two-Factor Authentication</label>
-                  <div className="flex items-center justify-between p-4 bg-legal-surface-elevated rounded-lg border border-legal-border">
+                  <div className="flex items-center justify-between p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
                     <div>
-                      <p className="text-legal-text-primary font-medium">Enable 2FA</p>
-                      <p className="text-legal-text-muted text-sm">Add an extra layer of security</p>
+                      <p className="text-[var(--legal-text-primary)] font-medium">Enable 2FA</p>
+                      <p className="text-[var(--legal-text-muted)] text-sm">Add an extra layer of security</p>
                     </div>
                     <LegalButton variant="primary" size="sm">
                       Enable

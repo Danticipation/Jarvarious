@@ -127,7 +127,7 @@ export const MatterDetail: React.FC = () => {
       <div>
         <button
           onClick={() => navigate('/legal/matters')}
-          className="flex items-center gap-2 text-sm text-legal-text-secondary hover:text-legal-primary transition-colors mb-4"
+          className="flex items-center gap-2 text-sm text-[var(--legal-text-secondary)] hover:text-[var(--legal-primary)] transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Matters
@@ -138,12 +138,12 @@ export const MatterDetail: React.FC = () => {
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-2">
-            <h1 className="text-3xl font-display font-bold text-legal-text-primary">{currentMatter.title}</h1>
+            <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">{currentMatter.title}</h1>
             <MatterStatusBadge status={currentMatter.status} />
           </div>
 
-          <div className="flex items-center gap-4 text-sm text-legal-text-secondary">
-            <span className="font-mono text-legal-primary">#{currentMatter.matterNumber}</span>
+          <div className="flex items-center gap-4 text-sm text-[var(--legal-text-secondary)]">
+            <span className="font-mono text-[var(--legal-primary)]">#{currentMatter.matterNumber}</span>
             <span>•</span>
             <span>Client: {currentMatter.clientName}</span>
             <span>•</span>
@@ -179,13 +179,13 @@ export const MatterDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs text-legal-text-muted uppercase tracking-wide">Description</label>
-                      <p className="text-sm text-legal-text-primary mt-1 legal-content">{currentMatter.description}</p>
+                      <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Description</label>
+                      <p className="text-sm text-[var(--legal-text-primary)] mt-1 legal-content">{currentMatter.description}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Practice Area</label>
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Practice Area</label>
                         <div className="mt-1">
                           <LegalBadge variant="ghost">
                             <span>{practiceAreaConfig.icon}</span>
@@ -195,8 +195,8 @@ export const MatterDetail: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Billing Type</label>
-                        <p className="text-sm text-legal-text-primary mt-1">
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Billing Type</label>
+                        <p className="text-sm text-[var(--legal-text-primary)] mt-1">
                           {currentMatter.billingType === 'contingency' &&
                             `Contingency (${currentMatter.contingencyPercentage}%)`}
                           {currentMatter.billingType === 'hourly' &&
@@ -207,17 +207,17 @@ export const MatterDetail: React.FC = () => {
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">
                           Responsible Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.responsibleAttorney}</p>
+                        <p className="text-sm text-[var(--legal-text-primary)] mt-1">{currentMatter.responsibleAttorney}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">
                           Originating Attorney
                         </label>
-                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.originatingAttorney}</p>
+                        <p className="text-sm text-[var(--legal-text-primary)] mt-1">{currentMatter.originatingAttorney}</p>
                       </div>
                     </div>
                   </div>
@@ -244,18 +244,18 @@ export const MatterDetail: React.FC = () => {
                   <LegalCardContent>
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Court</label>
-                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.courtInfo.courtName}</p>
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Court</label>
+                        <p className="text-sm text-[var(--legal-text-primary)] mt-1">{currentMatter.courtInfo.courtName}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Case Number</label>
-                        <p className="text-sm font-mono text-legal-primary mt-1">{currentMatter.courtInfo.caseNumber}</p>
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Case Number</label>
+                        <p className="text-sm font-mono text-[var(--legal-primary)] mt-1">{currentMatter.courtInfo.caseNumber}</p>
                       </div>
 
                       <div>
-                        <label className="text-xs text-legal-text-muted uppercase tracking-wide">Judge</label>
-                        <p className="text-sm text-legal-text-primary mt-1">{currentMatter.courtInfo.judge}</p>
+                        <label className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Judge</label>
+                        <p className="text-sm text-[var(--legal-text-primary)] mt-1">{currentMatter.courtInfo.judge}</p>
                       </div>
                     </div>
                   </LegalCardContent>
@@ -273,14 +273,14 @@ export const MatterDetail: React.FC = () => {
                       {currentMatter.relatedParties.map(party => (
                         <div
                           key={party.partyId}
-                          className="flex items-center justify-between p-3 rounded-lg bg-legal-surface-light"
+                          className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)]"
                         >
                           <div>
-                            <p className="text-sm font-medium text-legal-text-primary">{party.name}</p>
-                            <p className="text-xs text-legal-text-muted mt-0.5">{party.role}</p>
+                            <p className="text-sm font-medium text-[var(--legal-text-primary)]">{party.name}</p>
+                            <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">{party.role}</p>
                           </div>
                           {party.contactInfo && (
-                            <p className="text-xs text-legal-text-secondary">{party.contactInfo}</p>
+                            <p className="text-xs text-[var(--legal-text-secondary)]">{party.contactInfo}</p>
                           )}
                         </div>
                       ))}
@@ -314,18 +314,18 @@ export const MatterDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Total Time Logged</p>
-                      <p className="text-2xl font-bold text-legal-text-primary mt-1">45.5 hrs</p>
+                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Total Time Logged</p>
+                      <p className="text-2xl font-bold text-[var(--legal-text-primary)] mt-1">45.5 hrs</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Unbilled Amount</p>
-                      <p className="text-2xl font-bold text-legal-gold mt-1">{formatCurrency(15925)}</p>
+                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Unbilled Amount</p>
+                      <p className="text-2xl font-bold text-[var(--legal-accent)] mt-1">{formatCurrency(15925)}</p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-legal-text-muted uppercase tracking-wide">Documents</p>
-                      <p className="text-2xl font-bold text-legal-text-primary mt-1">12</p>
+                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Documents</p>
+                      <p className="text-2xl font-bold text-[var(--legal-text-primary)] mt-1">12</p>
                     </div>
                   </div>
                 </LegalCardContent>
