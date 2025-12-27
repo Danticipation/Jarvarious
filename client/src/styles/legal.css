@@ -15,72 +15,114 @@
    ========================================================================= */
 
 :root {
-  /* Color Palette - Navy & Gold (Unified) */
+  /* ============================================================
+     BRAND COLOR PALETTE - Navy & Gold Only
+     ============================================================ */
+
+  /* Navy Scale */
+  --legal-navy-950: #0a1628;
   --legal-navy-900: #0f2140;
   --legal-navy-800: #1e4778;
   --legal-navy-700: #3d72b4;
-  --legal-gold: #d4a017;
-  --legal-gold-400: #e6b422;
+  --legal-navy-600: #5a8fd3;
+  --legal-navy-500: #7aa8e0;
 
-  /* Primary Colors */
-  --legal-primary: #1e4778;
-  --legal-primary-hover: #3d72b4;
-  --legal-primary-dark: #0f2140;
+  /* Gold Scale */
+  --legal-gold-700: #a67c00;
+  --legal-gold-600: #d4a017;
+  --legal-gold-500: #e6b422;
+  --legal-gold-400: #f0c24d;
+  --legal-gold-300: #f5d278;
 
-  /* Backgrounds (Dark Mode Default) */
-  --legal-bg-primary: #0f2140;
-  --legal-bg-secondary: #0a1628;
-  --legal-surface-sidebar: #0f2140;
+  /* Semantic Status Colors (Sparingly Used) */
+  --legal-success: #10b981;
+  --legal-warning: #f59e0b;
+  --legal-error: #ef4444;
+  --legal-info: var(--legal-navy-700);
+
+  /* ============================================================
+     SEMANTIC TOKENS - Dark Mode (Default)
+     ============================================================ */
+
+  /* Primary Brand Colors */
+  --legal-primary: var(--legal-navy-800);
+  --legal-primary-hover: var(--legal-navy-700);
+  --legal-primary-active: var(--legal-navy-900);
+  --legal-accent: var(--legal-gold-600);
+  --legal-accent-hover: var(--legal-gold-500);
+
+  /* Backgrounds */
+  --legal-bg-primary: var(--legal-navy-950);
+  --legal-bg-secondary: var(--legal-navy-900);
+  --legal-bg-tertiary: var(--legal-navy-800);
+
+  /* Surfaces */
+  --legal-surface-sidebar: var(--legal-navy-900);
   --legal-surface-elevated: #1a2f4f;
-  --legal-surface-hover: rgba(61, 114, 180, 0.15);
-  --legal-surface-input: rgba(30, 71, 120, 0.3);
+  --legal-surface-raised: rgba(30, 71, 120, 0.15);
+  --legal-surface-hover: rgba(30, 71, 120, 0.08);
+  --legal-surface-input: rgba(30, 71, 120, 0.2);
 
-  /* Text Colors (Dark Mode Default) */
+  /* Text */
   --legal-text-primary: #ffffff;
-  --legal-text-secondary: #d1d5db;
+  --legal-text-secondary: #e5e7eb;
   --legal-text-muted: #9ca3af;
+  --legal-text-disabled: #6b7280;
+  --legal-text-inverse: var(--legal-navy-900);
 
-  /* Borders (Dark Mode Default) */
-  --legal-border: rgba(212, 160, 23, 0.2);
+  /* Borders */
+  --legal-border: rgba(30, 71, 120, 0.2);
+  --legal-border-subtle: rgba(30, 71, 120, 0.1);
+  --legal-border-strong: rgba(30, 71, 120, 0.4);
+  --legal-border-accent: rgba(212, 160, 23, 0.3);
 
-  /* Spacing System */
-  --legal-space-xs: 0.5rem;    /* 8px */
-  --legal-space-sm: 0.75rem;   /* 12px */
-  --legal-space-md: 1rem;      /* 16px */
-  --legal-space-lg: 1.5rem;    /* 24px */
-  --legal-space-xl: 2rem;      /* 32px */
-  --legal-space-2xl: 3rem;     /* 48px */
+  /* ============================================================
+     SPACING SYSTEM - 4px Grid
+     ============================================================ */
 
-  /* Border System */
-  --legal-border-width: 2px;
-  --legal-border-width-thick: 4px;
-  --legal-border-radius: 0.75rem;       /* 12px */
-  --legal-border-radius-lg: 1rem;       /* 16px */
-  --legal-border-radius-xl: 1.25rem;    /* 20px - YoBot standard */
+  --legal-space-1: 0.25rem;   /* 4px */
+  --legal-space-2: 0.5rem;    /* 8px */
+  --legal-space-3: 0.75rem;   /* 12px */
+  --legal-space-4: 1rem;      /* 16px */
+  --legal-space-6: 1.5rem;    /* 24px */
+  --legal-space-8: 2rem;      /* 32px */
+  --legal-space-12: 3rem;     /* 48px */
+  --legal-space-16: 4rem;     /* 64px */
+  --legal-space-20: 5rem;     /* 80px */
 
-  /* Shadows & Glows */
-  --legal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --legal-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
-  --legal-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
-  --legal-shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.25);
-  --legal-shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.35);
+  /* ============================================================
+     BORDER SYSTEM - Single, Consistent
+     ============================================================ */
 
-  --legal-glow-blue: 0 0 20px rgba(13, 130, 218, 0.5);
-  --legal-glow-blue-intense: 0 0 30px rgba(13, 130, 218, 0.8);
-  --legal-glow-blue-soft: 0 0 15px rgba(13, 130, 218, 0.3);
-  --legal-glow-gold: 0 0 20px rgba(240, 180, 41, 0.4);
-  --legal-glow-gold-intense: 0 0 30px rgba(240, 180, 41, 0.7);
-  --legal-glow-gold-soft: 0 0 15px rgba(240, 180, 41, 0.2);
-  --legal-glow-green: 0 0 20px rgba(16, 185, 129, 0.5);
-  --legal-glow-red: 0 0 20px rgba(239, 68, 68, 0.5);
-  --legal-glow-purple: 0 0 20px rgba(168, 85, 247, 0.5);
+  --legal-border-width: 1px;
+  --legal-border-width-thick: 2px;
+  --legal-radius-sm: 0.5rem;      /* 8px */
+  --legal-radius-md: 0.75rem;     /* 12px */
+  --legal-radius-lg: 1rem;        /* 16px */
+  --legal-radius-xl: 1.25rem;     /* 20px */
+  --legal-radius-full: 9999px;
 
-  /* Transitions */
+  /* ============================================================
+     ELEVATION - Subtle Shadows (No Glows)
+     ============================================================ */
+
+  --legal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --legal-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --legal-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.16);
+  --legal-shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.20);
+
+  /* ============================================================
+     TRANSITIONS
+     ============================================================ */
+
   --legal-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --legal-transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
   --legal-transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
 
-  /* Z-Index Scale */
+  /* ============================================================
+     Z-INDEX SCALE
+     ============================================================ */
+
   --legal-z-base: 1;
   --legal-z-dropdown: 1000;
   --legal-z-sticky: 1020;
@@ -92,53 +134,52 @@
 }
 
 /* ============================================================================
-   LIGHT THEME OVERRIDES
+   LIGHT THEME OVERRIDES - Premium Light Mode
    ========================================================================= */
 
 .light {
-  /* Backgrounds (Light Mode) */
-  --legal-bg-primary: #f9fafb;
+  /* Backgrounds */
+  --legal-bg-primary: #fafbfc;
   --legal-bg-secondary: #ffffff;
+  --legal-bg-tertiary: #f5f7fa;
+
+  /* Surfaces */
   --legal-surface-sidebar: #ffffff;
   --legal-surface-elevated: #ffffff;
-  --legal-surface-hover: rgba(30, 71, 120, 0.08);
-  --legal-surface-input: #f3f4f6;
+  --legal-surface-raised: #f5f7fa;
+  --legal-surface-hover: rgba(30, 71, 120, 0.05);
+  --legal-surface-input: #f8f9fa;
 
-  /* Text Colors (Light Mode) */
-  --legal-text-primary: #0f2140;
-  --legal-text-secondary: #1e4778;
-  --legal-text-muted: #627d98;
-
-  /* Borders (Light Mode) */
-  --legal-border: rgba(30, 71, 120, 0.15);
-
-  /* Shadows */
-  --legal-shadow-sm: 0 1px 3px rgba(15, 33, 64, 0.1);
-  --legal-shadow-md: 0 4px 6px rgba(15, 33, 64, 0.15);
-  --legal-shadow-lg: 0 10px 20px rgba(15, 33, 64, 0.2);
-}
-
-.dark {
-  /* Dark Theme Colors (default) */
-  --legal-bg-primary: #000000;
-  --legal-bg-secondary: #0a0a0a;
-  --legal-bg-tertiary: #141414;
-  --legal-bg-elevated: #1a1a1a;
-  --legal-bg-glass: rgba(26, 26, 26, 0.7);
-
-  /* Text Colors */
-  --legal-text-primary: #f9fafb;
-  --legal-text-secondary: #d1d5db;
-  --legal-text-muted: #9ca3af;
+  /* Text */
+  --legal-text-primary: var(--legal-navy-900);
+  --legal-text-secondary: var(--legal-navy-800);
+  --legal-text-muted: #64748b;
+  --legal-text-disabled: #94a3b8;
+  --legal-text-inverse: #ffffff;
 
   /* Borders */
-  --legal-border-color: rgba(13, 130, 218, 0.3);
-  --legal-border-light: rgba(255, 255, 255, 0.1);
+  --legal-border: rgba(15, 33, 64, 0.12);
+  --legal-border-subtle: rgba(15, 33, 64, 0.08);
+  --legal-border-strong: rgba(15, 33, 64, 0.20);
+  --legal-border-accent: rgba(212, 160, 23, 0.25);
 
-  /* Shadows */
-  --legal-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --legal-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.3);
-  --legal-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.4);
+  /* Shadows - More pronounced in light mode */
+  --legal-shadow-sm: 0 1px 3px rgba(15, 33, 64, 0.08);
+  --legal-shadow-md: 0 2px 8px rgba(15, 33, 64, 0.12);
+  --legal-shadow-lg: 0 8px 16px rgba(15, 33, 64, 0.16);
+  --legal-shadow-xl: 0 12px 24px rgba(15, 33, 64, 0.20);
+
+  /* Primary Colors - Slightly adjusted for light backgrounds */
+  --legal-primary: var(--legal-navy-800);
+  --legal-primary-hover: var(--legal-navy-700);
+  --legal-accent: var(--legal-gold-600);
+  --legal-accent-hover: var(--legal-gold-500);
+}
+
+/* Dark mode is the default - all dark colors are in :root */
+.dark {
+  /* Explicitly set to ensure consistency */
+  color-scheme: dark;
 }
 
 /* ============================================================================
@@ -153,12 +194,12 @@
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Headings - DM Sans per prompt */
+/* Headings - DM Sans */
 h1, h2, h3, h4, h5, h6 {
   font-family: 'DM Sans', 'Source Sans Pro', system-ui, sans-serif;
   font-weight: 600;
-  margin-bottom: var(--legal-space-md);
-  color: #f9fafb;
+  margin-bottom: var(--legal-space-4);
+  color: var(--legal-text-primary);
 }
 
 /* Legal Content Typography - Crimson Pro per prompt */
@@ -192,42 +233,40 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================================================
-   LEGAL CARD COMPONENT
+   LEGAL CARD COMPONENT - Calmer, Professional
    ========================================================================= */
 
 .legal-card {
-  background: rgba(26, 26, 26, 0.7);
-  backdrop-filter: blur(14px) saturate(180%);
-  border: 2px solid #0d82da;
-  border-radius: var(--legal-border-radius-lg);
-  box-shadow: var(--legal-glow-blue);
+  background: var(--legal-surface-elevated);
+  border: var(--legal-border-width) solid var(--legal-border);
+  border-radius: var(--legal-radius-lg);
+  box-shadow: var(--legal-shadow-sm);
   transition: all var(--legal-transition-base);
 }
 
 .legal-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--legal-glow-blue-intense);
-  border-color: #3d9ae3;
+  box-shadow: var(--legal-shadow-md);
+  border-color: var(--legal-border-strong);
 }
 
 .legal-card-premium {
-  border: 2px solid #f59e0b;
-  box-shadow: var(--legal-glow-gold);
+  border-color: var(--legal-border-accent);
+  background: linear-gradient(to bottom, rgba(212, 160, 23, 0.05), transparent);
 }
 
 .legal-card-premium:hover {
-  box-shadow: var(--legal-glow-gold-intense);
-  border-color: #fbbf24;
+  box-shadow: var(--legal-shadow-md);
+  border-color: var(--legal-accent);
 }
 
 .legal-card-success {
-  border: 2px solid #10b981;
-  box-shadow: var(--legal-glow-green);
+  border-color: rgba(16, 185, 129, 0.3);
+  background: linear-gradient(to bottom, rgba(16, 185, 129, 0.05), transparent);
 }
 
 .legal-card-danger {
-  border: 2px solid #ef4444;
-  box-shadow: var(--legal-glow-red);
+  border-color: rgba(239, 68, 68, 0.3);
+  background: linear-gradient(to bottom, rgba(239, 68, 68, 0.05), transparent);
 }
 
 /* ============================================================================
@@ -304,50 +343,40 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================================================
-   SIDEBAR NAVIGATION
+   SIDEBAR NAVIGATION - Grid Based (Not Fixed)
    ========================================================================= */
 
 .legal-sidebar {
-  background: linear-gradient(180deg, #000000 0%, #0a0a0a 100%);
-  border-right: 2px solid #0d82da;
-  box-shadow: var(--legal-glow-blue);
-  width: 280px;
-  height: 100vh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: var(--legal-z-fixed);
+  background: var(--legal-surface-sidebar);
+  border-right: var(--legal-border-width) solid var(--legal-border);
   overflow-y: auto;
   transition: transform var(--legal-transition-base);
-}
-
-.legal-sidebar-collapsed {
-  transform: translateX(-280px);
+  /* No fixed positioning - controlled by grid layout */
 }
 
 .legal-nav-item {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem 1rem;
-  margin: 0.25rem 0.5rem;
-  border-radius: var(--legal-border-radius);
-  color: #d1d5db;
+  gap: var(--legal-space-3);
+  padding: var(--legal-space-3) var(--legal-space-4);
+  margin: var(--legal-space-1) var(--legal-space-2);
+  border-radius: var(--legal-radius-md);
+  color: var(--legal-text-secondary);
   text-decoration: none;
   transition: all var(--legal-transition-fast);
   cursor: pointer;
+  font-weight: 500;
 }
 
 .legal-nav-item:hover {
-  background-color: rgba(13, 130, 218, 0.1);
-  color: #3d9ae3;
+  background-color: var(--legal-surface-hover);
+  color: var(--legal-text-primary);
 }
 
 .legal-nav-item-active {
-  background-color: rgba(13, 130, 218, 0.2);
-  border: 1px solid #0d82da;
-  color: #0d82da;
-  box-shadow: 0 0 10px rgba(13, 130, 218, 0.3);
+  background-color: rgba(212, 160, 23, 0.15);
+  border: var(--legal-border-width) solid var(--legal-accent);
+  color: var(--legal-accent);
 }
 
 .legal-nav-icon {
@@ -369,28 +398,27 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================================================
-   TOPBAR
+   TOPBAR - Clean, Minimal
    ========================================================================= */
 
 .legal-topbar {
-  background: linear-gradient(90deg, #000000 0%, #0a0a0a 100%);
-  border-bottom: 2px solid #0d82da;
-  box-shadow: var(--legal-glow-blue);
+  background: var(--legal-surface-elevated);
+  border-bottom: var(--legal-border-width) solid var(--legal-border);
   height: 64px;
   display: flex;
   align-items: center;
-  padding: 0 var(--legal-space-lg);
+  padding: 0 var(--legal-space-6);
   position: sticky;
   top: 0;
   z-index: var(--legal-z-sticky);
 }
 
 .legal-search {
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(13, 130, 218, 0.3);
-  border-radius: var(--legal-border-radius);
-  padding: 0.5rem 1rem;
-  color: #f9fafb;
+  background-color: var(--legal-surface-input);
+  border: var(--legal-border-width) solid var(--legal-border);
+  border-radius: var(--legal-radius-md);
+  padding: var(--legal-space-2) var(--legal-space-4);
+  color: var(--legal-text-primary);
   width: 100%;
   max-width: 400px;
   transition: all var(--legal-transition-fast);
@@ -398,13 +426,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .legal-search:focus {
   outline: none;
-  border-color: #0d82da;
-  box-shadow: 0 0 0 3px rgba(13, 130, 218, 0.1);
-  background-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--legal-primary);
+  box-shadow: 0 0 0 3px rgba(30, 71, 120, 0.1);
+  background-color: var(--legal-bg-secondary);
 }
 
 .legal-search::placeholder {
-  color: #9ca3af;
+  color: var(--legal-text-muted);
 }
 
 /* ============================================================================
@@ -500,63 +528,65 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ============================================================================
-   BUTTONS
+   BUTTONS - Professional, Subtle
    ========================================================================= */
 
 .legal-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.625rem 1.25rem;
-  border-radius: var(--legal-border-radius);
+  gap: var(--legal-space-2);
+  padding: var(--legal-space-2) var(--legal-space-4);
+  border-radius: var(--legal-radius-md);
   font-weight: 600;
   font-size: 0.875rem;
   cursor: pointer;
   transition: all var(--legal-transition-fast);
-  border: none;
+  border: var(--legal-border-width) solid transparent;
 }
 
 .legal-btn-primary {
-  background: linear-gradient(135deg, #0d82da 0%, #0b6ab5 100%);
+  background: var(--legal-primary);
   color: white;
-  border: 1px solid #0d82da;
-  box-shadow: 0 0 15px rgba(13, 130, 218, 0.4);
+  border-color: var(--legal-primary);
 }
 
-.legal-btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 25px rgba(13, 130, 218, 0.6);
+.legal-btn-primary:hover:not(:disabled) {
+  background: var(--legal-primary-hover);
+  border-color: var(--legal-primary-hover);
+}
+
+.legal-btn-primary:active:not(:disabled) {
+  background: var(--legal-primary-active);
+  transform: scale(0.98);
 }
 
 .legal-btn-premium {
-  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
-  color: white;
-  border: 1px solid #f59e0b;
-  box-shadow: 0 0 15px rgba(245, 158, 11, 0.4);
+  background: var(--legal-accent);
+  color: var(--legal-text-inverse);
+  border-color: var(--legal-accent);
 }
 
-.legal-btn-premium:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 0 25px rgba(245, 158, 11, 0.6);
+.legal-btn-premium:hover:not(:disabled) {
+  background: var(--legal-accent-hover);
+  border-color: var(--legal-accent-hover);
 }
 
 .legal-btn-ghost {
   background: transparent;
-  color: #d1d5db;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: var(--legal-text-secondary);
+  border-color: var(--legal-border);
 }
 
-.legal-btn-ghost:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  border-color: #0d82da;
-  color: #3d9ae3;
+.legal-btn-ghost:hover:not(:disabled) {
+  background-color: var(--legal-surface-hover);
+  border-color: var(--legal-border-strong);
+  color: var(--legal-text-primary);
 }
 
 .legal-btn:disabled {
-  opacity: 0.5;
+  opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
 }
 
 /* ============================================================================
@@ -663,27 +693,19 @@ h1, h2, h3, h4, h5, h6 {
    ========================================================================= */
 
 .legal-glass {
-  background: rgba(26, 26, 26, 0.7);
-  backdrop-filter: blur(14px) saturate(180%);
+  background: var(--legal-surface-elevated);
+  backdrop-filter: blur(8px) saturate(120%);
 }
 
-.legal-glow-blue {
-  box-shadow: var(--legal-glow-blue);
-}
-
-.legal-glow-gold {
-  box-shadow: var(--legal-glow-gold);
-}
-
-.legal-text-gradient-blue {
-  background: linear-gradient(135deg, #0d82da 0%, #3d9ae3 100%);
+.legal-text-gradient-navy {
+  background: linear-gradient(135deg, var(--legal-navy-800) 0%, var(--legal-navy-700) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .legal-text-gradient-gold {
-  background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+  background: linear-gradient(135deg, var(--legal-gold-600) 0%, var(--legal-gold-500) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -691,7 +713,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .legal-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(13, 130, 218, 0.5) transparent;
+  scrollbar-color: var(--legal-primary) transparent;
 }
 
 .legal-scrollbar::-webkit-scrollbar {
@@ -703,39 +725,31 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .legal-scrollbar::-webkit-scrollbar-thumb {
-  background-color: rgba(13, 130, 218, 0.5);
-  border-radius: 9999px;
+  background-color: var(--legal-primary);
+  border-radius: var(--legal-radius-full);
 }
 
 .legal-scrollbar::-webkit-scrollbar-thumb:hover {
-  background-color: rgba(13, 130, 218, 0.7);
+  background-color: var(--legal-primary-hover);
 }
 
 /* ============================================================================
    ADDITIONAL UTILITY CLASSES
    ========================================================================= */
 
-/* Hover Effects */
+/* Hover Effects - Subtle */
 .legal-hover-lift {
   transition: all var(--legal-transition-base);
 }
 
 .legal-hover-lift:hover {
-  transform: translateY(-2px);
-}
-
-.legal-hover-glow {
-  transition: all var(--legal-transition-base);
-}
-
-.legal-hover-glow:hover {
-  box-shadow: var(--legal-glow-blue-intense);
+  box-shadow: var(--legal-shadow-md);
 }
 
 /* Focus States */
 .legal-focus-ring:focus {
   outline: none;
-  box-shadow: 0 0 0 3px rgba(13, 130, 218, 0.3);
+  box-shadow: 0 0 0 3px rgba(30, 71, 120, 0.2);
 }
 
 /* Interactive States */
