@@ -66,6 +66,7 @@ export const LegalLayout: React.FC = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
   const location = useLocation();
 
   const isActive = (path: string): boolean => {
@@ -82,10 +83,12 @@ export const LegalLayout: React.FC = () => {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
-  // Close mobile menu on desktop resize
+  // Close mobile menu on desktop resize & update isDesktop
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth >= 1024) {
+      const desktop = window.innerWidth >= 1024;
+      setIsDesktop(desktop);
+      if (desktop) {
         setMobileMenuOpen(false);
       }
     };
@@ -123,11 +126,14 @@ export const LegalLayout: React.FC = () => {
       className="min-h-screen bg-[var(--legal-bg-primary)] text-[var(--legal-text-primary)]"
       style={{
         display: 'grid',
-        gridTemplateColumns: `${sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px 1fr`,
+        gridTemplateColumns: isDesktop ? `${sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px 1fr` : '1fr',
         gridTemplateRows: 'auto 1fr',
-        gridTemplateAreas: `
+        gridTemplateAreas: isDesktop ? `
           "sidebar header"
           "sidebar main"
+        ` : `
+          "header"
+          "main"
         `,
       }}
     >
@@ -135,7 +141,7 @@ export const LegalLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 bg-black/50 lg:hidden"
-          style={{ zIndex: 'var(--lf-z-modal-backdrop)' }}
+          style={{ zIndex: 'var(--legal-z-modal-backdrop)' }}
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close mobile menu"
         />
@@ -154,7 +160,7 @@ export const LegalLayout: React.FC = () => {
         style={{
           gridArea: 'sidebar',
           width: sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
-          zIndex: 'var(--lf-z-modal)',
+          zIndex: 'var(--legal-z-modal)',
         }}
       >
         {/* Logo Section */}
@@ -247,7 +253,7 @@ export const LegalLayout: React.FC = () => {
       {/* ================================================================== */}
       <header
         className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0"
-        style={{ gridArea: 'header', zIndex: 'var(--lf-z-sticky)' }}
+        style={{ gridArea: 'header', zIndex: 'var(--legal-z-sticky)' }}
       >
         {/* Mobile Menu Button */}
         <button
@@ -296,7 +302,7 @@ export const LegalLayout: React.FC = () => {
             {showNotifications && (
               <div
                 className="absolute right-0 mt-2 w-80 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto"
-                style={{ zIndex: 'var(--lf-z-dropdown)' }}
+                style={{ zIndex: 'var(--legal-z-dropdown)' }}
               >
                 <div className="px-4 py-3 border-b border-[var(--legal-border)]">
                   <h3 className="font-semibold text-[var(--legal-text-primary)] text-sm">Notifications</h3>
@@ -348,7 +354,7 @@ export const LegalLayout: React.FC = () => {
             {showProfileMenu && (
               <div
                 className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2"
-                style={{ zIndex: 'var(--lf-z-dropdown)' }}
+                style={{ zIndex: 'var(--legal-z-dropdown)' }}
               >
                 <div className="px-4 py-3 border-b border-[var(--legal-border)]">
                   <p className="font-semibold text-[var(--legal-text-primary)] text-sm">John Doe</p>
