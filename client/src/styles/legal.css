@@ -143,24 +143,26 @@
    ========================================================================= */
 
 .light {
-  /* Main Content Backgrounds - Light & Clean */
-  --legal-bg-primary: #f5f7fa;
-  --legal-bg-secondary: #ffffff;
-  --legal-bg-tertiary: #e8edf2;
+  /* LIGHT MODE - Bright, Clean Professional Interface */
+
+  /* Main Content Backgrounds - Bright White & Off-White */
+  --legal-bg-primary: #ffffff;
+  --legal-bg-secondary: #f8fafc;
+  --legal-bg-tertiary: #f1f5f9;
 
   /* Sidebar Stays Dark - Professional Contrast */
   --legal-surface-sidebar: var(--legal-navy-900);
 
-  /* Content Surfaces - White & Elevated */
+  /* Content Surfaces - Pure White with Subtle Tints */
   --legal-surface-elevated: #ffffff;
-  --legal-surface-raised: #f5f7fa;
-  --legal-surface-hover: rgba(30, 71, 120, 0.08);
+  --legal-surface-raised: #f8fafc;
+  --legal-surface-hover: rgba(30, 71, 120, 0.05);
   --legal-surface-input: #ffffff;
 
-  /* Main Content Text - STRONG CONTRAST - Dark Navy on Light Backgrounds */
-  --legal-text-primary: #0a1628;
-  --legal-text-secondary: #0f2140;
-  --legal-text-muted: #475569;
+  /* Main Content Text - MAXIMUM CONTRAST - Almost Black on White */
+  --legal-text-primary: #0f172a;
+  --legal-text-secondary: #334155;
+  --legal-text-muted: #64748b;
   --legal-text-disabled: #94a3b8;
 
   /* Sidebar Text - Light on Dark (same as dark mode) */

@@ -20,6 +20,8 @@ import {
   Search,
   Bell,
   User,
+  Menu,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
@@ -59,6 +61,7 @@ export const LegalLayout: React.FC = () => {
     const stored = localStorage.getItem(STORAGE_KEY);
     return stored ? JSON.parse(stored) : false;
   });
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
@@ -206,9 +209,22 @@ export const LegalLayout: React.FC = () => {
       {/* HEADER */}
       {/* ================================================================== */}
       <header
-        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0 z-30"
-        style={{ gridArea: 'header' }}
+        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0"
+        style={{ gridArea: 'header', zIndex: 'var(--lf-z-sticky)' }}
       >
+        {/* Mobile Menu Button */}
+        <button
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="lg:hidden p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 mr-4"
+          aria-label="Toggle mobile menu"
+        >
+          {mobileMenuOpen ? (
+            <X className="w-6 h-6" strokeWidth={2} />
+          ) : (
+            <Menu className="w-6 h-6" strokeWidth={2} />
+          )}
+        </button>
+
         {/* Search */}
         <div className="flex-1 max-w-3xl">
           <div className="relative">
