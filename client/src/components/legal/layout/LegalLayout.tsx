@@ -28,6 +28,7 @@ import {
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
 import { ThemeToggle } from '../widgets/ThemeToggle';
+import { AISupportChat } from '../widgets/AISupportChat';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -70,6 +71,7 @@ export const LegalLayout: React.FC = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
+  const [showAISupport, setShowAISupport] = useState(false);
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
   const location = useLocation();
 
@@ -159,8 +161,8 @@ export const LegalLayout: React.FC = () => {
 
   const handleHelpClick = () => {
     setShowProfileMenu(false);
-    // Will navigate to AI Support module when implemented
-    navigate('/legal/help');
+    // Open AI Support chat
+    setShowAISupport(true);
   };
 
   const handleSignOut = () => {
@@ -337,6 +339,15 @@ export const LegalLayout: React.FC = () => {
 
         {/* Right Actions */}
         <div className="flex items-center gap-3 ml-6">
+          {/* AI Support Button */}
+          <button
+            onClick={() => setShowAISupport(true)}
+            className="p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            title="AI Support - Get Help"
+          >
+            <MessageSquare className="w-5 h-5" strokeWidth={2} />
+          </button>
+
           {/* Theme Toggle */}
           <ThemeToggle />
 
@@ -470,6 +481,12 @@ export const LegalLayout: React.FC = () => {
       <CommandPalette
         isOpen={showCommandPalette}
         onClose={() => setShowCommandPalette(false)}
+      />
+
+      {/* AI Support Chat */}
+      <AISupportChat
+        isOpen={showAISupport}
+        onClose={() => setShowAISupport(false)}
       />
     </div>
   );
