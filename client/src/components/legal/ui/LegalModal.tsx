@@ -100,7 +100,8 @@ export const LegalModal: React.FC<LegalModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      className="fixed inset-0 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm"
+      style={{ zIndex: 'var(--lf-z-modal-backdrop)' }}
       onClick={handleOverlayClick}
       role="dialog"
       aria-modal="true"
@@ -109,6 +110,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
       <div
         ref={modalRef}
         className={`relative w-full ${sizeClasses[size]} bg-legal-bg-primary border border-legal-border rounded-xl shadow-2xl transform transition-all`}
+        style={{ zIndex: 'var(--lf-z-modal)' }}
         role="document"
       >
         {/* Header */}

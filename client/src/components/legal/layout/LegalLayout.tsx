@@ -77,6 +77,23 @@ export const LegalLayout: React.FC = () => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(sidebarCollapsed));
   }, [sidebarCollapsed]);
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
+  // Close mobile menu on desktop resize
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileMenuOpen(false);
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -91,11 +108,15 @@ export const LegalLayout: React.FC = () => {
         e.preventDefault();
         setSidebarCollapsed(prev => !prev);
       }
+      // Escape to close mobile menu
+      if (e.key === 'Escape' && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+  }, [mobileMenuOpen]);
 
   return (
     <div
@@ -110,14 +131,30 @@ export const LegalLayout: React.FC = () => {
         `,
       }}
     >
+      {/* Mobile Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 lg:hidden"
+          style={{ zIndex: 'var(--lf-z-modal-backdrop)' }}
+          onClick={() => setMobileMenuOpen(false)}
+          aria-label="Close mobile menu"
+        />
+      )}
+
       {/* ================================================================== */}
       {/* SIDEBAR */}
       {/* ================================================================== */}
       <aside
-        className="bg-[var(--legal-surface-sidebar)] border-r border-[var(--legal-border)] transition-all duration-300 flex flex-col"
+        className={cn(
+          "bg-[var(--legal-surface-sidebar)] border-r border-[var(--legal-border)] transition-all duration-300 flex flex-col",
+          // Mobile: fixed and slide in/out
+          "lg:relative fixed inset-y-0 left-0",
+          mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+        )}
         style={{
           gridArea: 'sidebar',
           width: sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
+          zIndex: 'var(--lf-z-modal)',
         }}
       >
         {/* Logo Section */}
@@ -257,7 +294,10 @@ export const LegalLayout: React.FC = () => {
 
             {/* Notifications Dropdown */}
             {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto">
+              <div
+                className="absolute right-0 mt-2 w-80 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto"
+                style={{ zIndex: 'var(--lf-z-dropdown)' }}
+              >
                 <div className="px-4 py-3 border-b border-[var(--legal-border)]">
                   <h3 className="font-semibold text-[var(--legal-text-primary)] text-sm">Notifications</h3>
                   <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">You have 3 unread notifications</p>
@@ -306,7 +346,10 @@ export const LegalLayout: React.FC = () => {
 
             {/* Profile Dropdown */}
             {showProfileMenu && (
-              <div className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2">
+              <div
+                className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2"
+                style={{ zIndex: 'var(--lf-z-dropdown)' }}
+              >
                 <div className="px-4 py-3 border-b border-[var(--legal-border)]">
                   <p className="font-semibold text-[var(--legal-text-primary)] text-sm">John Doe</p>
                   <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">john.doe@lawfirm.com</p>
