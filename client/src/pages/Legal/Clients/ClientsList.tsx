@@ -15,6 +15,7 @@ import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { NewClientForm } from '@/components/legal/forms/NewClientForm';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { legalApi } from '@/services/legalApi';
@@ -653,9 +654,14 @@ export const ClientsList: React.FC = () => {
           <LegalSkeleton height={60} />
         </div>
       ) : error ? (
-        <div className="legal-card p-6">
-          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">{error}</div>
-        </div>
+        <LegalCard padding="md">
+          <LegalErrorState
+            title="Failed to Load Clients"
+            message={error}
+            onRetry={fetchClients}
+            showRetry={true}
+          />
+        </LegalCard>
       ) : viewMode === 'table' ? (
         <LegalTable
           columns={columns}

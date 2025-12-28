@@ -14,6 +14,7 @@ import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
@@ -705,7 +706,12 @@ export const MattersList: React.FC = () => {
         </LegalCard>
       ) : error ? (
         <LegalCard padding="md">
-          <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-center text-red-400">{error}</div>
+          <LegalErrorState
+            title="Failed to Load Matters"
+            message={error}
+            onRetry={fetchMatters}
+            showRetry={true}
+          />
         </LegalCard>
       ) : viewMode === 'table' ? (
         <LegalTable
