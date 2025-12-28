@@ -19,6 +19,7 @@ import { ReportsPage } from './Reports/ReportsPage';
 import { SettingsPage } from './Settings/SettingsPage';
 import { ProfilePage } from './Profile/ProfilePage';
 import { HelpPage } from './Help/HelpPage';
+import { FeatureRequestsPage } from './FeatureRequests/FeatureRequestsPage';
 
 // ============================================================================
 // ROUTES COMPONENT
@@ -65,6 +66,9 @@ export const LegalRoutes: React.FC = () => {
 
         {/* Help & Support */}
         <Route path="help" element={<HelpPage />} />
+
+        {/* Feature Requests */}
+        <Route path="feature-requests" element={<FeatureRequestsPage />} />
 
         {/* Catch-all redirect */}
         <Route path="*" element={<Navigate to="dashboard" replace />} />

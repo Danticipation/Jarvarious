@@ -24,6 +24,7 @@ import {
   X,
   LogOut,
   HelpCircle,
+  Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
