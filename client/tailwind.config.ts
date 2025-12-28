@@ -6,12 +6,76 @@ export default {
   theme: {
     extend: {
       borderRadius: {
+        // LegalFlow radius scale
+        'lf-none': 'var(--lf-radius-none)',
+        'lf-sm': 'var(--lf-radius-sm)',
+        'lf-md': 'var(--lf-radius-md)',
+        'lf-lg': 'var(--lf-radius-lg)',
+        'lf-xl': 'var(--lf-radius-xl)',
+        'lf-2xl': 'var(--lf-radius-2xl)',
+        'lf-3xl': 'var(--lf-radius-3xl)',
+        'lf-full': 'var(--lf-radius-full)',
+
+        // Default radius
         lg: 'var(--radius)',
         md: 'calc(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
         '2xl': '1rem',
       },
+      boxShadow: {
+        // LegalFlow shadow scale
+        'lf-none': 'var(--lf-shadow-none)',
+        'lf-xs': 'var(--lf-shadow-xs)',
+        'lf-sm': 'var(--lf-shadow-sm)',
+        'lf-md': 'var(--lf-shadow-md)',
+        'lf-lg': 'var(--lf-shadow-lg)',
+        'lf-xl': 'var(--lf-shadow-xl)',
+        'lf-2xl': 'var(--lf-shadow-2xl)',
+        'lf-inner': 'var(--lf-shadow-inner)',
+      },
       colors: {
+        // LegalFlow Design System - References to CSS Custom Properties
+        lf: {
+          // Brand Colors
+          primary: 'var(--lf-primary)',
+          'primary-hover': 'var(--lf-primary-hover)',
+          'primary-active': 'var(--lf-primary-active)',
+          accent: 'var(--lf-accent)',
+          'accent-hover': 'var(--lf-accent-hover)',
+
+          // Backgrounds
+          bg: 'var(--lf-bg)',
+          'bg-secondary': 'var(--lf-bg-secondary)',
+          'bg-tertiary': 'var(--lf-bg-tertiary)',
+
+          // Surfaces
+          surface: 'var(--lf-surface)',
+          'surface-raised': 'var(--lf-surface-raised)',
+          'surface-elevated': 'var(--lf-surface-elevated)',
+          'surface-hover': 'var(--lf-surface-hover)',
+          'surface-input': 'var(--lf-surface-input)',
+          'surface-sidebar': 'var(--lf-surface-sidebar)',
+
+          // Text
+          text: 'var(--lf-text)',
+          'text-secondary': 'var(--lf-text-secondary)',
+          'text-muted': 'var(--lf-text-muted)',
+          'text-disabled': 'var(--lf-text-disabled)',
+          'text-inverse': 'var(--lf-text-inverse)',
+
+          // Borders
+          border: 'var(--lf-border)',
+          'border-subtle': 'var(--lf-border-subtle)',
+          'border-strong': 'var(--lf-border-strong)',
+          'border-accent': 'var(--lf-border-accent)',
+
+          // Status
+          success: 'var(--lf-success)',
+          warning: 'var(--lf-warning)',
+          error: 'var(--lf-error)',
+          info: 'var(--lf-info)',
+        },
+
         // YoBot Brand Colors
         yobot: {
           blue: '#0d82da',
@@ -175,6 +239,15 @@ export default {
         'legal-title': ['2rem', { lineHeight: '1.3', fontWeight: '700' }],
       },
       spacing: {
+        // LegalFlow spacing scale (references CSS custom properties)
+        'lf-xs': 'var(--lf-space-xs)',
+        'lf-sm': 'var(--lf-space-sm)',
+        'lf-md': 'var(--lf-space-md)',
+        'lf-lg': 'var(--lf-space-lg)',
+        'lf-xl': 'var(--lf-space-xl)',
+        'lf-2xl': 'var(--lf-space-2xl)',
+
+        // Legacy legal spacing (backwards compatibility)
         'legal-xs': '0.5rem',
         'legal-sm': '0.75rem',
         'legal-md': '1rem',

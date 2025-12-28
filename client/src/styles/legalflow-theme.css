@@ -1,0 +1,569 @@
+/**
+ * LegalFlow Design System - Theme Tokens
+ * Enterprise-grade design tokens for legal practice management
+ *
+ * BRAND: Navy & Gold Only
+ * Navy #1e4778 | Gold #d4a017
+ *
+ * Usage: Import this file in main.tsx before any component styles
+ * Naming: --lf-* prefix for all LegalFlow tokens
+ */
+
+/* ============================================================================
+   FONT IMPORTS
+   ========================================================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Crimson+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* ============================================================================
+   BRAND COLOR PALETTE - Navy & Gold Only
+   ========================================================================= */
+
+:root {
+  /* Navy Scale - Primary Brand Color */
+  --lf-navy-950: #0a1628;       /* Darkest - Dark mode backgrounds */
+  --lf-navy-900: #0f2140;       /* Dark - Sidebars, elevated surfaces */
+  --lf-navy-800: #1e4778;       /* PRIMARY - Buttons, headers, brand */
+  --lf-navy-700: #3d72b4;       /* Hover states, interactive */
+  --lf-navy-600: #5a8fd3;       /* Lighter interactive states */
+  --lf-navy-500: #7aa8e0;       /* Lightest - Accents, borders */
+
+  /* Gold Scale - Secondary/Accent Brand Color */
+  --lf-gold-700: #a67c00;       /* Dark gold - Light mode accent */
+  --lf-gold-600: #d4a017;       /* ACCENT - Primary gold */
+  --lf-gold-500: #e6b422;       /* Hover gold */
+  --lf-gold-400: #f0c24d;       /* Light gold */
+  --lf-gold-300: #f5d278;       /* Lightest gold - Subtle highlights */
+
+  /* Status Colors - Sparingly Used */
+  --lf-success: #10b981;        /* Green - Success, active, approved */
+  --lf-success-dark: #059669;   /* Dark green for light mode */
+  --lf-warning: #f59e0b;        /* Amber - Warnings, pending */
+  --lf-warning-dark: #d97706;   /* Dark amber for light mode */
+  --lf-error: #ef4444;          /* Red - Errors, critical, overdue */
+  --lf-error-dark: #dc2626;     /* Dark red for light mode */
+  --lf-info: var(--lf-navy-700);/* Navy - Info messages */
+
+  /* Neutral Grays - Minimal Use */
+  --lf-gray-50: #f9fafb;
+  --lf-gray-100: #f3f4f6;
+  --lf-gray-200: #e5e7eb;
+  --lf-gray-300: #d1d5db;
+  --lf-gray-400: #9ca3af;
+  --lf-gray-500: #6b7280;
+  --lf-gray-600: #4b5563;
+  --lf-gray-700: #374151;
+  --lf-gray-800: #1f2937;
+  --lf-gray-900: #111827;
+
+  /* ============================================================================
+     SEMANTIC TOKENS - DARK MODE (Default)
+     ========================================================================= */
+
+  /* Brand Colors */
+  --lf-primary: var(--lf-navy-800);
+  --lf-primary-hover: var(--lf-navy-700);
+  --lf-primary-active: var(--lf-navy-900);
+  --lf-accent: var(--lf-gold-600);
+  --lf-accent-hover: var(--lf-gold-500);
+
+  /* Backgrounds - Main Content */
+  --lf-bg: var(--lf-navy-950);              /* Root background */
+  --lf-bg-secondary: var(--lf-navy-900);    /* Subtle variation */
+  --lf-bg-tertiary: var(--lf-navy-800);     /* Third level */
+
+  /* Surfaces - Elevated Elements */
+  --lf-surface: var(--lf-navy-900);         /* Cards, panels */
+  --lf-surface-raised: rgba(30, 71, 120, 0.15);  /* Slightly elevated */
+  --lf-surface-elevated: #1a2f4f;           /* Highly elevated (modals, dropdowns) */
+  --lf-surface-hover: rgba(30, 71, 120, 0.08);   /* Hover state background */
+  --lf-surface-input: rgba(30, 71, 120, 0.2);    /* Input field background */
+
+  /* Sidebar - Stays Dark in Both Modes */
+  --lf-surface-sidebar: var(--lf-navy-900);
+
+  /* Text - Main Content */
+  --lf-text: #ffffff;                       /* Primary text */
+  --lf-text-secondary: #e5e7eb;             /* Secondary text */
+  --lf-text-muted: #9ca3af;                 /* Muted, disabled */
+  --lf-text-disabled: #6b7280;              /* Disabled state */
+  --lf-text-inverse: var(--lf-navy-900);    /* Text on colored backgrounds */
+
+  /* Text - Sidebar (Same as main in dark mode) */
+  --lf-text-sidebar: #ffffff;
+  --lf-text-sidebar-secondary: #e5e7eb;
+  --lf-text-sidebar-muted: #9ca3af;
+
+  /* Borders */
+  --lf-border: rgba(30, 71, 120, 0.2);      /* Default border */
+  --lf-border-subtle: rgba(30, 71, 120, 0.1);  /* Very subtle */
+  --lf-border-strong: rgba(30, 71, 120, 0.4);  /* Strong emphasis */
+  --lf-border-accent: rgba(212, 160, 23, 0.3); /* Gold accent border */
+
+  /* ============================================================================
+     TYPOGRAPHY SCALE
+     ========================================================================= */
+
+  /* Font Families */
+  --lf-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --lf-font-display: 'DM Sans', 'Inter', system-ui, sans-serif;
+  --lf-font-serif: 'Crimson Pro', Georgia, serif;
+  --lf-font-mono: 'JetBrains Mono', 'Consolas', monospace;
+
+  /* Font Sizes */
+  --lf-text-xs: 0.75rem;        /* 12px */
+  --lf-text-sm: 0.875rem;       /* 14px */
+  --lf-text-base: 1rem;         /* 16px */
+  --lf-text-lg: 1.125rem;       /* 18px */
+  --lf-text-xl: 1.25rem;        /* 20px */
+  --lf-text-2xl: 1.5rem;        /* 24px */
+  --lf-text-3xl: 1.875rem;      /* 30px */
+  --lf-text-4xl: 2.25rem;       /* 36px */
+  --lf-text-5xl: 3rem;          /* 48px */
+
+  /* Font Weights */
+  --lf-font-light: 300;
+  --lf-font-normal: 400;
+  --lf-font-medium: 500;
+  --lf-font-semibold: 600;
+  --lf-font-bold: 700;
+  --lf-font-extrabold: 800;
+
+  /* Line Heights */
+  --lf-leading-none: 1;
+  --lf-leading-tight: 1.25;
+  --lf-leading-snug: 1.375;
+  --lf-leading-normal: 1.5;
+  --lf-leading-relaxed: 1.625;
+  --lf-leading-loose: 2;
+
+  /* Letter Spacing */
+  --lf-tracking-tighter: -0.05em;
+  --lf-tracking-tight: -0.025em;
+  --lf-tracking-normal: 0;
+  --lf-tracking-wide: 0.025em;
+  --lf-tracking-wider: 0.05em;
+  --lf-tracking-widest: 0.1em;
+
+  /* ============================================================================
+     SPACING SCALE - 4px Grid System
+     ========================================================================= */
+
+  --lf-space-0: 0;
+  --lf-space-px: 1px;
+  --lf-space-0-5: 0.125rem;     /* 2px */
+  --lf-space-1: 0.25rem;        /* 4px */
+  --lf-space-1-5: 0.375rem;     /* 6px */
+  --lf-space-2: 0.5rem;         /* 8px */
+  --lf-space-2-5: 0.625rem;     /* 10px */
+  --lf-space-3: 0.75rem;        /* 12px */
+  --lf-space-3-5: 0.875rem;     /* 14px */
+  --lf-space-4: 1rem;           /* 16px */
+  --lf-space-5: 1.25rem;        /* 20px */
+  --lf-space-6: 1.5rem;         /* 24px */
+  --lf-space-7: 1.75rem;        /* 28px */
+  --lf-space-8: 2rem;           /* 32px */
+  --lf-space-9: 2.25rem;        /* 36px */
+  --lf-space-10: 2.5rem;        /* 40px */
+  --lf-space-11: 2.75rem;       /* 44px */
+  --lf-space-12: 3rem;          /* 48px */
+  --lf-space-14: 3.5rem;        /* 56px */
+  --lf-space-16: 4rem;          /* 64px */
+  --lf-space-20: 5rem;          /* 80px */
+  --lf-space-24: 6rem;          /* 96px */
+  --lf-space-28: 7rem;          /* 112px */
+  --lf-space-32: 8rem;          /* 128px */
+
+  /* Semantic Spacing Aliases */
+  --lf-space-xs: var(--lf-space-1);    /* 4px */
+  --lf-space-sm: var(--lf-space-2);    /* 8px */
+  --lf-space-md: var(--lf-space-4);    /* 16px */
+  --lf-space-lg: var(--lf-space-6);    /* 24px */
+  --lf-space-xl: var(--lf-space-8);    /* 32px */
+  --lf-space-2xl: var(--lf-space-12);  /* 48px */
+
+  /* ============================================================================
+     BORDER SYSTEM
+     ========================================================================= */
+
+  /* Border Widths */
+  --lf-border-0: 0;
+  --lf-border-1: 1px;
+  --lf-border-2: 2px;
+  --lf-border-4: 4px;
+  --lf-border-8: 8px;
+
+  /* Border Radius */
+  --lf-radius-none: 0;
+  --lf-radius-sm: 0.375rem;     /* 6px */
+  --lf-radius-md: 0.5rem;       /* 8px */
+  --lf-radius-lg: 0.75rem;      /* 12px */
+  --lf-radius-xl: 1rem;         /* 16px */
+  --lf-radius-2xl: 1.25rem;     /* 20px */
+  --lf-radius-3xl: 1.5rem;      /* 24px */
+  --lf-radius-full: 9999px;     /* Fully rounded */
+
+  /* ============================================================================
+     ELEVATION - Shadows (No Glows, No Neon)
+     ========================================================================= */
+
+  --lf-shadow-none: none;
+  --lf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --lf-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.08);
+  --lf-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.12);
+  --lf-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.16);
+  --lf-shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.20);
+  --lf-shadow-2xl: 0 24px 48px rgba(0, 0, 0, 0.24);
+
+  /* Inner Shadows */
+  --lf-shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
+
+  /* ============================================================================
+     Z-INDEX SCALE
+     ========================================================================= */
+
+  --lf-z-base: 1;
+  --lf-z-dropdown: 1000;
+  --lf-z-sticky: 1020;
+  --lf-z-fixed: 1030;
+  --lf-z-modal-backdrop: 1040;
+  --lf-z-modal: 1050;
+  --lf-z-popover: 1060;
+  --lf-z-tooltip: 1070;
+  --lf-z-toast: 1080;
+
+  /* ============================================================================
+     TRANSITIONS & ANIMATIONS
+     ========================================================================= */
+
+  /* Timing Functions */
+  --lf-ease-linear: linear;
+  --lf-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --lf-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --lf-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Duration */
+  --lf-duration-fast: 150ms;
+  --lf-duration-base: 200ms;
+  --lf-duration-slow: 300ms;
+  --lf-duration-slower: 500ms;
+
+  /* Combined Transitions */
+  --lf-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --lf-transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --lf-transition-slow: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ============================================================================
+     OPACITY SCALE
+     ========================================================================= */
+
+  --lf-opacity-0: 0;
+  --lf-opacity-5: 0.05;
+  --lf-opacity-10: 0.1;
+  --lf-opacity-20: 0.2;
+  --lf-opacity-30: 0.3;
+  --lf-opacity-40: 0.4;
+  --lf-opacity-50: 0.5;
+  --lf-opacity-60: 0.6;
+  --lf-opacity-70: 0.7;
+  --lf-opacity-80: 0.8;
+  --lf-opacity-90: 0.9;
+  --lf-opacity-100: 1;
+
+  /* ============================================================================
+     LAYOUT DIMENSIONS
+     ========================================================================= */
+
+  /* Sidebar */
+  --lf-sidebar-width: 280px;
+  --lf-sidebar-collapsed-width: 72px;
+
+  /* Topbar */
+  --lf-topbar-height: 64px;
+
+  /* Content Width Constraints */
+  --lf-content-max-width: 1440px;
+  --lf-prose-max-width: 65ch;
+
+  /* ============================================================================
+     COMPONENT-SPECIFIC TOKENS
+     ========================================================================= */
+
+  /* Input Heights */
+  --lf-input-height-sm: 32px;
+  --lf-input-height-md: 40px;
+  --lf-input-height-lg: 48px;
+
+  /* Button Heights */
+  --lf-button-height-sm: 32px;
+  --lf-button-height-md: 40px;
+  --lf-button-height-lg: 48px;
+  --lf-button-height-xl: 56px;
+
+  /* Icon Sizes */
+  --lf-icon-xs: 14px;
+  --lf-icon-sm: 16px;
+  --lf-icon-md: 20px;
+  --lf-icon-lg: 24px;
+  --lf-icon-xl: 32px;
+
+  /* Avatar Sizes */
+  --lf-avatar-sm: 32px;
+  --lf-avatar-md: 40px;
+  --lf-avatar-lg: 48px;
+  --lf-avatar-xl: 64px;
+
+  /* Badge Sizes */
+  --lf-badge-height: 20px;
+  --lf-badge-min-width: 20px;
+}
+
+/* ============================================================================
+   LIGHT MODE - Premium, Readable, Professional
+   ========================================================================= */
+
+.light {
+  /* Main Content Backgrounds - Light & Clean */
+  --lf-bg: #f5f7fa;                         /* Soft off-white */
+  --lf-bg-secondary: #ffffff;               /* Pure white */
+  --lf-bg-tertiary: #e8edf2;                /* Light navy tint */
+
+  /* Sidebar Stays Dark - Professional Contrast */
+  --lf-surface-sidebar: var(--lf-navy-900);
+
+  /* Surfaces - White & Elevated */
+  --lf-surface: #ffffff;                    /* Cards, panels */
+  --lf-surface-raised: #f5f7fa;             /* Slightly elevated */
+  --lf-surface-elevated: #ffffff;           /* Modals, dropdowns */
+  --lf-surface-hover: rgba(30, 71, 120, 0.08);  /* Hover backgrounds */
+  --lf-surface-input: #ffffff;              /* Input backgrounds */
+
+  /* Text - STRONG CONTRAST on Light Backgrounds */
+  --lf-text: #0a1628;                       /* Nearly black navy */
+  --lf-text-secondary: #0f2140;             /* Dark navy */
+  --lf-text-muted: #475569;                 /* Slate gray */
+  --lf-text-disabled: #94a3b8;              /* Light slate */
+  --lf-text-inverse: #ffffff;               /* White on colored backgrounds */
+
+  /* Sidebar Text - Light on Dark (same as dark mode) */
+  --lf-text-sidebar: #ffffff;
+  --lf-text-sidebar-secondary: #e5e7eb;
+  --lf-text-sidebar-muted: #9ca3af;
+
+  /* Borders - Visible Navy Tint */
+  --lf-border: rgba(15, 33, 64, 0.20);      /* Navy-tinted border */
+  --lf-border-subtle: rgba(15, 33, 64, 0.12);  /* Subtle */
+  --lf-border-strong: rgba(15, 33, 64, 0.35);  /* Strong */
+  --lf-border-accent: rgba(166, 124, 0, 0.4);  /* Dark gold */
+
+  /* Shadows - Crisp & Defined */
+  --lf-shadow-xs: 0 1px 2px rgba(15, 33, 64, 0.04);
+  --lf-shadow-sm: 0 1px 2px rgba(15, 33, 64, 0.06), 0 1px 3px rgba(15, 33, 64, 0.1);
+  --lf-shadow-md: 0 4px 6px rgba(15, 33, 64, 0.07), 0 2px 4px rgba(15, 33, 64, 0.06);
+  --lf-shadow-lg: 0 10px 15px rgba(15, 33, 64, 0.1), 0 4px 6px rgba(15, 33, 64, 0.05);
+  --lf-shadow-xl: 0 20px 25px rgba(15, 33, 64, 0.1), 0 10px 10px rgba(15, 33, 64, 0.04);
+  --lf-shadow-2xl: 0 25px 50px rgba(15, 33, 64, 0.15);
+
+  /* Brand Colors - Adjusted for Light Backgrounds */
+  --lf-primary: var(--lf-navy-800);
+  --lf-primary-hover: var(--lf-navy-700);
+  --lf-primary-active: var(--lf-navy-900);
+
+  /* Accent Gold - Darker for Better Contrast */
+  --lf-accent: var(--lf-gold-700);
+  --lf-accent-hover: var(--lf-gold-600);
+
+  /* Status Colors - Adjusted for Light Mode */
+  --lf-success: var(--lf-success-dark);
+  --lf-warning: var(--lf-warning-dark);
+  --lf-error: var(--lf-error-dark);
+  --lf-info: var(--lf-navy-700);
+}
+
+/* ============================================================================
+   DARK MODE - Explicit Declaration
+   ========================================================================= */
+
+.dark {
+  /* Ensure color-scheme for browser consistency */
+  color-scheme: dark;
+
+  /* All dark mode tokens are in :root by default */
+  /* This selector ensures explicit dark mode class behavior */
+}
+
+/* ============================================================================
+   SYSTEM PREFERENCE DETECTION
+   ========================================================================= */
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root.light {
+    color-scheme: light;
+  }
+}
+
+/* ============================================================================
+   ACCESSIBILITY OVERRIDES
+   ========================================================================= */
+
+/* High Contrast Mode Support */
+@media (prefers-contrast: high) {
+  :root {
+    --lf-text: #000000;
+    --lf-bg: #ffffff;
+    --lf-border: #000000;
+  }
+
+  .dark {
+    --lf-text: #ffffff;
+    --lf-bg: #000000;
+    --lf-border: #ffffff;
+  }
+}
+
+/* Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lf-duration-fast: 0.01ms;
+    --lf-duration-base: 0.01ms;
+    --lf-duration-slow: 0.01ms;
+    --lf-duration-slower: 0.01ms;
+    --lf-transition-fast: 0.01ms;
+    --lf-transition-base: 0.01ms;
+    --lf-transition-slow: 0.01ms;
+  }
+}
+
+/* ============================================================================
+   LEGACY VARIABLE MAPPING - Backwards Compatibility
+   For gradual migration from --legal-* to --lf-*
+   ========================================================================= */
+
+:root {
+  /* Primary Brand */
+  --legal-primary: var(--lf-primary);
+  --legal-primary-hover: var(--lf-primary-hover);
+  --legal-primary-active: var(--lf-primary-active);
+  --legal-accent: var(--lf-accent);
+  --legal-accent-hover: var(--lf-accent-hover);
+
+  /* Backgrounds */
+  --legal-bg-primary: var(--lf-bg);
+  --legal-bg-secondary: var(--lf-bg-secondary);
+  --legal-surface-elevated: var(--lf-surface-elevated);
+  --legal-surface-raised: var(--lf-surface-raised);
+  --legal-surface-hover: var(--lf-surface-hover);
+  --legal-surface-input: var(--lf-surface-input);
+  --legal-surface-sidebar: var(--lf-surface-sidebar);
+
+  /* Text */
+  --legal-text-primary: var(--lf-text);
+  --legal-text-secondary: var(--lf-text-secondary);
+  --legal-text-muted: var(--lf-text-muted);
+  --legal-text-disabled: var(--lf-text-disabled);
+  --legal-text-inverse: var(--lf-text-inverse);
+  --legal-text-sidebar-primary: var(--lf-text-sidebar);
+  --legal-text-sidebar-secondary: var(--lf-text-sidebar-secondary);
+  --legal-text-sidebar-muted: var(--lf-text-sidebar-muted);
+
+  /* Borders */
+  --legal-border: var(--lf-border);
+  --legal-border-subtle: var(--lf-border-subtle);
+  --legal-border-strong: var(--lf-border-strong);
+  --legal-border-accent: var(--lf-border-accent);
+  --legal-border-width: var(--lf-border-1);
+
+  /* Shadows */
+  --legal-shadow-sm: var(--lf-shadow-sm);
+  --legal-shadow-md: var(--lf-shadow-md);
+  --legal-shadow-lg: var(--lf-shadow-lg);
+  --legal-shadow-xl: var(--lf-shadow-xl);
+
+  /* Spacing */
+  --legal-space-1: var(--lf-space-1);
+  --legal-space-2: var(--lf-space-2);
+  --legal-space-3: var(--lf-space-3);
+  --legal-space-4: var(--lf-space-4);
+  --legal-space-6: var(--lf-space-6);
+  --legal-space-8: var(--lf-space-8);
+  --legal-space-12: var(--lf-space-12);
+  --legal-space-16: var(--lf-space-16);
+  --legal-space-20: var(--lf-space-20);
+
+  /* Radius */
+  --legal-radius-sm: var(--lf-radius-md);
+  --legal-radius-md: var(--lf-radius-lg);
+  --legal-radius-lg: var(--lf-radius-xl);
+  --legal-radius-xl: var(--lf-radius-2xl);
+  --legal-radius-full: var(--lf-radius-full);
+
+  /* Transitions */
+  --legal-transition-fast: var(--lf-transition-fast);
+  --legal-transition-base: var(--lf-transition-base);
+  --legal-transition-slow: var(--lf-transition-slow);
+
+  /* Z-index */
+  --legal-z-base: var(--lf-z-base);
+  --legal-z-dropdown: var(--lf-z-dropdown);
+  --legal-z-sticky: var(--lf-z-sticky);
+  --legal-z-fixed: var(--lf-z-fixed);
+  --legal-z-modal-backdrop: var(--lf-z-modal-backdrop);
+  --legal-z-modal: var(--lf-z-modal);
+  --legal-z-popover: var(--lf-z-popover);
+  --legal-z-tooltip: var(--lf-z-tooltip);
+
+  /* Status */
+  --legal-success: var(--lf-success);
+  --legal-warning: var(--lf-warning);
+  --legal-error: var(--lf-error);
+  --legal-info: var(--lf-info);
+}
+
+/* ============================================================================
+   USAGE NOTES
+   ========================================================================= */
+
+/**
+ * DESIGN TOKEN USAGE GUIDE
+ *
+ * Colors:
+ * - Use --lf-primary for Navy brand elements
+ * - Use --lf-accent for Gold premium features
+ * - Use --lf-success/warning/error SPARINGLY for status only
+ *
+ * Typography:
+ * - --lf-font-sans for UI (Inter)
+ * - --lf-font-display for headings (DM Sans)
+ * - --lf-font-serif for legal content (Crimson Pro)
+ * - --lf-font-mono for code, case numbers (JetBrains Mono)
+ *
+ * Spacing:
+ * - Use semantic aliases (xs, sm, md, lg, xl, 2xl) for common spacing
+ * - Use numbered scale (1-32) for precise control
+ * - All spacing is 4px grid-aligned
+ *
+ * Shadows:
+ * - NO glows, NO neon effects
+ * - Use sm for cards, md for elevated panels, lg for modals
+ * - Shadows are subtle and professional
+ *
+ * Z-index:
+ * - Always use tokens, never hardcode z-index values
+ * - Ensures consistent layering across app
+ *
+ * Transitions:
+ * - Use --lf-transition-fast (150ms) for hover states
+ * - Use --lf-transition-base (200ms) for most animations
+ * - Use --lf-transition-slow (300ms) for complex transitions
+ *
+ * Accessibility:
+ * - All text colors meet WCAG AA contrast ratios (4.5:1)
+ * - High contrast mode supported
+ * - Reduced motion preference respected
+ */

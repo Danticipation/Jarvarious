@@ -1,4 +1,7 @@
-﻿/* Legal Module Styles - MUST be first */
+﻿/* LegalFlow Design System - Tokens MUST be first */
+@import './styles/legalflow-theme.css';
+
+/* Legal Module Component Styles */
 @import './styles/legal.css';
 
 @tailwind base;
