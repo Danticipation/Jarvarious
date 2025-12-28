@@ -153,10 +153,10 @@
   /* Sidebar Stays Dark - Professional Contrast */
   --legal-surface-sidebar: var(--legal-navy-900);
 
-  /* Content Surfaces - Pure White with Subtle Tints */
+  /* Content Surfaces - Warm White with Tan Tints */
   --legal-surface-elevated: #ffffff;
-  --legal-surface-raised: #f8fafc;
-  --legal-surface-hover: rgba(30, 71, 120, 0.05);
+  --legal-surface-raised: #f5f1eb;
+  --legal-surface-hover: rgba(166, 124, 0, 0.06);
   --legal-surface-input: #ffffff;
 
   /* Main Content Text - MAXIMUM CONTRAST - Almost Black on White */

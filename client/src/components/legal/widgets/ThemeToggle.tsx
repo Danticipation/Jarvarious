@@ -9,16 +9,16 @@ import { Sun, Moon } from 'lucide-react';
 const STORAGE_KEY = 'legalflow-theme';
 
 export const ThemeToggle: React.FC = () => {
-  // Initialize from localStorage (default to 'dark')
+  // Initialize from localStorage (default to 'light')
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return (stored as 'light' | 'dark') || 'dark';
+    return (stored as 'light' | 'dark') || 'light';
   });
 
   // Apply theme immediately on mount
   useEffect(() => {
     const root = document.documentElement;
-    const storedTheme = localStorage.getItem(STORAGE_KEY) as 'light' | 'dark' || 'dark';
+    const storedTheme = localStorage.getItem(STORAGE_KEY) as 'light' | 'dark' || 'light';
 
     if (storedTheme === 'light') {
       root.classList.add('light');
