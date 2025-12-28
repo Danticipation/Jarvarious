@@ -161,6 +161,38 @@ const mockClients: Client[] = [
 
 class LegalApiClient {
   private baseUrl = '/api/legal';
+  private maxRetries = 2;
+  private retryDelay = 1000; // ms
+
+  /**
+   * Retry logic for transient failures
+   */
+  private async fetchWithRetry<T>(endpoint: string, options?: RequestInit, retryCount = 0): Promise<Response> {
+    try {
+      const response = await fetch(`${this.baseUrl}${endpoint}`, options);
+
+      // Retry on 5xx errors or network issues (except for mutations)
+      const isRetryable = response.status >= 500 && response.status < 600;
+      const isReadOnly = !options?.method || options.method === 'GET';
+
+      if (isRetryable && isReadOnly && retryCount < this.maxRetries) {
+        console.warn(`[LegalAPI] Retrying ${endpoint} (attempt ${retryCount + 1}/${this.maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));
+        return this.fetchWithRetry(endpoint, options, retryCount + 1);
+      }
+
+      return response;
+    } catch (networkError) {
+      // Retry network errors for read-only operations
+      const isReadOnly = !options?.method || options.method === 'GET';
+      if (isReadOnly && retryCount < this.maxRetries) {
+        console.warn(`[LegalAPI] Network error, retrying ${endpoint} (attempt ${retryCount + 1}/${this.maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));
+        return this.fetchWithRetry(endpoint, options, retryCount + 1);
+      }
+      throw networkError;
+    }
+  }
 
   /**
    * Generic fetch wrapper with error handling and safe JSON parsing
@@ -180,7 +212,7 @@ class LegalApiClient {
         Object.assign(headers, options.headers);
       }
 
-      const response = await fetch(`${this.baseUrl}${endpoint}`, {
+      const response = await this.fetchWithRetry(endpoint, {
         ...options,
         headers,
       });
@@ -190,26 +222,37 @@ class LegalApiClient {
       const contentType = response.headers.get('content-type');
       const contentLength = response.headers.get('content-length');
 
-      // Only attempt JSON parsing if we have content and it's JSON
+      // Only attempt parsing if we have content
       if (contentLength !== '0' && response.status !== 204) {
-        if (contentType?.includes('application/json')) {
+        // Read response body as text first (can only read once!)
+        const textBody = await response.text();
+
+        // If empty body despite content-length header, treat as empty
+        if (!textBody || textBody.trim() === '') {
+          console.warn('[LegalAPI] Empty response body despite content-length:', {
+            endpoint,
+            contentLength,
+            status: response.status,
+          });
+          data = null;
+        } else if (contentType?.includes('application/json')) {
+          // Attempt to parse as JSON
           try {
-            data = await response.json();
+            data = JSON.parse(textBody);
           } catch (parseError: any) {
-            // JSON parse failed - read as text for debugging
-            const textSnippet = await response.text().catch(() => '[Unable to read response body]');
             console.error('[LegalAPI] JSON parse error:', {
               endpoint,
               status: response.status,
               statusText: response.statusText,
               contentType,
-              textSnippet: textSnippet.substring(0, 200),
+              bodyPreview: textBody.substring(0, 200),
+              error: parseError.message,
             });
 
             if (!response.ok) {
               return {
                 success: false,
-                error: `Server error (${response.status}): Unable to parse response`,
+                error: `Server error (${response.status}): Invalid JSON response`,
               };
             }
 
@@ -218,11 +261,10 @@ class LegalApiClient {
           }
         } else {
           // Non-JSON response
-          const text = await response.text();
           console.warn('[LegalAPI] Non-JSON response:', {
             endpoint,
             contentType,
-            textSnippet: text.substring(0, 200),
+            bodyPreview: textBody.substring(0, 200),
           });
 
           if (!response.ok) {
@@ -233,7 +275,7 @@ class LegalApiClient {
           }
 
           // Return text as data for successful non-JSON responses
-          data = { raw: text };
+          data = { raw: textBody };
         }
       }
 
