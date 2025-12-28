@@ -143,12 +143,12 @@
    ========================================================================= */
 
 .light {
-  /* LIGHT MODE - Bright, Clean Professional Interface */
+  /* LIGHT MODE - Warm, Inviting Professional Interface */
 
-  /* Main Content Backgrounds - Bright White & Off-White */
-  --legal-bg-primary: #ffffff;
-  --legal-bg-secondary: #f8fafc;
-  --legal-bg-tertiary: #f1f5f9;
+  /* Main Content Backgrounds - Warm Tan Tones */
+  --legal-bg-primary: #faf8f5;
+  --legal-bg-secondary: #f5f1eb;
+  --legal-bg-tertiary: #ebe7e0;
 
   /* Sidebar Stays Dark - Professional Contrast */
   --legal-surface-sidebar: var(--legal-navy-900);

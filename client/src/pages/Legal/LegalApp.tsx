@@ -4,11 +4,32 @@
  */
 
 import React, { useEffect } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LegalRoutes } from './routes';
 import { LegalSettingsProvider } from '@/contexts/LegalSettingsContext';
 import { ToastProvider } from '@/components/legal/ui/LegalToast';
-import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { LegalErrorBoundary } from '@/components/legal/ErrorBoundary';
 import '@/styles/legal.css';
+
+// ============================================================================
+// REACT QUERY CONFIG
+// ============================================================================
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 3, // Retry failed requests 3 times
+      retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000), // Exponential backoff
+      staleTime: 5 * 60 * 1000, // 5 minutes
+      gcTime: 10 * 60 * 1000, // 10 minutes (formerly cacheTime)
+      refetchOnWindowFocus: false, // Don't refetch on window focus in legal app
+    },
+    mutations: {
+      retry: 1, // Retry mutations once
+      retryDelay: 1000,
+    },
+  },
+});
 
 // ============================================================================
 // COMPONENT
@@ -44,15 +65,17 @@ export const LegalApp: React.FC = () => {
   }, []);
 
   return (
-    <ErrorBoundary>
-      <LegalSettingsProvider>
-        <ToastProvider>
-          <div className="legalflow-app">
-            <LegalRoutes />
-          </div>
-        </ToastProvider>
-      </LegalSettingsProvider>
-    </ErrorBoundary>
+    <LegalErrorBoundary>
+      <QueryClientProvider client={queryClient}>
+        <LegalSettingsProvider>
+          <ToastProvider>
+            <div className="legalflow-app">
+              <LegalRoutes />
+            </div>
+          </ToastProvider>
+        </LegalSettingsProvider>
+      </QueryClientProvider>
+    </LegalErrorBoundary>
   );
 };
 
