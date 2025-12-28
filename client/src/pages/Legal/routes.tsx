@@ -17,6 +17,8 @@ import { TimeBillingPage } from './Billing/TimeBillingPage';
 import { TrustAccountingPage } from './Trust/TrustAccountingPage';
 import { ReportsPage } from './Reports/ReportsPage';
 import { SettingsPage } from './Settings/SettingsPage';
+import { ProfilePage } from './Profile/ProfilePage';
+import { HelpPage } from './Help/HelpPage';
 
 // ============================================================================
 // ROUTES COMPONENT
@@ -57,6 +59,12 @@ export const LegalRoutes: React.FC = () => {
 
         {/* Settings */}
         <Route path="settings" element={<SettingsPage />} />
+
+        {/* Profile */}
+        <Route path="profile" element={<ProfilePage />} />
+
+        {/* Help & Support */}
+        <Route path="help" element={<HelpPage />} />
 
         {/* Catch-all redirect */}
         <Route path="*" element={<Navigate to="dashboard" replace />} />
