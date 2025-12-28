@@ -44,6 +44,7 @@ const navigationItems = [
   { id: 'billing', label: 'Time & Billing', icon: DollarSign, path: '/legal/billing' },
   { id: 'trust', label: 'Trust Accounting', icon: Building2, path: '/legal/trust' },
   { id: 'reports', label: 'Reports', icon: BarChart3, path: '/legal/reports' },
+  { id: 'feature-requests', label: 'Feature Requests', icon: Sparkles, path: '/legal/feature-requests' },
   { id: 'settings', label: 'Settings', icon: Settings, path: '/legal/settings' },
 ];
 
