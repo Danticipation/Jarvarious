@@ -3,8 +3,8 @@
  * Enterprise-grade layout with CSS Grid architecture
  */
 
-import React, { useState, useEffect } from 'react';
-import { Outlet, Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Scale,
@@ -22,6 +22,8 @@ import {
   User,
   Menu,
   X,
+  LogOut,
+  HelpCircle,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
@@ -56,6 +58,8 @@ const STORAGE_KEY = 'legalflow-sidebar-collapsed';
 // ============================================================================
 
 export const LegalLayout: React.FC = () => {
+  const navigate = useNavigate();
+
   // Initialize from localStorage
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -68,6 +72,10 @@ export const LegalLayout: React.FC = () => {
   const [showCommandPalette, setShowCommandPalette] = useState(false);
   const [isDesktop, setIsDesktop] = useState(window.innerWidth >= 1024);
   const location = useLocation();
+
+  // Refs for click outside detection
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const notificationsRef = useRef<HTMLDivElement>(null);
 
   const isActive = (path: string): boolean => {
     return location.pathname === path || location.pathname.startsWith(path + '/');
@@ -111,15 +119,59 @@ export const LegalLayout: React.FC = () => {
         e.preventDefault();
         setSidebarCollapsed(prev => !prev);
       }
-      // Escape to close mobile menu
-      if (e.key === 'Escape' && mobileMenuOpen) {
-        setMobileMenuOpen(false);
+      // Escape to close mobile menu and dropdowns
+      if (e.key === 'Escape') {
+        if (mobileMenuOpen) setMobileMenuOpen(false);
+        if (showProfileMenu) setShowProfileMenu(false);
+        if (showNotifications) setShowNotifications(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen]);
+  }, [mobileMenuOpen, showProfileMenu, showNotifications]);
+
+  // Click outside to close dropdowns
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setShowProfileMenu(false);
+      }
+      if (notificationsRef.current && !notificationsRef.current.contains(event.target as Node)) {
+        setShowNotifications(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Handle user menu actions
+  const handleProfileClick = () => {
+    setShowProfileMenu(false);
+    navigate('/legal/profile');
+  };
+
+  const handleSettingsClick = () => {
+    setShowProfileMenu(false);
+    navigate('/legal/settings');
+  };
+
+  const handleHelpClick = () => {
+    setShowProfileMenu(false);
+    // Will navigate to AI Support module when implemented
+    navigate('/legal/help');
+  };
+
+  const handleSignOut = () => {
+    if (confirm('Are you sure you want to sign out?')) {
+      // Clear any auth tokens, user data, etc.
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      // Redirect to login or home
+      window.location.href = '/';
+    }
+  };
 
   return (
     <div
@@ -289,7 +341,7 @@ export const LegalLayout: React.FC = () => {
           <ThemeToggle />
 
           {/* Notifications */}
-          <div className="relative">
+          <div className="relative" ref={notificationsRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
               className="p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 relative"
@@ -339,7 +391,7 @@ export const LegalLayout: React.FC = () => {
           </div>
 
           {/* Profile Menu */}
-          <div className="relative">
+          <div className="relative" ref={profileMenuRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
               className="flex items-center gap-2 px-3 py-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
@@ -347,7 +399,7 @@ export const LegalLayout: React.FC = () => {
               <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)] flex items-center justify-center font-semibold text-white text-sm">
                 JD
               </div>
-              <span className="text-sm font-medium">John Doe</span>
+              <span className="text-sm font-medium hidden sm:inline">John Doe</span>
             </button>
 
             {/* Profile Dropdown */}
@@ -355,6 +407,7 @@ export const LegalLayout: React.FC = () => {
               <div
                 className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2"
                 style={{ zIndex: 'var(--legal-z-dropdown)' }}
+                onClick={(e) => e.stopPropagation()}
               >
                 <div className="px-4 py-3 border-b border-[var(--legal-border)]">
                   <p className="font-semibold text-[var(--legal-text-primary)] text-sm">John Doe</p>
@@ -366,22 +419,34 @@ export const LegalLayout: React.FC = () => {
                   </div>
                 </div>
                 <div className="py-1">
-                  {[
-                    { label: 'My Profile', icon: User },
-                    { label: 'Settings', icon: Settings },
-                    { label: 'Help & Support', icon: FileText },
-                  ].map((item, i) => (
-                    <button
-                      key={i}
-                      className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
-                    >
-                      <item.icon className="w-4 h-4" strokeWidth={2} />
-                      <span className="text-sm font-medium">{item.label}</span>
-                    </button>
-                  ))}
+                  <button
+                    onClick={handleProfileClick}
+                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                  >
+                    <User className="w-4 h-4" strokeWidth={2} />
+                    <span className="text-sm font-medium">My Profile</span>
+                  </button>
+                  <button
+                    onClick={handleSettingsClick}
+                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                  >
+                    <Settings className="w-4 h-4" strokeWidth={2} />
+                    <span className="text-sm font-medium">Settings</span>
+                  </button>
+                  <button
+                    onClick={handleHelpClick}
+                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                  >
+                    <HelpCircle className="w-4 h-4" strokeWidth={2} />
+                    <span className="text-sm font-medium">Help & Support</span>
+                  </button>
                 </div>
                 <div className="px-4 py-2 border-t border-[var(--legal-border)]">
-                  <button className="w-full px-3 py-2 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-lg transition-colors text-sm font-medium">
+                  <button
+                    onClick={handleSignOut}
+                    className="w-full px-3 py-2 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" strokeWidth={2} />
                     Sign Out
                   </button>
                 </div>
