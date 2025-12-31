@@ -1,6 +1,6 @@
 /**
- * LegalFlo - Checkbox Component
- * Styled checkbox input for forms and selections
+ * LegalBot.ai - Checkbox Component
+ * Checkbox input with legal styling
  */
 
 import React from 'react';
@@ -22,10 +22,8 @@ export interface LegalCheckboxProps extends Omit<React.InputHTMLAttributes<HTMLI
 // ============================================================================
 
 export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxProps>(
-  ({ className, label, error, helperText, disabled, checked, required, ...props }, ref) => {
+  ({ className, label, error, helperText, disabled, checked, ...props }, ref) => {
     const inputId = React.useId();
-    const errorId = React.useId();
-    const helperTextId = React.useId();
 
     return (
       <div className="w-full">
@@ -37,54 +35,42 @@ export const LegalCheckbox = React.forwardRef<HTMLInputElement, LegalCheckboxPro
               type="checkbox"
               disabled={disabled}
               checked={checked}
-              required={required}
-              aria-invalid={error ? 'true' : 'false'}
-              aria-describedby={cn(error && errorId, helperText && helperTextId)}
-              className={cn('peer sr-only', className)}
+              className={cn(
+                'peer sr-only',
+                className
+              )}
               {...props}
             />
-            <label
-              htmlFor={inputId}
+            <div
               className={cn(
-                'w-5 h-5 rounded-md border-2 transition-all duration-300 flex items-center justify-center cursor-pointer shadow-sm',
+                'w-5 h-5 rounded border-2 transition-all duration-200 flex items-center justify-center cursor-pointer',
                 error
-                  ? 'border-red-500/60'
-                  : 'border-[#1e4778]/60 peer-focus:border-[#d4a017] peer-focus:ring-2 peer-focus:ring-[#d4a017]/50 peer-focus:shadow-lg peer-focus:shadow-[#d4a017]/20',
-                checked && 'bg-gradient-to-br from-[#d4a017] to-[#e6b422] border-[#d4a017] shadow-md shadow-[#d4a017]/30',
-                !checked && 'bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 backdrop-blur-sm',
-                disabled && 'opacity-40 cursor-not-allowed'
+                  ? 'border-legal-status-urgent'
+                  : 'border-legal-primary/50 peer-focus:border-legal-primary peer-focus:ring-2 peer-focus:ring-legal-primary/30',
+                checked && 'bg-legal-primary border-legal-primary',
+                disabled && 'opacity-50 cursor-not-allowed'
               )}
-              aria-label={!label ? 'Checkbox' : undefined}
             >
-              {checked && <Check className="w-3.5 h-3.5 text-[#0f2140]" strokeWidth={3} aria-hidden="true" />}
-            </label>
+              {checked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+            </div>
           </div>
+
           {label && (
             <label
               htmlFor={inputId}
               className={cn(
-                'text-sm text-white cursor-pointer select-none font-medium leading-tight',
-                disabled && 'opacity-40 cursor-not-allowed'
+                'text-sm text-legal-text-primary cursor-pointer select-none',
+                disabled && 'opacity-50 cursor-not-allowed'
               )}
             >
               {label}
-              {required && <span className="text-red-400 ml-1" aria-label="required">*</span>}
             </label>
           )}
         </div>
 
-        {helperText && !error && (
-          <p id={helperTextId} className="mt-2 text-xs text-gray-400 ml-8">
-            {helperText}
-          </p>
-        )}
+        {error && <p className="legal-error-message mt-1.5 text-xs text-legal-status-urgent ml-8">{error}</p>}
 
-        {error && (
-          <p id={errorId} className="mt-2 text-xs text-red-400 font-semibold flex items-center gap-1 ml-8" role="alert">
-            <span className="inline-block w-1 h-1 bg-red-400 rounded-full"></span>
-            {error}
-          </p>
-        )}
+        {!error && helperText && <p className="mt-1.5 text-xs text-legal-text-muted ml-8">{helperText}</p>}
       </div>
     );
   }

@@ -8,7 +8,9 @@
     "dev": "concurrently \"npm:dev:server\" \"npm:dev:client\"",
     "start": "tsx server/server.ts",
     "build": "cd client && vite build",
-    "test": "jest",
+    "test": "cross-env NODE_OPTIONS=\"--expose-gc --max-old-space-size=4096\" jest --maxWorkers=2 --workerIdleMemoryLimit=512MB --logHeapUsage",
+    "test:watch": "npm test -- --watch",
+    "test:coverage": "npm test -- --coverage",
     "prepare": "husky install",
     "check": "tsx scripts/dev-check.ts",
     "kill3000": "powershell -Command \"Get-NetTCPConnection -LocalPort 3000 | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force }\""
