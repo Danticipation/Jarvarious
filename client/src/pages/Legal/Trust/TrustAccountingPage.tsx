@@ -42,6 +42,8 @@ import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
+import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { ChevronDown } from 'lucide-react';
 
 // ============================================================================
 // TYPES
@@ -236,6 +238,7 @@ export const TrustAccountingPage: React.FC = () => {
   const [selectedTransaction, setSelectedTransaction] = useState<TrustTransaction | null>(null);
   const [filterModalOpen, setFilterModalOpen] = useState(false);
   const [reconciliationModalOpen, setReconciliationModalOpen] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Forms
   const [transactionForm, setTransactionForm] = useState<TransactionFormData>({
@@ -411,6 +414,48 @@ export const TrustAccountingPage: React.FC = () => {
   };
 
   // ============================================================================
+  // EXPORT HANDLER
+  // ============================================================================
+
+  const handleExportTransactions = async (format: 'csv' | 'pdf') => {
+    if (filteredTransactions.length === 0) {
+      toast.error('No Data', 'No transactions to export');
+      return;
+    }
+
+    const columns: ExportColumn<TrustTransaction>[] = [
+      { header: 'Date', key: 'date', format: formatDateForExport },
+      { header: 'Client', key: 'clientName' },
+      { header: 'Description', key: 'description' },
+      { header: 'Reference', key: (tx) => tx.referenceNumber || '-' },
+      { header: 'Type', key: 'type', format: formatStatusForExport },
+      { header: 'Amount', key: 'amount', format: formatCurrencyForExport },
+      { header: 'Balance', key: 'balance', format: formatCurrencyForExport },
+    ];
+
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `trust-transactions-${date}.${format}`;
+
+    try {
+      if (format === 'csv') {
+        exportToCSV({ filename, data: filteredTransactions, columns });
+      } else {
+        await exportToPDF({
+          filename,
+          title: 'Trust Account Transactions',
+          subtitle: `All Transactions (${filteredTransactions.length})`,
+          data: filteredTransactions,
+          columns,
+          orientation: 'landscape',
+        });
+      }
+      toast.success(`Exported ${filteredTransactions.length} transactions as ${format.toUpperCase()}`);
+    } catch (error: any) {
+      toast.error('Export Failed', error.message || 'Failed to export transactions');
+    }
+  };
+
+  // ============================================================================
   // COMPUTED VALUES
   // ============================================================================
 
@@ -555,12 +600,46 @@ export const TrustAccountingPage: React.FC = () => {
           >
             Reconcile
           </LegalButton>
-          <LegalButton
-            variant="secondary"
-            leftIcon={<Download className="w-4 h-4" />}
-          >
-            Export Report
-          </LegalButton>
+          {/* Export Button */}
+          <div className="relative">
+            <LegalButton
+              variant="secondary"
+              leftIcon={<Download className="w-4 h-4" />}
+              rightIcon={<ChevronDown className="w-4 h-4" />}
+              onClick={() => setShowExportMenu(!showExportMenu)}
+            >
+              Export
+            </LegalButton>
+
+            {showExportMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowExportMenu(false)}
+                />
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                  <button
+                    onClick={() => {
+                      handleExportTransactions('csv');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as CSV
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleExportTransactions('pdf');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as PDF
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <LegalButton
             variant="primary"
             leftIcon={<Plus className="w-4 h-4" />}
