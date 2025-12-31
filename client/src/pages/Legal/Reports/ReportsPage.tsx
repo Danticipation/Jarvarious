@@ -18,7 +18,8 @@ import {
   AlertCircle,
   Target,
   PieChart,
-  Activity
+  Activity,
+  ChevronDown
 } from 'lucide-react';
 import { format, subMonths, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -36,6 +37,7 @@ import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
 import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 
 // ============================================================================
 // TYPES
@@ -242,6 +244,7 @@ export const ReportsPage: React.FC = () => {
     startDate: format(startOfMonth(new Date()), 'yyyy-MM-dd'),
     endDate: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
   });
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Data
   const [monthlyRevenueData] = useState(generateMonthlyRevenueData());
@@ -296,9 +299,147 @@ export const ReportsPage: React.FC = () => {
     }
   };
 
-  const handleExportReport = () => {
-    toast.info('Exporting report...');
-    // In production, this would generate and download a PDF/Excel report
+  const handleExportReport = async (format: 'csv' | 'pdf') => {
+    const date = new Date().toISOString().split('T')[0];
+
+    try {
+      if (activeTab === 'overview') {
+        // Export top performing matters
+        if (topMatters.length === 0) {
+          toast.error('No data to export');
+          return;
+        }
+
+        const columns: ExportColumn<MatterPerformance>[] = [
+          { header: 'Matter #', key: 'matterNumber' },
+          { header: 'Matter Title', key: 'matterTitle' },
+          { header: 'Revenue', key: 'revenue', format: formatCurrencyForExport },
+          { header: 'Hours', key: 'hours', format: (val) => String(val) },
+          { header: 'Effective Rate', key: (m) => m.revenue / m.hours, format: formatCurrencyForExport },
+          { header: 'Profit Margin', key: 'profitMargin', format: (val) => `${val}%` },
+          { header: 'Status', key: 'status', format: formatStatusForExport },
+        ];
+
+        const filename = `top-matters-${date}.${format}`;
+
+        if (format === 'csv') {
+          exportToCSV({ filename, data: topMatters, columns });
+        } else {
+          await exportToPDF({
+            filename,
+            title: 'Top Performing Matters',
+            subtitle: `Overview Report (${topMatters.length} matters)`,
+            data: topMatters,
+            columns,
+            orientation: 'landscape',
+          });
+        }
+
+        toast.success(`Exported ${topMatters.length} top performing matters as ${format.toUpperCase()}`);
+
+      } else if (activeTab === 'financial') {
+        // Export monthly revenue data
+        if (monthlyRevenueData.length === 0) {
+          toast.error('No data to export');
+          return;
+        }
+
+        const columns: ExportColumn<typeof monthlyRevenueData[0]>[] = [
+          { header: 'Month', key: 'name' },
+          { header: 'Revenue', key: 'revenue', format: formatCurrencyForExport },
+          { header: 'Expenses', key: 'expenses', format: formatCurrencyForExport },
+          { header: 'Profit', key: 'profit', format: formatCurrencyForExport },
+          { header: 'Profit Margin', key: (row) => (row.profit / row.revenue) * 100, format: (val) => `${val.toFixed(1)}%` },
+        ];
+
+        const filename = `financial-report-${date}.${format}`;
+
+        if (format === 'csv') {
+          exportToCSV({ filename, data: monthlyRevenueData, columns });
+        } else {
+          await exportToPDF({
+            filename,
+            title: 'Financial Report',
+            subtitle: 'Revenue & Profit Analysis (12 Months)',
+            data: monthlyRevenueData,
+            columns,
+            orientation: 'landscape',
+          });
+        }
+
+        toast.success(`Exported financial report as ${format.toUpperCase()}`);
+
+      } else if (activeTab === 'productivity') {
+        // Export attorney performance
+        if (attorneyPerformance.length === 0) {
+          toast.error('No data to export');
+          return;
+        }
+
+        const columns: ExportColumn<typeof attorneyPerformance[0]>[] = [
+          { header: 'Attorney', key: 'attorney' },
+          { header: 'Total Hours', key: 'hours', format: (val) => String(val) },
+          { header: 'Billable Hours', key: 'billableHours', format: (val) => String(val) },
+          { header: 'Utilization Rate', key: 'utilizationRate', format: (val) => `${val}%` },
+          { header: 'Average Rate', key: 'averageRate', format: formatCurrencyForExport },
+          { header: 'Revenue', key: 'revenue', format: formatCurrencyForExport },
+        ];
+
+        const filename = `attorney-performance-${date}.${format}`;
+
+        if (format === 'csv') {
+          exportToCSV({ filename, data: attorneyPerformance, columns });
+        } else {
+          await exportToPDF({
+            filename,
+            title: 'Attorney Performance Report',
+            subtitle: `Productivity Metrics (${attorneyPerformance.length} attorneys)`,
+            data: attorneyPerformance,
+            columns,
+            orientation: 'landscape',
+          });
+        }
+
+        toast.success(`Exported attorney performance as ${format.toUpperCase()}`);
+
+      } else if (activeTab === 'clients') {
+        // Export client metrics
+        if (clientMetrics.length === 0) {
+          toast.error('No data to export');
+          return;
+        }
+
+        const columns: ExportColumn<typeof clientMetrics[0]>[] = [
+          { header: 'Client', key: 'clientName' },
+          { header: 'Active Matters', key: 'activeMatters', format: (val) => String(val) },
+          { header: 'Total Hours', key: 'totalHours', format: (val) => String(val) },
+          { header: 'Average Rate', key: 'averageRate', format: formatCurrencyForExport },
+          { header: 'Total Revenue', key: 'totalRevenue', format: formatCurrencyForExport },
+          { header: 'Last Activity', key: 'lastActivity', format: formatDateForExport },
+        ];
+
+        const filename = `client-performance-${date}.${format}`;
+
+        if (format === 'csv') {
+          exportToCSV({ filename, data: clientMetrics, columns });
+        } else {
+          await exportToPDF({
+            filename,
+            title: 'Client Performance Report',
+            subtitle: `Client Metrics (${clientMetrics.length} clients)`,
+            data: clientMetrics,
+            columns,
+            orientation: 'landscape',
+          });
+        }
+
+        toast.success(`Exported client performance as ${format.toUpperCase()}`);
+      }
+
+      setShowExportMenu(false);
+    } catch (error: any) {
+      toast.error('Export Failed', error.message || 'Failed to export report');
+    }
   };
 
   // ============================================================================
@@ -441,9 +582,38 @@ export const ReportsPage: React.FC = () => {
             </>
           )}
 
-          <LegalButton variant="secondary" leftIcon={<Download className="w-4 h-4" />} onClick={handleExportReport}>
-            Export Report
-          </LegalButton>
+          <div className="relative">
+            <LegalButton
+              variant="secondary"
+              leftIcon={<Download className="w-4 h-4" />}
+              rightIcon={<ChevronDown className="w-4 h-4" />}
+              onClick={() => setShowExportMenu(!showExportMenu)}
+            >
+              Export
+            </LegalButton>
+
+            {showExportMenu && (
+              <>
+                <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)} />
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                  <button
+                    onClick={() => handleExportReport('csv')}
+                    className="w-full px-4 py-2 text-left text-[var(--legal-text-primary)] hover:bg-[var(--legal-hover)] transition-colors flex items-center gap-2"
+                  >
+                    <Download className="w-4 h-4" />
+                    Export as CSV
+                  </button>
+                  <button
+                    onClick={() => handleExportReport('pdf')}
+                    className="w-full px-4 py-2 text-left text-[var(--legal-text-primary)] hover:bg-[var(--legal-hover)] transition-colors flex items-center gap-2"
+                  >
+                    <FileText className="w-4 h-4" />
+                    Export as PDF
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </div>
 

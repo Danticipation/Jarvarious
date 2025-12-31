@@ -35,6 +35,8 @@
     "cross-env": "^7.0.3",
     "husky": "^8.0.0",
     "jest": "^30.0.4",
+    "jest-junit": "^16.0.0",
+    "jest-watch-typeahead": "^3.0.1",
     "nodemon": "^3.1.10",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.1.11",
