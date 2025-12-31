@@ -9,9 +9,11 @@ import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 
 export const ProfilePage: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [formData, setFormData] = useState({
     firstName: 'John',
     lastName: 'Doe',
@@ -190,7 +192,7 @@ export const ProfilePage: React.FC = () => {
                 <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
                   Password
                 </label>
-                <LegalButton variant="secondary" size="sm">
+                <LegalButton variant="secondary" size="sm" onClick={() => setShowChangePasswordModal(true)}>
                   Change Password
                 </LegalButton>
               </div>
@@ -226,6 +228,9 @@ export const ProfilePage: React.FC = () => {
           </div>
         </LegalCard>
       </div>
+
+      {/* Modals */}
+      <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
     </div>
   );
 };

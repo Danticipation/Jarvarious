@@ -11,6 +11,7 @@ import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
+import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -21,6 +22,7 @@ export const SettingsPage: React.FC = () => {
   const [activeSection, setActiveSection] = useState<
     'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
   >('appearance');
+  const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
 
   const sections = [
     { id: 'appearance', label: 'Appearance & Data', icon: Palette },
@@ -289,7 +291,7 @@ export const SettingsPage: React.FC = () => {
 
                 <div>
                   <label className="legal-label">Password</label>
-                  <LegalButton variant="secondary" size="sm">
+                  <LegalButton variant="secondary" size="sm" onClick={() => setShowChangePasswordModal(true)}>
                     Change Password
                   </LegalButton>
                 </div>
@@ -307,6 +309,9 @@ export const SettingsPage: React.FC = () => {
           )}
         </div>
       </div>
+
+      {/* Modals */}
+      <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
     </div>
   );
 };
