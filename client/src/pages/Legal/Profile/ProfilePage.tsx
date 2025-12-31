@@ -11,11 +11,14 @@ import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { ManageNotificationsModal } from '@/components/legal/widgets/ManageNotificationsModal';
+import { TwoFactorAuthModal } from '@/components/legal/widgets/TwoFactorAuthModal';
 
 export const ProfilePage: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
   const [showAddPracticeArea, setShowAddPracticeArea] = useState(false);
   const [newPracticeArea, setNewPracticeArea] = useState('');
   const [formData, setFormData] = useState({
@@ -280,9 +283,16 @@ export const ProfilePage: React.FC = () => {
                 <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
                   Two-Factor Authentication
                 </label>
-                <LegalBadge variant="warning">Not Enabled</LegalBadge>
-                <LegalButton variant="secondary" size="sm" className="ml-3">
-                  Enable 2FA
+                <LegalBadge variant={twoFactorEnabled ? 'success' : 'warning'}>
+                  {twoFactorEnabled ? 'Enabled' : 'Not Enabled'}
+                </LegalBadge>
+                <LegalButton
+                  variant="secondary"
+                  size="sm"
+                  className="ml-3"
+                  onClick={() => setShowTwoFactorModal(true)}
+                >
+                  {twoFactorEnabled ? 'Manage 2FA' : 'Enable 2FA'}
                 </LegalButton>
               </div>
 
@@ -311,6 +321,12 @@ export const ProfilePage: React.FC = () => {
       {/* Modals */}
       <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
       <ManageNotificationsModal isOpen={showNotificationsModal} onClose={() => setShowNotificationsModal(false)} />
+      <TwoFactorAuthModal
+        isOpen={showTwoFactorModal}
+        onClose={() => setShowTwoFactorModal(false)}
+        isEnabled={twoFactorEnabled}
+        onStatusChange={setTwoFactorEnabled}
+      />
     </div>
   );
 };

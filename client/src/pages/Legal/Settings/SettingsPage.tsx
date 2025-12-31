@@ -13,6 +13,7 @@ import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { ApiKeysModal } from '@/components/legal/widgets/ApiKeysModal';
+import { TwoFactorAuthModal } from '@/components/legal/widgets/TwoFactorAuthModal';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 
@@ -27,6 +28,8 @@ export const SettingsPage: React.FC = () => {
   >('appearance');
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showApiKeysModal, setShowApiKeysModal] = useState(false);
+  const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
   const handleExportData = async () => {
     toast.showInfo('Preparing Export', 'Generating your data export...');
@@ -336,11 +339,21 @@ export const SettingsPage: React.FC = () => {
                   <label className="legal-label">Two-Factor Authentication</label>
                   <div className="flex items-center justify-between p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
                     <div>
-                      <p className="text-[var(--legal-text-primary)] font-medium">Enable 2FA</p>
-                      <p className="text-[var(--legal-text-muted)] text-sm">Add an extra layer of security</p>
+                      <p className="text-[var(--legal-text-primary)] font-medium">
+                        {twoFactorEnabled ? '2FA Enabled' : 'Enable 2FA'}
+                      </p>
+                      <p className="text-[var(--legal-text-muted)] text-sm">
+                        {twoFactorEnabled
+                          ? 'Your account is protected with two-factor authentication'
+                          : 'Add an extra layer of security'}
+                      </p>
                     </div>
-                    <LegalButton variant="primary" size="sm">
-                      Enable
+                    <LegalButton
+                      variant={twoFactorEnabled ? 'secondary' : 'primary'}
+                      size="sm"
+                      onClick={() => setShowTwoFactorModal(true)}
+                    >
+                      {twoFactorEnabled ? 'Manage' : 'Enable'}
                     </LegalButton>
                   </div>
                 </div>
@@ -382,6 +395,12 @@ export const SettingsPage: React.FC = () => {
       {/* Modals */}
       <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
       <ApiKeysModal isOpen={showApiKeysModal} onClose={() => setShowApiKeysModal(false)} />
+      <TwoFactorAuthModal
+        isOpen={showTwoFactorModal}
+        onClose={() => setShowTwoFactorModal(false)}
+        isEnabled={twoFactorEnabled}
+        onStatusChange={setTwoFactorEnabled}
+      />
     </div>
   );
 };
