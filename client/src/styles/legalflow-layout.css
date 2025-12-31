@@ -1,0 +1,445 @@
+/**
+ * LegalFlow - Layout Grid System
+ * Professional app shell with sidebar, topbar, and content areas
+ *
+ * PHASE 2: Global Layout & App Shell
+ */
+
+/* ============================================================================
+   APP SHELL - CSS Grid Layout
+   ========================================================================= */
+
+.legalflow-app-shell {
+  display: grid;
+  grid-template-columns: var(--lf-sidebar-width) 1fr;
+  grid-template-rows: 1fr;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  background-color: var(--lf-bg);
+}
+
+/* Collapsed sidebar state */
+.legalflow-app-shell.sidebar-collapsed {
+  grid-template-columns: var(--lf-sidebar-collapsed-width) 1fr;
+}
+
+/* ============================================================================
+   SIDEBAR
+   ========================================================================= */
+
+.legalflow-sidebar {
+  grid-column: 1;
+  grid-row: 1;
+  z-index: var(--lf-z-sidebar);
+  background-color: var(--lf-surface-sidebar);
+  border-right: 1px solid var(--lf-border);
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: width var(--lf-transition-base);
+}
+
+/* Sidebar scrollbar styling */
+.legalflow-sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.legalflow-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.legalflow-sidebar::-webkit-scrollbar-thumb {
+  background: var(--lf-border);
+  border-radius: 3px;
+}
+
+.legalflow-sidebar::-webkit-scrollbar-thumb:hover {
+  background: var(--lf-border-strong);
+}
+
+/* ============================================================================
+   MAIN CONTENT AREA
+   ========================================================================= */
+
+.legalflow-main {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: var(--lf-topbar-height) 1fr;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   TOPBAR
+   ========================================================================= */
+
+.legalflow-topbar {
+  grid-row: 1;
+  z-index: var(--lf-z-topbar);
+  background-color: var(--lf-bg-secondary);
+  border-bottom: 1px solid var(--lf-border);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--lf-space-6);
+  gap: var(--lf-space-4);
+  height: var(--lf-topbar-height);
+}
+
+/* Topbar search container */
+.legalflow-topbar-search {
+  flex: 1;
+  max-width: 480px;
+}
+
+/* Topbar actions */
+.legalflow-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-3);
+}
+
+/* ============================================================================
+   CONTENT AREA
+   ========================================================================= */
+
+.legalflow-content {
+  grid-row: 2;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: var(--lf-space-6);
+  background-color: var(--lf-bg);
+}
+
+/* Content scrollbar styling */
+.legalflow-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.legalflow-content::-webkit-scrollbar-track {
+  background: var(--lf-bg-secondary);
+}
+
+.legalflow-content::-webkit-scrollbar-thumb {
+  background: var(--lf-border);
+  border-radius: 4px;
+}
+
+.legalflow-content::-webkit-scrollbar-thumb:hover {
+  background: var(--lf-border-strong);
+}
+
+/* Content max-width container */
+.legalflow-content-container {
+  max-width: var(--lf-content-max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+
+/* ============================================================================
+   SIDEBAR TOGGLE BUTTON
+   ========================================================================= */
+
+.legalflow-sidebar-toggle {
+  position: fixed;
+  top: calc(var(--lf-topbar-height) / 2 - 16px);
+  left: calc(var(--lf-sidebar-width) - 12px);
+  z-index: calc(var(--lf-z-sidebar) + 1);
+  width: 24px;
+  height: 32px;
+  background-color: var(--lf-bg-secondary);
+  border: 1px solid var(--lf-border);
+  border-left: none;
+  border-radius: 0 var(--lf-radius-sm) var(--lf-radius-sm) 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--lf-transition-base);
+  color: var(--lf-text-secondary);
+}
+
+.legalflow-sidebar-toggle:hover {
+  background-color: var(--lf-primary);
+  color: var(--lf-text-inverse);
+  border-color: var(--lf-primary);
+}
+
+.sidebar-collapsed .legalflow-sidebar-toggle {
+  left: calc(var(--lf-sidebar-collapsed-width) - 12px);
+}
+
+/* ============================================================================
+   MOBILE RESPONSIVE
+   ========================================================================= */
+
+@media (max-width: 768px) {
+  /* Mobile: Sidebar as drawer */
+  .legalflow-app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .legalflow-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--lf-sidebar-width);
+    transform: translateX(-100%);
+    transition: transform var(--lf-transition-base);
+    box-shadow: var(--lf-shadow-xl);
+  }
+
+  .legalflow-app-shell.sidebar-open .legalflow-sidebar {
+    transform: translateX(0);
+  }
+
+  /* Scrim/overlay */
+  .legalflow-sidebar-scrim {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    z-index: calc(var(--lf-z-sidebar) - 1);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--lf-transition-base);
+  }
+
+  .legalflow-app-shell.sidebar-open .legalflow-sidebar-scrim {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .legalflow-main {
+    grid-column: 1;
+  }
+
+  .legalflow-topbar {
+    padding: 0 var(--lf-space-4);
+  }
+
+  .legalflow-content {
+    padding: var(--lf-space-4);
+  }
+
+  /* Hide sidebar toggle on mobile */
+  .legalflow-sidebar-toggle {
+    display: none;
+  }
+}
+
+/* ============================================================================
+   SIDEBAR NAVIGATION ITEMS
+   ========================================================================= */
+
+.legalflow-nav {
+  flex: 1;
+  padding: var(--lf-space-4) 0;
+}
+
+.legalflow-nav-section {
+  margin-bottom: var(--lf-space-6);
+}
+
+.legalflow-nav-section-title {
+  padding: 0 var(--lf-space-4);
+  margin-bottom: var(--lf-space-2);
+  font-size: var(--lf-text-xs);
+  font-weight: var(--lf-font-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--lf-tracking-wide);
+  color: var(--lf-text-sidebar-muted);
+}
+
+.sidebar-collapsed .legalflow-nav-section-title {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.legalflow-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-3);
+  padding: var(--lf-space-3) var(--lf-space-4);
+  margin: 0 var(--lf-space-2);
+  border-radius: var(--lf-radius-md);
+  color: var(--lf-text-sidebar-secondary);
+  font-size: var(--lf-text-sm);
+  font-weight: var(--lf-font-medium);
+  text-decoration: none;
+  transition: all var(--lf-transition-fast);
+  cursor: pointer;
+  position: relative;
+}
+
+.legalflow-nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--lf-text-sidebar);
+}
+
+.legalflow-nav-item.active {
+  background-color: var(--lf-primary);
+  color: var(--lf-text-inverse);
+}
+
+.legalflow-nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background-color: var(--lf-accent);
+  border-radius: 0 var(--lf-radius-sm) var(--lf-radius-sm) 0;
+}
+
+.legalflow-nav-item-icon {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.legalflow-nav-item-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-collapsed .legalflow-nav-item-label {
+  opacity: 0;
+  width: 0;
+}
+
+.legalflow-nav-item-badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: var(--lf-radius-full);
+  background-color: var(--lf-accent);
+  color: var(--lf-text-inverse);
+  font-size: 10px;
+  font-weight: var(--lf-font-bold);
+  line-height: 1;
+}
+
+.sidebar-collapsed .legalflow-nav-item-badge {
+  display: none;
+}
+
+/* ============================================================================
+   TOOLTIP FOR COLLAPSED SIDEBAR
+   ========================================================================= */
+
+.sidebar-collapsed .legalflow-nav-item {
+  justify-content: center;
+  padding: var(--lf-space-3);
+  position: relative;
+}
+
+.sidebar-collapsed .legalflow-nav-item:hover::after {
+  content: attr(data-label);
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: var(--lf-bg-elevated);
+  color: var(--lf-text);
+  padding: var(--lf-space-2) var(--lf-space-3);
+  border-radius: var(--lf-radius-md);
+  font-size: var(--lf-text-sm);
+  white-space: nowrap;
+  z-index: 1000;
+  box-shadow: var(--lf-shadow-lg);
+  pointer-events: none;
+  border: 1px solid var(--lf-border);
+}
+
+/* ============================================================================
+   SIDEBAR BRANDING
+   ========================================================================= */
+
+.legalflow-sidebar-brand {
+  padding: var(--lf-space-4);
+  border-bottom: 1px solid var(--lf-border);
+  display: flex;
+  align-items: center;
+  gap: var(--lf-space-3);
+  min-height: var(--lf-topbar-height);
+}
+
+.legalflow-sidebar-brand-icon {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  color: var(--lf-accent);
+}
+
+.legalflow-sidebar-brand-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.legalflow-sidebar-brand-title {
+  font-size: var(--lf-text-lg);
+  font-weight: var(--lf-font-bold);
+  color: var(--lf-text-sidebar);
+  font-family: var(--lf-font-display);
+}
+
+.legalflow-sidebar-brand-subtitle {
+  font-size: var(--lf-text-xs);
+  color: var(--lf-text-sidebar-muted);
+}
+
+.sidebar-collapsed .legalflow-sidebar-brand-text {
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+}
+
+/* ============================================================================
+   UTILITIES
+   ========================================================================= */
+
+/* Prevent content jumping when scrollbar appears */
+.legalflow-content,
+.legalflow-sidebar {
+  scrollbar-gutter: stable;
+}
+
+/* Smooth scroll behavior */
+.legalflow-content {
+  scroll-behavior: smooth;
+}
+
+/* Focus-within for keyboard navigation */
+.legalflow-nav-item:focus-visible {
+  outline: 2px solid var(--lf-accent);
+  outline-offset: -2px;
+}
+
+/* Print styles */
+@media print {
+  .legalflow-sidebar,
+  .legalflow-topbar,
+  .legalflow-sidebar-toggle {
+    display: none !important;
+  }
+
+  .legalflow-app-shell {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .legalflow-main {
+    grid-template-rows: 1fr;
+  }
+
+  .legalflow-content {
+    padding: 0;
+    overflow: visible;
+  }
+}

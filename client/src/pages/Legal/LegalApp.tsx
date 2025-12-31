@@ -10,6 +10,8 @@ import { LegalSettingsProvider } from '@/contexts/LegalSettingsContext';
 import { SupportContextProvider } from '@/contexts/SupportContextProvider';
 import { ToastProvider } from '@/components/legal/ui/LegalToast';
 import { LegalErrorBoundary } from '@/components/legal/ErrorBoundary';
+import '@/styles/legalflow-theme.css'; // PHASE 1: Semantic design tokens
+import '@/styles/legalflow-layout.css'; // PHASE 2: Layout grid system
 import '@/styles/legal.css';
 
 // ============================================================================
