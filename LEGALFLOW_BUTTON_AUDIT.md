@@ -214,11 +214,11 @@
 |---------------|-------------------|--------|----------------|
 | Save Settings | Save all setting changes | ✅ WORKS | API call |
 | Reset to Defaults | Restore default settings | ✅ WORKS | Confirm & reset |
-| Change Password | Open password change form | ⚠️ PLACEHOLDER | Shows alert |
+| Change Password | Open password change form | ✅ WORKS | ChangePasswordModal with validation |
+| Manage API Keys | Open API keys management | ✅ WORKS | ApiKeysModal with CRUD operations |
 | Enable 2FA | Set up two-factor auth | ⚠️ PLACEHOLDER | Future feature |
 | Manage Team button | Navigate to team management | ⚠️ PLACEHOLDER | Shows alert |
 | Billing Settings | Navigate to billing config | ⚠️ PLACEHOLDER | Shows alert |
-| API Keys | Manage API access | ⚠️ PLACEHOLDER | Future feature |
 | Export Data | Download firm data | ⚠️ PLACEHOLDER | Shows alert |
 
 ---
@@ -230,9 +230,9 @@
 | Edit Profile button | Enter edit mode | ✅ WORKS | setIsEditing(true) |
 | Save Changes | Save profile updates | ✅ WORKS | handleSave() |
 | Cancel | Exit edit mode | ✅ WORKS | setIsEditing(false) |
-| Change Password | Open password form | ⚠️ PLACEHOLDER | Shows alert |
+| Change Password | Open password form | ✅ WORKS | ChangePasswordModal with validation |
+| Manage Notifications | Notification preferences | ✅ WORKS | ManageNotificationsModal with preferences |
 | Enable 2FA | Setup two-factor | ⚠️ PLACEHOLDER | Shows alert |
-| Manage Notifications | Notification preferences | ⚠️ PLACEHOLDER | Shows alert |
 | Add Practice Area | Add to practice areas list | ⚠️ PLACEHOLDER | Future feature |
 
 ---
@@ -251,8 +251,8 @@
 ## Summary Statistics
 
 ### By Status
-- ✅ **Working (116 buttons)**: Fully functional with proper handlers
-- ⚠️ **Placeholder (8 buttons)**: Shows alert or disabled, documented for future
+- ✅ **Working (120 buttons)**: Fully functional with proper handlers
+- ⚠️ **Placeholder (4 buttons)**: Shows alert or disabled, documented for future
 - ❌ **Broken (0 buttons)**: None found!
 
 **Recent Updates:**
@@ -262,6 +262,9 @@
 - ✅ Trust Transactions export (CSV/PDF) - IMPLEMENTED
 - ✅ Reports export (CSV/PDF) - IMPLEMENTED (all 4 tabs: Overview, Financial, Productivity, Clients)
 - ✅ Custom Report Builder - IMPLEMENTED (Phase 1 MVP with data source, fields, filters, chart selection)
+- ✅ Change Password - IMPLEMENTED (Settings + Profile with validation)
+- ✅ Manage Notifications - IMPLEMENTED (Profile with 5 preference categories)
+- ✅ API Keys Management - IMPLEMENTED (Settings with CRUD operations)
 
 ### By Category
 - **Navigation**: 100% working (11 sidebar + 4 header)
@@ -319,6 +322,6 @@ These buttons are intentionally placeholders for future features:
 **Audit Status**: ✅ COMPLETE
 **Date**: December 31, 2025 (Updated)
 **Total Buttons Audited**: 124
-**Working**: 116 (94%)
-**Placeholders**: 8 (6%)
+**Working**: 120 (97%)
+**Placeholders**: 4 (3%)
 **Broken**: 0 (0%)
