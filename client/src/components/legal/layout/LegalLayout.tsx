@@ -24,6 +24,7 @@ import {
   X,
   LogOut,
   HelpCircle,
+  MessageSquare,
   Sparkles,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';

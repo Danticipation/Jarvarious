@@ -1,7 +1,9 @@
 import { Router, Request, Response } from 'express';
 import { supportService } from './supportService.js';
+import { createAIChatService } from './aiChatService.js';
 
 const router = Router();
+const chatService = createAIChatService();
 
 // POST /api/support/tickets
 router.post('/tickets', async (req: Request, res: Response) => {
@@ -376,6 +378,110 @@ router.get('/stats', async (req: Request, res: Response) => {
     res.status(500).json({ success: false, error: error.message });
   }
 });
+
+// ============================================================================
+// AI CHAT ENDPOINTS
+// ============================================================================
+
+// POST /api/support/chat - AI chat completion
+router.post('/chat', async (req: Request, res: Response) => {
+  try {
+    const { messages, context } = req.body;
+
+    if (!messages || !Array.isArray(messages)) {
+      return res.status(400).json({
+        success: false,
+        error: 'Messages array is required',
+      });
+    }
+
+    const result = await chatService.processChat(messages, context);
+    res.json(result);
+  } catch (error: any) {
+    console.error('Chat API error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Internal server error',
+    });
+  }
+});
+
+// POST /api/support/ai-ticket - Create support ticket from AI chat
+router.post('/ai-ticket', async (req: Request, res: Response) => {
+  try {
+    const {
+      title,
+      summary,
+      reproductionSteps,
+      expectedBehavior,
+      actualBehavior,
+      route,
+      errorCode,
+      transcript,
+      context,
+      userId,
+      orgId,
+    } = req.body;
+
+    if (!title || !summary) {
+      return res.status(400).json({
+        success: false,
+        error: 'Title and summary are required',
+      });
+    }
+
+    const result = await chatService.createTicketFromChat({
+      title,
+      summary,
+      reproductionSteps,
+      expectedBehavior,
+      actualBehavior,
+      route,
+      errorCode,
+      transcript,
+      context,
+      userId,
+      orgId,
+    });
+
+    res.json(result);
+  } catch (error: any) {
+    console.error('AI ticket creation error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Internal server error',
+    });
+  }
+});
+
+// GET /api/support/kb/search - Search knowledge base
+router.get('/kb/search', async (req: Request, res: Response) => {
+  try {
+    const { q, limit } = req.query;
+
+    if (!q || typeof q !== 'string') {
+      return res.status(400).json({
+        success: false,
+        error: 'Query parameter "q" is required',
+      });
+    }
+
+    const limitNum = limit ? parseInt(limit as string, 10) : 10;
+    const result = await chatService.searchKB(q, limitNum);
+
+    res.json(result);
+  } catch (error: any) {
+    console.error('KB search API error:', error);
+    res.status(500).json({
+      success: false,
+      error: error.message || 'Internal server error',
+    });
+  }
+});
+
+// ============================================================================
+// HEALTH CHECK
+// ============================================================================
 
 // GET /api/support/health
 router.get('/health', (req: Request, res: Response) => {
