@@ -216,10 +216,10 @@
 | Reset to Defaults | Restore default settings | ✅ WORKS | Confirm & reset |
 | Change Password | Open password change form | ✅ WORKS | ChangePasswordModal with validation |
 | Manage API Keys | Open API keys management | ✅ WORKS | ApiKeysModal with CRUD operations |
+| Export Data | Download firm data | ✅ WORKS | JSON export with all firm data |
 | Enable 2FA | Set up two-factor auth | ⚠️ PLACEHOLDER | Future feature |
 | Manage Team button | Navigate to team management | ⚠️ PLACEHOLDER | Shows alert |
 | Billing Settings | Navigate to billing config | ⚠️ PLACEHOLDER | Shows alert |
-| Export Data | Download firm data | ⚠️ PLACEHOLDER | Shows alert |
 
 ---
 
@@ -232,8 +232,8 @@
 | Cancel | Exit edit mode | ✅ WORKS | setIsEditing(false) |
 | Change Password | Open password form | ✅ WORKS | ChangePasswordModal with validation |
 | Manage Notifications | Notification preferences | ✅ WORKS | ManageNotificationsModal with preferences |
+| Add Practice Area | Add to practice areas list | ✅ WORKS | Inline add/remove with keyboard shortcuts |
 | Enable 2FA | Setup two-factor | ⚠️ PLACEHOLDER | Shows alert |
-| Add Practice Area | Add to practice areas list | ⚠️ PLACEHOLDER | Future feature |
 
 ---
 
@@ -251,8 +251,8 @@
 ## Summary Statistics
 
 ### By Status
-- ✅ **Working (120 buttons)**: Fully functional with proper handlers
-- ⚠️ **Placeholder (4 buttons)**: Shows alert or disabled, documented for future
+- ✅ **Working (122 buttons)**: Fully functional with proper handlers
+- ⚠️ **Placeholder (2 buttons)**: Shows alert or disabled, documented for future
 - ❌ **Broken (0 buttons)**: None found!
 
 **Recent Updates:**
@@ -265,6 +265,8 @@
 - ✅ Change Password - IMPLEMENTED (Settings + Profile with validation)
 - ✅ Manage Notifications - IMPLEMENTED (Profile with 5 preference categories)
 - ✅ API Keys Management - IMPLEMENTED (Settings with CRUD operations)
+- ✅ Add Practice Area - IMPLEMENTED (Profile with inline add/remove)
+- ✅ Export Data - IMPLEMENTED (Settings with comprehensive JSON export)
 
 ### By Category
 - **Navigation**: 100% working (11 sidebar + 4 header)
@@ -322,6 +324,6 @@ These buttons are intentionally placeholders for future features:
 **Audit Status**: ✅ COMPLETE
 **Date**: December 31, 2025 (Updated)
 **Total Buttons Audited**: 124
-**Working**: 120 (97%)
-**Placeholders**: 4 (3%)
+**Working**: 122 (98%)
+**Placeholders**: 2 (2%)
 **Broken**: 0 (0%)
