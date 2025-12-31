@@ -175,7 +175,8 @@
 | Filter by Billed/Unbilled | Toggle filter | ✅ WORKS | Checkbox |
 | Edit Time Entry | Modify existing entry | ✅ WORKS | Edit form |
 | Delete Time Entry | Remove entry (confirm) | ✅ WORKS | Delete with confirm |
-| Export button | Export time report | ⚠️ PLACEHOLDER | Shows alert |
+| Export Time Entries | Export to CSV/PDF | ✅ WORKS | Dropdown menu: CSV/PDF formats |
+| Export Invoices | Export to CSV/PDF | ✅ WORKS | Dropdown menu: CSV/PDF formats |
 
 ---
 
@@ -189,7 +190,7 @@
 | Filter by Client | Filter transactions | ✅ WORKS | Client select |
 | Filter by Date Range | Filter by dates | ✅ WORKS | Date pickers |
 | Reconcile Account | Start reconciliation | ⚠️ PLACEHOLDER | Future feature |
-| Generate Report | Create trust report | ⚠️ PLACEHOLDER | Shows alert |
+| Export Transactions | Export to CSV/PDF | ✅ WORKS | Dropdown menu: CSV/PDF formats |
 | Transaction detail | View transaction details | ✅ WORKS | Detail modal |
 
 ---
@@ -250,13 +251,15 @@
 ## Summary Statistics
 
 ### By Status
-- ✅ **Working (108 buttons)**: Fully functional with proper handlers
-- ⚠️ **Placeholder (16 buttons)**: Shows alert or disabled, documented for future
+- ✅ **Working (111 buttons)**: Fully functional with proper handlers
+- ⚠️ **Placeholder (13 buttons)**: Shows alert or disabled, documented for future
 - ❌ **Broken (0 buttons)**: None found!
 
 **Recent Updates:**
 - ✅ Matters list export (CSV/PDF) - IMPLEMENTED
 - ✅ Clients list export (CSV/PDF) - IMPLEMENTED
+- ✅ Time & Billing export (CSV/PDF) - IMPLEMENTED (time entries + invoices)
+- ✅ Trust Transactions export (CSV/PDF) - IMPLEMENTED
 
 ### By Category
 - **Navigation**: 100% working (11 sidebar + 4 header)
@@ -276,7 +279,7 @@ These buttons are intentionally placeholders for future features:
 2. **Feature Requests** - Step 9 (new module)
 
 ### Medium Priority (Future)
-3. **Export functionality** - ✅ PARTIALLY COMPLETE (Matters ✓, Clients ✓, Time & Billing remaining)
+3. **Export functionality** - ✅ MOSTLY COMPLETE (4/5 screens: Matters ✓, Clients ✓, Time & Billing ✓, Trust ✓, Reports remaining)
 4. **Report Generation** - Build custom report engine
 5. **Document Preview** - Add in-app PDF viewer
 6. **AI Document Analysis** - Integrate AI document processing
@@ -312,8 +315,8 @@ These buttons are intentionally placeholders for future features:
 ---
 
 **Audit Status**: ✅ COMPLETE
-**Date**: December 27, 2025
+**Date**: December 30, 2025 (Updated)
 **Total Buttons Audited**: 124
-**Working**: 106 (85%)
-**Placeholders**: 18 (15%)
+**Working**: 111 (90%)
+**Placeholders**: 13 (10%)
 **Broken**: 0 (0%)
