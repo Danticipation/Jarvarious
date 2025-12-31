@@ -34,6 +34,8 @@
   --lf-gold-500: #e6b422;       /* Hover gold */
   --lf-gold-400: #f0c24d;       /* Light gold */
   --lf-gold-300: #f5d278;       /* Lightest gold - Subtle highlights */
+  --lf-gold-100: #efe5aa;       /* BACKGROUND - Light golden cream */
+  --lf-gold-50: #f8f4d8;        /* Lightest - Subtle tints */
 
   /* Status Colors - PHASE 1 Standard (Dark Mode Default) */
   --lf-success: #68D391;        /* Lighter green for visibility */
@@ -322,65 +324,70 @@
 }
 
 /* ============================================================================
-   LIGHT MODE - Premium, Readable, Professional
+   LIGHT MODE - Professional, High-End, Enterprise-Grade
+   Premium design for large law firms
    ========================================================================= */
 
 .light {
-  /* Main Content Backgrounds - Light Tan/Beige (Not White) */
-  --lf-bg: #FAF8F3;                         /* Light beige base - PHASE 1 Standard */
-  --lf-bg-secondary: #FFFFFF;               /* Pure white for surfaces */
-  --lf-bg-tertiary: #F5F2ED;                /* Warm light beige tint */
+  /* Main Content Backgrounds - Sophisticated Golden Cream */
+  --lf-bg: #efe5aa;                         /* Light golden cream - Brand color */
+  --lf-bg-secondary: #FFFFFF;               /* Pure white for maximum contrast */
+  --lf-bg-tertiary: #f8f4d8;                /* Lightest gold tint */
 
-  /* Sidebar Stays Dark - Professional Contrast */
+  /* Sidebar - Dark Navy for Professional Contrast */
   --lf-surface-sidebar: var(--lf-navy-900);
 
-  /* Surfaces - Warm Whites & Elevated */
-  --lf-surface: #ffffff;                    /* Cards, panels - pure white for contrast */
-  --lf-surface-raised: #FBF9F5;             /* Very light beige - slightly elevated */
+  /* Surfaces - Pure White Data Display */
+  --lf-surface: #ffffff;                    /* Cards, panels - crisp white */
+  --lf-surface-raised: #fefdfb;             /* Barely off-white - elevated */
   --lf-surface-elevated: #ffffff;           /* Modals, dropdowns - pure white */
-  --lf-surface-hover: rgba(30, 71, 120, 0.04);  /* Very subtle hover */
+  --lf-surface-hover: rgba(30, 71, 120, 0.05);  /* Subtle navy hover */
   --lf-surface-input: #ffffff;              /* Input backgrounds - pure white */
 
-  /* Text - WCAG AA Compliant Strong Contrast */
-  --lf-text: #2D2D2D;                       /* Primary text - PHASE 1 Standard */
-  --lf-text-secondary: #5A5A5A;             /* Secondary text - PHASE 1 Standard */
-  --lf-text-muted: #8A8A8A;                 /* Tertiary/muted text */
-  --lf-text-disabled: #B0ADA8;              /* Disabled text */
+  /* Text - WCAG AA Compliant Professional Typography */
+  --lf-text: #1a1a1a;                       /* Deep charcoal - primary text */
+  --lf-text-secondary: #4a4a4a;             /* Medium gray - secondary text */
+  --lf-text-muted: #6b6b6b;                 /* Light gray - muted text */
+  --lf-text-disabled: #9ca3af;              /* Disabled text */
   --lf-text-inverse: #ffffff;               /* White on colored backgrounds */
 
-  /* Sidebar Text - Light on Dark (same as dark mode) */
+  /* Sidebar Text - Light on Dark Navy */
   --lf-text-sidebar: #ffffff;
-  --lf-text-sidebar-secondary: #e5e7eb;
+  --lf-text-sidebar-secondary: #d1d5db;
   --lf-text-sidebar-muted: #9ca3af;
 
-  /* Borders - Light Neutral Tones - PHASE 1 Standard */
-  --lf-border: #E5E0D8;                     /* Standard borders - lighter */
-  --lf-border-subtle: #EFEAE3;              /* Subtle dividers - very light */
-  --lf-border-strong: #D4CEC2;              /* Strong emphasis borders */
-  --lf-border-accent: rgba(166, 124, 0, 0.3);  /* Lighter gold accent */
+  /* Borders - Refined & Elegant */
+  --lf-border: #d4c894;                     /* Subtle gold-tinted border */
+  --lf-border-subtle: #e8e2c8;              /* Very subtle dividers */
+  --lf-border-strong: #b8a870;              /* Strong emphasis - darker gold */
+  --lf-border-accent: rgba(212, 160, 23, 0.4);  /* Gold accent border */
 
-  /* Shadows - Crisp & Defined */
-  --lf-shadow-xs: 0 1px 2px rgba(15, 33, 64, 0.04);
-  --lf-shadow-sm: 0 1px 2px rgba(15, 33, 64, 0.06), 0 1px 3px rgba(15, 33, 64, 0.1);
-  --lf-shadow-md: 0 4px 6px rgba(15, 33, 64, 0.07), 0 2px 4px rgba(15, 33, 64, 0.06);
-  --lf-shadow-lg: 0 10px 15px rgba(15, 33, 64, 0.1), 0 4px 6px rgba(15, 33, 64, 0.05);
-  --lf-shadow-xl: 0 20px 25px rgba(15, 33, 64, 0.1), 0 10px 10px rgba(15, 33, 64, 0.04);
-  --lf-shadow-2xl: 0 25px 50px rgba(15, 33, 64, 0.15);
+  /* Shadows - Premium Depth & Sophistication */
+  --lf-shadow-xs: 0 1px 2px rgba(30, 71, 120, 0.06);
+  --lf-shadow-sm: 0 1px 3px rgba(30, 71, 120, 0.08), 0 1px 2px rgba(30, 71, 120, 0.06);
+  --lf-shadow-md: 0 4px 8px rgba(30, 71, 120, 0.1), 0 2px 4px rgba(30, 71, 120, 0.06);
+  --lf-shadow-lg: 0 10px 20px rgba(30, 71, 120, 0.12), 0 4px 8px rgba(30, 71, 120, 0.08);
+  --lf-shadow-xl: 0 20px 30px rgba(30, 71, 120, 0.14), 0 10px 15px rgba(30, 71, 120, 0.1);
+  --lf-shadow-2xl: 0 25px 50px rgba(30, 71, 120, 0.18);
 
-  /* Brand Colors - PHASE 1 Standard */
-  --lf-primary: #0C2B56;                    /* Navy primary */
-  --lf-primary-hover: #084080;              /* Navy hover */
-  --lf-primary-active: #051F40;             /* Navy active */
+  /* Brand Colors - Navy & Gold */
+  --lf-primary: #1e4778;                    /* Navy primary - brand color */
+  --lf-primary-hover: #2d5a92;              /* Navy hover - lighter */
+  --lf-primary-active: #153659;             /* Navy active - darker */
 
-  /* Accent Gold - PHASE 1 Standard */
-  --lf-accent: #BF8C28;                     /* Gold accent */
-  --lf-accent-hover: #D1A24E;               /* Gold hover */
+  /* Accent Gold - Professional & Premium */
+  --lf-accent: #d4a017;                     /* Gold accent - brand color */
+  --lf-accent-hover: #e6b422;               /* Gold hover - brighter */
 
-  /* Status Colors - PHASE 1 Standard */
-  --lf-success: #2F855A;                    /* Success green */
-  --lf-warning: #D69E2E;                    /* Warning amber */
-  --lf-error: #C53030;                      /* Danger red */
-  --lf-info: #3182CE;                       /* Info blue */
+  /* Status Colors - Professional & Refined */
+  --lf-success: #0f766e;                    /* Deep teal - professional success */
+  --lf-success-hover: #14b8a6;              /* Lighter teal hover */
+  --lf-warning: #b45309;                    /* Deep amber - serious warning */
+  --lf-warning-hover: #d97706;              /* Lighter amber hover */
+  --lf-error: #b91c1c;                      /* Deep red - critical error */
+  --lf-error-hover: #dc2626;                /* Lighter red hover */
+  --lf-info: #1e40af;                       /* Deep blue - information */
+  --lf-info-hover: #2563eb;                 /* Lighter blue hover */
 }
 
 /* ============================================================================
