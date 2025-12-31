@@ -12,6 +12,7 @@ import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
+import { ApiKeysModal } from '@/components/legal/widgets/ApiKeysModal';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -23,6 +24,7 @@ export const SettingsPage: React.FC = () => {
     'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
   >('appearance');
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+  const [showApiKeysModal, setShowApiKeysModal] = useState(false);
 
   const sections = [
     { id: 'appearance', label: 'Appearance & Data', icon: Palette },
@@ -234,6 +236,19 @@ export const SettingsPage: React.FC = () => {
                     </div>
                   );
                 })}
+
+                <div className="pt-6">
+                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">API Access</h3>
+                  <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between">
+                    <div>
+                      <h4 className="text-[var(--legal-text-primary)] font-medium">API Keys</h4>
+                      <p className="text-[var(--legal-text-muted)] text-sm">Manage API keys for custom integrations</p>
+                    </div>
+                    <LegalButton variant="primary" size="sm" onClick={() => setShowApiKeysModal(true)}>
+                      Manage API Keys
+                    </LegalButton>
+                  </div>
+                </div>
               </div>
             </LegalCard>
           )}
@@ -312,6 +327,7 @@ export const SettingsPage: React.FC = () => {
 
       {/* Modals */}
       <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
+      <ApiKeysModal isOpen={showApiKeysModal} onClose={() => setShowApiKeysModal(false)} />
     </div>
   );
 };
