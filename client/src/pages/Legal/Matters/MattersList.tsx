@@ -4,7 +4,7 @@
  */
 
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar, Scale } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
@@ -88,22 +88,56 @@ type ViewMode = 'table' | 'grid';
 
 export const MattersList: React.FC = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { dataMode } = useLegalSettings();
   const { success: showSuccess, error: showError } = useToastActions();
 
-  // Filters
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<MatterStatus[]>([]);
-  const [practiceAreaFilter, setPracticeAreaFilter] = useState<PracticeArea[]>([]);
-  const [attorneyFilter, setAttorneyFilter] = useState<string[]>([]);
-  const [billingTypeFilter, setBillingTypeFilter] = useState<string[]>([]);
-  const [dateRangeFilter, setDateRangeFilter] = useState<{ start?: string; end?: string }>({});
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+  // Initialize filters from URL query params
+  const getInitialState = <T,>(key: string, defaultValue: T, parser?: (val: string) => T): T => {
+    const paramValue = searchParams.get(key);
+    if (!paramValue) return defaultValue;
+    if (parser) return parser(paramValue);
+    return paramValue as unknown as T;
+  };
 
-  // View options
-  const [viewMode, setViewMode] = useState<ViewMode>('table');
-  const [sortBy, setSortBy] = useState<string>('matterNumber');
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  // Filters (initialized from URL)
+  const [searchQuery, setSearchQuery] = useState(getInitialState('q', ''));
+  const [statusFilter, setStatusFilter] = useState<MatterStatus[]>(
+    getInitialState('status', [], (val) => val.split(',') as MatterStatus[])
+  );
+  const [practiceAreaFilter, setPracticeAreaFilter] = useState<PracticeArea[]>(
+    getInitialState('practice', [], (val) => val.split(',') as PracticeArea[])
+  );
+  const [attorneyFilter, setAttorneyFilter] = useState<string[]>(
+    getInitialState('attorney', [], (val) => val.split(','))
+  );
+  const [billingTypeFilter, setBillingTypeFilter] = useState<string[]>(
+    getInitialState('billing', [], (val) => val.split(','))
+  );
+  const [dateRangeFilter, setDateRangeFilter] = useState<{ start?: string; end?: string }>({
+    start: searchParams.get('startDate') || undefined,
+    end: searchParams.get('endDate') || undefined,
+  });
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(
+    searchParams.has('status') || searchParams.has('practice') || searchParams.has('attorney')
+  );
+
+  // View options (persisted in URL)
+  const [viewMode, setViewMode] = useState<ViewMode>(
+    getInitialState<ViewMode>('view', 'table')
+  );
+  const [sortBy, setSortBy] = useState<string>(getInitialState('sortBy', 'matterNumber'));
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>(
+    getInitialState<'asc' | 'desc'>('sortDir', 'desc')
+  );
+
+  // Pagination
+  const [currentPage, setCurrentPage] = useState(
+    getInitialState('page', 1, (val) => parseInt(val, 10))
+  );
+  const [itemsPerPage, setItemsPerPage] = useState(
+    getInitialState('perPage', 25, (val) => parseInt(val, 10))
+  );
 
   // Bulk actions
   const [selectedMatters, setSelectedMatters] = useState<Set<string>>(new Set());
@@ -138,6 +172,39 @@ export const MattersList: React.FC = () => {
   useEffect(() => {
     fetchMatters();
   }, [dataMode, searchQuery]);
+
+  // Persist filters to URL on change
+  useEffect(() => {
+    const params = new URLSearchParams();
+
+    if (searchQuery) params.set('q', searchQuery);
+    if (statusFilter.length > 0) params.set('status', statusFilter.join(','));
+    if (practiceAreaFilter.length > 0) params.set('practice', practiceAreaFilter.join(','));
+    if (attorneyFilter.length > 0) params.set('attorney', attorneyFilter.join(','));
+    if (billingTypeFilter.length > 0) params.set('billing', billingTypeFilter.join(','));
+    if (dateRangeFilter.start) params.set('startDate', dateRangeFilter.start);
+    if (dateRangeFilter.end) params.set('endDate', dateRangeFilter.end);
+    if (viewMode !== 'table') params.set('view', viewMode);
+    if (sortBy !== 'matterNumber') params.set('sortBy', sortBy);
+    if (sortDirection !== 'desc') params.set('sortDir', sortDirection);
+    if (currentPage !== 1) params.set('page', currentPage.toString());
+    if (itemsPerPage !== 25) params.set('perPage', itemsPerPage.toString());
+
+    setSearchParams(params, { replace: true });
+  }, [
+    searchQuery,
+    statusFilter,
+    practiceAreaFilter,
+    attorneyFilter,
+    billingTypeFilter,
+    dateRangeFilter,
+    viewMode,
+    sortBy,
+    sortDirection,
+    currentPage,
+    itemsPerPage,
+    setSearchParams,
+  ]);
 
   // Filter matters client-side
   const filteredMatters = matters.filter((matter) => {
@@ -196,6 +263,23 @@ export const MattersList: React.FC = () => {
     }
     return 0;
   });
+
+  // Pagination
+  const totalItems = sortedMatters.length;
+  const totalPages = Math.ceil(totalItems / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const endIndex = Math.min(startIndex + itemsPerPage, totalItems);
+  const paginatedMatters = sortedMatters.slice(startIndex, endIndex);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleItemsPerPageChange = (perPage: number) => {
+    setItemsPerPage(perPage);
+    setCurrentPage(1); // Reset to first page
+  };
 
   // Get unique attorneys for filter
   const uniqueAttorneys = Array.from(new Set(matters.map(m => m.responsibleAttorney)));
@@ -763,19 +847,89 @@ export const MattersList: React.FC = () => {
           />
         </LegalCard>
       ) : viewMode === 'table' ? (
-        <LegalTable
-          columns={columns}
-          data={sortedMatters}
-          sortBy={sortBy}
-          sortDirection={sortDirection}
-          onSort={handleSort}
-          onRowClick={handleRowClick}
-          emptyMessage="No matters found. Create your first matter to get started."
-        />
+        <>
+          <LegalTable
+            columns={columns}
+            data={paginatedMatters}
+            sortBy={sortBy}
+            sortDirection={sortDirection}
+            onSort={handleSort}
+            onRowClick={handleRowClick}
+            emptyMessage="No matters found. Create your first matter to get started."
+          />
+
+          {/* Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-sm text-[var(--legal-text-secondary)]">
+                Showing {startIndex + 1}-{endIndex} of {totalItems} matters
+              </div>
+
+              <div className="flex items-center gap-2">
+                <LegalSelect
+                  value={itemsPerPage.toString()}
+                  onChange={(e) => handleItemsPerPageChange(parseInt(e.target.value, 10))}
+                  options={[
+                    { value: '10', label: '10 per page' },
+                    { value: '25', label: '25 per page' },
+                    { value: '50', label: '50 per page' },
+                    { value: '100', label: '100 per page' },
+                  ]}
+                  className="w-40"
+                />
+
+                <div className="flex gap-1">
+                  <LegalButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </LegalButton>
+
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    let pageNum;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+
+                    return (
+                      <LegalButton
+                        key={pageNum}
+                        variant={currentPage === pageNum ? 'primary' : 'ghost'}
+                        size="sm"
+                        onClick={() => handlePageChange(pageNum)}
+                      >
+                        {pageNum}
+                      </LegalButton>
+                    );
+                  })}
+
+                  <LegalButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </LegalButton>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         /* Grid View */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-          {sortedMatters.length === 0 ? (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+            {paginatedMatters.length === 0 && sortedMatters.length === 0 ? (
             <div className="col-span-full">
               <LegalEmptyState
                 icon={<Scale className="w-16 h-16" strokeWidth={1.5} />}
@@ -793,7 +947,7 @@ export const MattersList: React.FC = () => {
               />
             </div>
           ) : (
-            sortedMatters.map(matter => {
+            paginatedMatters.map(matter => {
               const practiceAreaConfig = PracticeAreaConfig[matter.practiceArea];
               const isSelected = selectedMatters.has(matter.matterId);
               return (
@@ -853,7 +1007,75 @@ export const MattersList: React.FC = () => {
               );
             })
           )}
-        </div>
+          </div>
+
+          {/* Pagination Controls for Grid View */}
+          {totalPages > 1 && (
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="text-sm text-[var(--legal-text-secondary)]">
+                Showing {startIndex + 1}-{endIndex} of {totalItems} matters
+              </div>
+
+              <div className="flex items-center gap-2">
+                <LegalSelect
+                  value={itemsPerPage.toString()}
+                  onChange={(e) => handleItemsPerPageChange(parseInt(e.target.value, 10))}
+                  options={[
+                    { value: '10', label: '10 per page' },
+                    { value: '25', label: '25 per page' },
+                    { value: '50', label: '50 per page' },
+                    { value: '100', label: '100 per page' },
+                  ]}
+                  className="w-40"
+                />
+
+                <div className="flex gap-1">
+                  <LegalButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage - 1)}
+                    disabled={currentPage === 1}
+                  >
+                    Previous
+                  </LegalButton>
+
+                  {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
+                    let pageNum;
+                    if (totalPages <= 5) {
+                      pageNum = i + 1;
+                    } else if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+
+                    return (
+                      <LegalButton
+                        key={pageNum}
+                        variant={currentPage === pageNum ? 'primary' : 'ghost'}
+                        size="sm"
+                        onClick={() => handlePageChange(pageNum)}
+                      >
+                        {pageNum}
+                      </LegalButton>
+                    );
+                  })}
+
+                  <LegalButton
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handlePageChange(currentPage + 1)}
+                    disabled={currentPage === totalPages}
+                  >
+                    Next
+                  </LegalButton>
+                </div>
+              </div>
+            </div>
+          )}
+        </>
       )}
 
       {/* Bulk Actions Modal */}
