@@ -5,7 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check } from 'lucide-react';
+import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check, ChevronDown } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
@@ -21,6 +21,8 @@ import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { legalApi } from '@/services/legalApi';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
+import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 
 type ViewMode = 'table' | 'grid';
 type ConflictStatus = 'clear' | 'potential' | 'conflict';
@@ -28,6 +30,7 @@ type ConflictStatus = 'clear' | 'potential' | 'conflict';
 export const ClientsList: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
+  const { showSuccess, showError } = useToastActions();
 
   // Data state
   const [clients, setClients] = useState<Client[]>([]);
@@ -59,6 +62,7 @@ export const ClientsList: React.FC = () => {
 
   // Modal state
   const [showNewClientModal, setShowNewClientModal] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Fetch clients from API
   const fetchClients = async () => {
@@ -188,8 +192,57 @@ export const ClientsList: React.FC = () => {
     setSelectedClients(newSelected);
   };
 
-  const handleExport = () => {
-    console.log('Export clients:', selectedClients.size > 0 ? Array.from(selectedClients) : 'all');
+  const handleExport = async (format: 'csv' | 'pdf') => {
+    const clientsToExport = selectedClients.size > 0
+      ? sortedClients.filter(c => selectedClients.has(c.clientId))
+      : sortedClients;
+
+    if (clientsToExport.length === 0) {
+      showError('No Data', 'No clients to export');
+      return;
+    }
+
+    // Define export columns
+    const columns: ExportColumn<Client>[] = [
+      { header: 'Client ID', key: 'clientId' },
+      { header: 'Name', key: (c) => `${c.firstName} ${c.lastName}` },
+      { header: 'Type', key: 'type', format: formatStatusForExport },
+      { header: 'Email', key: 'email' },
+      { header: 'Phone', key: 'phone' },
+      { header: 'Active Matters', key: 'activeMattersCount' },
+      { header: 'Total Billed', key: 'totalBilled', format: formatCurrencyForExport },
+      { header: 'Trust Balance', key: 'trustBalance', format: formatCurrencyForExport },
+      { header: 'Last Contact', key: 'lastContact', format: formatDateForExport },
+    ];
+
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `clients-${date}.${format}`;
+
+    try {
+      if (format === 'csv') {
+        exportToCSV({
+          filename,
+          data: clientsToExport,
+          columns,
+        });
+      } else {
+        await exportToPDF({
+          filename,
+          title: 'Client Directory',
+          subtitle: selectedClients.size > 0
+            ? `Selected Clients (${clientsToExport.length})`
+            : `All Clients (${clientsToExport.length})`,
+          data: clientsToExport,
+          columns,
+          orientation: 'landscape',
+        });
+      }
+
+      showSuccess('Export Complete', `Exported ${clientsToExport.length} ${clientsToExport.length === 1 ? 'client' : 'clients'} as ${format.toUpperCase()}`);
+    } catch (error) {
+      console.error('Export failed:', error);
+      showError('Export Failed', error instanceof Error ? error.message : 'Failed to export clients');
+    }
   };
 
   const clearAllFilters = () => {
@@ -344,22 +397,56 @@ export const ClientsList: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-          <LegalButton
-            variant="ghost"
-            leftIcon={<Download className="w-4 h-4" />}
-            onClick={handleExport}
-            className="hidden sm:flex"
-          >
-            Export
-          </LegalButton>
-          <LegalButton
-            variant="ghost"
-            size="icon"
-            onClick={handleExport}
-            className="sm:hidden"
-          >
-            <Download className="w-4 h-4" />
-          </LegalButton>
+          {/* Export Dropdown */}
+          <div className="relative">
+            <LegalButton
+              variant="ghost"
+              leftIcon={<Download className="w-4 h-4" />}
+              rightIcon={<ChevronDown className="w-4 h-4" />}
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className="hidden sm:flex"
+            >
+              Export
+            </LegalButton>
+            <LegalButton
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className="sm:hidden"
+            >
+              <Download className="w-4 h-4" />
+            </LegalButton>
+
+            {/* Export Menu Dropdown */}
+            {showExportMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowExportMenu(false)}
+                />
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-1 z-20">
+                  <button
+                    onClick={() => {
+                      handleExport('csv');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as CSV
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleExport('pdf');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as PDF
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <LegalButton
             variant="primary"
             leftIcon={<Plus className="w-4 h-4" />}
