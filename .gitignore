@@ -54,3 +54,5 @@ client/src/pages/Command-Center.zip
 client/src/lib/New Text Document.txt
 
 .config/
+# Jest cache
+.jest-cache/
