@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { Building2, Users, DollarSign, FileText, Zap, Bell, Globe, Shield, Palette } from 'lucide-react';
+import { Building2, Users, DollarSign, FileText, Zap, Bell, Globe, Shield, Palette, Download } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
@@ -13,6 +13,7 @@ import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { ApiKeysModal } from '@/components/legal/widgets/ApiKeysModal';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -20,11 +21,51 @@ import { cn } from '@/lib/utils';
 // ============================================================================
 
 export const SettingsPage: React.FC = () => {
+  const toast = useToastActions();
   const [activeSection, setActiveSection] = useState<
     'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
   >('appearance');
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showApiKeysModal, setShowApiKeysModal] = useState(false);
+
+  const handleExportData = async () => {
+    toast.showInfo('Preparing Export', 'Generating your data export...');
+
+    try {
+      // Simulate data export
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // In production, this would call the API and generate a comprehensive data export
+      const exportData = {
+        exportDate: new Date().toISOString(),
+        firm: {
+          name: 'Johnson & Associates',
+          contact: 'contact@lawfirm.com',
+        },
+        matters: { count: 48, status: 'Exported' },
+        clients: { count: 125, status: 'Exported' },
+        documents: { count: 892, status: 'Exported' },
+        timeEntries: { count: 3421, status: 'Exported' },
+        invoices: { count: 245, status: 'Exported' },
+        trustTransactions: { count: 567, status: 'Exported' },
+      };
+
+      // Create a JSON blob and download
+      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `legalflow-data-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      toast.showSuccess('Export Complete', 'Your data has been exported successfully');
+    } catch (error: any) {
+      toast.showError('Export Failed', error.message || 'Failed to export data');
+    }
+  };
 
   const sections = [
     { id: 'appearance', label: 'Appearance & Data', icon: Palette },
@@ -314,6 +355,19 @@ export const SettingsPage: React.FC = () => {
                 <div>
                   <label className="legal-label">Session Timeout (Minutes)</label>
                   <LegalInput type="number" defaultValue="30" />
+                </div>
+
+                <div className="pt-6">
+                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Data Management</h3>
+                  <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between">
+                    <div>
+                      <h4 className="text-[var(--legal-text-primary)] font-medium">Export Your Data</h4>
+                      <p className="text-[var(--legal-text-muted)] text-sm">Download a complete export of your firm's data</p>
+                    </div>
+                    <LegalButton variant="secondary" size="sm" leftIcon={<Download className="w-4 h-4" />} onClick={handleExportData}>
+                      Export Data
+                    </LegalButton>
+                  </div>
                 </div>
 
                 <div className="pt-4">
