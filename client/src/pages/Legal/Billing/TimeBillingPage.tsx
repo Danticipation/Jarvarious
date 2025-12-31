@@ -43,6 +43,8 @@ import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
+import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { ChevronDown } from 'lucide-react';
 
 // ============================================================================
 // TYPES
@@ -292,6 +294,10 @@ export const TimeBillingPage: React.FC = () => {
 
   // Selection
   const [selectedTimeEntries, setSelectedTimeEntries] = useState<Set<string>>(new Set());
+
+  // Export dropdowns
+  const [showTimeEntriesExportMenu, setShowTimeEntriesExportMenu] = useState(false);
+  const [showInvoicesExportMenu, setShowInvoicesExportMenu] = useState(false);
 
   // Forms
   const [timeEntryForm, setTimeEntryForm] = useState<TimeEntryFormData>({
@@ -627,6 +633,86 @@ export const TimeBillingPage: React.FC = () => {
   const handleDownloadInvoice = (invoice: Invoice) => {
     toast.info(`Downloading invoice ${invoice.invoiceNumber}...`);
     // In production, this would generate and download a PDF
+  };
+
+  // ============================================================================
+  // EXPORT HANDLERS
+  // ============================================================================
+
+  const handleExportTimeEntries = async (format: 'csv' | 'pdf') => {
+    if (filteredTimeEntries.length === 0) {
+      toast.showError('No Data', 'No time entries to export');
+      return;
+    }
+
+    const columns: ExportColumn<TimeEntry>[] = [
+      { header: 'Date', key: 'date', format: formatDateForExport },
+      { header: 'Matter #', key: 'matterNumber' },
+      { header: 'Description', key: 'description' },
+      { header: 'Attorney', key: 'attorney' },
+      { header: 'Hours', key: 'hours', format: (val) => String(val) },
+      { header: 'Amount', key: 'amount', format: formatCurrencyForExport },
+      { header: 'Status', key: (e) => e.invoiced ? 'Invoiced' : 'Unbilled' },
+    ];
+
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `time-entries-${date}.${format}`;
+
+    try {
+      if (format === 'csv') {
+        exportToCSV({ filename, data: filteredTimeEntries, columns });
+      } else {
+        await exportToPDF({
+          filename,
+          title: 'Time Entries',
+          subtitle: `All Time Entries (${filteredTimeEntries.length})`,
+          data: filteredTimeEntries,
+          columns,
+          orientation: 'landscape',
+        });
+      }
+      toast.showSuccess('Export Complete', `Exported ${filteredTimeEntries.length} time entries as ${format.toUpperCase()}`);
+    } catch (error: any) {
+      toast.showError('Export Failed', error.message || 'Failed to export time entries');
+    }
+  };
+
+  const handleExportInvoices = async (format: 'csv' | 'pdf') => {
+    if (filteredInvoices.length === 0) {
+      toast.showError('No Data', 'No invoices to export');
+      return;
+    }
+
+    const columns: ExportColumn<Invoice>[] = [
+      { header: 'Invoice #', key: 'invoiceNumber' },
+      { header: 'Client', key: 'clientName' },
+      { header: 'Issue Date', key: 'issueDate', format: formatDateForExport },
+      { header: 'Due Date', key: 'dueDate', format: formatDateForExport },
+      { header: 'Total', key: 'total', format: formatCurrencyForExport },
+      { header: 'Balance', key: 'balance', format: formatCurrencyForExport },
+      { header: 'Status', key: 'status', format: formatStatusForExport },
+    ];
+
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `invoices-${date}.${format}`;
+
+    try {
+      if (format === 'csv') {
+        exportToCSV({ filename, data: filteredInvoices, columns });
+      } else {
+        await exportToPDF({
+          filename,
+          title: 'Invoices',
+          subtitle: `All Invoices (${filteredInvoices.length})`,
+          data: filteredInvoices,
+          columns,
+          orientation: 'landscape',
+        });
+      }
+      toast.showSuccess('Export Complete', `Exported ${filteredInvoices.length} invoices as ${format.toUpperCase()}`);
+    } catch (error: any) {
+      toast.showError('Export Failed', error.message || 'Failed to export invoices');
+    }
   };
 
   // ============================================================================
@@ -1041,6 +1127,47 @@ export const TimeBillingPage: React.FC = () => {
                 {selectedTimeEntries.size === filteredTimeEntries.filter(e => !e.invoiced).length ? 'Deselect All' : 'Select All Unbilled'}
               </LegalButton>
             )}
+
+            {/* Export Button */}
+            <div className="relative">
+              <LegalButton
+                variant="ghost"
+                leftIcon={<Download className="w-4 h-4" />}
+                rightIcon={<ChevronDown className="w-4 h-4" />}
+                onClick={() => setShowTimeEntriesExportMenu(!showTimeEntriesExportMenu)}
+              >
+                Export
+              </LegalButton>
+
+              {showTimeEntriesExportMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowTimeEntriesExportMenu(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                    <button
+                      onClick={() => {
+                        handleExportTimeEntries('csv');
+                        setShowTimeEntriesExportMenu(false);
+                      }}
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    >
+                      Export as CSV
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleExportTimeEntries('pdf');
+                        setShowTimeEntriesExportMenu(false);
+                      }}
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    >
+                      Export as PDF
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <LegalTable
@@ -1080,9 +1207,46 @@ export const TimeBillingPage: React.FC = () => {
               )}
             </LegalButton>
 
-            <LegalButton variant="ghost" leftIcon={<Download className="w-4 h-4" />}>
-              Export All
-            </LegalButton>
+            {/* Export Button */}
+            <div className="relative">
+              <LegalButton
+                variant="ghost"
+                leftIcon={<Download className="w-4 h-4" />}
+                rightIcon={<ChevronDown className="w-4 h-4" />}
+                onClick={() => setShowInvoicesExportMenu(!showInvoicesExportMenu)}
+              >
+                Export
+              </LegalButton>
+
+              {showInvoicesExportMenu && (
+                <>
+                  <div
+                    className="fixed inset-0 z-10"
+                    onClick={() => setShowInvoicesExportMenu(false)}
+                  />
+                  <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                    <button
+                      onClick={() => {
+                        handleExportInvoices('csv');
+                        setShowInvoicesExportMenu(false);
+                      }}
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    >
+                      Export as CSV
+                    </button>
+                    <button
+                      onClick={() => {
+                        handleExportInvoices('pdf');
+                        setShowInvoicesExportMenu(false);
+                      }}
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    >
+                      Export as PDF
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
           </div>
 
           <LegalTable
