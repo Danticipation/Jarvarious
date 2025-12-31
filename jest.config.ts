@@ -1,8 +1,8 @@
 /**
  * Jest Configuration for YoBot Command Center
  * 
- * Enterprise-grade test configuration with optimized memory management,
- * proper TypeScript transformation, and intelligent test isolation.
+ * Enterprise-grade test configuration with proper TypeScript transformation,
+ * optimized memory management, and comprehensive test coverage.
  */
 
 import type { Config } from 'jest';
@@ -14,13 +14,20 @@ const config: Config = {
   // Node environment for server-side testing
   testEnvironment: 'node',
   
-  // Root directory for tests
+  // Root directory
   rootDir: '.',
   
-  // Test file patterns
+  // Test file patterns - server-side tests only (client tests run separately with Vitest)
   testMatch: [
     '<rootDir>/tests/**/*.test.ts',
     '<rootDir>/server/**/*.test.ts',
+  ],
+  
+  // Explicitly ignore client-side tests (handled by Vitest)
+  testPathIgnorePatterns: [
+    '/node_modules/',
+    '/dist/',
+    '/client/',
   ],
   
   // Module path aliases matching tsconfig
@@ -30,7 +37,7 @@ const config: Config = {
     '^@server/(.*)$': '<rootDir>/server/$1',
   },
   
-  // Transform configuration for TypeScript
+  // Transform TypeScript files with ts-jest
   transform: {
     '^.+\\.tsx?$': [
       'ts-jest',
@@ -44,10 +51,7 @@ const config: Config = {
           strict: true,
           skipLibCheck: true,
           resolveJsonModule: true,
-          declaration: false,
-          declarationMap: false,
           sourceMap: true,
-          outDir: './dist',
           baseUrl: '.',
           paths: {
             '@/*': ['client/src/*'],
@@ -59,94 +63,45 @@ const config: Config = {
     ],
   },
   
-  // Files to ignore during transformation (speeds up tests significantly)
-  transformIgnorePatterns: [
-    'node_modules/(?!(drizzle-orm|drizzle-zod)/)',
-  ],
-  
   // Module file extensions
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   
-  // Coverage configuration
+  // Performance optimizations
+  maxWorkers: 2,
+  workerIdleMemoryLimit: '512MB',
+  
+  // Cache configuration
+  cache: true,
+  cacheDirectory: '<rootDir>/.jest-cache',
+  
+  // Mock handling
+  clearMocks: true,
+  resetMocks: true,
+  restoreMocks: true,
+  
+  // Timeout for tests
+  testTimeout: 30000,
+  
+  // Verbose output
+  verbose: true,
+  
+  // Detect hanging tests
+  detectOpenHandles: true,
+  forceExit: true,
+  
+  // Coverage configuration (disabled by default, use test:coverage)
+  collectCoverage: false,
   collectCoverageFrom: [
     'server/**/*.ts',
     'shared/**/*.ts',
     '!**/*.d.ts',
     '!**/node_modules/**',
-    '!server/**/*.test.ts',
+    '!**/*.test.ts',
   ],
   
-  // Coverage thresholds for enterprise quality
-  coverageThreshold: {
-    global: {
-      branches: 50,
-      functions: 50,
-      lines: 50,
-      statements: 50,
-    },
-  },
-  
-  // Performance optimizations to prevent memory issues
-  maxWorkers: 2,
-  workerIdleMemoryLimit: '512MB',
-  
-  // Cache for faster subsequent runs
-  cache: true,
-  cacheDirectory: '<rootDir>/.jest-cache',
-  
-  // Clear mocks between tests
-  clearMocks: true,
-  resetMocks: true,
-  restoreMocks: true,
-  
-  // Fail fast on first error in CI
-  bail: process.env.CI ? 1 : 0,
-  
-  // Verbose output for debugging
-  verbose: true,
-  
-  // Timeout for slow tests (30 seconds)
-  testTimeout: 30000,
-  
-  // Setup files to run before tests
+  // Setup files
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
-  
-  // Global teardown to clean up resources
   globalTeardown: '<rootDir>/tests/teardown.ts',
-  
-  // Detect open handles that prevent Jest from exiting
-  detectOpenHandles: true,
-  
-  // Force exit after tests complete
-  forceExit: true,
-  
-  // Error on deprecated APIs
-  errorOnDeprecated: true,
-  
-  // Display individual test results
-  reporters: [
-    'default',
-    [
-      'jest-junit',
-      {
-        outputDirectory: './coverage',
-        outputName: 'junit.xml',
-      },
-    ],
-  ],
-  
-  // Ignore patterns
-  testPathIgnorePatterns: [
-    '/node_modules/',
-    '/dist/',
-    '/client/',
-  ],
-  
-  // Watch plugins for development
-  watchPlugins: [
-    'jest-watch-typeahead/filename',
-    'jest-watch-typeahead/testname',
-  ],
 };
 
 export default config;

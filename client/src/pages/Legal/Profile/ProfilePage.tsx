@@ -10,10 +10,12 @@ import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
+import { ManageNotificationsModal } from '@/components/legal/widgets/ManageNotificationsModal';
 
 export const ProfilePage: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
+  const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [formData, setFormData] = useState({
     firstName: 'John',
     lastName: 'Doe',
@@ -211,7 +213,7 @@ export const ProfilePage: React.FC = () => {
                 <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
                   Notification Preferences
                 </label>
-                <LegalButton variant="secondary" size="sm">
+                <LegalButton variant="secondary" size="sm" onClick={() => setShowNotificationsModal(true)}>
                   Manage Notifications
                 </LegalButton>
               </div>
@@ -231,6 +233,7 @@ export const ProfilePage: React.FC = () => {
 
       {/* Modals */}
       <ChangePasswordModal isOpen={showChangePasswordModal} onClose={() => setShowChangePasswordModal(false)} />
+      <ManageNotificationsModal isOpen={showNotificationsModal} onClose={() => setShowNotificationsModal(false)} />
     </div>
   );
 };

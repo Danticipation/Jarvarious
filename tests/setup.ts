@@ -5,39 +5,35 @@
  * mock initialization, and test utilities.
  */
 
-import { beforeAll, afterAll, beforeEach, afterEach } from '@jest/globals';
+// Set test environment variables
+process.env.NODE_ENV = 'test';
+process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/yobot_test';
 
 // Increase timeout for database operations
 jest.setTimeout(30000);
 
 // Suppress console output during tests unless debugging
 if (process.env.DEBUG !== 'true') {
-  global.console = {
-    ...console,
-    log: jest.fn(),
-    debug: jest.fn(),
-    info: jest.fn(),
-    warn: jest.fn(),
-    // Keep error for visibility
-    error: console.error,
-  };
+  const originalConsole = { ...console };
+  
+  beforeAll(() => {
+    global.console = {
+      ...originalConsole,
+      log: jest.fn(),
+      debug: jest.fn(),
+      info: jest.fn(),
+      warn: jest.fn(),
+      // Keep error for visibility
+      error: originalConsole.error,
+    };
+  });
+
+  afterAll(() => {
+    global.console = originalConsole;
+  });
 }
 
 // Global test lifecycle hooks
-beforeAll(async () => {
-  // Set test environment variables
-  process.env.NODE_ENV = 'test';
-  process.env.DATABASE_URL = process.env.DATABASE_URL || 'postgresql://localhost:5432/yobot_test';
-});
-
-afterAll(async () => {
-  // Cleanup any global resources
-  await new Promise<void>((resolve) => {
-    // Allow pending async operations to complete
-    setImmediate(resolve);
-  });
-});
-
 beforeEach(() => {
   // Reset any stateful mocks before each test
   jest.clearAllMocks();
