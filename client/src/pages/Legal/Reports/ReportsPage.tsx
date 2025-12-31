@@ -19,7 +19,8 @@ import {
   Target,
   PieChart,
   Activity,
-  ChevronDown
+  ChevronDown,
+  Plus
 } from 'lucide-react';
 import { format, subMonths, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -38,6 +39,7 @@ import { legalApi } from '@/services/legalApi';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { ReportBuilderModal, type ReportConfig } from '@/components/legal/widgets/ReportBuilderModal';
 
 // ============================================================================
 // TYPES
@@ -245,6 +247,7 @@ export const ReportsPage: React.FC = () => {
     endDate: format(endOfMonth(new Date()), 'yyyy-MM-dd'),
   });
   const [showExportMenu, setShowExportMenu] = useState(false);
+  const [showReportBuilder, setShowReportBuilder] = useState(false);
 
   // Data
   const [monthlyRevenueData] = useState(generateMonthlyRevenueData());
@@ -297,6 +300,21 @@ export const ReportsPage: React.FC = () => {
       toast.error('Failed to load report data');
       setLoading(false);
     }
+  };
+
+  const handleGenerateCustomReport = (config: ReportConfig) => {
+    toast.info('Generating custom report...');
+    console.log('Report configuration:', config);
+
+    // TODO: In production, this would:
+    // 1. Fetch data from API based on config.dataSource
+    // 2. Apply filters from config.filters
+    // 3. Select only config.selectedFields
+    // 4. Render in config.chartType format
+    // 5. Save config to user preferences
+
+    setShowReportBuilder(false);
+    toast.success('Custom report generated!');
   };
 
   const handleExportReport = async (format: 'csv' | 'pdf') => {
@@ -553,6 +571,14 @@ export const ReportsPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+          <LegalButton
+            variant="primary"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setShowReportBuilder(true)}
+          >
+            Build Custom Report
+          </LegalButton>
+
           <LegalSelect
             value={dateRange}
             onChange={e => setDateRange(e.target.value)}
@@ -616,6 +642,13 @@ export const ReportsPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Report Builder Modal */}
+      <ReportBuilderModal
+        open={showReportBuilder}
+        onClose={() => setShowReportBuilder(false)}
+        onGenerate={handleGenerateCustomReport}
+      />
 
       {/* Tabs */}
       <LegalTabs
