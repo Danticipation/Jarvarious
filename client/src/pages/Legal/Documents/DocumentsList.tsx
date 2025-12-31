@@ -114,6 +114,29 @@ export const DocumentsList: React.FC = () => {
   const [documentTypeFilter, setDocumentTypeFilter] = useState<DocumentType | 'all'>('all');
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [aiGenerateModalOpen, setAiGenerateModalOpen] = useState(false);
+  const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
+
+  const handleViewDocument = (doc: Document, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    // Open in new tab or show preview
+    window.open(doc.url, '_blank');
+  };
+
+  const handleDownloadDocument = (doc: Document, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    const link = document.createElement('a');
+    link.href = doc.url;
+    link.download = doc.fileName;
+    link.click();
+  };
+
+  const handleDeleteDocument = (docId: string, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    if (confirm('Are you sure you want to delete this document?')) {
+      console.log('Deleting document:', docId);
+      // API call would go here
+    }
+  };
 
   const filteredDocuments = mockDocuments.filter(doc => {
     const matchesSearch =
@@ -274,11 +297,29 @@ export const DocumentsList: React.FC = () => {
                   </div>
 
                   <div className="flex gap-2">
-                    <LegalButton variant="ghost" size="icon">
+                    <LegalButton
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => handleViewDocument(doc, e)}
+                      aria-label="View document"
+                    >
                       <Eye className="w-4 h-4" />
                     </LegalButton>
-                    <LegalButton variant="ghost" size="icon">
+                    <LegalButton
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => handleDownloadDocument(doc, e)}
+                      aria-label="Download document"
+                    >
                       <Download className="w-4 h-4" />
+                    </LegalButton>
+                    <LegalButton
+                      variant="ghost"
+                      size="icon"
+                      onClick={(e) => handleDeleteDocument(doc.documentId, e)}
+                      aria-label="Delete document"
+                    >
+                      <Trash2 className="w-4 h-4 text-[var(--legal-error)]" />
                     </LegalButton>
                   </div>
                 </div>
