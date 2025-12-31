@@ -23,6 +23,7 @@ import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
+import { exportToCSV, exportToPDF, formatDateForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 
 // ============================================================================
 // MOCK DATA
@@ -114,6 +115,7 @@ export const MattersList: React.FC = () => {
 
   // Modal state
   const [showNewMatterModal, setShowNewMatterModal] = useState(false);
+  const [showExportMenu, setShowExportMenu] = useState(false);
 
   // Fetch matters from API
   const fetchMatters = async () => {
@@ -235,43 +237,56 @@ export const MattersList: React.FC = () => {
     }
   };
 
-  const handleExport = () => {
+  const handleExport = async (format: 'csv' | 'pdf') => {
     const mattersToExport = selectedMatters.size > 0
       ? sortedMatters.filter(m => selectedMatters.has(m.matterId))
       : sortedMatters;
 
-    // Create CSV content
-    const headers = ['Matter #', 'Client', 'Title', 'Practice Area', 'Status', 'Attorney', 'Billing Type', 'Open Date'];
-    const rows = mattersToExport.map(m => [
-      m.matterNumber,
-      m.clientName,
-      m.title,
-      PracticeAreaConfig[m.practiceArea].label,
-      m.status,
-      m.responsibleAttorney,
-      m.billingType,
-      formatDate(m.openDate),
-    ]);
+    if (mattersToExport.length === 0) {
+      showError('No Data', 'No matters to export');
+      return;
+    }
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.map(cell => `"${cell}"`).join(',')),
-    ].join('\n');
+    // Define export columns
+    const columns: ExportColumn<Matter>[] = [
+      { header: 'Matter #', key: 'matterNumber' },
+      { header: 'Client', key: 'clientName' },
+      { header: 'Title', key: 'title' },
+      { header: 'Practice Area', key: (m) => PracticeAreaConfig[m.practiceArea].label },
+      { header: 'Status', key: 'status', format: formatStatusForExport },
+      { header: 'Attorney', key: 'responsibleAttorney' },
+      { header: 'Billing Type', key: 'billingType', format: formatStatusForExport },
+      { header: 'Open Date', key: 'openDate', format: formatDateForExport },
+    ];
 
-    // Create download
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
+    const date = new Date().toISOString().split('T')[0];
+    const filename = `matters-${date}.${format}`;
 
-    link.setAttribute('href', url);
-    link.setAttribute('download', `matters-export-${new Date().toISOString().split('T')[0]}.csv`);
-    link.style.visibility = 'hidden';
+    try {
+      if (format === 'csv') {
+        exportToCSV({
+          filename,
+          data: mattersToExport,
+          columns,
+        });
+      } else {
+        await exportToPDF({
+          filename,
+          title: 'Legal Matters',
+          subtitle: selectedMatters.size > 0
+            ? `Selected Matters (${mattersToExport.length})`
+            : `All Matters (${mattersToExport.length})`,
+          data: mattersToExport,
+          columns,
+          orientation: 'landscape',
+        });
+      }
 
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-
-    showSuccess('Export Complete', `Exported ${mattersToExport.length} ${mattersToExport.length === 1 ? 'matter' : 'matters'}`);
+      showSuccess('Export Complete', `Exported ${mattersToExport.length} ${mattersToExport.length === 1 ? 'matter' : 'matters'} as ${format.toUpperCase()}`);
+    } catch (error) {
+      console.error('Export failed:', error);
+      showError('Export Failed', error instanceof Error ? error.message : 'Failed to export matters');
+    }
   };
 
   const clearAllFilters = () => {
@@ -389,22 +404,56 @@ export const MattersList: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
-          <LegalButton
-            variant="ghost"
-            leftIcon={<Download className="w-4 h-4" />}
-            onClick={handleExport}
-            className="hidden sm:flex"
-          >
-            Export
-          </LegalButton>
-          <LegalButton
-            variant="ghost"
-            size="icon"
-            onClick={handleExport}
-            className="sm:hidden"
-          >
-            <Download className="w-4 h-4" />
-          </LegalButton>
+          {/* Export Dropdown */}
+          <div className="relative">
+            <LegalButton
+              variant="ghost"
+              leftIcon={<Download className="w-4 h-4" />}
+              rightIcon={<ChevronDown className="w-4 h-4" />}
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className="hidden sm:flex"
+            >
+              Export
+            </LegalButton>
+            <LegalButton
+              variant="ghost"
+              size="icon"
+              onClick={() => setShowExportMenu(!showExportMenu)}
+              className="sm:hidden"
+            >
+              <Download className="w-4 h-4" />
+            </LegalButton>
+
+            {/* Export Menu Dropdown */}
+            {showExportMenu && (
+              <>
+                <div
+                  className="fixed inset-0 z-10"
+                  onClick={() => setShowExportMenu(false)}
+                />
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-1 z-20">
+                  <button
+                    onClick={() => {
+                      handleExport('csv');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as CSV
+                  </button>
+                  <button
+                    onClick={() => {
+                      handleExport('pdf');
+                      setShowExportMenu(false);
+                    }}
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                  >
+                    Export as PDF
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
           <LegalButton
             variant="primary"
             leftIcon={<Plus className="w-4 h-4" />}
