@@ -40,6 +40,7 @@ import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ReportBuilderModal, type ReportConfig } from '@/components/legal/widgets/ReportBuilderModal';
+import { CustomReportRenderer } from '@/components/legal/widgets/CustomReportRenderer';
 
 // ============================================================================
 // TYPES
@@ -248,6 +249,7 @@ export const ReportsPage: React.FC = () => {
   });
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showReportBuilder, setShowReportBuilder] = useState(false);
+  const [customReport, setCustomReport] = useState<{ config: ReportConfig; data: any[] } | null>(null);
 
   // Data
   const [monthlyRevenueData] = useState(generateMonthlyRevenueData());
@@ -304,17 +306,86 @@ export const ReportsPage: React.FC = () => {
 
   const handleGenerateCustomReport = (config: ReportConfig) => {
     toast.info('Generating custom report...');
-    console.log('Report configuration:', config);
 
-    // TODO: In production, this would:
-    // 1. Fetch data from API based on config.dataSource
-    // 2. Apply filters from config.filters
-    // 3. Select only config.selectedFields
-    // 4. Render in config.chartType format
-    // 5. Save config to user preferences
+    // Generate mock data based on data source
+    let mockData: any[] = [];
 
+    switch (config.dataSource) {
+      case 'matters':
+        mockData = Array.from({ length: 25 }, (_, i) => ({
+          matterNumber: `2024-${String(i + 1).padStart(4, '0')}`,
+          title: ['Smith v. Jones', 'Estate Planning', 'Real Estate Closing', 'Corporate Formation', 'Litigation Matter'][i % 5],
+          clientName: ['Acme Corp', 'TechStart Inc', 'Smith Family', 'Johnson LLC', 'Williams Trust'][i % 5],
+          practiceArea: ['Litigation', 'Estate Planning', 'Real Estate', 'Corporate', 'Family Law'][i % 5],
+          status: i % 3 === 0 ? 'active' : i % 3 === 1 ? 'closed' : 'pending',
+          openDate: format(subDays(new Date(), Math.random() * 365), 'yyyy-MM-dd'),
+          closeDate: i % 3 === 1 ? format(subDays(new Date(), Math.random() * 180), 'yyyy-MM-dd') : null,
+          billingType: i % 2 === 0 ? 'Hourly' : 'Flat Fee',
+          totalBilled: Math.round(15000 + Math.random() * 50000),
+        }));
+        break;
+
+      case 'clients':
+        mockData = clientMetrics.map((c, i) => ({
+          ...c,
+          type: i % 2 === 0 ? 'Corporate' : 'Individual',
+          status: 'Active',
+          email: c.clientName.toLowerCase().replace(/\s+/g, '') + '@example.com',
+          phone: `(555) ${String(Math.floor(Math.random() * 900) + 100)}-${String(Math.floor(Math.random() * 9000) + 1000)}`,
+        }));
+        break;
+
+      case 'timeEntries':
+        mockData = Array.from({ length: 30 }, (_, i) => ({
+          date: format(subDays(new Date(), i), 'yyyy-MM-dd'),
+          matterNumber: `2024-${String(Math.floor(Math.random() * 50) + 1).padStart(4, '0')}`,
+          attorney: ['Sarah Johnson', 'Michael Chen', 'Emily Davis', 'Robert Martinez'][i % 4],
+          description: ['Legal research', 'Client meeting', 'Document review', 'Court appearance', 'Drafting'][i % 5],
+          hours: Math.round((Math.random() * 8 + 1) * 10) / 10,
+          rate: [350, 300, 275, 280][i % 4],
+          amount: Math.round((Math.random() * 8 + 1) * [350, 300, 275, 280][i % 4]),
+          invoiced: i % 3 !== 0,
+        }));
+        break;
+
+      case 'invoices':
+        mockData = Array.from({ length: 15 }, (_, i) => ({
+          invoiceNumber: `INV-2024-${String(i + 1).padStart(4, '0')}`,
+          clientName: ['Acme Corp', 'TechStart Inc', 'Smith Family', 'Johnson LLC'][i % 4],
+          issueDate: format(subDays(new Date(), i * 7), 'yyyy-MM-dd'),
+          dueDate: format(subDays(new Date(), i * 7 - 30), 'yyyy-MM-dd'),
+          total: Math.round(5000 + Math.random() * 20000),
+          balance: i % 3 === 0 ? Math.round(Math.random() * 5000) : 0,
+          status: i % 3 === 0 ? 'Pending' : i % 3 === 1 ? 'Paid' : 'Overdue',
+        }));
+        break;
+
+      case 'trust':
+        mockData = Array.from({ length: 20 }, (_, i) => ({
+          date: format(subDays(new Date(), i * 2), 'yyyy-MM-dd'),
+          clientName: ['Acme Corp', 'Smith Family', 'Johnson LLC'][i % 3],
+          description: i % 2 === 0 ? 'Trust deposit' : 'Trust withdrawal',
+          referenceNumber: `TR-${String(i + 1000).padStart(5, '0')}`,
+          type: i % 2 === 0 ? 'Deposit' : 'Withdrawal',
+          amount: Math.round(1000 + Math.random() * 10000),
+          balance: Math.round(50000 - i * 1000),
+        }));
+        break;
+
+      case 'attorneys':
+        mockData = attorneyPerformance;
+        break;
+
+      default:
+        mockData = [];
+    }
+
+    // Store the generated report
+    setCustomReport({ config, data: mockData });
     setShowReportBuilder(false);
-    toast.success('Custom report generated!');
+    setActiveTab('custom');
+
+    toast.success(`Custom report generated with ${mockData.length} records!`);
   };
 
   const handleExportReport = async (format: 'csv' | 'pdf') => {
@@ -659,6 +730,7 @@ export const ReportsPage: React.FC = () => {
           { id: 'financial', label: 'Financial', icon: <DollarSign className="w-4 h-4" /> },
           { id: 'productivity', label: 'Productivity', icon: <Clock className="w-4 h-4" /> },
           { id: 'clients', label: 'Clients', icon: <Users className="w-4 h-4" /> },
+          ...(customReport ? [{ id: 'custom', label: 'Custom Report', icon: <FileText className="w-4 h-4" /> }] : []),
         ]}
       />
 
@@ -1022,6 +1094,18 @@ export const ReportsPage: React.FC = () => {
             />
           </LegalCard>
         </div>
+      )}
+
+      {/* Custom Report Tab */}
+      {activeTab === 'custom' && customReport && (
+        <CustomReportRenderer
+          config={customReport.config}
+          data={customReport.data}
+          onClose={() => {
+            setCustomReport(null);
+            setActiveTab('overview');
+          }}
+        />
       )}
     </div>
   );
