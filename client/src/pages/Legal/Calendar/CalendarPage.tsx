@@ -1,7 +1,7 @@
 /**
- * LegalFlo - Calendar Page
- * Full calendar view with events, deadlines, and court dates
- * Supports month, week, and day views with full CRUD operations
+ * LegalFlo - AI-Powered Calendar
+ * Full calendar view with AI scheduling, conflict detection, natural language processing
+ * Supports month, week, and day views with full CRUD operations + recurring events
  */
 
 import React, { useState, useEffect } from 'react';
@@ -17,7 +17,17 @@ import {
   X,
   Edit,
   Trash2,
-  Search
+  Search,
+  Sparkles,
+  Brain,
+  Zap,
+  Repeat,
+  Copy,
+  AlertCircle,
+  TrendingUp,
+  Lightbulb,
+  BarChart3,
+  Target
 } from 'lucide-react';
 import {
   format,
