@@ -326,9 +326,9 @@
 
 .light {
   /* Main Content Backgrounds - Warm Light Tan (Not White) */
-  --lf-bg: #f7f3ed;                         /* Warm light tan base */
-  --lf-bg-secondary: #fdfbf7;               /* Warmer off-white */
-  --lf-bg-tertiary: #ebe6dd;                /* Warm beige tint */
+  --lf-bg: #F5EFE8;                         /* Warm tan base - PHASE 1 Standard */
+  --lf-bg-secondary: #FFFFFF;               /* Pure white for surfaces */
+  --lf-bg-tertiary: #EBE6DD;                /* Warm beige tint */
 
   /* Sidebar Stays Dark - Professional Contrast */
   --lf-surface-sidebar: var(--lf-navy-900);
@@ -341,10 +341,10 @@
   --lf-surface-input: #ffffff;              /* Input backgrounds - pure white */
 
   /* Text - WCAG AA Compliant Strong Contrast */
-  --lf-text: #0a1628;                       /* Nearly black navy (21:1 contrast) */
-  --lf-text-secondary: #1e293b;             /* Dark slate (12:1 contrast) */
-  --lf-text-muted: #475569;                 /* Slate gray (7:1 contrast) */
-  --lf-text-disabled: #94a3b8;              /* Light slate (4.5:1 minimum) */
+  --lf-text: #2D2D2D;                       /* Primary text - PHASE 1 Standard */
+  --lf-text-secondary: #5A5A5A;             /* Secondary text - PHASE 1 Standard */
+  --lf-text-muted: #8A8A8A;                 /* Tertiary/muted text */
+  --lf-text-disabled: #B0ADA8;              /* Disabled text */
   --lf-text-inverse: #ffffff;               /* White on colored backgrounds */
 
   /* Sidebar Text - Light on Dark (same as dark mode) */
@@ -352,10 +352,10 @@
   --lf-text-sidebar-secondary: #e5e7eb;
   --lf-text-sidebar-muted: #9ca3af;
 
-  /* Borders - Visible Navy Tint */
-  --lf-border: rgba(15, 33, 64, 0.20);      /* Navy-tinted border */
-  --lf-border-subtle: rgba(15, 33, 64, 0.12);  /* Subtle */
-  --lf-border-strong: rgba(15, 33, 64, 0.35);  /* Strong */
+  /* Borders - Warm Neutral Tones - PHASE 1 Standard */
+  --lf-border: #CFC7BB;                     /* Standard borders */
+  --lf-border-subtle: #D9D4CC;              /* Subtle dividers */
+  --lf-border-strong: #B8AFA0;              /* Strong emphasis borders */
   --lf-border-accent: rgba(166, 124, 0, 0.4);  /* Dark gold */
 
   /* Shadows - Crisp & Defined */
@@ -366,20 +366,20 @@
   --lf-shadow-xl: 0 20px 25px rgba(15, 33, 64, 0.1), 0 10px 10px rgba(15, 33, 64, 0.04);
   --lf-shadow-2xl: 0 25px 50px rgba(15, 33, 64, 0.15);
 
-  /* Brand Colors - Adjusted for Light Backgrounds */
-  --lf-primary: var(--lf-navy-800);
-  --lf-primary-hover: var(--lf-navy-700);
-  --lf-primary-active: var(--lf-navy-900);
+  /* Brand Colors - PHASE 1 Standard */
+  --lf-primary: #0C2B56;                    /* Navy primary */
+  --lf-primary-hover: #084080;              /* Navy hover */
+  --lf-primary-active: #051F40;             /* Navy active */
 
-  /* Accent Gold - Darker for Better Contrast */
-  --lf-accent: var(--lf-gold-700);
-  --lf-accent-hover: var(--lf-gold-600);
+  /* Accent Gold - PHASE 1 Standard */
+  --lf-accent: #BF8C28;                     /* Gold accent */
+  --lf-accent-hover: #D1A24E;               /* Gold hover */
 
-  /* Status Colors - Adjusted for Light Mode */
-  --lf-success: var(--lf-success-dark);
-  --lf-warning: var(--lf-warning-dark);
-  --lf-error: var(--lf-error-dark);
-  --lf-info: var(--lf-navy-700);
+  /* Status Colors - PHASE 1 Standard */
+  --lf-success: #2F855A;                    /* Success green */
+  --lf-warning: #D69E2E;                    /* Warning amber */
+  --lf-error: #C53030;                      /* Danger red */
+  --lf-info: #3182CE;                       /* Info blue */
 }
 
 /* ============================================================================
