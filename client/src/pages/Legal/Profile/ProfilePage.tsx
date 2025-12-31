@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { User, Mail, Phone, Briefcase, Calendar, Shield, Save, Edit2 } from 'lucide-react';
+import { User, Mail, Phone, Briefcase, Calendar, Shield, Save, Edit2, X, Plus, Check } from 'lucide-react';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
@@ -16,6 +16,8 @@ export const ProfilePage: React.FC = () => {
   const [isEditing, setIsEditing] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
+  const [showAddPracticeArea, setShowAddPracticeArea] = useState(false);
+  const [newPracticeArea, setNewPracticeArea] = useState('');
   const [formData, setFormData] = useState({
     firstName: 'John',
     lastName: 'Doe',
@@ -30,6 +32,26 @@ export const ProfilePage: React.FC = () => {
     // TODO: Implement save to API
     console.log('Saving profile:', formData);
     setIsEditing(false);
+    setShowAddPracticeArea(false);
+    setNewPracticeArea('');
+  };
+
+  const handleAddPracticeArea = () => {
+    if (newPracticeArea.trim() && !formData.practiceAreas.includes(newPracticeArea.trim())) {
+      setFormData({
+        ...formData,
+        practiceAreas: [...formData.practiceAreas, newPracticeArea.trim()],
+      });
+      setNewPracticeArea('');
+      setShowAddPracticeArea(false);
+    }
+  };
+
+  const handleRemovePracticeArea = (index: number) => {
+    setFormData({
+      ...formData,
+      practiceAreas: formData.practiceAreas.filter((_, i) => i !== index),
+    });
   };
 
   return (
@@ -167,14 +189,69 @@ export const ProfilePage: React.FC = () => {
               </label>
               <div className="flex flex-wrap gap-2">
                 {formData.practiceAreas.map((area, i) => (
-                  <LegalBadge key={i} variant="info">
-                    {area}
-                  </LegalBadge>
+                  <div key={i} className="relative group">
+                    <LegalBadge variant="info" className="pr-6">
+                      {area}
+                    </LegalBadge>
+                    {isEditing && (
+                      <button
+                        onClick={() => handleRemovePracticeArea(i)}
+                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-[var(--legal-danger)]/20 text-[var(--legal-danger)] opacity-0 group-hover:opacity-100 transition-opacity"
+                        aria-label="Remove practice area"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
                 ))}
-                {isEditing && (
-                  <button className="px-3 py-1 text-xs font-medium text-[var(--legal-primary)] border border-[var(--legal-border)] rounded-lg hover:bg-[var(--legal-surface-hover)] transition-colors">
-                    + Add Area
+
+                {isEditing && !showAddPracticeArea && (
+                  <button
+                    onClick={() => setShowAddPracticeArea(true)}
+                    className="px-3 py-1 text-xs font-medium text-[var(--legal-primary)] border border-[var(--legal-border)] rounded-lg hover:bg-[var(--legal-surface-hover)] transition-colors flex items-center gap-1"
+                  >
+                    <Plus className="w-3 h-3" />
+                    Add Area
                   </button>
+                )}
+
+                {isEditing && showAddPracticeArea && (
+                  <div className="flex items-center gap-2">
+                    <LegalInput
+                      value={newPracticeArea}
+                      onChange={(e) => setNewPracticeArea(e.target.value)}
+                      placeholder="e.g., Family Law"
+                      className="w-40"
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddPracticeArea();
+                        } else if (e.key === 'Escape') {
+                          setShowAddPracticeArea(false);
+                          setNewPracticeArea('');
+                        }
+                      }}
+                      autoFocus
+                    />
+                    <button
+                      onClick={handleAddPracticeArea}
+                      disabled={!newPracticeArea.trim()}
+                      className="p-1.5 rounded-lg bg-[var(--legal-primary)] text-white hover:bg-[var(--legal-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      aria-label="Confirm add practice area"
+                    >
+                      <Check className="w-4 h-4" />
+                    </button>
+                    <button
+                      onClick={() => {
+                        setShowAddPracticeArea(false);
+                        setNewPracticeArea('');
+                      }}
+                      className="p-1.5 rounded-lg text-[var(--legal-text-muted)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      aria-label="Cancel add practice area"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
