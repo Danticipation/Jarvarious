@@ -69,7 +69,7 @@
 | Practice area filter | Filter by practice area | ✅ WORKS | Multiple select |
 | Advanced Filters toggle | Show/hide advanced filter panel | ✅ WORKS | setShowAdvancedFilters() |
 | Table/Grid view toggle | Switch between view modes | ✅ WORKS | setViewMode() |
-| Export button | Export matters to CSV/PDF | ⚠️ PLACEHOLDER | Shows alert, needs impl |
+| Export button | Export matters to CSV/PDF | ✅ WORKS | Dropdown menu: CSV/PDF formats |
 | Select All checkbox | Toggle all matter selection | ✅ WORKS | handleSelectAll() |
 | Bulk Actions button | Show bulk action menu | ✅ WORKS | setShowBulkActions() |
 | └─ Bulk Status Change | Update multiple matter statuses | ✅ WORKS | handleBulkStatusChange() |
@@ -107,7 +107,7 @@
 | Conflict status filter | Filter by conflict check status | ✅ WORKS | Multiple select |
 | Client type filter | Filter individual/company | ✅ WORKS | Multiple select |
 | Table/Grid view toggle | Switch between view modes | ✅ WORKS | setViewMode() |
-| Export button | Export clients to CSV/PDF | ⚠️ PLACEHOLDER | Shows alert |
+| Export button | Export clients to CSV/PDF | ✅ WORKS | Dropdown menu: CSV/PDF formats |
 | Select All checkbox | Toggle all client selection | ✅ WORKS | handleSelectAll() |
 | Bulk Actions button | Show bulk action menu | ✅ WORKS | setShowBulkActions() |
 | Client row click | Navigate to client detail | ✅ WORKS | navigate(`/legal/clients/${id}`) |
@@ -250,9 +250,13 @@
 ## Summary Statistics
 
 ### By Status
-- ✅ **Working (106 buttons)**: Fully functional with proper handlers
-- ⚠️ **Placeholder (18 buttons)**: Shows alert or disabled, documented for future
+- ✅ **Working (108 buttons)**: Fully functional with proper handlers
+- ⚠️ **Placeholder (16 buttons)**: Shows alert or disabled, documented for future
 - ❌ **Broken (0 buttons)**: None found!
+
+**Recent Updates:**
+- ✅ Matters list export (CSV/PDF) - IMPLEMENTED
+- ✅ Clients list export (CSV/PDF) - IMPLEMENTED
 
 ### By Category
 - **Navigation**: 100% working (11 sidebar + 4 header)
@@ -272,7 +276,7 @@ These buttons are intentionally placeholders for future features:
 2. **Feature Requests** - Step 9 (new module)
 
 ### Medium Priority (Future)
-3. **Export functionality** - Add CSV/PDF export to list screens
+3. **Export functionality** - ✅ PARTIALLY COMPLETE (Matters ✓, Clients ✓, Time & Billing remaining)
 4. **Report Generation** - Build custom report engine
 5. **Document Preview** - Add in-app PDF viewer
 6. **AI Document Analysis** - Integrate AI document processing
