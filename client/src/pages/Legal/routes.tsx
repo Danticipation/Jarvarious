@@ -18,8 +18,8 @@ import { TrustAccountingPage } from './Trust/TrustAccountingPage';
 import { ReportsPage } from './Reports/ReportsPage';
 import { SettingsPage } from './Settings/SettingsPage';
 import { ProfilePage } from './Profile/ProfilePage';
-import { HelpPage } from './Help/HelpPage';
-import { FeatureRequestsPage } from './FeatureRequests/FeatureRequestsPage';
+import { SupportPage } from '@/pages/Support/SupportPage';
+import { FeedbackPage } from '@/pages/Feedback/FeedbackPage';
 
 // ============================================================================
 // ROUTES COMPONENT
@@ -65,10 +65,10 @@ export const LegalRoutes: React.FC = () => {
         <Route path="profile" element={<ProfilePage />} />
 
         {/* Help & Support */}
-        <Route path="help" element={<HelpPage />} />
+        <Route path="support" element={<SupportPage />} />
 
         {/* Feature Requests */}
-        <Route path="feature-requests" element={<FeatureRequestsPage />} />
+        <Route path="feedback" element={<FeedbackPage />} />
 
         {/* Catch-all redirect */}
         <Route path="*" element={<Navigate to="dashboard" replace />} />

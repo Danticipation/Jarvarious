@@ -7,6 +7,7 @@ import React, { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LegalRoutes } from './routes';
 import { LegalSettingsProvider } from '@/contexts/LegalSettingsContext';
+import { SupportContextProvider } from '@/contexts/SupportContextProvider';
 import { ToastProvider } from '@/components/legal/ui/LegalToast';
 import { LegalErrorBoundary } from '@/components/legal/ErrorBoundary';
 import '@/styles/legal.css';
@@ -67,13 +68,15 @@ export const LegalApp: React.FC = () => {
   return (
     <LegalErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <LegalSettingsProvider>
-          <ToastProvider>
-            <div className="legalflow-app">
-              <LegalRoutes />
-            </div>
-          </ToastProvider>
-        </LegalSettingsProvider>
+        <SupportContextProvider>
+          <LegalSettingsProvider>
+            <ToastProvider>
+              <div className="legalflow-app">
+                <LegalRoutes />
+              </div>
+            </ToastProvider>
+          </LegalSettingsProvider>
+        </SupportContextProvider>
       </QueryClientProvider>
     </LegalErrorBoundary>
   );

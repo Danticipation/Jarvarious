@@ -240,40 +240,73 @@ export const Dashboard: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Recent Time Entries */}
         <LegalCard padding="md">
-          <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-4">Recent Time Entries</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Recent Time Entries</h2>
+            <Link to="/legal/billing" className="text-sm text-[var(--legal-primary)] hover:underline">
+              View All →
+            </Link>
+          </div>
           <div className="space-y-3">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)]">
-                <div>
-                  <p className="text-sm font-medium text-[var(--legal-text-primary)]">
-                    Client consultation - Matter #{2024 + i}-0001
-                  </p>
-                  <p className="text-xs text-[var(--legal-text-muted)] mt-1">Today at {10 + i}:00 AM</p>
-                </div>
-                <div className="text-right">
-                  <p className="text-sm font-bold text-[var(--legal-accent)]">{i * 0.5} hrs</p>
-                  <p className="text-xs text-[var(--legal-text-muted)]">${i * 0.5 * 350}</p>
-                </div>
+            {stats && stats.recentActivity && stats.recentActivity.filter(a => a.type === 'timeEntry').length > 0 ? (
+              stats.recentActivity
+                .filter(a => a.type === 'timeEntry')
+                .slice(0, 3)
+                .map(activity => (
+                  <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)] hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer">
+                    <div>
+                      <p className="text-sm font-medium text-[var(--legal-text-primary)]">{activity.title}</p>
+                      <p className="text-xs text-[var(--legal-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
+                    </div>
+                    <Clock className="w-4 h-4 text-[var(--legal-accent)]" />
+                  </div>
+                ))
+            ) : (
+              <div className="text-center py-8">
+                <Clock className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-3 opacity-50" />
+                <p className="text-sm text-[var(--legal-text-muted)]">No recent time entries</p>
+                <LegalButton
+                  variant="ghost"
+                  size="sm"
+                  leftIcon={<Plus className="w-4 h-4" />}
+                  onClick={() => setShowTimeEntryModal(true)}
+                  className="mt-3"
+                >
+                  Log Your First Entry
+                </LegalButton>
               </div>
-            ))}
+            )}
           </div>
         </LegalCard>
 
         {/* Recent Communications */}
         <LegalCard padding="md">
-          <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-4">Recent Communications</h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Recent Activity</h2>
+            <Link to="/legal/matters" className="text-sm text-[var(--legal-primary)] hover:underline">
+              View All →
+            </Link>
+          </div>
           <div className="space-y-3">
-            {[1, 2, 3].map(i => (
-              <div key={i} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)]">
-                <div>
-                  <p className="text-sm font-medium text-[var(--legal-text-primary)]">Call with client - John Smith</p>
-                  <p className="text-xs text-[var(--legal-text-muted)] mt-1">
-                    {i} hour{i > 1 ? 's' : ''} ago · {5 + i} min
-                  </p>
+            {stats && stats.recentActivity && stats.recentActivity.length > 0 ? (
+              stats.recentActivity.slice(0, 3).map(activity => (
+                <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)] hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--legal-text-primary)]">{activity.title}</p>
+                    <p className="text-xs text-[var(--legal-text-muted)] mt-1">{activity.description}</p>
+                    <p className="text-xs text-[var(--legal-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
+                  </div>
+                  <LegalBadge variant="default" size="sm">{activity.type}</LegalBadge>
                 </div>
-                <LegalBadge variant="active" size="sm">Transcribed</LegalBadge>
+              ))
+            ) : (
+              <div className="text-center py-8">
+                <FileText className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-3 opacity-50" />
+                <p className="text-sm text-[var(--legal-text-muted)]">No recent activity</p>
+                <p className="text-xs text-[var(--legal-text-muted)] mt-2">
+                  Activity from matters, clients, and documents will appear here
+                </p>
               </div>
-            ))}
+            )}
           </div>
         </LegalCard>
       </div>

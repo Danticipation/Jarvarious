@@ -40,7 +40,7 @@ export default defineConfig({
     proxy: {
       // Proxy API calls to Express backend during dev
       '/api': {
-        target: 'http://localhost:3001',
+        target: 'http://localhost:3000',
         changeOrigin: true,
         secure: false,
       },

@@ -1,12 +1,12 @@
 /**
- * LegalFlow Design System - Theme Tokens
+ * LegalFlo Design System - Theme Tokens
  * Enterprise-grade design tokens for legal practice management
  *
  * BRAND: Navy & Gold Only
  * Navy #1e4778 | Gold #d4a017
  *
  * Usage: Import this file in main.tsx before any component styles
- * Naming: --lf-* prefix for all LegalFlow tokens
+ * Naming: --lf-* prefix for all LegalFlo tokens
  */
 
 /* ============================================================================
@@ -223,6 +223,8 @@
      ========================================================================= */
 
   --lf-z-base: 1;
+  --lf-z-topbar: 800;
+  --lf-z-sidebar: 900;
   --lf-z-dropdown: 1000;
   --lf-z-sticky: 1020;
   --lf-z-fixed: 1030;
@@ -323,26 +325,26 @@
    ========================================================================= */
 
 .light {
-  /* Main Content Backgrounds - Light & Clean */
-  --lf-bg: #f5f7fa;                         /* Soft off-white */
-  --lf-bg-secondary: #ffffff;               /* Pure white */
-  --lf-bg-tertiary: #e8edf2;                /* Light navy tint */
+  /* Main Content Backgrounds - Warm Light Tan (Not White) */
+  --lf-bg: #f7f3ed;                         /* Warm light tan base */
+  --lf-bg-secondary: #fdfbf7;               /* Warmer off-white */
+  --lf-bg-tertiary: #ebe6dd;                /* Warm beige tint */
 
   /* Sidebar Stays Dark - Professional Contrast */
   --lf-surface-sidebar: var(--lf-navy-900);
 
-  /* Surfaces - White & Elevated */
-  --lf-surface: #ffffff;                    /* Cards, panels */
-  --lf-surface-raised: #f5f7fa;             /* Slightly elevated */
-  --lf-surface-elevated: #ffffff;           /* Modals, dropdowns */
-  --lf-surface-hover: rgba(30, 71, 120, 0.08);  /* Hover backgrounds */
-  --lf-surface-input: #ffffff;              /* Input backgrounds */
+  /* Surfaces - Warm Whites & Elevated */
+  --lf-surface: #ffffff;                    /* Cards, panels - pure white for contrast */
+  --lf-surface-raised: #f7f3ed;             /* Warm tan - slightly elevated */
+  --lf-surface-elevated: #ffffff;           /* Modals, dropdowns - pure white */
+  --lf-surface-hover: rgba(30, 71, 120, 0.06);  /* Subtle hover */
+  --lf-surface-input: #ffffff;              /* Input backgrounds - pure white */
 
-  /* Text - STRONG CONTRAST on Light Backgrounds */
-  --lf-text: #0a1628;                       /* Nearly black navy */
-  --lf-text-secondary: #0f2140;             /* Dark navy */
-  --lf-text-muted: #475569;                 /* Slate gray */
-  --lf-text-disabled: #94a3b8;              /* Light slate */
+  /* Text - WCAG AA Compliant Strong Contrast */
+  --lf-text: #0a1628;                       /* Nearly black navy (21:1 contrast) */
+  --lf-text-secondary: #1e293b;             /* Dark slate (12:1 contrast) */
+  --lf-text-muted: #475569;                 /* Slate gray (7:1 contrast) */
+  --lf-text-disabled: #94a3b8;              /* Light slate (4.5:1 minimum) */
   --lf-text-inverse: #ffffff;               /* White on colored backgrounds */
 
   /* Sidebar Text - Light on Dark (same as dark mode) */

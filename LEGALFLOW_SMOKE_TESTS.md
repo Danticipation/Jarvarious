@@ -58,7 +58,7 @@
 6. [ ] Click Time & Billing - navigates to /legal/billing
 7. [ ] Click Trust Accounting - navigates to /legal/trust
 8. [ ] Click Reports - navigates to /legal/reports
-9. [ ] Click Feature Requests - navigates to /legal/feature-requests
+9. [ ] Click Feature Requests - navigates to /legal/feedback
 10. [ ] Click Settings - navigates to /legal/settings
 
 ### User Menu:
@@ -227,7 +227,7 @@
 **Purpose**: Verify feature request submission and voting
 
 ### Submit Request:
-1. [ ] Navigate to Feature Requests page (/legal/feature-requests)
+1. [ ] Navigate to Feature Requests page (/legal/feedback)
 2. [ ] Click "Submit Request" button
 3. [ ] Modal opens with form
 4. [ ] Fill in title, description, select area
@@ -257,7 +257,7 @@
 
 ---
 
-## Test 9: Profile & Help Pages 📄
+## Test 9: Profile & Support Pages 📄
 
 **Purpose**: Verify auxiliary screens work
 
@@ -271,12 +271,12 @@
 7. [ ] Verify practice areas display
 8. [ ] Verify security settings section exists
 
-### Help Page:
-9. [ ] Navigate to /legal/help
-10. [ ] Verify 3 resource cards (Documentation, Videos, Contact)
-11. [ ] Verify FAQ section with 5 questions
-12. [ ] Verify quick links section
-13. [ ] Verify "AI Support Coming Soon" banner
+### Support Page:
+9. [ ] Navigate to /legal/support
+10. [ ] Verify AI Support Chat and Support Tickets tabs
+11. [ ] Click "AI Chat" tab - chat interface appears
+12. [ ] Click "My Tickets" tab - ticket list appears
+13. [ ] Verify context toggle and new chat button work
 
 **Expected**: Pages render correctly, edit mode works on Profile
 

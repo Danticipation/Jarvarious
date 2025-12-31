@@ -1,5 +1,5 @@
 /**
- * LegalFlow - Main Layout Component
+ * LegalFlo - Main Layout Component
  * Enterprise-grade layout with CSS Grid architecture
  */
 
@@ -30,7 +30,8 @@ import {
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
 import { ThemeToggle } from '../widgets/ThemeToggle';
-import { AISupportChat } from '../widgets/AISupportChat';
+import { SupportDrawer } from '@/components/support/SupportDrawer';
+import { useSupportContext } from '@/contexts/SupportContextProvider';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -45,7 +46,7 @@ const navigationItems = [
   { id: 'billing', label: 'Time & Billing', icon: DollarSign, path: '/legal/billing' },
   { id: 'trust', label: 'Trust Accounting', icon: Building2, path: '/legal/trust' },
   { id: 'reports', label: 'Reports', icon: BarChart3, path: '/legal/reports' },
-  { id: 'feature-requests', label: 'Feature Requests', icon: Sparkles, path: '/legal/feature-requests' },
+  { id: 'feature-requests', label: 'Feature Requests', icon: Sparkles, path: '/legal/feedback' },
   { id: 'settings', label: 'Settings', icon: Settings, path: '/legal/settings' },
 ];
 
@@ -55,7 +56,7 @@ const navigationItems = [
 
 const SIDEBAR_WIDTH_EXPANDED = 260; // 16.25rem
 const SIDEBAR_WIDTH_COLLAPSED = 76;  // 4.75rem
-const STORAGE_KEY = 'legalflow-sidebar-collapsed';
+const STORAGE_KEY = 'legalflo-sidebar-collapsed';
 
 // ============================================================================
 // COMPONENT
@@ -63,6 +64,7 @@ const STORAGE_KEY = 'legalflow-sidebar-collapsed';
 
 export const LegalLayout: React.FC = () => {
   const navigate = useNavigate();
+  const { context } = useSupportContext();
 
   // Initialize from localStorage
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
@@ -228,7 +230,7 @@ export const LegalLayout: React.FC = () => {
                 <Scale className="w-7 h-7 text-white" strokeWidth={2.5} />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-xl text-[var(--legal-text-sidebar-primary)]">LegalFlow</span>
+                <span className="font-bold text-xl text-[var(--legal-text-sidebar-primary)]">LegalFlo</span>
                 <span className="text-xs text-[var(--legal-accent)] font-semibold tracking-wider uppercase">Practice Suite</span>
               </div>
             </div>
@@ -298,7 +300,7 @@ export const LegalLayout: React.FC = () => {
         {!sidebarCollapsed && (
           <div className="p-4 border-t border-[var(--legal-border)]">
             <div className="text-center">
-              <p className="text-xs text-[var(--legal-gold)] font-semibold">LegalFlow v1.0</p>
+              <p className="text-xs text-[var(--legal-gold)] font-semibold">LegalFlo v1.0</p>
               <p className="text-xs text-[var(--legal-text-sidebar-muted)] mt-0.5">Enterprise Practice Suite</p>
             </div>
           </div>
@@ -486,10 +488,11 @@ export const LegalLayout: React.FC = () => {
         onClose={() => setShowCommandPalette(false)}
       />
 
-      {/* AI Support Chat */}
-      <AISupportChat
-        isOpen={showAISupport}
-        onClose={() => setShowAISupport(false)}
+      {/* Support Drawer */}
+      <SupportDrawer
+        open={showAISupport}
+        onOpenChange={setShowAISupport}
+        initialContext={context}
       />
     </div>
   );
