@@ -41,6 +41,7 @@ import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ReportBuilderModal, type ReportConfig } from '@/components/legal/widgets/ReportBuilderModal';
 import { CustomReportRenderer } from '@/components/legal/widgets/CustomReportRenderer';
+import { TemplateLibraryModal } from '@/components/legal/widgets/TemplateLibraryModal';
 
 // ============================================================================
 // TYPES
@@ -249,6 +250,8 @@ export const ReportsPage: React.FC = () => {
   });
   const [showExportMenu, setShowExportMenu] = useState(false);
   const [showReportBuilder, setShowReportBuilder] = useState(false);
+  const [showTemplateLibrary, setShowTemplateLibrary] = useState(false);
+  const [templateToLoad, setTemplateToLoad] = useState<ReportConfig | undefined>();
   const [customReport, setCustomReport] = useState<{ config: ReportConfig; data: any[] } | null>(null);
 
   // Data
@@ -386,6 +389,12 @@ export const ReportsPage: React.FC = () => {
     setActiveTab('custom');
 
     toast.success(`Custom report generated with ${mockData.length} records!`);
+  };
+
+  const handleSelectTemplate = (config: ReportConfig) => {
+    setTemplateToLoad(config);
+    setShowTemplateLibrary(false);
+    setShowReportBuilder(true);
   };
 
   const handleExportReport = async (format: 'csv' | 'pdf') => {
@@ -650,6 +659,14 @@ export const ReportsPage: React.FC = () => {
             Build Custom Report
           </LegalButton>
 
+          <LegalButton
+            variant="secondary"
+            leftIcon={<FileText className="w-4 h-4" />}
+            onClick={() => setShowTemplateLibrary(true)}
+          >
+            Load Template
+          </LegalButton>
+
           <LegalSelect
             value={dateRange}
             onChange={e => setDateRange(e.target.value)}
@@ -714,11 +731,22 @@ export const ReportsPage: React.FC = () => {
         </div>
       </div>
 
+      {/* Template Library Modal */}
+      <TemplateLibraryModal
+        open={showTemplateLibrary}
+        onClose={() => setShowTemplateLibrary(false)}
+        onSelectTemplate={handleSelectTemplate}
+      />
+
       {/* Report Builder Modal */}
       <ReportBuilderModal
         open={showReportBuilder}
-        onClose={() => setShowReportBuilder(false)}
+        onClose={() => {
+          setShowReportBuilder(false);
+          setTemplateToLoad(undefined);
+        }}
         onGenerate={handleGenerateCustomReport}
+        initialConfig={templateToLoad}
       />
 
       {/* Tabs */}

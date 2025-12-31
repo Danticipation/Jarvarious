@@ -3,7 +3,7 @@
  * Build custom reports with data source selection, field configuration, and visualization options
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Database,
@@ -15,12 +15,15 @@ import {
   Plus,
   Trash2,
   Play,
+  Save,
 } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
+import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { saveTemplate } from '@/utils/reportTemplates';
 
 // ============================================================================
 // TYPES
@@ -57,6 +60,7 @@ export interface ReportBuilderModalProps {
   open: boolean;
   onClose: () => void;
   onGenerate: (config: ReportConfig) => void;
+  initialConfig?: ReportConfig;
 }
 
 // ============================================================================
@@ -131,12 +135,25 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
   open,
   onClose,
   onGenerate,
+  initialConfig,
 }) => {
+  const toast = useToastActions();
   const [reportName, setReportName] = useState('');
   const [dataSource, setDataSource] = useState<DataSource>('matters');
   const [selectedFields, setSelectedFields] = useState<string[]>([]);
   const [chartType, setChartType] = useState<ChartType>('table');
   const [filters, setFilters] = useState<ReportFilter[]>([]);
+
+  // Load initial config if provided (from template)
+  useEffect(() => {
+    if (initialConfig && open) {
+      setReportName(initialConfig.name);
+      setDataSource(initialConfig.dataSource);
+      setSelectedFields(initialConfig.selectedFields);
+      setChartType(initialConfig.chartType);
+      setFilters(initialConfig.filters);
+    }
+  }, [initialConfig, open]);
 
   if (!open) return null;
 
@@ -173,7 +190,35 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
     onGenerate(config);
   };
 
+  const handleSaveTemplate = () => {
+    if (!reportName.trim()) {
+      toast.error('Please enter a report name before saving');
+      return;
+    }
+
+    if (selectedFields.length === 0) {
+      toast.error('Please select at least one field before saving');
+      return;
+    }
+
+    const config: ReportConfig = {
+      name: reportName,
+      dataSource,
+      selectedFields,
+      filters,
+      chartType,
+    };
+
+    try {
+      saveTemplate(reportName, config);
+      toast.success(`Template "${reportName}" saved successfully!`);
+    } catch (error: any) {
+      toast.error('Failed to save template', error.message);
+    }
+  };
+
   const canGenerate = selectedFields.length > 0;
+  const canSave = reportName.trim().length > 0 && selectedFields.length > 0;
 
   return (
     <>
@@ -410,6 +455,14 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
             <div className="flex gap-3">
               <LegalButton variant="ghost" onClick={onClose}>
                 Cancel
+              </LegalButton>
+              <LegalButton
+                variant="secondary"
+                leftIcon={<Save className="w-4 h-4" />}
+                onClick={handleSaveTemplate}
+                disabled={!canSave}
+              >
+                Save Template
               </LegalButton>
               <LegalButton
                 variant="primary"
