@@ -35,23 +35,81 @@ export interface TimerWidgetProps {
 // COMPONENT
 // ============================================================================
 
+const STORAGE_KEY = 'legalflo-timer-state';
+
+interface TimerState {
+  isRunning: boolean;
+  elapsedSeconds: number;
+  selectedMatter: string;
+  description: string;
+  isMinimized: boolean;
+  position: { x: number; y: number };
+  startTime: string | null;
+}
+
 export const TimerWidget: React.FC<TimerWidgetProps> = ({
   matters = [],
   onSaveEntry,
   defaultPosition = { x: 20, y: 20 },
   className,
 }) => {
-  const [isRunning, setIsRunning] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [selectedMatter, setSelectedMatter] = useState('');
-  const [description, setDescription] = useState('');
-  const [isMinimized, setIsMinimized] = useState(false);
-  const [position, setPosition] = useState(defaultPosition);
+  // Load initial state from localStorage
+  const loadPersistedState = (): Partial<TimerState> => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as TimerState;
+        // Calculate current elapsed time if timer was running
+        if (parsed.isRunning && parsed.startTime) {
+          const savedStartTime = new Date(parsed.startTime);
+          const now = new Date();
+          const elapsedSinceStart = Math.floor((now.getTime() - savedStartTime.getTime()) / 1000);
+          return {
+            ...parsed,
+            elapsedSeconds: parsed.elapsedSeconds + elapsedSinceStart,
+          };
+        }
+        return parsed;
+      }
+    } catch (error) {
+      console.error('Failed to load timer state:', error);
+    }
+    return {};
+  };
+
+  const persistedState = loadPersistedState();
+
+  const [isRunning, setIsRunning] = useState(persistedState.isRunning ?? false);
+  const [elapsedSeconds, setElapsedSeconds] = useState(persistedState.elapsedSeconds ?? 0);
+  const [selectedMatter, setSelectedMatter] = useState(persistedState.selectedMatter ?? '');
+  const [description, setDescription] = useState(persistedState.description ?? '');
+  const [isMinimized, setIsMinimized] = useState(persistedState.isMinimized ?? false);
+  const [position, setPosition] = useState(persistedState.position ?? defaultPosition);
   const [isDragging, setIsDragging] = useState(false);
-  const [startTime, setStartTime] = useState<Date | null>(null);
+  const [startTime, setStartTime] = useState<Date | null>(
+    persistedState.startTime ? new Date(persistedState.startTime) : null
+  );
 
   const intervalRef = useRef<NodeJS.Timeout>();
   const dragRef = useRef({ startX: 0, startY: 0, startPosX: 0, startPosY: 0 });
+
+  // Persist state to localStorage whenever it changes
+  useEffect(() => {
+    const state: TimerState = {
+      isRunning,
+      elapsedSeconds,
+      selectedMatter,
+      description,
+      isMinimized,
+      position,
+      startTime: startTime?.toISOString() ?? null,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (error) {
+      console.error('Failed to persist timer state:', error);
+    }
+  }, [isRunning, elapsedSeconds, selectedMatter, description, isMinimized, position, startTime]);
 
   // Timer logic
   useEffect(() => {
@@ -96,6 +154,12 @@ export const TimerWidget: React.FC<TimerWidgetProps> = ({
     setIsRunning(false);
     setElapsedSeconds(0);
     setStartTime(null);
+    // Clear persisted state
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      console.error('Failed to clear timer state:', error);
+    }
   };
 
   const handleSave = async () => {
