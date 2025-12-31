@@ -10,6 +10,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { MessageBubble } from './MessageBubble';
 import { QuickActions } from './QuickActions';
+import { apiClient } from '@/services/apiClient';
 import type { SupportMessage, SupportContext } from '@/types/support';
 
 // ============================================================================
@@ -109,35 +110,25 @@ export const SupportChat: React.FC<SupportChatProps> = ({
     dispatch({ type: 'SET_LOADING', payload: true });
 
     try {
-      // Call support chat API
-      const response = await fetch('/api/support/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          messages: [...state.messages, userMessage],
-          context: sendContext ? initialContext : undefined,
-        }),
+      // Call support chat API using apiClient
+      const response = await apiClient.post('/support/chat', {
+        messages: [...state.messages, userMessage],
+        context: sendContext ? initialContext : undefined,
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to get response');
-      }
-
-      const data = await response.json();
-
-      if (data.success && data.data) {
+      if (response.success && response.data) {
         const assistantMessage: SupportMessage = {
           id: `assistant-${Date.now()}`,
           role: 'assistant',
-          content: data.data.assistantMessage.content,
+          content: response.data.assistantMessage.content,
           timestamp: new Date(),
-          citations: data.data.citations,
-          actions: data.data.actions,
+          citations: response.data.citations,
+          actions: response.data.actions,
         };
 
         dispatch({ type: 'ADD_MESSAGE', payload: assistantMessage });
       } else {
-        throw new Error(data.error || 'Unknown error');
+        throw new Error(response.error || 'Unknown error');
       }
     } catch (error) {
       console.error('Chat error:', error);

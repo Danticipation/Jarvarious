@@ -1,21 +1,18 @@
 /**
  * LegalFlow - API Service
  * Handles all API calls with mock mode fallback
+ *
+ * PHASE 4: Migrated to use enterprise apiClient
  */
 
 import { Matter, Client, Deadline, TimeEntry, Invoice } from '@/types/legal';
+import { apiClient, ApiResponse } from '@/services/apiClient';
 
 // ============================================================================
 // TYPES
 // ============================================================================
 
 export type DataMode = 'mock' | 'live';
-
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: string;
-}
 
 export interface DashboardStats {
   activeMatters: number;
@@ -160,152 +157,34 @@ const mockClients: Client[] = [
 // ============================================================================
 
 class LegalApiClient {
-  private baseUrl = '/api/legal';
-  private maxRetries = 2;
-  private retryDelay = 1000; // ms
+  private baseUrl = '/legal';
 
   /**
-   * Retry logic for transient failures
+   * Generic HTTP GET request using apiClient
    */
-  private async fetchWithRetry<T>(endpoint: string, options?: RequestInit, retryCount = 0): Promise<Response> {
-    try {
-      const response = await fetch(`${this.baseUrl}${endpoint}`, options);
-
-      // Retry on 5xx errors or network issues (except for mutations)
-      const isRetryable = response.status >= 500 && response.status < 600;
-      const isReadOnly = !options?.method || options.method === 'GET';
-
-      if (isRetryable && isReadOnly && retryCount < this.maxRetries) {
-        console.warn(`[LegalAPI] Retrying ${endpoint} (attempt ${retryCount + 1}/${this.maxRetries})`);
-        await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));
-        return this.fetchWithRetry(endpoint, options, retryCount + 1);
-      }
-
-      return response;
-    } catch (networkError) {
-      // Retry network errors for read-only operations
-      const isReadOnly = !options?.method || options.method === 'GET';
-      if (isReadOnly && retryCount < this.maxRetries) {
-        console.warn(`[LegalAPI] Network error, retrying ${endpoint} (attempt ${retryCount + 1}/${this.maxRetries})`);
-        await new Promise(resolve => setTimeout(resolve, this.retryDelay * (retryCount + 1)));
-        return this.fetchWithRetry(endpoint, options, retryCount + 1);
-      }
-      throw networkError;
-    }
+  private async get<T>(endpoint: string): Promise<ApiResponse<T>> {
+    return apiClient.get<T>(`${this.baseUrl}${endpoint}`);
   }
 
   /**
-   * Generic fetch wrapper with error handling and safe JSON parsing
+   * Generic HTTP POST request using apiClient
    */
-  private async fetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>> {
-    try {
-      // Build headers, only set Content-Type if not FormData
-      const headers: Record<string, string> = {};
-      const isFormData = options?.body instanceof FormData;
+  private async post<T>(endpoint: string, body?: any): Promise<ApiResponse<T>> {
+    return apiClient.post<T>(`${this.baseUrl}${endpoint}`, body);
+  }
 
-      if (!isFormData) {
-        headers['Content-Type'] = 'application/json';
-      }
+  /**
+   * Generic HTTP PATCH request using apiClient
+   */
+  private async patch<T>(endpoint: string, body?: any): Promise<ApiResponse<T>> {
+    return apiClient.patch<T>(`${this.baseUrl}${endpoint}`, body);
+  }
 
-      // Merge with provided headers
-      if (options?.headers) {
-        Object.assign(headers, options.headers);
-      }
-
-      const response = await this.fetchWithRetry(endpoint, {
-        ...options,
-        headers,
-      });
-
-      // Safe JSON parsing
-      let data: any = null;
-      const contentType = response.headers.get('content-type');
-      const contentLength = response.headers.get('content-length');
-
-      // Only attempt parsing if we have content
-      if (contentLength !== '0' && response.status !== 204) {
-        // Read response body as text first (can only read once!)
-        const textBody = await response.text();
-
-        // If empty body despite content-length header, treat as empty
-        if (!textBody || textBody.trim() === '') {
-          console.warn('[LegalAPI] Empty response body despite content-length:', {
-            endpoint,
-            contentLength,
-            status: response.status,
-          });
-          data = null;
-        } else if (contentType?.includes('application/json')) {
-          // Attempt to parse as JSON
-          try {
-            data = JSON.parse(textBody);
-          } catch (parseError: any) {
-            console.error('[LegalAPI] JSON parse error:', {
-              endpoint,
-              status: response.status,
-              statusText: response.statusText,
-              contentType,
-              bodyPreview: textBody.substring(0, 200),
-              error: parseError.message,
-            });
-
-            if (!response.ok) {
-              return {
-                success: false,
-                error: `Server error (${response.status}): Invalid JSON response`,
-              };
-            }
-
-            // Success but invalid JSON - treat as empty
-            data = null;
-          }
-        } else {
-          // Non-JSON response
-          console.warn('[LegalAPI] Non-JSON response:', {
-            endpoint,
-            contentType,
-            bodyPreview: textBody.substring(0, 200),
-          });
-
-          if (!response.ok) {
-            return {
-              success: false,
-              error: `Server error (${response.status}): ${response.statusText}`,
-            };
-          }
-
-          // Return text as data for successful non-JSON responses
-          data = { raw: textBody };
-        }
-      }
-
-      if (!response.ok) {
-        return {
-          success: false,
-          error: data?.error || data?.message || `HTTP ${response.status}: ${response.statusText}`,
-        };
-      }
-
-      // Handle different response shapes from backend
-      // If data has a 'data' property, unwrap it; otherwise use as-is
-      const responseData = data?.data !== undefined ? data.data : data;
-
-      return {
-        success: true,
-        data: responseData,
-      };
-    } catch (error: any) {
-      console.error('[LegalAPI] Network error:', {
-        endpoint,
-        message: error.message,
-        stack: error.stack,
-      });
-
-      return {
-        success: false,
-        error: error.message || 'Network error occurred. Please check your connection.',
-      };
-    }
+  /**
+   * Generic HTTP DELETE request using apiClient
+   */
+  private async delete<T>(endpoint: string): Promise<ApiResponse<T>> {
+    return apiClient.delete<T>(`${this.baseUrl}${endpoint}`);
   }
 
   // ==========================================================================
@@ -374,7 +253,7 @@ class LegalApiClient {
     if (filters?.offset) params.append('offset', filters.offset);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<Matter[]>(`/matters${queryString}`);
+    return this.get<Matter[]>(`/matters${queryString}`);
   }
 
   async getMatterById(dataMode: DataMode, matterId: string): Promise<ApiResponse<Matter>> {
@@ -387,7 +266,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Matter>(`/matters/${matterId}`);
+    return this.get<Matter>(`/matters/${matterId}`);
   }
 
   async updateMatterStatus(
@@ -410,10 +289,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Matter>(`/matters/${matterId}/status`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
+    return this.patch<Matter>(`/matters/${matterId}/status`, { status });
   }
 
   async createMatter(dataMode: DataMode, matterData: Partial<Matter>): Promise<ApiResponse<Matter>> {
@@ -433,10 +309,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Matter>('/matters', {
-      method: 'POST',
-      body: JSON.stringify(matterData),
-    });
+    return this.post<Matter>('/matters', matterData);
   }
 
   async bulkUpdateMatterStatus(
@@ -464,10 +337,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<{ updated: number }>('/matters/bulk-update', {
-      method: 'PATCH',
-      body: JSON.stringify({ matterIds, status }),
-    });
+    return this.patch<{ updated: number }>('/matters/bulk-update', { matterIds, status });
   }
 
   // ==========================================================================
@@ -510,7 +380,7 @@ class LegalApiClient {
     if (filters?.offset) params.append('offset', filters.offset);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<Client[]>(`/clients${queryString}`);
+    return this.get<Client[]>(`/clients${queryString}`);
   }
 
   async getClientById(dataMode: DataMode, clientId: string): Promise<ApiResponse<Client>> {
@@ -523,7 +393,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Client>(`/clients/${clientId}`);
+    return this.get<Client>(`/clients/${clientId}`);
   }
 
   async createClient(dataMode: DataMode, clientData: Partial<Client>): Promise<ApiResponse<Client>> {
@@ -546,10 +416,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Client>('/clients', {
-      method: 'POST',
-      body: JSON.stringify(clientData),
-    });
+    return this.post<Client>('/clients', clientData);
   }
 
   // ==========================================================================
@@ -588,7 +455,7 @@ class LegalApiClient {
     }
 
     // Live mode
-    return this.fetch<Deadline[]>(`/deadlines/upcoming/${days}`);
+    return this.get<Deadline[]>(`/deadlines/upcoming/${days}`);
   }
 
   // ==========================================================================
@@ -615,7 +482,7 @@ class LegalApiClient {
     if (filters?.clientId) params.append('clientId', filters.clientId);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<{ total: number; entries: TimeEntry[] }>(`/unbilled-time${queryString}`);
+    return this.get<{ total: number; entries: TimeEntry[] }>(`/unbilled-time${queryString}`);
   }
 
   async getTimeEntries(
@@ -633,7 +500,7 @@ class LegalApiClient {
     if (filters?.endDate) params.append('endDate', filters.endDate);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<TimeEntry[]>(`/time-entries${queryString}`);
+    return this.get<TimeEntry[]>(`/time-entries${queryString}`);
   }
 
   async createTimeEntry(dataMode: DataMode, entry: Partial<TimeEntry>): Promise<ApiResponse<TimeEntry>> {
@@ -645,10 +512,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<TimeEntry>('/time-entries', {
-      method: 'POST',
-      body: JSON.stringify(entry),
-    });
+    return this.post<TimeEntry>('/time-entries', entry);
   }
 
   async getInvoices(
@@ -666,7 +530,7 @@ class LegalApiClient {
     if (filters?.status) params.append('status', filters.status);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<Invoice[]>(`/invoices${queryString}`);
+    return this.get<Invoice[]>(`/invoices${queryString}`);
   }
 
   async createInvoice(dataMode: DataMode, invoice: Partial<Invoice>): Promise<ApiResponse<Invoice>> {
@@ -678,10 +542,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<Invoice>('/invoices', {
-      method: 'POST',
-      body: JSON.stringify(invoice),
-    });
+    return this.post<Invoice>('/invoices', invoice);
   }
 
   // ==========================================================================
@@ -703,7 +564,7 @@ class LegalApiClient {
     if (filters?.folderId) params.append('folderId', filters.folderId);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<any[]>(`/documents${queryString}`);
+    return this.get<any[]>(`/documents${queryString}`);
   }
 
   async uploadDocument(dataMode: DataMode, file: File, metadata: any): Promise<ApiResponse<any>> {
@@ -723,10 +584,9 @@ class LegalApiClient {
     formData.append('file', file);
     formData.append('metadata', JSON.stringify(metadata));
 
-    // Fetch wrapper automatically detects FormData and avoids setting Content-Type
-    return this.fetch<any>('/documents/upload', {
-      method: 'POST',
-      body: formData,
+    // Use apiClient directly for FormData uploads
+    return apiClient.post<any>(`${this.baseUrl}/documents/upload`, formData, {
+      headers: {} // Let browser set Content-Type with boundary
     });
   }
 
@@ -749,7 +609,7 @@ class LegalApiClient {
     if (filters?.type) params.append('type', filters.type);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<any[]>(`/communications${queryString}`);
+    return this.get<any[]>(`/communications${queryString}`);
   }
 
   async logCommunication(dataMode: DataMode, communication: any): Promise<ApiResponse<any>> {
@@ -761,10 +621,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<any>('/communications', {
-      method: 'POST',
-      body: JSON.stringify(communication),
-    });
+    return this.post<any>('/communications', communication);
   }
 
   // ==========================================================================
@@ -782,7 +639,7 @@ class LegalApiClient {
     if (filters?.clientId) params.append('clientId', filters.clientId);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<any[]>(`/notes${queryString}`);
+    return this.get<any[]>(`/notes${queryString}`);
   }
 
   async createNote(dataMode: DataMode, note: any): Promise<ApiResponse<any>> {
@@ -794,10 +651,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<any>('/notes', {
-      method: 'POST',
-      body: JSON.stringify(note),
-    });
+    return this.post<any>('/notes', note);
   }
 
   async updateNote(dataMode: DataMode, noteId: string, updates: any): Promise<ApiResponse<any>> {
@@ -809,10 +663,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<any>(`/notes/${noteId}`, {
-      method: 'PATCH',
-      body: JSON.stringify(updates),
-    });
+    return this.patch<any>(`/notes/${noteId}`, updates);
   }
 
   async deleteNote(dataMode: DataMode, noteId: string): Promise<ApiResponse<void>> {
@@ -821,9 +672,7 @@ class LegalApiClient {
       return { success: true };
     }
 
-    return this.fetch<void>(`/notes/${noteId}`, {
-      method: 'DELETE',
-    });
+    return this.delete<void>(`/notes/${noteId}`);
   }
 
   // ==========================================================================
@@ -845,7 +694,7 @@ class LegalApiClient {
     if (filters?.matterId) params.append('matterId', filters.matterId);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<any[]>(`/calendar/events${queryString}`);
+    return this.get<any[]>(`/calendar/events${queryString}`);
   }
 
   async createEvent(dataMode: DataMode, event: any): Promise<ApiResponse<any>> {
@@ -857,10 +706,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<any>('/calendar/events', {
-      method: 'POST',
-      body: JSON.stringify(event),
-    });
+    return this.post<any>('/calendar/events', event);
   }
 
   // ==========================================================================
@@ -882,7 +728,7 @@ class LegalApiClient {
     if (filters?.endDate) params.append('endDate', filters.endDate);
 
     const queryString = params.toString() ? `?${params.toString()}` : '';
-    return this.fetch<any[]>(`/trust/transactions${queryString}`);
+    return this.get<any[]>(`/trust/transactions${queryString}`);
   }
 
   async getTrustBalance(dataMode: DataMode, clientId?: string): Promise<ApiResponse<number>> {
@@ -891,7 +737,7 @@ class LegalApiClient {
     }
 
     const queryString = clientId ? `?clientId=${clientId}` : '';
-    return this.fetch<number>(`/trust/balance${queryString}`);
+    return this.get<number>(`/trust/balance${queryString}`);
   }
 
   // ==========================================================================
@@ -920,7 +766,7 @@ class LegalApiClient {
     if (filters?.startDate) params.append('startDate', filters.startDate);
     if (filters?.endDate) params.append('endDate', filters.endDate);
 
-    return this.fetch<any>(`/reports?${params.toString()}`);
+    return this.get<any>(`/reports?${params.toString()}`);
   }
 
   // ==========================================================================
@@ -940,10 +786,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<{ updated: number }>('/matters/bulk-update', {
-      method: 'PATCH',
-      body: JSON.stringify({ matterIds, updates }),
-    });
+    return this.patch<{ updated: number }>('/matters/bulk-update', { matterIds, updates });
   }
 
   async bulkUpdateClients(
@@ -959,10 +802,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<{ updated: number }>('/clients/bulk-update', {
-      method: 'PATCH',
-      body: JSON.stringify({ clientIds, updates }),
-    });
+    return this.patch<{ updated: number }>('/clients/bulk-update', { clientIds, updates });
   }
 
   // ==========================================================================
@@ -983,7 +823,7 @@ class LegalApiClient {
       };
     }
 
-    return this.fetch<any>(`/search?q=${encodeURIComponent(query)}`);
+    return this.get<any>(`/search?q=${encodeURIComponent(query)}`);
   }
 }
 

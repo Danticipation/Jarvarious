@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { apiClient } from '@/services/apiClient';
 import { FeatureRequestForm } from '@/components/feedback/FeatureRequestForm';
 import { FeatureRequestsList } from '@/components/feedback/FeatureRequestsList';
 import type { FeatureRequest, FeatureRequestFormData } from '@/types/feedback';
@@ -31,11 +32,12 @@ export const FeedbackPage: React.FC = () => {
   const loadRequests = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('/api/feedback/requests?userId=demo-user');
-      const data = await response.json();
+      const response = await apiClient.get('/feedback/requests?userId=demo-user');
 
-      if (data.success) {
-        setRequests(data.data.requests);
+      if (response.success && response.data) {
+        setRequests(response.data.requests);
+      } else {
+        throw new Error(response.error || 'Failed to load requests');
       }
     } catch (error) {
       console.error('Load requests error:', error);
@@ -52,19 +54,13 @@ export const FeedbackPage: React.FC = () => {
   // Handle form submission
   const handleSubmitRequest = async (formData: FeatureRequestFormData) => {
     try {
-      const response = await fetch('/api/feedback/requests', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...formData,
-          userId: 'demo-user',
-          userName: 'Demo User',
-        }),
+      const response = await apiClient.post('/feedback/requests', {
+        ...formData,
+        userId: 'demo-user',
+        userName: 'Demo User',
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.success) {
         toast({
           title: 'Success!',
           description: 'Your feature request has been submitted',
@@ -73,7 +69,7 @@ export const FeedbackPage: React.FC = () => {
         setShowForm(false);
         loadRequests(); // Reload list
       } else {
-        throw new Error(data.error);
+        throw new Error(response.error || 'Failed to submit request');
       }
     } catch (error: any) {
       toast({
@@ -87,32 +83,26 @@ export const FeedbackPage: React.FC = () => {
   // Handle vote
   const handleVote = async (requestId: string) => {
     try {
-      const response = await fetch('/api/feedback/vote', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          requestId,
-          userId: 'demo-user',
-        }),
+      const response = await apiClient.post('/feedback/vote', {
+        requestId,
+        userId: 'demo-user',
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (response.success && response.data) {
         // Update local state
         setRequests((prev) =>
           prev.map((req) =>
             req.id === requestId
               ? {
                   ...req,
-                  votes: data.data.newVoteCount,
-                  userVoted: data.data.voted,
+                  votes: response.data.newVoteCount,
+                  userVoted: response.data.voted,
                 }
               : req
           )
         );
       } else {
-        throw new Error(data.error);
+        throw new Error(response.error || 'Failed to process vote');
       }
     } catch (error: any) {
       toast({
