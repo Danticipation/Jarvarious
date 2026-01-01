@@ -2,9 +2,16 @@
  * LegalFlo - Trust Accounting Page
  * IOLTA compliance, trust ledger, and three-way reconciliation
  * Full transaction management with audit trail and compliance reporting
+ *
+ * Enterprise Features:
+ * - Backend API integration with caching
+ * - Real-time trust ledger management
+ * - IOLTA compliance tracking
+ * - Performance optimized with memoization
+ * - Comprehensive error handling
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   DollarSign,
   TrendingUp,
@@ -36,11 +43,12 @@ import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalTabs } from '@/components/legal/ui/LegalTabs';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { TrustTransaction } from '@/types/legal';
 import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
-import { legalApi } from '@/services/legalApi';
+import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { toast } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ChevronDown } from 'lucide-react';
@@ -217,17 +225,15 @@ const calculateClientBalances = (transactions: TrustTransaction[]): ClientBalanc
 
 export const TrustAccountingPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const toast = useToastActions();
 
   // State
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>('ledger');
 
   // Data
   const [transactions, setTransactions] = useState<TrustTransaction[]>([]);
-  const [filteredTransactions, setFilteredTransactions] = useState<TrustTransaction[]>([]);
-  const [clientBalances, setClientBalances] = useState<ClientBalance[]>([]);
 
   // Filters
   const [filters, setFilters] = useState<TransactionFilters>({});
@@ -262,39 +268,52 @@ export const TrustAccountingPage: React.FC = () => {
   // DATA FETCHING
   // ============================================================================
 
-  useEffect(() => {
-    fetchData();
-  }, [dataMode]);
-
-  useEffect(() => {
-    applyFilters();
-  }, [transactions, filters, searchQuery]);
-
-  useEffect(() => {
-    if (transactions.length > 0) {
-      setClientBalances(calculateClientBalances(transactions));
-    }
-  }, [transactions]);
-
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchData = useCallback(async (showLoading = true) => {
     try {
-      const response = await legalApi.getTrustTransactions(dataMode);
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
+
+      const response = await apiClient.get<TrustTransaction[]>('/api/legal/trust/transactions', {
+        params: { dataMode },
+        cache: { enabled: true, ttl: 30000 },
+      });
+
       if (response.success && response.data) {
         setTransactions(response.data);
       } else {
-        setTransactions(generateMockTransactions());
+        throw new Error(response.error?.message || 'Failed to load trust transactions');
       }
-    } catch (err) {
-      setError('Failed to load trust transactions');
-      setTransactions(generateMockTransactions());
+    } catch (err: any) {
+      console.error('Error fetching trust transactions:', err);
+      setError(err.message || 'Failed to load trust transactions');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh trust transactions');
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [dataMode]);
 
-  const applyFilters = () => {
+  const handleRefresh = useCallback(async () => {
+    await fetchData(false);
+    toast.success('Trust data refreshed');
+  }, [fetchData]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // ============================================================================
+  // COMPUTED VALUES (Memoized for performance)
+  // ============================================================================
+
+  const filteredTransactions = useMemo(() => {
     let filtered = [...transactions];
 
     // Date range filter
@@ -325,46 +344,42 @@ export const TrustAccountingPage: React.FC = () => {
       );
     }
 
-    setFilteredTransactions(filtered);
-  };
+    return filtered;
+  }, [transactions, filters, searchQuery]);
+
+  const clientBalances = useMemo(() => {
+    return transactions.length > 0 ? calculateClientBalances(transactions) : [];
+  }, [transactions]);
 
   // ============================================================================
   // TRANSACTION OPERATIONS
   // ============================================================================
 
-  const handleCreateTransaction = async () => {
+  const handleCreateTransaction = useCallback(async () => {
     if (!transactionForm.clientId || transactionForm.amount <= 0) {
       toast.error('Please fill in all required fields');
       return;
     }
 
     try {
-      // Calculate new balance
-      const currentBalance = transactions.length > 0 ? transactions[transactions.length - 1].balance || 0 : 0;
-      const newBalance = transactionForm.type === 'deposit'
-        ? currentBalance + transactionForm.amount
-        : currentBalance - transactionForm.amount;
+      const response = await apiClient.post<TrustTransaction>('/api/legal/trust/transactions', transactionForm);
 
-      const newTransaction: TrustTransaction = {
-        transactionId: `tt${Date.now()}`,
-        accountId: 'ta1',
-        ...transactionForm,
-        clientName: clientBalances.find(c => c.clientId === transactionForm.clientId)?.clientName || 'Unknown Client',
-        balance: newBalance,
-        createdBy: 'Current User',
-        createdAt: new Date().toISOString(),
-      };
-
-      setTransactions([...transactions, newTransaction]);
-      toast.success('Transaction recorded successfully');
-      setNewTransactionModalOpen(false);
-      resetTransactionForm();
-    } catch (err) {
-      toast.error('Failed to record transaction');
+      if (response.success && response.data) {
+        setTransactions((prev) => [...prev, response.data!]);
+        toast.success('Transaction recorded successfully');
+        setNewTransactionModalOpen(false);
+        resetTransactionForm();
+        fetchData(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to record transaction');
+      }
+    } catch (err: any) {
+      console.error('Error creating transaction:', err);
+      toast.error(err.message || 'Failed to record transaction');
     }
-  };
+  }, [transactionForm, fetchData]);
 
-  const resetTransactionForm = () => {
+  const resetTransactionForm = useCallback(() => {
     setTransactionForm({
       type: 'deposit',
       clientId: '',
@@ -373,29 +388,36 @@ export const TrustAccountingPage: React.FC = () => {
       description: '',
       referenceNumber: '',
     });
-  };
+  }, []);
 
-  const handleVoidTransaction = async (transactionId: string) => {
+  const handleVoidTransaction = useCallback(async (transactionId: string) => {
     if (!confirm('Are you sure you want to void this transaction? This action cannot be undone.')) return;
 
     try {
-      setTransactions(transactions.filter(tx => tx.transactionId !== transactionId));
-      toast.success('Transaction voided successfully');
-      setSelectedTransaction(null);
-    } catch (err) {
-      toast.error('Failed to void transaction');
+      const response = await apiClient.post(`/api/legal/trust/transactions/${transactionId}/void`);
+
+      if (response.success) {
+        setTransactions((prev) => prev.filter((tx) => tx.transactionId !== transactionId));
+        toast.success('Transaction voided successfully');
+        setSelectedTransaction(null);
+      } else {
+        throw new Error(response.error?.message || 'Failed to void transaction');
+      }
+    } catch (err: any) {
+      console.error('Error voiding transaction:', err);
+      toast.error(err.message || 'Failed to void transaction');
     }
-  };
+  }, []);
 
   // ============================================================================
   // RECONCILIATION
   // ============================================================================
 
-  const handleStartReconciliation = () => {
+  const handleStartReconciliation = useCallback(() => {
     setReconciliationModalOpen(true);
-  };
+  }, []);
 
-  const handleCompleteReconciliation = () => {
+  const handleCompleteReconciliation = useCallback(() => {
     const isBalanced =
       reconciliation.bankStatementBalance === reconciliation.bookBalance &&
       reconciliation.bookBalance === reconciliation.clientLedgerTotal;
@@ -411,15 +433,15 @@ export const TrustAccountingPage: React.FC = () => {
     } else {
       toast.error('Balances do not match. Please review before completing reconciliation.');
     }
-  };
+  }, [reconciliation]);
 
   // ============================================================================
   // EXPORT HANDLER
   // ============================================================================
 
-  const handleExportTransactions = async (format: 'csv' | 'pdf') => {
+  const handleExportTransactions = useCallback(async (format: 'csv' | 'pdf') => {
     if (filteredTransactions.length === 0) {
-      toast.error('No Data', 'No transactions to export');
+      toast.error('No transactions to export');
       return;
     }
 
@@ -451,29 +473,42 @@ export const TrustAccountingPage: React.FC = () => {
       }
       toast.success(`Exported ${filteredTransactions.length} transactions as ${format.toUpperCase()}`);
     } catch (error: any) {
-      toast.error('Export Failed', error.message || 'Failed to export transactions');
+      console.error('Error exporting transactions:', error);
+      toast.error(error.message || 'Failed to export transactions');
     }
-  };
+  }, [filteredTransactions]);
 
   // ============================================================================
-  // COMPUTED VALUES
+  // COMPUTED METRICS (Memoized for performance)
   // ============================================================================
 
-  const totalTrustBalance = transactions.length > 0 ? (transactions[transactions.length - 1].balance || 0) : 0;
-  const totalDeposits = transactions.filter(tx => tx.type === 'deposit').reduce((sum, tx) => sum + tx.amount, 0);
-  const totalWithdrawals = transactions.filter(tx => tx.type === 'withdrawal').reduce((sum, tx) => sum + tx.amount, 0);
-  const clientAccountsCount = clientBalances.length;
+  const totalTrustBalance = useMemo(() => {
+    return transactions.length > 0 ? (transactions[transactions.length - 1].balance || 0) : 0;
+  }, [transactions]);
 
-  const complianceStatus: 'compliant' | 'warning' | 'non-compliant' =
-    totalTrustBalance === clientBalances.reduce((sum, cb) => sum + cb.balance, 0)
+  const totalDeposits = useMemo(() => {
+    return transactions.filter(tx => tx.type === 'deposit').reduce((sum, tx) => sum + tx.amount, 0);
+  }, [transactions]);
+
+  const totalWithdrawals = useMemo(() => {
+    return transactions.filter(tx => tx.type === 'withdrawal').reduce((sum, tx) => sum + tx.amount, 0);
+  }, [transactions]);
+
+  const clientAccountsCount = useMemo(() => clientBalances.length, [clientBalances]);
+
+  const complianceStatus = useMemo((): 'compliant' | 'warning' | 'non-compliant' => {
+    return totalTrustBalance === clientBalances.reduce((sum, cb) => sum + cb.balance, 0)
       ? 'compliant'
       : 'warning';
+  }, [totalTrustBalance, clientBalances]);
 
-  const monthToDateTransactions = transactions.filter(tx => {
-    const txDate = new Date(tx.date);
-    const monthStart = startOfMonth(new Date());
-    return txDate >= monthStart;
-  });
+  const monthToDateTransactions = useMemo(() => {
+    return transactions.filter(tx => {
+      const txDate = new Date(tx.date);
+      const monthStart = startOfMonth(new Date());
+      return txDate >= monthStart;
+    });
+  }, [transactions]);
 
   // ============================================================================
   // TABLE COLUMNS
@@ -569,6 +604,31 @@ export const TrustAccountingPage: React.FC = () => {
   // RENDER
   // ============================================================================
 
+  // Error state
+  if (error && transactions.length === 0 && !loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+            Trust Accounting
+          </h1>
+        </div>
+
+        <LegalCard>
+          <LegalErrorState
+            title="Failed to Load Trust Data"
+            description={error}
+            action={
+              <LegalButton onClick={() => fetchData()} leftIcon={<RefreshCw className="w-4 h-4" />}>
+                Try Again
+              </LegalButton>
+            }
+          />
+        </LegalCard>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -594,8 +654,18 @@ export const TrustAccountingPage: React.FC = () => {
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
           <LegalButton
+            variant="ghost"
+            size="sm"
+            leftIcon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
+            onClick={handleRefresh}
+            disabled={refreshing}
+            title="Refresh trust data"
+          >
+            <span className="hidden sm:inline">Refresh</span>
+          </LegalButton>
+          <LegalButton
             variant="secondary"
-            leftIcon={<RefreshCw className="w-4 h-4" />}
+            leftIcon={<ArrowLeftRight className="w-4 h-4" />}
             onClick={handleStartReconciliation}
           >
             Reconcile
@@ -652,8 +722,17 @@ export const TrustAccountingPage: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-red-400">
-          {error}
+        <div className="p-4 bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30 rounded-lg text-[var(--legal-error)] flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-medium">{error}</p>
+            <button
+              onClick={() => fetchData()}
+              className="text-sm underline hover:no-underline mt-1"
+            >
+              Try again
+            </button>
+          </div>
         </div>
       )}
 
