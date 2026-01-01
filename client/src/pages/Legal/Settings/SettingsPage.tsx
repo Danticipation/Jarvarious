@@ -3,7 +3,7 @@
  * Firm configuration, user management, and integrations
  */
 
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Building2, Users, DollarSign, FileText, Zap, Bell, Globe, Shield, Palette, Download } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
@@ -14,7 +14,7 @@ import { SettingsPanel } from '@/components/legal/widgets/SettingsPanel';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { ApiKeysModal } from '@/components/legal/widgets/ApiKeysModal';
 import { TwoFactorAuthModal } from '@/components/legal/widgets/TwoFactorAuthModal';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { toast } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 
 // ============================================================================
@@ -22,7 +22,6 @@ import { cn } from '@/lib/utils';
 // ============================================================================
 
 export const SettingsPage: React.FC = () => {
-  const toast = useToastActions();
   const [activeSection, setActiveSection] = useState<
     'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
   >('appearance');
@@ -31,8 +30,8 @@ export const SettingsPage: React.FC = () => {
   const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
 
-  const handleExportData = async () => {
-    toast.showInfo('Preparing Export', 'Generating your data export...');
+  const handleExportData = useCallback(async () => {
+    toast.info('Generating your data export...');
 
     try {
       // Simulate data export
@@ -64,11 +63,11 @@ export const SettingsPage: React.FC = () => {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
 
-      toast.showSuccess('Export Complete', 'Your data has been exported successfully');
+      toast.success('Your data has been exported successfully');
     } catch (error: any) {
-      toast.showError('Export Failed', error.message || 'Failed to export data');
+      toast.error(error.message || 'Failed to export data');
     }
-  };
+  }, []);
 
   const sections = [
     { id: 'appearance', label: 'Appearance & Data', icon: Palette },
