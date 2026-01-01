@@ -73,13 +73,13 @@ export function LegalTable<T extends Record<string, any>>({
 
   const getSortIcon = (columnKey: string) => {
     if (sortBy !== columnKey) {
-      return <ArrowUpDown className="w-3.5 h-3.5 opacity-30" aria-hidden="true" />;
+      return <ArrowUpDown className="w-4 h-4 opacity-40" aria-hidden="true" />;
     }
 
     return sortDirection === 'asc' ? (
-      <ArrowUp className="w-3.5 h-3.5" aria-hidden="true" />
+      <ArrowUp className="w-4 h-4 text-[var(--lf-primary)]" aria-hidden="true" />
     ) : (
-      <ArrowDown className="w-3.5 h-3.5" aria-hidden="true" />
+      <ArrowDown className="w-4 h-4 text-[var(--lf-primary)]" aria-hidden="true" />
     );
   };
 
@@ -126,14 +126,14 @@ export function LegalTable<T extends Record<string, any>>({
         <table className="w-full" aria-label={ariaLabel || 'Data table'}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
-            <tr className="bg-[var(--lf-bg-base)] border-b border-[var(--lf-border)]">
+            <tr className="bg-[var(--lf-bg-surface)] border-b-2 border-[var(--lf-border)]">
               {columns.map(column => (
                 <th
                   key={column.key}
                   scope="col"
                   style={{ width: column.width }}
                   className={cn(
-                    'px-6 py-4 text-left text-xs font-semibold text-[var(--lf-text-primary)] uppercase tracking-wider',
+                    'px-6 py-5 text-left text-xs font-bold text-[var(--lf-text-primary)] uppercase tracking-wider',
                     column.sortable && 'cursor-pointer hover:bg-[var(--lf-bg-hover)] transition-colors duration-200',
                     column.align === 'center' && 'text-center',
                     column.align === 'right' && 'text-right'
@@ -187,7 +187,7 @@ export function LegalTable<T extends Record<string, any>>({
                   <td
                     key={column.key}
                     className={cn(
-                      'px-6 py-4 text-sm text-[var(--lf-text-primary)]',
+                      'px-6 py-5 text-sm text-[var(--lf-text-primary)]',
                       column.align === 'center' && 'text-center',
                       column.align === 'right' && 'text-right'
                     )}

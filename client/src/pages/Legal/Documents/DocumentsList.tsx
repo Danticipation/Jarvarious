@@ -165,11 +165,11 @@ export const DocumentsList: React.FC = () => {
         </div>
 
         <div className="flex gap-3">
-          <LegalButton variant="secondary" leftIcon={<Sparkles className="w-4 h-4" />} onClick={() => setAiGenerateModalOpen(true)}>
-            AI Generate
+          <LegalButton variant="premium" leftIcon={<Sparkles className="w-4 h-4" />} onClick={() => setAiGenerateModalOpen(true)}>
+            <span className="hidden sm:inline">AI</span> Generate
           </LegalButton>
           <LegalButton variant="primary" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setUploadModalOpen(true)}>
-            Upload Documents
+            Upload<span className="hidden sm:inline"> Documents</span>
           </LegalButton>
         </div>
       </div>
@@ -234,12 +234,12 @@ export const DocumentsList: React.FC = () => {
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredDocuments.map(doc => (
-            <LegalCard key={doc.documentId} padding="md" hoverable onClick={() => navigate(`/legal/documents/${doc.documentId}`)}>
-              <div className="space-y-3">
+            <LegalCard key={doc.documentId} padding="lg" hoverable onClick={() => navigate(`/legal/documents/${doc.documentId}`)}>
+              <div className="space-y-4">
                 {/* Icon & Type */}
                 <div className="flex items-start justify-between">
-                  <div className="p-3 bg-[var(--legal-primary)]/20 rounded-lg">
-                    <FileText className="w-6 h-6 text-[var(--legal-primary)]" />
+                  <div className="p-3 bg-[var(--legal-primary)]/15 rounded-lg">
+                    <FileText className="w-7 h-7 text-[var(--legal-primary)]" />
                   </div>
                   <LegalBadge variant="ghost" size="sm">
                     {doc.documentType}
@@ -248,22 +248,32 @@ export const DocumentsList: React.FC = () => {
 
                 {/* File Name */}
                 <div>
-                  <h3 className="text-[var(--legal-text-primary)] font-semibold truncate">{doc.fileName}</h3>
-                  <p className="text-[var(--legal-text-muted)] text-sm">{doc.matterNumber}</p>
+                  <h3 className="text-[var(--legal-text-primary)] font-semibold text-base line-clamp-2 leading-snug mb-2">
+                    {doc.fileName}
+                  </h3>
+                  <p className="text-[var(--legal-text-muted)] text-sm font-mono">{doc.matterNumber}</p>
                 </div>
 
                 {/* AI Analysis Badge */}
                 {doc.aiAnalysis && (
-                  <div className="flex items-center gap-2 text-[var(--legal-accent)] text-sm">
-                    <Sparkles className="w-4 h-4" />
-                    <span>{doc.aiAnalysis.confidence}% AI Analyzed</span>
+                  <div className="inline-flex">
+                    <LegalBadge variant="premium" size="sm" className="gap-1.5">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>AI {doc.aiAnalysis.confidence}%</span>
+                    </LegalBadge>
                   </div>
                 )}
 
                 {/* Metadata */}
-                <div className="pt-3 border-t border-[var(--legal-border)] text-xs text-[var(--legal-text-muted)]">
-                  <p>{formatFileSize(doc.fileSize)}</p>
-                  <p>{formatDateTime(doc.uploadedAt)}</p>
+                <div className="pt-4 border-t border-[var(--legal-border)] space-y-1 text-xs text-[var(--legal-text-muted)]">
+                  <p className="flex items-center justify-between">
+                    <span>Size:</span>
+                    <span className="font-medium">{formatFileSize(doc.fileSize)}</span>
+                  </p>
+                  <p className="flex items-center justify-between">
+                    <span>Uploaded:</span>
+                    <span className="font-medium">{formatDateTime(doc.uploadedAt)}</span>
+                  </p>
                 </div>
               </div>
             </LegalCard>
@@ -275,25 +285,34 @@ export const DocumentsList: React.FC = () => {
             {filteredDocuments.map(doc => (
               <div
                 key={doc.documentId}
-                className="p-4 hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer"
+                className="p-5 hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer"
                 onClick={() => navigate(`/legal/documents/${doc.documentId}`)}
               >
-                <div className="flex items-center gap-4">
-                  <FileText className="w-8 h-8 text-[var(--legal-primary)] flex-shrink-0" />
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h3 className="text-[var(--legal-text-primary)] font-medium truncate">{doc.fileName}</h3>
-                      {doc.aiAnalysis && (
-                        <Sparkles className="w-4 h-4 text-[var(--legal-accent)] flex-shrink-0" />
-                      )}
-                    </div>
-                    <p className="text-[var(--legal-text-muted)] text-sm">{doc.matterNumber} • {doc.documentType}</p>
+                <div className="flex items-center gap-5">
+                  <div className="p-2.5 bg-[var(--legal-primary)]/15 rounded-lg flex-shrink-0">
+                    <FileText className="w-6 h-6 text-[var(--legal-primary)]" />
                   </div>
 
-                  <div className="text-right text-sm text-[var(--legal-text-muted)]">
-                    <p>{formatFileSize(doc.fileSize)}</p>
-                    <p>{formatDateTime(doc.uploadedAt)}</p>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-2">
+                      <h3 className="text-[var(--legal-text-primary)] font-semibold truncate">{doc.fileName}</h3>
+                      {doc.aiAnalysis && (
+                        <LegalBadge variant="premium" size="sm" className="gap-1 flex-shrink-0">
+                          <Sparkles className="w-3 h-3" />
+                          <span className="hidden sm:inline">{doc.aiAnalysis.confidence}%</span>
+                        </LegalBadge>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3 text-sm text-[var(--legal-text-muted)]">
+                      <span className="font-mono">{doc.matterNumber}</span>
+                      <span>•</span>
+                      <LegalBadge variant="ghost" size="sm">{doc.documentType}</LegalBadge>
+                    </div>
+                  </div>
+
+                  <div className="text-right text-sm text-[var(--legal-text-muted)] hidden md:block">
+                    <p className="font-medium">{formatFileSize(doc.fileSize)}</p>
+                    <p className="text-xs mt-1">{formatDateTime(doc.uploadedAt)}</p>
                   </div>
 
                   <div className="flex gap-2">
