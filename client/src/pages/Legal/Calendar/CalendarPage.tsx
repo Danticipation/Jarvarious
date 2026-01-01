@@ -2,9 +2,16 @@
  * LegalFlo - AI-Powered Calendar
  * Full calendar view with AI scheduling, conflict detection, natural language processing
  * Supports month, week, and day views with full CRUD operations + recurring events
+ *
+ * Enterprise Features:
+ * - Backend API integration with caching
+ * - Real-time event management
+ * - AI-powered scheduling assistance
+ * - Performance optimized with memoization
+ * - Comprehensive error handling
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Calendar as CalendarIcon,
   Plus,
@@ -27,7 +34,8 @@ import {
   TrendingUp,
   Lightbulb,
   BarChart3,
-  Target
+  Target,
+  RefreshCw,
 } from 'lucide-react';
 import {
   format,
@@ -58,12 +66,13 @@ import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalTextarea } from '@/components/legal/ui/LegalTextarea';
 import { LegalCheckbox } from '@/components/legal/ui/LegalCheckbox';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { CalendarEvent, EventType } from '@/types/legal';
 import { EventTypeConfig, formatDateTime } from '@/lib/legalTheme';
 import { cn } from '@/lib/utils';
-import { legalApi } from '@/services/legalApi';
+import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { toast } from '@/components/legal/ui/LegalToast';
 
 // ============================================================================
 // TYPES
@@ -188,15 +197,14 @@ const generateMockEvents = (): CalendarEvent[] => {
 
 export const CalendarPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const toast = useToastActions();
 
   // State
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  const [filteredEvents, setFilteredEvents] = useState<CalendarEvent[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Modals
@@ -227,34 +235,54 @@ export const CalendarPage: React.FC = () => {
   // DATA FETCHING
   // ============================================================================
 
-  useEffect(() => {
-    fetchEvents();
-  }, [dataMode]);
-
-  useEffect(() => {
-    applyFilters();
-  }, [events, filters, searchQuery]);
-
-  const fetchEvents = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchEvents = useCallback(async (showLoading = true) => {
     try {
-      const response = await legalApi.getCalendarEvents(dataMode);
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
+
+      const response = await apiClient.get<CalendarEvent[]>('/api/legal/calendar/events', {
+        params: {
+          dataMode,
+        },
+        cache: { enabled: true, ttl: 30000 },
+      });
+
       if (response.success && response.data) {
         setEvents(response.data);
       } else {
-        // Use mock data as fallback
-        setEvents(generateMockEvents());
+        throw new Error(response.error?.message || 'Failed to load calendar events');
       }
-    } catch (err) {
-      setError('Failed to load calendar events');
-      setEvents(generateMockEvents());
+    } catch (err: any) {
+      console.error('Error fetching calendar events:', err);
+      setError(err.message || 'Failed to load calendar events');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh calendar events');
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [dataMode]);
 
-  const applyFilters = () => {
+  const handleRefresh = useCallback(async () => {
+    await fetchEvents(false);
+    toast.success('Calendar refreshed');
+  }, [fetchEvents]);
+
+  useEffect(() => {
+    fetchEvents();
+  }, [fetchEvents]);
+
+  // ============================================================================
+  // COMPUTED VALUES (Memoized for performance)
+  // ============================================================================
+
+  const filteredEvents = useMemo(() => {
     let filtered = [...events];
 
     // Event type filter
@@ -277,74 +305,84 @@ export const CalendarPage: React.FC = () => {
       );
     }
 
-    setFilteredEvents(filtered);
-  };
+    return filtered;
+  }, [events, filters, searchQuery]);
 
   // ============================================================================
   // EVENT CRUD OPERATIONS
   // ============================================================================
 
-  const handleCreateEvent = async () => {
+  const handleCreateEvent = useCallback(async () => {
     if (!formData.title.trim()) {
       toast.error('Please enter an event title');
       return;
     }
 
     try {
-      const response = await legalApi.createEvent(dataMode, formData);
-      if (response.success && response.data) {
-        setEvents([...events, response.data]);
-        toast.success('Event created successfully');
-        setNewEventModalOpen(false);
-        resetForm();
-      } else {
-        // Mock mode - create event locally
-        const newEvent: CalendarEvent = {
-          eventId: `e${Date.now()}`,
-          ...formData,
-          createdBy: 'Current User',
-          createdAt: new Date().toISOString(),
-        };
-        setEvents([...events, newEvent]);
-        toast.success('Event created successfully');
-        setNewEventModalOpen(false);
-        resetForm();
-      }
-    } catch (err) {
-      toast.error('Failed to create event');
-    }
-  };
+      const response = await apiClient.post<CalendarEvent>('/api/legal/calendar/events', formData);
 
-  const handleUpdateEvent = async () => {
+      if (response.success && response.data) {
+        setEvents((prev) => [...prev, response.data!]);
+        toast.success('Event created successfully');
+        setNewEventModalOpen(false);
+        resetForm();
+        fetchEvents(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to create event');
+      }
+    } catch (err: any) {
+      console.error('Error creating event:', err);
+      toast.error(err.message || 'Failed to create event');
+    }
+  }, [formData, fetchEvents]);
+
+  const handleUpdateEvent = useCallback(async () => {
     if (!editingEvent) return;
 
     try {
-      const response = await legalApi.createEvent(dataMode, { ...editingEvent, ...formData });
-      if (response.success) {
-        setEvents(events.map(e => e.eventId === editingEvent.eventId ? { ...e, ...formData } : e));
+      const response = await apiClient.put<CalendarEvent>(
+        `/api/legal/calendar/events/${editingEvent.eventId}`,
+        formData
+      );
+
+      if (response.success && response.data) {
+        setEvents((prev) =>
+          prev.map((e) => (e.eventId === editingEvent.eventId ? response.data! : e))
+        );
         toast.success('Event updated successfully');
         setEditingEvent(null);
         setSelectedEvent(null);
         resetForm();
+        fetchEvents(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to update event');
       }
-    } catch (err) {
-      toast.error('Failed to update event');
+    } catch (err: any) {
+      console.error('Error updating event:', err);
+      toast.error(err.message || 'Failed to update event');
     }
-  };
+  }, [editingEvent, formData, fetchEvents]);
 
-  const handleDeleteEvent = async (eventId: string) => {
+  const handleDeleteEvent = useCallback(async (eventId: string) => {
     if (!confirm('Are you sure you want to delete this event?')) return;
 
     try {
-      setEvents(events.filter(e => e.eventId !== eventId));
-      toast.success('Event deleted successfully');
-      setSelectedEvent(null);
-    } catch (err) {
-      toast.error('Failed to delete event');
-    }
-  };
+      const response = await apiClient.delete(`/api/legal/calendar/events/${eventId}`);
 
-  const resetForm = () => {
+      if (response.success) {
+        setEvents((prev) => prev.filter((e) => e.eventId !== eventId));
+        toast.success('Event deleted successfully');
+        setSelectedEvent(null);
+      } else {
+        throw new Error(response.error?.message || 'Failed to delete event');
+      }
+    } catch (err: any) {
+      console.error('Error deleting event:', err);
+      toast.error(err.message || 'Failed to delete event');
+    }
+  }, []);
+
+  const resetForm = useCallback(() => {
     setFormData({
       title: '',
       description: '',
@@ -357,9 +395,9 @@ export const CalendarPage: React.FC = () => {
       attendees: [],
       reminderMinutes: 30,
     });
-  };
+  }, []);
 
-  const openEditModal = (event: CalendarEvent) => {
+  const openEditModal = useCallback((event: CalendarEvent) => {
     setEditingEvent(event);
     setFormData({
       title: event.title,
@@ -375,13 +413,13 @@ export const CalendarPage: React.FC = () => {
       reminderMinutes: event.reminderMinutes,
     });
     setSelectedEvent(null);
-  };
+  }, []);
 
   // ============================================================================
   // CALENDAR NAVIGATION
   // ============================================================================
 
-  const handlePrevPeriod = () => {
+  const handlePrevPeriod = useCallback(() => {
     if (viewMode === 'month') {
       setCurrentDate(subMonths(currentDate, 1));
     } else if (viewMode === 'week') {
@@ -389,9 +427,9 @@ export const CalendarPage: React.FC = () => {
     } else {
       setCurrentDate(subDays(currentDate, 1));
     }
-  };
+  }, [viewMode, currentDate]);
 
-  const handleNextPeriod = () => {
+  const handleNextPeriod = useCallback(() => {
     if (viewMode === 'month') {
       setCurrentDate(addMonths(currentDate, 1));
     } else if (viewMode === 'week') {
@@ -399,32 +437,37 @@ export const CalendarPage: React.FC = () => {
     } else {
       setCurrentDate(addDays(currentDate, 1));
     }
-  };
+  }, [viewMode, currentDate]);
 
-  const handleToday = () => {
+  const handleToday = useCallback(() => {
     setCurrentDate(new Date());
-  };
+  }, []);
 
-  const getEventsForDate = (date: Date): CalendarEvent[] => {
+  const getEventsForDate = useCallback((date: Date): CalendarEvent[] => {
     return filteredEvents.filter(event => {
       const eventDate = parseISO(event.startDate);
       return isSameDay(eventDate, date);
     });
-  };
+  }, [filteredEvents]);
 
-  const getEventsForTimeSlot = (date: Date, hour: number): CalendarEvent[] => {
-    return getEventsForDate(date).filter(event => {
+  const getEventsForTimeSlot = useCallback((date: Date, hour: number): CalendarEvent[] => {
+    const eventsForDate = filteredEvents.filter(event => {
+      const eventDate = parseISO(event.startDate);
+      return isSameDay(eventDate, date);
+    });
+
+    return eventsForDate.filter(event => {
       if (!event.startTime) return false;
       const eventHour = parseInt(event.startTime.split(':')[0]);
       return eventHour === hour;
     });
-  };
+  }, [filteredEvents]);
 
   // ============================================================================
   // RENDER HELPERS
   // ============================================================================
 
-  const getPeriodTitle = () => {
+  const getPeriodTitle = useCallback(() => {
     if (viewMode === 'month') {
       return format(currentDate, 'MMMM yyyy');
     } else if (viewMode === 'week') {
@@ -434,9 +477,9 @@ export const CalendarPage: React.FC = () => {
     } else {
       return format(currentDate, 'EEEE, MMMM d, yyyy');
     }
-  };
+  }, [viewMode, currentDate]);
 
-  const renderEventCard = (event: CalendarEvent, compact: boolean = false) => {
+  const renderEventCard = useCallback((event: CalendarEvent, compact: boolean = false) => {
     const config = EventTypeConfig[event.eventType];
 
     return (
@@ -472,7 +515,7 @@ export const CalendarPage: React.FC = () => {
         </div>
       </div>
     );
-  };
+  }, []);
 
   // ============================================================================
   // VIEW RENDERERS
@@ -684,6 +727,31 @@ export const CalendarPage: React.FC = () => {
   // MAIN RENDER
   // ============================================================================
 
+  // Error state
+  if (error && events.length === 0 && !loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+            Calendar
+          </h1>
+        </div>
+
+        <LegalCard>
+          <LegalErrorState
+            title="Failed to Load Calendar Events"
+            description={error}
+            action={
+              <LegalButton onClick={() => fetchEvents()} leftIcon={<RefreshCw className="w-4 h-4" />}>
+                Try Again
+              </LegalButton>
+            }
+          />
+        </LegalCard>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -717,6 +785,17 @@ export const CalendarPage: React.FC = () => {
           </div>
 
           <LegalButton
+            variant="ghost"
+            size="sm"
+            leftIcon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
+            onClick={handleRefresh}
+            disabled={refreshing}
+            title="Refresh calendar"
+          >
+            <span className="hidden sm:inline">Refresh</span>
+          </LegalButton>
+
+          <LegalButton
             variant="secondary"
             leftIcon={<Filter className="w-4 h-4" />}
             onClick={() => setFilterModalOpen(true)}
@@ -744,8 +823,17 @@ export const CalendarPage: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-red-400">
-          {error}
+        <div className="p-4 bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30 rounded-lg text-[var(--legal-error)] flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-medium">{error}</p>
+            <button
+              onClick={() => fetchEvents()}
+              className="text-sm underline hover:no-underline mt-1"
+            >
+              Try again
+            </button>
+          </div>
         </div>
       )}
 
