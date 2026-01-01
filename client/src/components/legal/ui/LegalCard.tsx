@@ -27,19 +27,19 @@ export interface LegalCardFooterProps extends React.HTMLAttributes<HTMLDivElemen
 // ============================================================================
 
 const variantStyles = {
-  default: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] shadow-sm',
-  premium: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-accent)]/30 shadow-sm',
-  success: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-success)]/30 shadow-sm',
-  danger: 'bg-[var(--legal-surface-elevated)] border border-[var(--legal-error)]/30 shadow-sm',
-  ghost: 'bg-transparent border border-[var(--legal-border)]',
+  default: 'bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] shadow-sm',
+  premium: 'bg-[var(--lf-bg-surface)] border border-[var(--lf-accent)]/30 shadow-sm',
+  success: 'bg-[var(--lf-bg-surface)] border border-[var(--lf-success)]/30 shadow-sm',
+  danger: 'bg-[var(--lf-bg-surface)] border border-[var(--lf-danger)]/30 shadow-sm',
+  ghost: 'bg-transparent border border-[var(--lf-border)]',
 };
 
 const hoverStyles = {
-  default: 'hover:border-[var(--legal-primary)]/50 hover:shadow-md transition-all duration-150',
-  premium: 'hover:border-[var(--legal-accent)]/50 hover:shadow-md transition-all duration-150',
-  success: 'hover:border-[var(--legal-success)]/50 hover:shadow-md transition-all duration-150',
-  danger: 'hover:border-[var(--legal-error)]/50 hover:shadow-md transition-all duration-150',
-  ghost: 'hover:bg-[var(--legal-surface-hover)] transition-all duration-150',
+  default: 'hover:border-[var(--lf-primary)]/50 hover:shadow-md transition-all duration-150',
+  premium: 'hover:border-[var(--lf-accent)]/50 hover:shadow-md transition-all duration-150',
+  success: 'hover:border-[var(--lf-success)]/50 hover:shadow-md transition-all duration-150',
+  danger: 'hover:border-[var(--lf-danger)]/50 hover:shadow-md transition-all duration-150',
+  ghost: 'hover:bg-[var(--lf-surface-hover)] transition-all duration-150',
 };
 
 // ============================================================================
@@ -95,7 +95,7 @@ export const LegalCardTitle = React.forwardRef<HTMLHeadingElement, LegalCardTitl
     return (
       <h3
         ref={ref}
-        className={cn('text-lg font-semibold text-[var(--legal-text-primary)] leading-none tracking-tight', className)}
+        className={cn('text-lg font-semibold text-[var(--lf-text-primary)] leading-none tracking-tight', className)}
         {...props}
       />
     );
@@ -109,7 +109,7 @@ export const LegalCardDescription = React.forwardRef<HTMLParagraphElement, Legal
     return (
       <p
         ref={ref}
-        className={cn('text-sm text-[var(--legal-text-secondary)] leading-relaxed', className)}
+        className={cn('text-sm text-[var(--lf-text-secondary)] leading-relaxed', className)}
         {...props}
       />
     );
@@ -132,7 +132,7 @@ export const LegalCardFooter = React.forwardRef<HTMLDivElement, LegalCardFooterP
       <div
         ref={ref}
         className={cn(
-          'flex items-center pt-4 mt-4 border-t border-[var(--legal-border)]',
+          'flex items-center pt-4 mt-4 border-t border-[var(--lf-border)]',
           className
         )}
         {...props}

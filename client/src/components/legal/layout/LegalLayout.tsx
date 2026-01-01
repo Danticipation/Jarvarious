@@ -66,10 +66,17 @@ export const LegalLayout: React.FC = () => {
   const navigate = useNavigate();
   const { context } = useSupportContext();
 
-  // Initialize from localStorage
+  // Initialize from localStorage with desktop-responsive default
+  // Desktop (>= 1024px): Expanded by default
+  // Mobile (< 1024px): Collapsed by default
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? JSON.parse(stored) : false;
+    if (stored !== null) {
+      return JSON.parse(stored);
+    }
+    // Default: expanded on desktop, collapsed on mobile
+    const defaultExpanded = window.innerWidth >= 1024;
+    return !defaultExpanded; // collapsed = !expanded
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -180,7 +187,7 @@ export const LegalLayout: React.FC = () => {
 
   return (
     <div
-      className="min-h-screen bg-[var(--legal-bg-primary)] text-[var(--legal-text-primary)]"
+      className="min-h-screen bg-[var(--lf-bg-base)] text-[var(--lf-text-primary)]"
       style={{
         display: 'grid',
         gridTemplateColumns: isDesktop ? `${sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED}px 1fr` : '1fr',
@@ -209,7 +216,7 @@ export const LegalLayout: React.FC = () => {
       {/* ================================================================== */}
       <aside
         className={cn(
-          "bg-[var(--legal-surface-sidebar)] border-r border-[var(--legal-border)] transition-all duration-300 flex flex-col",
+          "bg-[var(--lf-surface-sidebar)] border-r border-[var(--lf-border)] transition-all duration-300 flex flex-col",
           // Mobile: fixed and slide in/out
           "lg:relative fixed inset-y-0 left-0",
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
@@ -217,24 +224,24 @@ export const LegalLayout: React.FC = () => {
         style={{
           gridArea: 'sidebar',
           width: sidebarCollapsed ? SIDEBAR_WIDTH_COLLAPSED : SIDEBAR_WIDTH_EXPANDED,
-          zIndex: 'var(--legal-z-modal)',
+          zIndex: 'var(--lf-z-modal)',
         }}
       >
         {/* Logo Section */}
-        <div className="h-20 flex items-center justify-between px-4 border-b border-[var(--legal-border)]">
+        <div className="h-20 flex items-center justify-between px-4 border-b border-[var(--lf-border)]">
           {!sidebarCollapsed && (
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center">
+              <div className="w-12 h-12 bg-[var(--lf-primary)] rounded-lg flex items-center justify-center">
                 <Scale className="w-7 h-7 text-white" strokeWidth={2.5} />
               </div>
               <div className="flex flex-col">
-                <span className="font-bold text-xl text-[var(--legal-text-sidebar-primary)]">LegalFlo</span>
-                <span className="text-xs text-[var(--legal-accent)] font-semibold tracking-wider uppercase">Practice Suite</span>
+                <span className="font-bold text-xl text-[var(--lf-text-sidebar)]">LegalFlo</span>
+                <span className="text-xs text-[var(--lf-accent)] font-semibold tracking-wider uppercase">Practice Suite</span>
               </div>
             </div>
           )}
           {sidebarCollapsed && (
-            <div className="w-12 h-12 bg-[var(--legal-primary)] rounded-lg flex items-center justify-center mx-auto">
+            <div className="w-12 h-12 bg-[var(--lf-primary)] rounded-lg flex items-center justify-center mx-auto">
               <Scale className="w-7 h-7 text-white" strokeWidth={2.5} />
             </div>
           )}
@@ -253,15 +260,15 @@ export const LegalLayout: React.FC = () => {
                 className={cn(
                   'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-150 font-medium relative group',
                   active
-                    ? 'bg-[var(--legal-primary)] text-white shadow-sm'
-                    : 'text-[var(--legal-text-sidebar-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-sidebar-primary)]',
+                    ? 'bg-[var(--lf-primary)] text-white shadow-sm'
+                    : 'text-[var(--lf-text-sidebar-secondary)] hover:bg-[var(--lf-surface-hover)] hover:text-[var(--lf-text-sidebar)]',
                   sidebarCollapsed && 'justify-center px-3'
                 )}
                 title={sidebarCollapsed ? item.label : undefined}
               >
                 {/* Active indicator */}
                 {active && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[var(--legal-gold)] rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[var(--lf-accent)] rounded-r-full" />
                 )}
 
                 <Icon
@@ -277,10 +284,10 @@ export const LegalLayout: React.FC = () => {
         </nav>
 
         {/* Collapse Toggle */}
-        <div className="p-3 border-t border-[var(--legal-border)]">
+        <div className="p-3 border-t border-[var(--lf-border)]">
           <button
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[var(--legal-text-sidebar-secondary)] hover:text-[var(--legal-text-sidebar-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-[var(--lf-text-sidebar-secondary)] hover:text-[var(--lf-text-sidebar)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
             title={sidebarCollapsed ? "Expand sidebar (Ctrl+B)" : "Collapse sidebar (Ctrl+B)"}
           >
             {sidebarCollapsed ? (
@@ -296,10 +303,10 @@ export const LegalLayout: React.FC = () => {
 
         {/* Footer */}
         {!sidebarCollapsed && (
-          <div className="p-4 border-t border-[var(--legal-border)]">
+          <div className="p-4 border-t border-[var(--lf-border)]">
             <div className="text-center">
-              <p className="text-xs text-[var(--legal-gold)] font-semibold">LegalFlo v1.0</p>
-              <p className="text-xs text-[var(--legal-text-sidebar-muted)] mt-0.5">Enterprise Practice Suite</p>
+              <p className="text-xs text-[var(--lf-accent)] font-semibold">LegalFlo v1.0</p>
+              <p className="text-xs text-[var(--lf-text-sidebar-muted)] mt-0.5">Enterprise Practice Suite</p>
             </div>
           </div>
         )}
@@ -309,23 +316,34 @@ export const LegalLayout: React.FC = () => {
       {/* HEADER */}
       {/* ================================================================== */}
       <header
-        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-8 sticky top-0"
-        style={{ gridArea: 'header', zIndex: 'var(--legal-z-sticky)' }}
+        className="bg-[var(--lf-bg-surface)] border-b border-[var(--lf-border)] sticky top-0"
+        style={{
+          gridArea: 'header',
+          zIndex: 'var(--lf-z-topbar)',
+          height: '64px',
+          display: 'grid',
+          gridTemplateColumns: 'auto 1fr auto',
+          alignItems: 'center',
+          gap: '16px',
+          padding: '0 24px',
+        }}
       >
-        {/* Mobile Menu Button */}
-        <button
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 mr-4"
-          aria-label="Toggle mobile menu"
-        >
-          {mobileMenuOpen ? (
-            <X className="w-6 h-6" strokeWidth={2} />
-          ) : (
-            <Menu className="w-6 h-6" strokeWidth={2} />
-          )}
-        </button>
+        {/* Left: Mobile Menu Button */}
+        <div className="flex items-center">
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            className="lg:hidden w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
+            aria-label="Toggle mobile menu"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-6 h-6" strokeWidth={2} />
+            ) : (
+              <Menu className="w-6 h-6" strokeWidth={2} />
+            )}
+          </button>
+        </div>
 
-        {/* Search */}
+        {/* Center: Search (expands to fill available space) */}
         <div className="flex-1 max-w-3xl">
           <LegalGlobalSearch
             placeholder="Search matters, clients, documents... (Cmd+K)"
@@ -334,12 +352,12 @@ export const LegalLayout: React.FC = () => {
           />
         </div>
 
-        {/* Right Actions */}
-        <div className="flex items-center gap-2 ml-8">
+        {/* Right: Action Icons */}
+        <div className="flex items-center gap-2">
           {/* AI Support Button */}
           <button
             onClick={() => setShowAISupport(true)}
-            className="w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
             title="AI Support - Get Help"
             aria-label="Open AI Support"
           >
@@ -353,22 +371,22 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={notificationsRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 relative"
+              className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150 relative"
               aria-label="View notifications"
             >
               <Bell className="w-5 h-5" strokeWidth={2} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span className="absolute top-2 right-2 w-2 h-2 bg-[var(--lf-danger)] rounded-full"></span>
             </button>
 
             {/* Notifications Dropdown */}
             {showNotifications && (
               <div
-                className="absolute right-0 mt-2 w-80 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto"
-                style={{ zIndex: 'var(--legal-z-dropdown)' }}
+                className="absolute right-0 mt-2 w-80 bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] rounded-lg shadow-lg py-2 max-h-96 overflow-y-auto"
+                style={{ zIndex: 'var(--lf-z-dropdown)' }}
               >
-                <div className="px-4 py-3 border-b border-[var(--legal-border)]">
-                  <h3 className="font-semibold text-[var(--legal-text-primary)] text-sm">Notifications</h3>
-                  <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">You have 3 unread notifications</p>
+                <div className="px-4 py-3 border-b border-[var(--lf-border)]">
+                  <h3 className="font-semibold text-[var(--lf-text-primary)] text-sm">Notifications</h3>
+                  <p className="text-xs text-[var(--lf-text-muted)] mt-0.5">You have 3 unread notifications</p>
                 </div>
                 <div className="py-1">
                   {[
@@ -378,21 +396,21 @@ export const LegalLayout: React.FC = () => {
                   ].map((notif, i) => (
                     <button
                       key={i}
-                      className="w-full px-4 py-3 hover:bg-[var(--legal-surface-hover)] transition-colors text-left border-b border-[var(--legal-border)] last:border-0"
+                      className="w-full px-4 py-3 hover:bg-[var(--lf-surface-hover)] transition-colors text-left border-b border-[var(--lf-border)] last:border-0"
                     >
                       <div className="flex items-start gap-3">
-                        <div className={`w-2 h-2 rounded-full mt-1.5 ${notif.urgent ? 'bg-red-500' : 'bg-[var(--legal-gold)]'}`} />
+                        <div className={`w-2 h-2 rounded-full mt-1.5 ${notif.urgent ? 'bg-[var(--lf-danger)]' : 'bg-[var(--lf-accent)]'}`} />
                         <div className="flex-1 min-w-0">
-                          <p className="text-sm font-medium text-[var(--legal-text-primary)] truncate">{notif.title}</p>
-                          <p className="text-xs text-[var(--legal-text-secondary)] mt-0.5">{notif.desc}</p>
-                          <p className="text-xs text-[var(--legal-text-muted)] mt-1">{notif.time}</p>
+                          <p className="text-sm font-medium text-[var(--lf-text-primary)] truncate">{notif.title}</p>
+                          <p className="text-xs text-[var(--lf-text-secondary)] mt-0.5">{notif.desc}</p>
+                          <p className="text-xs text-[var(--lf-text-muted)] mt-1">{notif.time}</p>
                         </div>
                       </div>
                     </button>
                   ))}
                 </div>
-                <div className="px-4 py-2 border-t border-[var(--legal-border)]">
-                  <button className="text-xs text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] font-medium">
+                <div className="px-4 py-2 border-t border-[var(--lf-border)]">
+                  <button className="text-xs text-[var(--lf-primary)] hover:text-[var(--lf-primary-hover)] font-medium">
                     View all notifications →
                   </button>
                 </div>
@@ -404,10 +422,10 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={profileMenuRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-3 pl-3 pr-4 h-11 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+              className="flex items-center gap-3 pl-3 pr-4 h-11 text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
               aria-label="Open profile menu"
             >
-              <div className="w-9 h-9 rounded-full bg-[var(--legal-primary)] flex items-center justify-center font-semibold text-white text-sm flex-shrink-0">
+              <div className="w-9 h-9 rounded-full bg-[var(--lf-primary)] flex items-center justify-center font-semibold text-white text-sm flex-shrink-0">
                 JD
               </div>
               <span className="text-sm font-medium hidden sm:inline">John Doe</span>
@@ -416,15 +434,15 @@ export const LegalLayout: React.FC = () => {
             {/* Profile Dropdown */}
             {showProfileMenu && (
               <div
-                className="absolute right-0 mt-2 w-64 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2"
-                style={{ zIndex: 'var(--legal-z-dropdown)' }}
+                className="absolute right-0 mt-2 w-64 bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] rounded-lg shadow-lg py-2"
+                style={{ zIndex: 'var(--lf-z-dropdown)' }}
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="px-4 py-3 border-b border-[var(--legal-border)]">
-                  <p className="font-semibold text-[var(--legal-text-primary)] text-sm">John Doe</p>
-                  <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">john.doe@lawfirm.com</p>
+                <div className="px-4 py-3 border-b border-[var(--lf-border)]">
+                  <p className="font-semibold text-[var(--lf-text-primary)] text-sm">John Doe</p>
+                  <p className="text-xs text-[var(--lf-text-muted)] mt-0.5">john.doe@lawfirm.com</p>
                   <div className="mt-2">
-                    <span className="inline-block px-2 py-1 bg-[var(--legal-gold)]/10 text-[var(--legal-gold)] text-xs font-medium rounded">
+                    <span className="inline-block px-2 py-1 bg-[var(--lf-accent)]/10 text-[var(--lf-accent)] text-xs font-medium rounded">
                       Attorney
                     </span>
                   </div>
@@ -432,30 +450,30 @@ export const LegalLayout: React.FC = () => {
                 <div className="py-1">
                   <button
                     onClick={handleProfileClick}
-                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                    className="w-full px-4 py-2.5 hover:bg-[var(--lf-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)]"
                   >
                     <User className="w-4 h-4" strokeWidth={2} />
                     <span className="text-sm font-medium">My Profile</span>
                   </button>
                   <button
                     onClick={handleSettingsClick}
-                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                    className="w-full px-4 py-2.5 hover:bg-[var(--lf-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)]"
                   >
                     <Settings className="w-4 h-4" strokeWidth={2} />
                     <span className="text-sm font-medium">Settings</span>
                   </button>
                   <button
                     onClick={handleHelpClick}
-                    className="w-full px-4 py-2.5 hover:bg-[var(--legal-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)]"
+                    className="w-full px-4 py-2.5 hover:bg-[var(--lf-surface-hover)] transition-colors text-left flex items-center gap-3 text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)]"
                   >
                     <HelpCircle className="w-4 h-4" strokeWidth={2} />
                     <span className="text-sm font-medium">Help & Support</span>
                   </button>
                 </div>
-                <div className="px-4 py-2 border-t border-[var(--legal-border)]">
+                <div className="px-4 py-2 border-t border-[var(--lf-border)]">
                   <button
                     onClick={handleSignOut}
-                    className="w-full px-3 py-2 bg-red-50 hover:bg-red-100 dark:bg-red-950/20 dark:hover:bg-red-950/30 text-red-600 dark:text-red-400 rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2"
+                    className="w-full px-3 py-2 bg-[var(--lf-danger)]/10 hover:bg-[var(--lf-danger)]/20 text-[var(--lf-danger)] rounded-lg transition-colors text-sm font-medium flex items-center justify-center gap-2"
                   >
                     <LogOut className="w-4 h-4" strokeWidth={2} />
                     Sign Out
@@ -471,8 +489,8 @@ export const LegalLayout: React.FC = () => {
       {/* MAIN CONTENT */}
       {/* ================================================================== */}
       <main
-        className="p-6 min-h-[calc(100vh-5rem)] bg-[var(--legal-bg-secondary)]"
-        style={{ gridArea: 'main' }}
+        className="p-6 min-h-[calc(100vh-64px)]"
+        style={{ gridArea: 'main', background: 'var(--lf-bg-base)' }}
       >
         <Outlet />
       </main>

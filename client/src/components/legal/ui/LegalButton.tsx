@@ -12,25 +12,25 @@ import { cn } from '@/lib/utils';
 // ============================================================================
 
 const buttonVariants = cva(
-  'legal-btn inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)]/50 active:scale-[0.98]',
+  'legal-btn inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lf-primary)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--lf-bg-base)] active:scale-[0.98]',
   {
     variants: {
       variant: {
         primary:
-          'bg-[var(--legal-primary)] text-white border border-[var(--legal-primary)] hover:bg-[var(--legal-primary-hover)] hover:border-[var(--legal-primary-hover)] shadow-sm hover:shadow-md',
+          'bg-[var(--lf-primary)] text-white border border-[var(--lf-primary)] hover:bg-[var(--lf-primary-hover)] hover:border-[var(--lf-primary-hover)] shadow-sm hover:shadow-md',
         premium:
-          'bg-[var(--legal-accent)] text-[var(--legal-text-inverse)] border border-[var(--legal-accent)] hover:bg-[var(--legal-accent-hover)] hover:border-[var(--legal-accent-hover)] shadow-sm hover:shadow-md font-bold',
+          'bg-[var(--lf-accent)] text-[var(--lf-text-inverse)] border border-[var(--lf-accent)] hover:bg-[var(--lf-accent-hover)] hover:border-[var(--lf-accent-hover)] shadow-sm hover:shadow-md font-bold',
         secondary:
-          'bg-[var(--legal-primary)]/10 text-[var(--legal-text-primary)] border border-[var(--legal-border)] hover:bg-[var(--legal-primary)]/20 hover:border-[var(--legal-primary)]/50 shadow-sm hover:shadow-md',
+          'bg-[var(--lf-primary)]/10 text-[var(--lf-text-primary)] border border-[var(--lf-border)] hover:bg-[var(--lf-primary)]/20 hover:border-[var(--lf-primary)]/50 shadow-sm hover:shadow-md',
         ghost:
-          'bg-transparent text-[var(--legal-text-secondary)] border border-transparent hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]',
+          'bg-transparent text-[var(--lf-text-secondary)] border border-transparent hover:bg-[var(--lf-surface-hover)] hover:text-[var(--lf-text-primary)]',
         danger:
-          'bg-red-600 text-white border border-red-600 hover:bg-red-700 hover:border-red-700 shadow-sm hover:shadow-md',
+          'bg-[var(--lf-danger)] text-white border border-[var(--lf-danger)] hover:bg-[var(--lf-danger-hover)] hover:border-[var(--lf-danger-hover)] shadow-sm hover:shadow-md',
         success:
-          'bg-green-600 text-white border border-green-600 hover:bg-green-700 hover:border-green-700 shadow-sm hover:shadow-md',
+          'bg-[var(--lf-success)] text-white border border-[var(--lf-success)] hover:bg-[var(--lf-success-hover)] hover:border-[var(--lf-success-hover)] shadow-sm hover:shadow-md',
         outline:
-          'bg-transparent text-[var(--legal-accent)] border border-[var(--legal-accent)] hover:bg-[var(--legal-accent)] hover:text-[var(--legal-text-inverse)] shadow-sm hover:shadow-md',
-        link: 'bg-transparent text-[var(--legal-accent)] underline-offset-4 hover:underline hover:text-[var(--legal-accent-hover)] border-none shadow-none',
+          'bg-transparent text-[var(--lf-accent)] border border-[var(--lf-accent)] hover:bg-[var(--lf-accent)] hover:text-[var(--lf-text-inverse)] shadow-sm hover:shadow-md',
+        link: 'bg-transparent text-[var(--lf-accent)] underline-offset-4 hover:underline hover:text-[var(--lf-accent-hover)] border-none shadow-none',
       },
       size: {
         sm: 'h-8 px-3 text-xs rounded-md',
