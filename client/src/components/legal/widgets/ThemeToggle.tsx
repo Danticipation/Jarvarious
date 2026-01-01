@@ -1,6 +1,7 @@
 /**
  * LegalFlow - Theme Toggle Component
  * Switches between light and dark mode with localStorage persistence
+ * Light mode is the default theme
  */
 
 import React, { useState, useEffect } from 'react';
@@ -8,26 +9,26 @@ import { Sun, Moon } from 'lucide-react';
 
 const STORAGE_KEY = 'legalflow-theme';
 
+// Apply theme immediately before React renders to prevent flash
+const initializeTheme = () => {
+  const stored = localStorage.getItem(STORAGE_KEY) as 'light' | 'dark' | null;
+  const theme = stored || 'light'; // Default to light mode
+  const root = document.documentElement;
+
+  if (theme === 'light') {
+    root.classList.add('light');
+    root.classList.remove('dark');
+  } else {
+    root.classList.remove('light');
+    root.classList.add('dark');
+  }
+
+  return theme;
+};
+
 export const ThemeToggle: React.FC = () => {
-  // Initialize from localStorage (default to 'light')
-  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return (stored as 'light' | 'dark') || 'light';
-  });
-
-  // Apply theme immediately on mount
-  useEffect(() => {
-    const root = document.documentElement;
-    const storedTheme = localStorage.getItem(STORAGE_KEY) as 'light' | 'dark' || 'light';
-
-    if (storedTheme === 'light') {
-      root.classList.add('light');
-      root.classList.remove('dark');
-    } else {
-      root.classList.remove('light');
-      root.classList.add('dark');
-    }
-  }, []);
+  // Initialize from localStorage with light as default
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => initializeTheme());
 
   // Apply theme class to document root when theme changes
   useEffect(() => {
@@ -36,16 +37,13 @@ export const ThemeToggle: React.FC = () => {
     if (theme === 'light') {
       root.classList.add('light');
       root.classList.remove('dark');
-      console.log('✅ LIGHT MODE ACTIVATED - Check document.documentElement.classList');
     } else {
       root.classList.remove('light');
       root.classList.add('dark');
-      console.log('✅ DARK MODE ACTIVATED - Check document.documentElement.classList');
     }
 
     // Persist to localStorage
     localStorage.setItem(STORAGE_KEY, theme);
-    console.log(`Theme saved to localStorage: ${theme}`);
   }, [theme]);
 
   const toggleTheme = () => {

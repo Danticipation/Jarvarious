@@ -139,70 +139,14 @@
 }
 
 /* ============================================================================
-   LIGHT THEME OVERRIDES - Premium Light Mode
+   LIGHT THEME OVERRIDES - DEPRECATED
    ========================================================================= */
 
-.light {
-  /* LIGHT MODE - Professional, High-End, Enterprise-Grade */
-
-  /* Main Content Backgrounds - Sophisticated Golden Cream */
-  --legal-bg-primary: #efe5aa;
-  --legal-bg-secondary: #ffffff;
-  --legal-bg-tertiary: #f8f4d8;
-
-  /* Sidebar Stays Dark - Professional Contrast */
-  --legal-surface-sidebar: var(--legal-navy-900);
-
-  /* Content Surfaces - Pure White Data Display */
-  --legal-surface-elevated: #ffffff;
-  --legal-surface-raised: #fefdfb;
-  --legal-surface-hover: rgba(30, 71, 120, 0.05);
-  --legal-surface-input: #ffffff;
-
-  /* Focus Ring for Better Visibility */
-  --legal-focus-ring: 0 0 0 3px rgba(30, 71, 120, 0.12);
-
-  /* Main Content Text - WCAG AA Compliant Professional Typography */
-  --legal-text-primary: #1a1a1a;
-  --legal-text-secondary: #4a4a4a;
-  --legal-text-muted: #6b6b6b;
-  --legal-text-disabled: #9ca3af;
-
-  /* Sidebar Text - Light on Dark (same as dark mode) */
-  --legal-text-sidebar-primary: #ffffff;
-  --legal-text-sidebar-secondary: #d1d5db;
-  --legal-text-sidebar-muted: #9ca3af;
-
-  /* Inverse Text for Buttons/Badges */
-  --legal-text-inverse: #ffffff;
-
-  /* Borders - Refined & Elegant */
-  --legal-border: #d4c894;
-  --legal-border-subtle: #e8e2c8;
-  --legal-border-strong: #b8a870;
-  --legal-border-accent: rgba(212, 160, 23, 0.4);
-
-  /* Shadows - Premium Depth & Sophistication */
-  --legal-shadow-sm: 0 1px 3px rgba(30, 71, 120, 0.08), 0 1px 2px rgba(30, 71, 120, 0.06);
-  --legal-shadow-md: 0 4px 8px rgba(30, 71, 120, 0.1), 0 2px 4px rgba(30, 71, 120, 0.06);
-  --legal-shadow-lg: 0 10px 20px rgba(30, 71, 120, 0.12), 0 4px 8px rgba(30, 71, 120, 0.08);
-  --legal-shadow-xl: 0 20px 30px rgba(30, 71, 120, 0.14), 0 10px 15px rgba(30, 71, 120, 0.1);
-
-  /* Primary Brand Colors - Navy & Gold */
-  --legal-primary: #1e4778;
-  --legal-primary-hover: #2d5a92;
-  --legal-primary-active: #153659;
-
-  /* Accent Gold - Professional & Premium */
-  --legal-accent: #d4a017;
-  --legal-accent-hover: #e6b422;
-
-  /* Status Colors - Professional & Refined */
-  --legal-success: #0f766e;
-  --legal-warning: #b45309;
-  --legal-error: #b91c1c;
-  --legal-info: #1e40af;
-}
+/*
+  NOTE: Light theme tokens are now defined in legalflow-theme.css using --lf-* tokens.
+  This .light class has been removed to prevent conflicts.
+  Components should use --lf-* tokens, not --legal-* tokens.
+*/
 
 /* Dark mode is the default - all dark colors are in :root */
 .dark {

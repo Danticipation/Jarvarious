@@ -293,16 +293,16 @@
    ========================================================================= */
 
 .light {
-  /* Backgrounds - Warm Off-White (NOT inverted dark) */
-  --lf-bg-base: #F6F4F1;                        /* Warm off-white - professional */
+  /* Backgrounds - Warm Tan (Professional Golden Cream) */
+  --lf-bg-base: #efe5aa;                        /* Warm tan base - professional */
   --lf-bg-surface: #FFFFFF;                     /* Pure white cards/panels */
   --lf-bg-hover: #F0EEEA;                       /* Hover state */
-  --lf-bg-tertiary: #FAFAF8;                    /* Subtle elevated */
+  --lf-bg-tertiary: #f8f4d8;                    /* Subtle elevated */
 
-  /* Borders - Professional Gray */
-  --lf-border: #D9D9D9;                         /* Standard dividers */
-  --lf-border-subtle: #E8E8E8;                  /* Subtle dividers */
-  --lf-border-strong: #B8B8B8;                  /* Strong emphasis */
+  /* Borders - Refined & Elegant */
+  --lf-border: #d4c894;                         /* Standard dividers */
+  --lf-border-subtle: #e8e2c8;                  /* Subtle dividers */
+  --lf-border-strong: #b8a870;                  /* Strong emphasis */
 
   /* Text - WCAG AA Compliant (4.5:1 contrast) */
   --lf-text-primary: #2E2E2E;                   /* Main text - deep charcoal */
