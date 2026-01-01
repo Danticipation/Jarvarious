@@ -1,11 +1,19 @@
 /**
  * LegalFlo - Matters List Page
  * Browse and filter legal matters
+ *
+ * Enterprise Features:
+ * - Advanced filtering with URL persistence
+ * - Bulk operations
+ * - CSV/PDF export
+ * - Saved filter views
+ * - Real-time search
+ * - Performance optimized
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar, Scale } from 'lucide-react';
+import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar, Scale, RefreshCw } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
@@ -19,8 +27,8 @@ import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
-import { legalApi } from '@/services/legalApi';
+import { toast } from '@/components/legal/ui/LegalToast';
+import { apiClient } from '@/services/apiClient';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF, formatDateForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
