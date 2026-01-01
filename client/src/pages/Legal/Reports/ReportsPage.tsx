@@ -4,7 +4,7 @@
  * Financial reports, productivity metrics, and client analytics
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   BarChart3,
   Download,
@@ -20,7 +20,8 @@ import {
   PieChart,
   Activity,
   ChevronDown,
-  Plus
+  Plus,
+  RefreshCw
 } from 'lucide-react';
 import { format, subMonths, startOfMonth, endOfMonth, subDays } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -34,10 +35,11 @@ import { LegalTabs } from '@/components/legal/ui/LegalTabs';
 import { LegalTable, LegalTableColumn } from '@/components/legal/ui/LegalTable';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
-import { legalApi } from '@/services/legalApi';
+import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { toast } from '@/components/legal/ui/LegalToast';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ReportBuilderModal, type ReportConfig } from '@/components/legal/widgets/ReportBuilderModal';
 import { CustomReportRenderer } from '@/components/legal/widgets/CustomReportRenderer';
@@ -238,10 +240,11 @@ const generateCollectionAnalysis = () => [
 
 export const ReportsPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const toast = useToastActions();
 
   // State
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [dateRange, setDateRange] = useState('year');
   const [customDateRange, setCustomDateRange] = useState<DateRange>({
@@ -286,28 +289,54 @@ export const ReportsPage: React.FC = () => {
   // DATA FETCHING
   // ============================================================================
 
-  useEffect(() => {
-    fetchReportData();
-  }, [dataMode, dateRange]);
-
-  const fetchReportData = async () => {
-    setLoading(true);
+  const fetchReportData = useCallback(async (showLoading = true) => {
     try {
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
+
       // In production, this would fetch from API based on date range
-      const response = await legalApi.getReportData(dataMode, 'financial', {
-        startDate: customDateRange.startDate,
-        endDate: customDateRange.endDate,
+      const response = await apiClient.get<any>('/api/legal/reports/data', {
+        params: {
+          dataMode,
+          reportType: 'financial',
+          startDate: customDateRange.startDate,
+          endDate: customDateRange.endDate,
+        },
+        cache: { enabled: true, ttl: 30000 },
       });
 
-      // For now, using mock data
-      setTimeout(() => setLoading(false), 500);
-    } catch (err) {
-      toast.error('Failed to load report data');
-      setLoading(false);
-    }
-  };
+      if (!response.success) {
+        throw new Error(response.error?.message || 'Failed to load report data');
+      }
 
-  const handleGenerateCustomReport = (config: ReportConfig) => {
+      // For now, using mock data - API integration pending
+      // When API is ready, we would update state with response.data
+    } catch (err: any) {
+      console.error('Error fetching report data:', err);
+      setError(err.message || 'Failed to load report data');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh report data');
+      }
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [dataMode, customDateRange]);
+
+  const handleRefresh = useCallback(() => {
+    fetchReportData(false);
+  }, [fetchReportData]);
+
+  useEffect(() => {
+    fetchReportData();
+  }, [fetchReportData]);
+
+  const handleGenerateCustomReport = useCallback((config: ReportConfig) => {
     toast.info('Generating custom report...');
 
     // Generate mock data based on data source
@@ -389,15 +418,15 @@ export const ReportsPage: React.FC = () => {
     setActiveTab('custom');
 
     toast.success(`Custom report generated with ${mockData.length} records!`);
-  };
+  }, [clientMetrics, attorneyPerformance]);
 
-  const handleSelectTemplate = (config: ReportConfig) => {
+  const handleSelectTemplate = useCallback((config: ReportConfig) => {
     setTemplateToLoad(config);
     setShowTemplateLibrary(false);
     setShowReportBuilder(true);
-  };
+  }, []);
 
-  const handleExportReport = async (format: 'csv' | 'pdf') => {
+  const handleExportReport = useCallback(async (format: 'csv' | 'pdf') => {
     const date = new Date().toISOString().split('T')[0];
 
     try {
@@ -536,9 +565,9 @@ export const ReportsPage: React.FC = () => {
 
       setShowExportMenu(false);
     } catch (error: any) {
-      toast.error('Export Failed', error.message || 'Failed to export report');
+      toast.error(error.message || 'Failed to export report');
     }
-  };
+  }, [activeTab, topMatters, monthlyRevenueData, attorneyPerformance, clientMetrics]);
 
   // ============================================================================
   // TABLE COLUMNS
@@ -623,6 +652,16 @@ export const ReportsPage: React.FC = () => {
   // RENDER
   // ============================================================================
 
+  if (error) {
+    return (
+      <LegalErrorState
+        title="Failed to load reports"
+        message={error}
+        onRetry={() => fetchReportData()}
+      />
+    );
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -645,9 +684,21 @@ export const ReportsPage: React.FC = () => {
     <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Reports & Analytics</h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">Practice insights and performance metrics</p>
+        <div className="flex items-center gap-3">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Reports & Analytics</h1>
+            <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">Practice insights and performance metrics</p>
+          </div>
+          <LegalButton
+            variant="ghost"
+            size="sm"
+            onClick={handleRefresh}
+            disabled={refreshing}
+            className="mt-1"
+            aria-label="Refresh reports"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+          </LegalButton>
         </div>
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
@@ -656,7 +707,8 @@ export const ReportsPage: React.FC = () => {
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => setShowReportBuilder(true)}
           >
-            Build Custom Report
+            <span className="hidden sm:inline">Build Custom Report</span>
+            <span className="sm:hidden">Custom Report</span>
           </LegalButton>
 
           <LegalButton
@@ -664,7 +716,8 @@ export const ReportsPage: React.FC = () => {
             leftIcon={<FileText className="w-4 h-4" />}
             onClick={() => setShowTemplateLibrary(true)}
           >
-            Load Template
+            <span className="hidden sm:inline">Load Template</span>
+            <span className="sm:hidden">Template</span>
           </LegalButton>
 
           <LegalSelect
