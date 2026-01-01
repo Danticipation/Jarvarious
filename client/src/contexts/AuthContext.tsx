@@ -14,6 +14,7 @@ import React, {
   useMemo,
   type ReactNode,
 } from 'react';
+import { apiClient } from '@/services/apiClient';
 
 // ============================================================================
 // TYPES & INTERFACES
@@ -219,6 +220,10 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
           // Check if session is still valid
           if (Date.now() < expiryTime) {
             const user = JSON.parse(storedUser) as User;
+            
+            // Set token on API client for authenticated requests
+            apiClient.setAuthToken(storedToken);
+            
             setState({
               user,
               isAuthenticated: true,
@@ -326,6 +331,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       const mockRefreshToken = `mock_refresh_${Date.now()}`;
       const expiresAt = Date.now() + (24 * 60 * 60 * 1000); // 24 hours
 
+      // Set token on API client for authenticated requests
+      apiClient.setAuthToken(mockToken);
+
       // Store in localStorage
       localStorage.setItem(AUTH_TOKEN_KEY, mockToken);
       localStorage.setItem(USER_KEY, JSON.stringify(mockUser));
@@ -363,6 +371,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      // Clear token from API client
+      apiClient.clearAuthToken();
+      
       // Clear all stored data
       localStorage.removeItem(AUTH_TOKEN_KEY);
       localStorage.removeItem(REFRESH_TOKEN_KEY);
@@ -393,6 +404,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       if (result.success && result.data) {
         const { user, token } = result.data;
         const expiresAt = Date.now() + (24 * 60 * 60 * 1000);
+
+        // Set token on API client
+        apiClient.setAuthToken(token);
 
         localStorage.setItem(AUTH_TOKEN_KEY, token);
         localStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -437,6 +451,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
       const user = JSON.parse(storedUser) as User;
       const newToken = `mock_token_${Date.now()}`;
       const newExpiry = Date.now() + (24 * 60 * 60 * 1000);
+
+      // Set token on API client
+      apiClient.setAuthToken(newToken);
 
       localStorage.setItem(AUTH_TOKEN_KEY, newToken);
       localStorage.setItem(SESSION_EXPIRY_KEY, newExpiry.toString());

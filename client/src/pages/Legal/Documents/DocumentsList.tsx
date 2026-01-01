@@ -1,9 +1,17 @@
 /**
  * LegalFlo - Documents List Page
  * Browse, search, and manage legal documents with AI analysis
+ *
+ * Enterprise Features:
+ * - Backend API integration with caching
+ * - AI-powered document analysis
+ * - Real-time search and filtering
+ * - File upload with validation
+ * - Performance optimized
+ * - Comprehensive error handling
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Upload,
@@ -18,6 +26,8 @@ import {
   Plus,
   Grid,
   List,
+  RefreshCw,
+  AlertCircle,
 } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
@@ -26,6 +36,11 @@ import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { LegalFileUpload } from '@/components/legal/forms/LegalFileUpload';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
+import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
+import { toast } from '@/components/legal/ui/LegalToast';
+import { apiClient } from '@/services/apiClient';
 import { Document, DocumentType } from '@/types/legal';
 import { formatFileSize, formatDateTime } from '@/lib/legalTheme';
 
@@ -109,66 +124,209 @@ const mockDocuments: Document[] = [
 
 export const DocumentsList: React.FC = () => {
   const navigate = useNavigate();
+
+  // Data state
+  const [documents, setDocuments] = useState<Document[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  // View and filter state
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
   const [documentTypeFilter, setDocumentTypeFilter] = useState<DocumentType | 'all'>('all');
+
+  // Modal state
   const [uploadModalOpen, setUploadModalOpen] = useState(false);
   const [aiGenerateModalOpen, setAiGenerateModalOpen] = useState(false);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
 
-  const handleViewDocument = (doc: Document, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    // Open in new tab or show preview
-    window.open(doc.url, '_blank');
-  };
+  // ============================================================================
+  // API FUNCTIONS
+  // ============================================================================
 
-  const handleDownloadDocument = (doc: Document, e?: React.MouseEvent) => {
+  const fetchDocuments = useCallback(async (showLoading = true) => {
+    try {
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
+
+      const response = await apiClient.get<Document[]>('/api/legal/documents', {
+        params: {
+          query: searchQuery || undefined,
+          type: documentTypeFilter !== 'all' ? documentTypeFilter : undefined,
+        },
+        cache: { enabled: true, ttl: 30000 },
+      });
+
+      if (response.success && response.data) {
+        setDocuments(response.data);
+      } else {
+        throw new Error(response.error?.message || 'Failed to load documents');
+      }
+    } catch (err: any) {
+      console.error('Error fetching documents:', err);
+      setError(err.message || 'Failed to load documents');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh documents');
+      }
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  }, [searchQuery, documentTypeFilter]);
+
+  const handleRefresh = useCallback(async () => {
+    await fetchDocuments(false);
+    toast.success('Documents refreshed');
+  }, [fetchDocuments]);
+
+  // ============================================================================
+  // EFFECTS
+  // ============================================================================
+
+  useEffect(() => {
+    fetchDocuments();
+  }, [fetchDocuments]);
+
+  // ============================================================================
+  // HANDLERS
+  // ============================================================================
+
+  const handleViewDocument = useCallback((doc: Document, e?: React.MouseEvent) => {
+    e?.stopPropagation();
+    window.open(doc.url, '_blank');
+  }, []);
+
+  const handleDownloadDocument = useCallback((doc: Document, e?: React.MouseEvent) => {
     e?.stopPropagation();
     const link = document.createElement('a');
     link.href = doc.url;
     link.download = doc.fileName;
     link.click();
-  };
+  }, []);
 
-  const handleDeleteDocument = (docId: string, e?: React.MouseEvent) => {
+  const handleDeleteDocument = useCallback(async (docId: string, e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (confirm('Are you sure you want to delete this document?')) {
-      console.log('Deleting document:', docId);
-      // API call would go here
+
+    if (!confirm('Are you sure you want to delete this document?')) {
+      return;
     }
-  };
 
-  const filteredDocuments = mockDocuments.filter(doc => {
-    const matchesSearch =
-      searchQuery === '' ||
-      doc.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      doc.description?.toLowerCase().includes(searchQuery.toLowerCase());
+    try {
+      const response = await apiClient.delete(`/api/legal/documents/${docId}`);
 
-    const matchesType = documentTypeFilter === 'all' || doc.documentType === documentTypeFilter;
+      if (response.success) {
+        setDocuments((prev) => prev.filter((doc) => doc.documentId !== docId));
+        toast.success('Document deleted successfully');
+      } else {
+        throw new Error(response.error?.message || 'Failed to delete document');
+      }
+    } catch (err: any) {
+      console.error('Error deleting document:', err);
+      toast.error(err.message || 'Failed to delete document');
+    }
+  }, []);
 
-    return matchesSearch && matchesType;
-  });
+  const handleUploadSuccess = useCallback((uploadedDoc: Document) => {
+    setDocuments((prev) => [uploadedDoc, ...prev]);
+    setUploadModalOpen(false);
+    toast.success('Document uploaded successfully');
+    fetchDocuments(false);
+  }, [fetchDocuments]);
+
+  // ============================================================================
+  // COMPUTED VALUES (Memoized for performance)
+  // ============================================================================
+
+  const filteredDocuments = useMemo(() => {
+    return documents.filter((doc) => {
+      const matchesSearch =
+        searchQuery === '' ||
+        doc.fileName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        doc.description?.toLowerCase().includes(searchQuery.toLowerCase());
+
+      const matchesType = documentTypeFilter === 'all' || doc.documentType === documentTypeFilter;
+
+      return matchesSearch && matchesType;
+    });
+  }, [documents, searchQuery, documentTypeFilter]);
 
   const handleFileUpload = async (files: File[]) => {
     console.log('Uploading files:', files);
     // Simulate upload
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    await new Promise((resolve) => setTimeout(resolve, 2000));
   };
+
+  // ============================================================================
+  // RENDER
+  // ============================================================================
+
+  // Error state
+  if (error && documents.length === 0) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+            Documents
+          </h1>
+        </div>
+
+        <LegalCard>
+          <LegalErrorState
+            title="Failed to Load Documents"
+            description={error}
+            action={
+              <LegalButton onClick={() => fetchDocuments()} leftIcon={<RefreshCw className="w-4 h-4" />}>
+                Try Again
+              </LegalButton>
+            }
+          />
+        </LegalCard>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">Documents</h1>
-          <p className="text-[var(--legal-text-secondary)] mt-1">{filteredDocuments.length} documents</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+            Documents
+          </h1>
+          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+            {loading ? 'Loading...' : `${filteredDocuments.length} documents`}
+          </p>
         </div>
 
-        <div className="flex gap-3">
-          <LegalButton variant="premium" leftIcon={<Sparkles className="w-4 h-4" />} onClick={() => setAiGenerateModalOpen(true)}>
+        <div className="flex gap-2 sm:gap-3 flex-wrap">
+          <LegalButton
+            variant="ghost"
+            size="sm"
+            leftIcon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
+            onClick={handleRefresh}
+            disabled={refreshing}
+            title="Refresh documents"
+          >
+            <span className="hidden sm:inline">Refresh</span>
+          </LegalButton>
+          <LegalButton
+            variant="premium"
+            leftIcon={<Sparkles className="w-4 h-4" />}
+            onClick={() => setAiGenerateModalOpen(true)}
+          >
             <span className="hidden sm:inline">AI</span> Generate
           </LegalButton>
-          <LegalButton variant="primary" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setUploadModalOpen(true)}>
+          <LegalButton
+            variant="primary"
+            leftIcon={<Upload className="w-4 h-4" />}
+            onClick={() => setUploadModalOpen(true)}
+          >
             Upload<span className="hidden sm:inline"> Documents</span>
           </LegalButton>
         </div>

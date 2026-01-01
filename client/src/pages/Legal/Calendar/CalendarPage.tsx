@@ -508,24 +508,30 @@ export const CalendarPage: React.FC = () => {
               className={cn(
                 'min-h-[80px] sm:min-h-[120px] p-1 sm:p-2 rounded-lg border transition-all cursor-pointer',
                 isCurrentMonth ? 'bg-[var(--legal-surface-elevated)] border-[var(--legal-border)]' : 'bg-legal-surface/30 border-transparent',
-                isDayToday && 'ring-2 ring-legal-primary border-[var(--legal-primary)]',
-                isSelected && 'bg-[var(--legal-primary)]/10',
+                isDayToday && 'ring-2 ring-[var(--legal-primary)] border-[var(--legal-primary)] bg-[var(--legal-primary)]/5',
+                isSelected && !isDayToday && 'bg-[var(--legal-primary)]/10',
                 'hover:bg-[var(--legal-primary)]/5'
               )}
               onClick={() => setSelectedDate(day)}
             >
               <div className="flex items-center justify-between mb-2">
-                <span
-                  className={cn(
-                    'text-sm font-semibold',
-                    isDayToday ? 'text-[var(--legal-primary)]' : isCurrentMonth ? 'text-[var(--legal-text-primary)]' : 'text-[var(--legal-text-muted)]'
-                  )}
-                >
-                  {format(day, 'd')}
-                </span>
+                {isDayToday ? (
+                  <div className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--legal-primary)] text-white font-bold text-sm">
+                    {format(day, 'd')}
+                  </div>
+                ) : (
+                  <span
+                    className={cn(
+                      'text-sm font-semibold',
+                      isCurrentMonth ? 'text-[var(--legal-text-primary)]' : 'text-[var(--legal-text-muted)]'
+                    )}
+                  >
+                    {format(day, 'd')}
+                  </span>
+                )}
 
                 {dayEvents.length > 0 && (
-                  <LegalBadge variant="default" size="sm">
+                  <LegalBadge variant={isDayToday ? 'primary' : 'default'} size="sm">
                     {dayEvents.length}
                   </LegalBadge>
                 )}
@@ -744,22 +750,27 @@ export const CalendarPage: React.FC = () => {
       )}
 
       {/* Calendar Controls */}
-      <LegalCard padding="sm" className="sm:p-6">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <LegalButton variant="ghost" size="icon" onClick={handlePrevPeriod}>
+      <LegalCard padding="lg">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-3">
+            <LegalButton variant="ghost" size="icon" onClick={handlePrevPeriod} className="w-10 h-10">
               <ChevronLeft className="w-5 h-5" />
             </LegalButton>
 
-            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] min-w-[280px] text-center">
+            <h2 className="text-2xl font-bold text-[var(--legal-text-primary)] min-w-[280px] text-center">
               {getPeriodTitle()}
             </h2>
 
-            <LegalButton variant="ghost" size="icon" onClick={handleNextPeriod}>
+            <LegalButton variant="ghost" size="icon" onClick={handleNextPeriod} className="w-10 h-10">
               <ChevronRight className="w-5 h-5" />
             </LegalButton>
 
-            <LegalButton variant="secondary" onClick={handleToday}>
+            <LegalButton
+              variant="secondary"
+              onClick={handleToday}
+              leftIcon={<CalendarIcon className="w-4 h-4" />}
+              className="ml-2"
+            >
               Today
             </LegalButton>
           </div>

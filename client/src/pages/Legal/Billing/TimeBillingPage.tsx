@@ -1050,28 +1050,38 @@ export const TimeBillingPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b border-[var(--legal-border)]">
-        <div className="flex gap-2">
+      <div className="flex items-center justify-between border-b-2 border-[var(--legal-border)]">
+        <div className="flex gap-1">
           <button
             onClick={() => setActiveTab('time')}
-            className={`px-4 py-2 font-semibold transition-colors ${
+            className={cn(
+              'px-5 py-3 font-semibold text-sm transition-all relative',
               activeTab === 'time'
-                ? 'text-[var(--legal-primary)] border-b-2 border-[var(--legal-primary)]'
-                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)]'
-            }`}
+                ? 'text-[var(--legal-primary)]'
+                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)]',
+              'rounded-t-lg'
+            )}
           >
             Time Entries ({filteredTimeEntries.length})
+            {activeTab === 'time' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--legal-primary)]" />
+            )}
           </button>
 
           <button
             onClick={() => setActiveTab('invoices')}
-            className={`px-4 py-2 font-semibold transition-colors ${
+            className={cn(
+              'px-5 py-3 font-semibold text-sm transition-all relative',
               activeTab === 'invoices'
-                ? 'text-[var(--legal-primary)] border-b-2 border-[var(--legal-primary)]'
-                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)]'
-            }`}
+                ? 'text-[var(--legal-primary)]'
+                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)]',
+              'rounded-t-lg'
+            )}
           >
             Invoices ({filteredInvoices.length})
+            {activeTab === 'invoices' && (
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--legal-primary)]" />
+            )}
           </button>
         </div>
 

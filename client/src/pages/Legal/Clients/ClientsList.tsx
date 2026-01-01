@@ -294,12 +294,12 @@ export const ClientsList: React.FC = () => {
         });
       }
 
-      showSuccess('Export Complete', `Exported ${clientsToExport.length} ${clientsToExport.length === 1 ? 'client' : 'clients'} as ${format.toUpperCase()}`);
+      toast.success('Export Complete', `Exported ${clientsToExport.length} ${clientsToExport.length === 1 ? 'client' : 'clients'} as ${format.toUpperCase()}`);
     } catch (error) {
       console.error('Export failed:', error);
-      showError('Export Failed', error instanceof Error ? error.message : 'Failed to export clients');
+      toast.error('Export Failed', error instanceof Error ? error.message : 'Failed to export clients');
     }
-  };
+  }, [selectedClients, sortedClients]);
 
   const clearAllFilters = () => {
     setTypeFilter([]);
@@ -960,11 +960,11 @@ export const ClientsList: React.FC = () => {
           onSuccess={(clientId) => {
             setShowNewClientModal(false);
             fetchClients();
-	    navigate(`/legal/clients/${clientId}`);          }}
+            navigate(`/legal/clients/${clientId}`);
+          }}
           onCancel={() => setShowNewClientModal(false)}
         />
       </LegalModal>
     </div>
   );
 };
-

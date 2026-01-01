@@ -520,4 +520,45 @@
 .neon-grid-bg {
   background-color: var(--neon-bg-dark);
   background-image: 
-    lin
+    linear-gradient(rgba(0, 245, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 255, 0.03) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+.neon-grid-bg-animated {
+  background-color: var(--neon-bg-dark);
+  background-image: 
+    linear-gradient(rgba(0, 245, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 245, 255, 0.05) 1px, transparent 1px);
+  background-size: 50px 50px;
+  animation: neon-grid-move 20s linear infinite;
+}
+
+@keyframes neon-grid-move {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: 50px 50px;
+  }
+}
+
+/* ============================================================================
+   NEON UTILITY CLASSES
+   ============================================================================ */
+
+.neon-bg-dark { background: var(--neon-bg-dark); }
+.neon-bg-darker { background: var(--neon-bg-darker); }
+.neon-bg-card { background: var(--neon-bg-card); }
+
+.neon-text-white { color: white; }
+.neon-text-cyan { color: var(--neon-cyan); }
+.neon-text-magenta { color: var(--neon-magenta); }
+.neon-text-purple { color: var(--neon-purple); }
+.neon-text-green { color: var(--neon-green); }
+.neon-text-pink { color: var(--neon-pink); }
+
+.neon-border { border: 1px solid var(--neon-border); }
+.neon-border-cyan { border-color: var(--neon-cyan); }
+.neon-border-magenta { border-color: var(--neon-magenta); }
+.neon-border-purple { border-color: var(--neon-purple); }

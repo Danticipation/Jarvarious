@@ -88,7 +88,7 @@ const POLL_INTERVAL = 60000; // 60 seconds
 
 export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { dataMode } = useLegalSettings();
 
   // State
@@ -105,7 +105,7 @@ export const Dashboard: React.FC = () => {
 
   // Computed values
   const today = useMemo(() => new Date(), []);
-  const userName = user?.name || user?.email?.split('@')[0] || 'Attorney';
+  const userName = user?.firstName || user?.username || user?.email?.split('@')[0] || 'Attorney';
 
   const greeting = useMemo(() => {
     const hour = today.getHours();
@@ -125,6 +125,12 @@ export const Dashboard: React.FC = () => {
   // ============================================================================
 
   const fetchDashboardStats = useCallback(async (showLoading = true) => {
+    // Don't fetch if not authenticated
+    if (!isAuthenticated) {
+      console.log('[Dashboard] Skipping fetch - not authenticated');
+      return;
+    }
+
     try {
       if (showLoading) {
         setLoading(true);
@@ -132,6 +138,8 @@ export const Dashboard: React.FC = () => {
         setRefreshing(true);
       }
       setError(null);
+
+      console.log('[Dashboard] Fetching dashboard data...');
 
       const [statsResponse, chartsResponse, insightsResponse] = await Promise.all([
         apiClient.get<DashboardStats>('/api/legal/dashboard/stats', {
@@ -176,7 +184,7 @@ export const Dashboard: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [isAuthenticated]);
 
   const handleRefresh = useCallback(async () => {
     await fetchDashboardStats(false);
@@ -187,22 +195,62 @@ export const Dashboard: React.FC = () => {
   // EFFECTS
   // ============================================================================
 
+  // Only fetch when auth is ready and user is authenticated
   useEffect(() => {
-    fetchDashboardStats();
-  }, [fetchDashboardStats]);
+    // Wait for auth to finish loading
+    if (authLoading) {
+      console.log('[Dashboard] Waiting for auth to initialize...');
+      return;
+    }
 
-  // Polling for real-time updates
+    // Only fetch if authenticated
+    if (isAuthenticated) {
+      console.log('[Dashboard] Auth ready, fetching dashboard data...');
+      fetchDashboardStats();
+    } else {
+      console.log('[Dashboard] Not authenticated, skipping fetch');
+      setLoading(false);
+    }
+  }, [authLoading, isAuthenticated, fetchDashboardStats]);
+
+  // Polling for real-time updates - only when authenticated
   useEffect(() => {
+    // Don't poll if auth is loading or not authenticated
+    if (authLoading || !isAuthenticated) {
+      return;
+    }
+
     const interval = setInterval(() => {
       fetchDashboardStats(false);
     }, POLL_INTERVAL);
 
     return () => clearInterval(interval);
-  }, [fetchDashboardStats]);
+  }, [authLoading, isAuthenticated, fetchDashboardStats]);
 
   // ============================================================================
   // RENDER
   // ============================================================================
+
+  // Show loading while auth is initializing
+  if (authLoading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <LegalSkeleton height={40} width={300} />
+          <LegalSkeleton height={20} width={200} className="mt-2" />
+        </div>
+        <LegalCard padding="lg">
+          <LegalSkeleton height={140} />
+        </LegalCard>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+          <LegalSkeleton height={120} />
+        </div>
+      </div>
+    );
+  }
 
   // Error state
   if (error && !stats) {
