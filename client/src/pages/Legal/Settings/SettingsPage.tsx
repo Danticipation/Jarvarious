@@ -91,8 +91,8 @@ export const SettingsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar Navigation */}
         <div className="lg:col-span-1">
-          <LegalCard padding="sm">
-            <nav className="space-y-1">
+          <LegalCard padding="md">
+            <nav className="space-y-0.5">
               {sections.map(section => {
                 const Icon = section.icon;
                 return (
@@ -100,14 +100,17 @@ export const SettingsPage: React.FC = () => {
                     key={section.id}
                     onClick={() => setActiveSection(section.id as any)}
                     className={cn(
-                      'w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-all text-left',
+                      'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-left text-sm relative',
                       activeSection === section.id
-                        ? 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)] border border-[var(--legal-primary)]'
-                        : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-elevated)] hover:text-[var(--legal-text-primary)]'
+                        ? 'bg-[var(--legal-surface-hover)] text-[var(--legal-primary)] font-medium'
+                        : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]'
                     )}
                   >
-                    <Icon className="w-5 h-5" />
-                    <span className="font-medium">{section.label}</span>
+                    <Icon className="w-4 h-4" />
+                    <span>{section.label}</span>
+                    {activeSection === section.id && (
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[var(--legal-primary)] rounded-r-full" />
+                    )}
                   </button>
                 );
               })}

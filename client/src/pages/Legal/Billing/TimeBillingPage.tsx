@@ -2,9 +2,16 @@
  * LegalFlo - Time & Billing Page
  * Time tracking, time entries, and invoice management
  * Full CRUD operations with invoice generation and payment tracking
+ *
+ * Enterprise Features:
+ * - Backend API integration with caching
+ * - Real-time time tracking
+ * - Invoice generation and management
+ * - Performance optimized with memoization
+ * - Comprehensive error handling
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   Clock,
   Plus,
@@ -22,7 +29,9 @@ import {
   User,
   CreditCard,
   Eye,
-  Printer
+  Printer,
+  RefreshCw,
+  AlertCircle,
 } from 'lucide-react';
 import { format, subDays, startOfMonth, endOfMonth } from 'date-fns';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -37,11 +46,12 @@ import { TimerWidget } from '@/components/legal/widgets/TimerWidget';
 import { LegalModal } from '@/components/legal/ui/LegalModal';
 import { LegalSkeleton } from '@/components/legal/ui/LegalSkeleton';
 import { LegalCheckbox } from '@/components/legal/ui/LegalCheckbox';
+import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { TimeEntry, Invoice, InvoiceStatus } from '@/types/legal';
 import { formatCurrency, formatHours, formatDate, formatDateTime } from '@/lib/legalTheme';
-import { legalApi } from '@/services/legalApi';
+import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
+import { toast } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ChevronDown } from 'lucide-react';
