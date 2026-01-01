@@ -17,7 +17,6 @@ import {
   Settings,
   ChevronLeft,
   ChevronRight,
-  Search,
   Bell,
   User,
   Menu,
@@ -32,6 +31,7 @@ import { CommandPalette } from '../widgets/CommandPalette';
 import { ThemeToggle } from '../widgets/ThemeToggle';
 import { SupportDrawer } from '@/components/support/SupportDrawer';
 import { useSupportContext } from '@/contexts/SupportContextProvider';
+import { LegalGlobalSearch } from '../ui/LegalGlobalSearch';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -72,7 +72,6 @@ export const LegalLayout: React.FC = () => {
     return stored ? JSON.parse(stored) : false;
   });
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [showCommandPalette, setShowCommandPalette] = useState(false);
@@ -119,7 +118,6 @@ export const LegalLayout: React.FC = () => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault();
         setShowCommandPalette(true);
-        setSearchQuery('');
       }
       // Cmd/Ctrl+B for sidebar toggle
       if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
@@ -329,17 +327,11 @@ export const LegalLayout: React.FC = () => {
 
         {/* Search */}
         <div className="flex-1 max-w-3xl">
-          <div className="relative">
-            <Search className="absolute left-5 top-1/2 -translate-y-1/2 w-6 h-6 text-[var(--legal-text-muted)]" strokeWidth={2} />
-            <input
-              type="text"
-              placeholder="Search matters, clients, documents... (Cmd+K)"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onFocus={() => setShowCommandPalette(true)}
-              className="w-full pl-14 pr-6 py-4 bg-[var(--legal-surface-input)] border-2 border-[var(--legal-border)] rounded-xl text-lg text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-[var(--legal-primary)] transition-all duration-150"
-            />
-          </div>
+          <LegalGlobalSearch
+            placeholder="Search matters, clients, documents... (Cmd+K)"
+            showRecent
+            maxResults={8}
+          />
         </div>
 
         {/* Right Actions */}

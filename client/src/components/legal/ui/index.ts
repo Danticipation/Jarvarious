@@ -3,6 +3,7 @@
  * Central export point for all UI components
  */
 
+// Base UI Components
 export * from './LegalButton';
 export * from './LegalCard';
 export * from './LegalCheckbox';
@@ -19,3 +20,17 @@ export * from './LegalErrorState';
 export * from './LegalToast';
 export * from './LegalDropdown';
 export * from './LegalTooltip';
+
+// Navigation
+export * from './LegalBreadcrumb';
+
+// Search
+export * from './LegalGlobalSearch';
+
+// Activity & Audit
+export * from './LegalAuditLog';
+
+// Access Control
+export * from './PermissionGate';
+export * from './RoleGate';
+export * from './ProtectedComponent';
