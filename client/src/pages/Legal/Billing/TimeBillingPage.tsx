@@ -274,19 +274,17 @@ const generateMockInvoices = (): Invoice[] => {
 
 export const TimeBillingPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
-  const toast = useToastActions();
 
   // State
   const [activeTab, setActiveTab] = useState<'time' | 'invoices'>('time');
   const [showTimer, setShowTimer] = useState(true);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Data
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [filteredTimeEntries, setFilteredTimeEntries] = useState<TimeEntry[]>([]);
-  const [filteredInvoices, setFilteredInvoices] = useState<Invoice[]>([]);
 
   // Filters
   const [timeFilters, setTimeFilters] = useState<TimeFilters>({});
@@ -334,48 +332,64 @@ export const TimeBillingPage: React.FC = () => {
   // DATA FETCHING
   // ============================================================================
 
-  useEffect(() => {
-    fetchData();
-  }, [dataMode]);
-
-  useEffect(() => {
-    applyTimeFilters();
-  }, [timeEntries, timeFilters, timeSearchQuery]);
-
-  useEffect(() => {
-    applyInvoiceFilters();
-  }, [invoices, invoiceFilters, invoiceSearchQuery]);
-
-  const fetchData = async () => {
-    setLoading(true);
-    setError(null);
+  const fetchData = useCallback(async (showLoading = true) => {
     try {
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
+
       const [timeResponse, invoiceResponse] = await Promise.all([
-        legalApi.getTimeEntries(dataMode),
-        legalApi.getInvoices(dataMode),
+        apiClient.get<TimeEntry[]>('/api/legal/billing/time-entries', {
+          params: { dataMode },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        apiClient.get<Invoice[]>('/api/legal/billing/invoices', {
+          params: { dataMode },
+          cache: { enabled: true, ttl: 30000 },
+        }),
       ]);
 
       if (timeResponse.success && timeResponse.data) {
         setTimeEntries(timeResponse.data);
       } else {
-        setTimeEntries(generateMockTimeEntries());
+        throw new Error(timeResponse.error?.message || 'Failed to load time entries');
       }
 
       if (invoiceResponse.success && invoiceResponse.data) {
         setInvoices(invoiceResponse.data);
       } else {
-        setInvoices(generateMockInvoices());
+        throw new Error(invoiceResponse.error?.message || 'Failed to load invoices');
       }
-    } catch (err) {
-      setError('Failed to load billing data');
-      setTimeEntries(generateMockTimeEntries());
-      setInvoices(generateMockInvoices());
+    } catch (err: any) {
+      console.error('Error fetching billing data:', err);
+      setError(err.message || 'Failed to load billing data');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh billing data');
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
-  };
+  }, [dataMode]);
 
-  const applyTimeFilters = () => {
+  const handleRefresh = useCallback(async () => {
+    await fetchData(false);
+    toast.success('Billing data refreshed');
+  }, [fetchData]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  // ============================================================================
+  // COMPUTED VALUES (Memoized for performance)
+  // ============================================================================
+
+  const filteredTimeEntries = useMemo(() => {
     let filtered = [...timeEntries];
 
     // Date range filter
@@ -411,10 +425,10 @@ export const TimeBillingPage: React.FC = () => {
       );
     }
 
-    setFilteredTimeEntries(filtered);
-  };
+    return filtered;
+  }, [timeEntries, timeFilters, timeSearchQuery]);
 
-  const applyInvoiceFilters = () => {
+  const filteredInvoices = useMemo(() => {
     let filtered = [...invoices];
 
     // Status filter
@@ -445,14 +459,14 @@ export const TimeBillingPage: React.FC = () => {
       );
     }
 
-    setFilteredInvoices(filtered);
-  };
+    return filtered;
+  }, [invoices, invoiceFilters, invoiceSearchQuery]);
 
   // ============================================================================
   // TIME ENTRY OPERATIONS
   // ============================================================================
 
-  const handleCreateTimeEntry = async () => {
+  const handleCreateTimeEntry = useCallback(async () => {
     if (!timeEntryForm.description.trim()) {
       toast.error('Please enter a description');
       return;
@@ -460,65 +474,69 @@ export const TimeBillingPage: React.FC = () => {
 
     try {
       const amount = timeEntryForm.billable ? timeEntryForm.hours * timeEntryForm.billingRate : 0;
-      const response = await legalApi.createTimeEntry(dataMode, {
+      const response = await apiClient.post<TimeEntry>('/api/legal/billing/time-entries', {
         ...timeEntryForm,
         amount,
       });
 
       if (response.success && response.data) {
-        setTimeEntries([response.data, ...timeEntries]);
+        setTimeEntries((prev) => [response.data!, ...prev]);
         toast.success('Time entry created successfully');
         setNewTimeEntryModalOpen(false);
         resetTimeEntryForm();
+        fetchData(false);
       } else {
-        // Mock mode - create entry locally
-        const newEntry: TimeEntry = {
-          entryId: `t${Date.now()}`,
-          ...timeEntryForm,
-          amount,
-          attorney: 'Current User',
-          invoiced: false,
-          createdAt: new Date().toISOString(),
-        };
-        setTimeEntries([newEntry, ...timeEntries]);
-        toast.success('Time entry created successfully');
-        setNewTimeEntryModalOpen(false);
-        resetTimeEntryForm();
+        throw new Error(response.error?.message || 'Failed to create time entry');
       }
-    } catch (err) {
-      toast.error('Failed to create time entry');
+    } catch (err: any) {
+      console.error('Error creating time entry:', err);
+      toast.error(err.message || 'Failed to create time entry');
     }
-  };
+  }, [timeEntryForm, fetchData]);
 
-  const handleDeleteTimeEntry = async (entryId: string) => {
+  const handleDeleteTimeEntry = useCallback(async (entryId: string) => {
     if (!confirm('Are you sure you want to delete this time entry?')) return;
 
     try {
-      setTimeEntries(timeEntries.filter(e => e.entryId !== entryId));
-      toast.success('Time entry deleted successfully');
-    } catch (err) {
-      toast.error('Failed to delete time entry');
+      const response = await apiClient.delete(`/api/legal/billing/time-entries/${entryId}`);
+
+      if (response.success) {
+        setTimeEntries((prev) => prev.filter((e) => e.entryId !== entryId));
+        toast.success('Time entry deleted successfully');
+      } else {
+        throw new Error(response.error?.message || 'Failed to delete time entry');
+      }
+    } catch (err: any) {
+      console.error('Error deleting time entry:', err);
+      toast.error(err.message || 'Failed to delete time entry');
     }
-  };
+  }, []);
 
-  const handleTimerSave = async (entry: { matterId: string; hours: number; description: string }) => {
-    const amount = entry.hours * 350; // Default rate
-    const newEntry: TimeEntry = {
-      entryId: `t${Date.now()}`,
-      ...entry,
-      date: format(new Date(), 'yyyy-MM-dd'),
-      attorney: 'Current User',
-      billable: true,
-      billingRate: 350,
-      amount,
-      invoiced: false,
-      createdAt: new Date().toISOString(),
-    };
-    setTimeEntries([newEntry, ...timeEntries]);
-    toast.success('Time entry saved from timer');
-  };
+  const handleTimerSave = useCallback(async (entry: { matterId: string; hours: number; description: string }) => {
+    try {
+      const amount = entry.hours * 350; // Default rate
+      const response = await apiClient.post<TimeEntry>('/api/legal/billing/time-entries', {
+        ...entry,
+        date: format(new Date(), 'yyyy-MM-dd'),
+        billable: true,
+        billingRate: 350,
+        amount,
+      });
 
-  const resetTimeEntryForm = () => {
+      if (response.success && response.data) {
+        setTimeEntries((prev) => [response.data!, ...prev]);
+        toast.success('Time entry saved from timer');
+        fetchData(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to save time entry');
+      }
+    } catch (err: any) {
+      console.error('Error saving time entry:', err);
+      toast.error(err.message || 'Failed to save time entry');
+    }
+  }, [fetchData]);
+
+  const resetTimeEntryForm = useCallback(() => {
     setTimeEntryForm({
       date: format(new Date(), 'yyyy-MM-dd'),
       hours: 1,
@@ -526,13 +544,13 @@ export const TimeBillingPage: React.FC = () => {
       billable: true,
       billingRate: 350,
     });
-  };
+  }, []);
 
   // ============================================================================
   // INVOICE OPERATIONS
   // ============================================================================
 
-  const handleCreateInvoice = async () => {
+  const handleCreateInvoice = useCallback(async () => {
     const entriesToInvoice = Array.from(selectedTimeEntries).map(id =>
       timeEntries.find(e => e.entryId === id)
     ).filter(Boolean) as TimeEntry[];
@@ -552,52 +570,39 @@ export const TimeBillingPage: React.FC = () => {
         amount: e.amount,
       }));
 
-      const newInvoice: Invoice = {
-        invoiceId: `inv${Date.now()}`,
-        invoiceNumber: `INV-${format(new Date(), 'yyyy')}-${String(invoices.length + 1).padStart(5, '0')}`,
+      const invoiceData = {
+        ...invoiceForm,
         clientId: invoiceForm.clientId || entriesToInvoice[0].matterId || '',
-        clientName: 'Client Name', // Would come from client lookup
         matterId: invoiceForm.matterId || entriesToInvoice[0].matterId,
-        matterNumber: entriesToInvoice[0].matterNumber,
-        status: 'draft',
-        issueDate: invoiceForm.issueDate,
-        dueDate: invoiceForm.dueDate,
         lineItems,
         subtotal,
         tax: 0,
         total: subtotal,
-        amountPaid: 0,
-        balance: subtotal,
-        notes: invoiceForm.notes,
+        selectedEntryIds: Array.from(selectedTimeEntries),
       };
 
-      const response = await legalApi.createInvoice(dataMode, newInvoice);
+      const response = await apiClient.post<Invoice>('/api/legal/billing/invoices', invoiceData);
 
       if (response.success && response.data) {
-        setInvoices([response.data, ...invoices]);
+        setInvoices((prev) => [response.data!, ...prev]);
         // Mark time entries as invoiced
-        setTimeEntries(timeEntries.map(e =>
+        setTimeEntries((prev) => prev.map(e =>
           selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: response.data!.invoiceId } : e
         ));
         toast.success('Invoice created successfully');
         setNewInvoiceModalOpen(false);
         setSelectedTimeEntries(new Set());
+        fetchData(false);
       } else {
-        // Mock mode
-        setInvoices([newInvoice, ...invoices]);
-        setTimeEntries(timeEntries.map(e =>
-          selectedTimeEntries.has(e.entryId) ? { ...e, invoiced: true, invoiceId: newInvoice.invoiceId } : e
-        ));
-        toast.success('Invoice created successfully');
-        setNewInvoiceModalOpen(false);
-        setSelectedTimeEntries(new Set());
+        throw new Error(response.error?.message || 'Failed to create invoice');
       }
-    } catch (err) {
-      toast.error('Failed to create invoice');
+    } catch (err: any) {
+      console.error('Error creating invoice:', err);
+      toast.error(err.message || 'Failed to create invoice');
     }
-  };
+  }, [selectedTimeEntries, timeEntries, invoiceForm, fetchData]);
 
-  const handleRecordPayment = async () => {
+  const handleRecordPayment = useCallback(async () => {
     if (!selectedInvoice) return;
 
     if (paymentForm.amount <= 0 || paymentForm.amount > selectedInvoice.balance) {
@@ -606,52 +611,67 @@ export const TimeBillingPage: React.FC = () => {
     }
 
     try {
-      const newAmountPaid = selectedInvoice.amountPaid + paymentForm.amount;
-      const newBalance = selectedInvoice.balance - paymentForm.amount;
-      const newStatus: InvoiceStatus = newBalance === 0 ? 'paid' : selectedInvoice.status;
+      const response = await apiClient.post(`/api/legal/billing/invoices/${selectedInvoice.invoiceId}/payment`, paymentForm);
 
-      setInvoices(invoices.map(inv =>
-        inv.invoiceId === selectedInvoice.invoiceId
-          ? { ...inv, amountPaid: newAmountPaid, balance: newBalance, status: newStatus, paidDate: newBalance === 0 ? paymentForm.paymentDate : undefined }
-          : inv
-      ));
+      if (response.success) {
+        const newAmountPaid = selectedInvoice.amountPaid + paymentForm.amount;
+        const newBalance = selectedInvoice.balance - paymentForm.amount;
+        const newStatus: InvoiceStatus = newBalance === 0 ? 'paid' : selectedInvoice.status;
 
-      toast.success(`Payment of ${formatCurrency(paymentForm.amount)} recorded successfully`);
-      setPaymentModalOpen(false);
-      setSelectedInvoice(null);
-      setPaymentForm({
-        amount: 0,
-        paymentDate: format(new Date(), 'yyyy-MM-dd'),
-        paymentMethod: 'check',
-      });
-    } catch (err) {
-      toast.error('Failed to record payment');
+        setInvoices((prev) => prev.map(inv =>
+          inv.invoiceId === selectedInvoice.invoiceId
+            ? { ...inv, amountPaid: newAmountPaid, balance: newBalance, status: newStatus, paidDate: newBalance === 0 ? paymentForm.paymentDate : undefined }
+            : inv
+        ));
+
+        toast.success(`Payment of ${formatCurrency(paymentForm.amount)} recorded successfully`);
+        setPaymentModalOpen(false);
+        setSelectedInvoice(null);
+        setPaymentForm({
+          amount: 0,
+          paymentDate: format(new Date(), 'yyyy-MM-dd'),
+          paymentMethod: 'check',
+        });
+        fetchData(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to record payment');
+      }
+    } catch (err: any) {
+      console.error('Error recording payment:', err);
+      toast.error(err.message || 'Failed to record payment');
     }
-  };
+  }, [selectedInvoice, paymentForm, fetchData]);
 
-  const handleSendInvoice = async (invoice: Invoice) => {
+  const handleSendInvoice = useCallback(async (invoice: Invoice) => {
     try {
-      setInvoices(invoices.map(inv =>
-        inv.invoiceId === invoice.invoiceId ? { ...inv, status: 'sent' } : inv
-      ));
-      toast.success(`Invoice ${invoice.invoiceNumber} sent successfully`);
-    } catch (err) {
-      toast.error('Failed to send invoice');
-    }
-  };
+      const response = await apiClient.post(`/api/legal/billing/invoices/${invoice.invoiceId}/send`);
 
-  const handleDownloadInvoice = (invoice: Invoice) => {
+      if (response.success) {
+        setInvoices((prev) => prev.map(inv =>
+          inv.invoiceId === invoice.invoiceId ? { ...inv, status: 'sent' } : inv
+        ));
+        toast.success(`Invoice ${invoice.invoiceNumber} sent successfully`);
+      } else {
+        throw new Error(response.error?.message || 'Failed to send invoice');
+      }
+    } catch (err: any) {
+      console.error('Error sending invoice:', err);
+      toast.error(err.message || 'Failed to send invoice');
+    }
+  }, []);
+
+  const handleDownloadInvoice = useCallback((invoice: Invoice) => {
     toast.info(`Downloading invoice ${invoice.invoiceNumber}...`);
     // In production, this would generate and download a PDF
-  };
+  }, []);
 
   // ============================================================================
   // EXPORT HANDLERS
   // ============================================================================
 
-  const handleExportTimeEntries = async (format: 'csv' | 'pdf') => {
+  const handleExportTimeEntries = useCallback(async (format: 'csv' | 'pdf') => {
     if (filteredTimeEntries.length === 0) {
-      toast.showError('No Data', 'No time entries to export');
+      toast.error('No time entries to export');
       return;
     }
 
@@ -681,15 +701,16 @@ export const TimeBillingPage: React.FC = () => {
           orientation: 'landscape',
         });
       }
-      toast.showSuccess('Export Complete', `Exported ${filteredTimeEntries.length} time entries as ${format.toUpperCase()}`);
+      toast.success(`Exported ${filteredTimeEntries.length} time entries as ${format.toUpperCase()}`);
     } catch (error: any) {
-      toast.showError('Export Failed', error.message || 'Failed to export time entries');
+      console.error('Error exporting time entries:', error);
+      toast.error(error.message || 'Failed to export time entries');
     }
-  };
+  }, [filteredTimeEntries]);
 
-  const handleExportInvoices = async (format: 'csv' | 'pdf') => {
+  const handleExportInvoices = useCallback(async (format: 'csv' | 'pdf') => {
     if (filteredInvoices.length === 0) {
-      toast.showError('No Data', 'No invoices to export');
+      toast.error('No invoices to export');
       return;
     }
 
@@ -719,17 +740,18 @@ export const TimeBillingPage: React.FC = () => {
           orientation: 'landscape',
         });
       }
-      toast.showSuccess('Export Complete', `Exported ${filteredInvoices.length} invoices as ${format.toUpperCase()}`);
+      toast.success(`Exported ${filteredInvoices.length} invoices as ${format.toUpperCase()}`);
     } catch (error: any) {
-      toast.showError('Export Failed', error.message || 'Failed to export invoices');
+      console.error('Error exporting invoices:', error);
+      toast.error(error.message || 'Failed to export invoices');
     }
-  };
+  }, [filteredInvoices]);
 
   // ============================================================================
   // SELECTION HANDLERS
   // ============================================================================
 
-  const toggleTimeEntrySelection = (entryId: string) => {
+  const toggleTimeEntrySelection = useCallback((entryId: string) => {
     const newSelection = new Set(selectedTimeEntries);
     if (newSelection.has(entryId)) {
       newSelection.delete(entryId);
@@ -737,37 +759,41 @@ export const TimeBillingPage: React.FC = () => {
       newSelection.add(entryId);
     }
     setSelectedTimeEntries(newSelection);
-  };
+  }, [selectedTimeEntries]);
 
-  const toggleAllTimeEntries = () => {
+  const toggleAllTimeEntries = useCallback(() => {
     if (selectedTimeEntries.size === filteredTimeEntries.filter(e => !e.invoiced).length) {
       setSelectedTimeEntries(new Set());
     } else {
       setSelectedTimeEntries(new Set(filteredTimeEntries.filter(e => !e.invoiced).map(e => e.entryId)));
     }
-  };
+  }, [selectedTimeEntries, filteredTimeEntries]);
 
   // ============================================================================
-  // COMPUTED VALUES
+  // COMPUTED VALUES (Memoized for performance)
   // ============================================================================
 
-  const unbilledEntries = timeEntries.filter(e => !e.invoiced && e.billable);
-  const unbilledAmount = unbilledEntries.reduce((sum, e) => sum + e.amount, 0);
-  const unbilledHours = unbilledEntries.reduce((sum, e) => sum + e.hours, 0);
+  const unbilledEntries = useMemo(() => timeEntries.filter(e => !e.invoiced && e.billable), [timeEntries]);
+  const unbilledAmount = useMemo(() => unbilledEntries.reduce((sum, e) => sum + e.amount, 0), [unbilledEntries]);
+  const unbilledHours = useMemo(() => unbilledEntries.reduce((sum, e) => sum + e.hours, 0), [unbilledEntries]);
 
-  const totalInvoiced = invoices.reduce((sum, inv) => sum + inv.total, 0);
-  const totalPaid = invoices.reduce((sum, inv) => sum + inv.amountPaid, 0);
-  const totalOutstanding = totalInvoiced - totalPaid;
+  const totalInvoiced = useMemo(() => invoices.reduce((sum, inv) => sum + inv.total, 0), [invoices]);
+  const totalPaid = useMemo(() => invoices.reduce((sum, inv) => sum + inv.amountPaid, 0), [invoices]);
+  const totalOutstanding = useMemo(() => totalInvoiced - totalPaid, [totalInvoiced, totalPaid]);
 
-  const selectedEntriesTotal = Array.from(selectedTimeEntries)
-    .map(id => timeEntries.find(e => e.entryId === id))
-    .filter(Boolean)
-    .reduce((sum, e) => sum + e!.amount, 0);
+  const selectedEntriesTotal = useMemo(() => {
+    return Array.from(selectedTimeEntries)
+      .map(id => timeEntries.find(e => e.entryId === id))
+      .filter(Boolean)
+      .reduce((sum, e) => sum + e!.amount, 0);
+  }, [selectedTimeEntries, timeEntries]);
 
-  const selectedEntriesHours = Array.from(selectedTimeEntries)
-    .map(id => timeEntries.find(e => e.entryId === id))
-    .filter(Boolean)
-    .reduce((sum, e) => sum + e!.hours, 0);
+  const selectedEntriesHours = useMemo(() => {
+    return Array.from(selectedTimeEntries)
+      .map(id => timeEntries.find(e => e.entryId === id))
+      .filter(Boolean)
+      .reduce((sum, e) => sum + e!.hours, 0);
+  }, [selectedTimeEntries, timeEntries]);
 
   // ============================================================================
   // TABLE COLUMNS
@@ -967,6 +993,31 @@ export const TimeBillingPage: React.FC = () => {
   // RENDER
   // ============================================================================
 
+  // Error state
+  if (error && timeEntries.length === 0 && invoices.length === 0 && !loading) {
+    return (
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+            Time & Billing
+          </h1>
+        </div>
+
+        <LegalCard>
+          <LegalErrorState
+            title="Failed to Load Billing Data"
+            description={error}
+            action={
+              <LegalButton onClick={() => fetchData()} leftIcon={<RefreshCw className="w-4 h-4" />}>
+                Try Again
+              </LegalButton>
+            }
+          />
+        </LegalCard>
+      </div>
+    );
+  }
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -992,6 +1043,16 @@ export const TimeBillingPage: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
+          <LegalButton
+            variant="ghost"
+            size="sm"
+            leftIcon={<RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />}
+            onClick={handleRefresh}
+            disabled={refreshing}
+            title="Refresh billing data"
+          >
+            <span className="hidden sm:inline">Refresh</span>
+          </LegalButton>
           <LegalButton
             variant="secondary"
             leftIcon={<Plus className="w-4 h-4" />}
@@ -1019,8 +1080,17 @@ export const TimeBillingPage: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-red-950/30 border border-red-500/50 rounded-lg text-red-400">
-          {error}
+        <div className="p-4 bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30 rounded-lg text-[var(--legal-error)] flex items-start gap-3">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <p className="font-medium">{error}</p>
+            <button
+              onClick={() => fetchData()}
+              className="text-sm underline hover:no-underline mt-1"
+            >
+              Try again
+            </button>
+          </div>
         </div>
       )}
 
