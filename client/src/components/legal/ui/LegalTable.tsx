@@ -94,11 +94,15 @@ export function LegalTable<T extends Record<string, any>>({
 
   if (loading) {
     return (
-      <div className="bg-gradient-to-br from-[#1e4778]/10 to-[#0f2140]/20 backdrop-blur-md border-2 border-[#1e4778]/40 rounded-2xl shadow-lg p-8 text-center" role="status" aria-live="polite">
+      <div
+        className="bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] rounded-lg shadow-[var(--lf-shadow-sm)] p-8 text-center"
+        role="status"
+        aria-live="polite"
+      >
         <div className="animate-pulse space-y-4">
-          <div className="h-4 bg-[#1e4778]/20 rounded w-3/4 mx-auto"></div>
-          <div className="h-4 bg-[#1e4778]/20 rounded w-1/2 mx-auto"></div>
-          <div className="h-4 bg-[#1e4778]/20 rounded w-5/6 mx-auto"></div>
+          <div className="h-4 bg-[var(--lf-primary)]/20 rounded w-3/4 mx-auto"></div>
+          <div className="h-4 bg-[var(--lf-primary)]/20 rounded w-1/2 mx-auto"></div>
+          <div className="h-4 bg-[var(--lf-primary)]/20 rounded w-5/6 mx-auto"></div>
         </div>
         <span className="sr-only">Loading table data...</span>
       </div>
@@ -107,27 +111,30 @@ export function LegalTable<T extends Record<string, any>>({
 
   if (data.length === 0) {
     return (
-      <div className="bg-gradient-to-br from-[#1e4778]/10 to-[#0f2140]/20 backdrop-blur-md border-2 border-[#1e4778]/40 rounded-2xl shadow-lg p-8 text-center" role="status">
-        <p className="text-gray-400 text-sm">{emptyMessage}</p>
+      <div
+        className="bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] rounded-lg shadow-[var(--lf-shadow-sm)] p-8 text-center"
+        role="status"
+      >
+        <p className="text-[var(--lf-text-muted)] text-sm">{emptyMessage}</p>
       </div>
     );
   }
 
   return (
-    <div className={cn('bg-gradient-to-br from-[#1e4778]/10 to-[#0f2140]/20 backdrop-blur-md border-2 border-[#1e4778]/40 rounded-2xl shadow-lg overflow-hidden', className)}>
+    <div className={cn('bg-[var(--lf-bg-surface)] border border-[var(--lf-border)] rounded-lg shadow-[var(--lf-shadow-sm)] overflow-hidden', className)}>
       <div className="overflow-x-auto">
         <table className="w-full" aria-label={ariaLabel || 'Data table'}>
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
-            <tr className="bg-gradient-to-r from-[#1e4778]/20 to-[#0f2140]/30 border-b-2 border-[#d4a017]/20">
+            <tr className="bg-[var(--lf-bg-base)] border-b border-[var(--lf-border)]">
               {columns.map(column => (
                 <th
                   key={column.key}
                   scope="col"
                   style={{ width: column.width }}
                   className={cn(
-                    'px-6 py-4 text-left text-xs font-bold text-[#d4a017] uppercase tracking-wider',
-                    column.sortable && 'cursor-pointer hover:bg-[#1e4778]/20 transition-colors duration-200',
+                    'px-6 py-4 text-left text-xs font-semibold text-[var(--lf-text-primary)] uppercase tracking-wider',
+                    column.sortable && 'cursor-pointer hover:bg-[var(--lf-bg-hover)] transition-colors duration-200',
                     column.align === 'center' && 'text-center',
                     column.align === 'right' && 'text-right'
                   )}
@@ -135,7 +142,7 @@ export function LegalTable<T extends Record<string, any>>({
                   {column.sortable ? (
                     <button
                       onClick={() => handleSort(column.key)}
-                      className="w-full flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 rounded-lg px-2 py-1 -mx-2 -my-1 transition-all"
+                      className="w-full flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-[var(--lf-accent)] rounded-lg px-2 py-1 -mx-2 -my-1 transition-all"
                       aria-label={getSortAriaLabel(column.label, column.key)}
                       aria-sort={
                         sortBy === column.key ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'
@@ -166,9 +173,9 @@ export function LegalTable<T extends Record<string, any>>({
               <tr
                 key={rowIndex}
                 className={cn(
-                  'border-t border-[#1e4778]/20 transition-all duration-200',
-                  onRowClick && 'cursor-pointer hover:bg-gradient-to-r hover:from-[#1e4778]/15 hover:to-[#d4a017]/10 focus-within:bg-gradient-to-r focus-within:from-[#1e4778]/15 focus-within:to-[#d4a017]/10',
-                  rowIndex % 2 === 1 && 'bg-[#0f2140]/10'
+                  'border-t border-[var(--lf-border)] transition-all duration-200',
+                  onRowClick && 'cursor-pointer hover:bg-[var(--lf-bg-hover)] focus-within:bg-[var(--lf-bg-hover)]',
+                  rowIndex % 2 === 1 && 'bg-[var(--lf-bg-base)]'
                 )}
                 onClick={() => onRowClick?.(row, rowIndex)}
                 onKeyDown={e => handleKeyDown(e, row, rowIndex)}
@@ -180,7 +187,7 @@ export function LegalTable<T extends Record<string, any>>({
                   <td
                     key={column.key}
                     className={cn(
-                      'px-6 py-4 text-sm text-gray-300',
+                      'px-6 py-4 text-sm text-[var(--lf-text-primary)]',
                       column.align === 'center' && 'text-center',
                       column.align === 'right' && 'text-right'
                     )}

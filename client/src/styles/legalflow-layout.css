@@ -78,7 +78,7 @@
 .legalflow-topbar {
   grid-row: 1;
   z-index: var(--lf-z-topbar);
-  background-color: var(--lf-bg-secondary);
+  background-color: var(--lf-bg-surface);
   border-bottom: 1px solid var(--lf-border);
   display: flex;
   align-items: center;
@@ -118,7 +118,7 @@
 }
 
 .legalflow-content::-webkit-scrollbar-track {
-  background: var(--lf-bg-secondary);
+  background: var(--lf-bg-surface);
 }
 
 .legalflow-content::-webkit-scrollbar-thumb {
@@ -148,7 +148,7 @@
   z-index: calc(var(--lf-z-sidebar) + 1);
   width: 24px;
   height: 32px;
-  background-color: var(--lf-bg-secondary);
+  background-color: var(--lf-bg-surface);
   border: 1px solid var(--lf-border);
   border-left: none;
   border-radius: 0 var(--lf-radius-sm) var(--lf-radius-sm) 0;
@@ -344,8 +344,8 @@
   left: calc(100% + 8px);
   top: 50%;
   transform: translateY(-50%);
-  background-color: var(--lf-bg-elevated);
-  color: var(--lf-text);
+  background-color: var(--lf-surface-elevated);
+  color: var(--lf-text-primary);
   padding: var(--lf-space-2) var(--lf-space-3);
   border-radius: var(--lf-radius-md);
   font-size: var(--lf-text-sm);

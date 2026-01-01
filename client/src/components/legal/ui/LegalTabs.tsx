@@ -74,7 +74,7 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
     <div className={cn('w-full', className)}>
       {/* Tab List */}
       <div
-        className={cn('flex gap-1', variant === 'default' && 'border-b-2 border-[#1e4778]/30')}
+        className={cn('flex gap-1', variant === 'default' && 'border-b border-[var(--lf-border)]')}
         role="tablist"
         aria-label="Content tabs"
       >
@@ -91,18 +91,18 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
             onKeyDown={e => handleKeyDown(e, index)}
             disabled={tab.disabled}
             className={cn(
-              'flex items-center gap-2 px-5 py-3 text-sm font-bold transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 rounded-t-xl',
+              'flex items-center gap-2 px-5 py-3 text-sm font-semibold transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[var(--lf-accent)] rounded-t-lg',
               variant === 'default' && [
-                'border-b-2 -mb-0.5',
+                'border-b-2 -mb-px',
                 activeTab === tab.id
-                  ? 'border-[#d4a017] text-[#d4a017] shadow-lg shadow-[#d4a017]/20'
-                  : 'border-transparent text-gray-400 hover:text-white hover:border-[#1e4778]/60 hover:bg-[#1e4778]/10',
+                  ? 'border-[var(--lf-primary)] text-[var(--lf-primary)]'
+                  : 'border-transparent text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-bg-hover)]',
               ],
               variant === 'pills' && [
-                'rounded-xl',
+                'rounded-lg',
                 activeTab === tab.id
-                  ? 'bg-gradient-to-br from-[#d4a017] to-[#e6b422] text-[#0f2140] shadow-lg shadow-[#d4a017]/30'
-                  : 'bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 text-gray-300 hover:bg-[#1e4778]/40 hover:text-white backdrop-blur-sm',
+                  ? 'bg-[var(--lf-primary)] text-[var(--lf-text-inverse)] shadow-sm'
+                  : 'bg-[var(--lf-bg-surface)] text-[var(--lf-text-secondary)] hover:bg-[var(--lf-bg-hover)] hover:text-[var(--lf-text-primary)] border border-[var(--lf-border)]',
               ],
               tab.disabled && 'opacity-40 cursor-not-allowed'
             )}
@@ -112,10 +112,10 @@ export const LegalTabs: React.FC<LegalTabsProps> = ({
             {tab.badge !== undefined && (
               <span
                 className={cn(
-                  'px-2 py-0.5 text-xs font-bold rounded-full',
+                  'px-2 py-0.5 text-xs font-semibold rounded-full',
                   activeTab === tab.id
-                    ? 'bg-[#0f2140]/20 text-[#0f2140]'
-                    : 'bg-[#d4a017]/20 text-[#d4a017]'
+                    ? 'bg-[var(--lf-accent)] text-[var(--lf-text-inverse)]'
+                    : 'bg-[var(--lf-bg-base)] text-[var(--lf-text-secondary)] border border-[var(--lf-border)]'
                 )}
                 aria-label={`${tab.badge} items`}
               >

@@ -285,24 +285,24 @@ export const Dashboard: React.FC = () => {
 
       {/* AI Insights Banner */}
       {loading ? (
-        <LegalCard>
+        <LegalCard padding="lg">
           <LegalSkeleton height={140} />
         </LegalCard>
       ) : aiInsights.length > 0 ? (
-        <LegalCard variant="premium" padding="md" className="border-[var(--legal-accent)]">
-          <div className="flex items-start gap-4">
+        <LegalCard variant="premium" padding="lg" className="border-[var(--legal-accent)]">
+          <div className="flex items-start gap-5">
             <div className="p-3 bg-[var(--legal-accent)]/20 rounded-lg flex-shrink-0">
-              <Sparkles className="w-6 sm:w-8 h-6 sm:h-8 text-[var(--legal-accent)]" />
+              <Sparkles className="w-7 h-7 text-[var(--legal-accent)]" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-base sm:text-lg font-semibold text-[var(--legal-text-primary)] mb-2 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-3 flex items-center gap-2">
                 <span>AI Practice Insights</span>
                 {aiLoading && <RefreshCw className="w-4 h-4 animate-spin text-[var(--legal-accent)]" />}
               </h3>
-              <p className="text-[var(--legal-text-secondary)] text-xs sm:text-sm mb-3">
+              <p className="text-[var(--legal-text-secondary)] text-sm leading-relaxed mb-4 max-w-3xl">
                 {aiInsights[0]?.message || 'AI-powered insights about your practice performance.'}
               </p>
-              <div className="flex gap-2 sm:gap-3 flex-wrap">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {aiInsights.slice(0, 3).map((insight, index) => {
                   const variant =
                     insight.trend === 'up'
@@ -314,12 +314,24 @@ export const Dashboard: React.FC = () => {
                     insight.trend === 'up' ? TrendingUp : insight.trend === 'down' ? AlertCircle : BarChart3;
 
                   return (
-                    <LegalBadge key={index} variant={variant} size="sm" className="flex items-center gap-1">
-                      <Icon className="w-3 h-3" />
-                      <span className="truncate">
-                        {insight.metric}: {insight.value}
-                      </span>
-                    </LegalBadge>
+                    <div
+                      key={index}
+                      className="flex items-center gap-2 p-3 rounded-lg bg-[var(--legal-surface-raised)] border border-[var(--legal-border)]"
+                    >
+                      <Icon className={`w-4 h-4 flex-shrink-0 ${
+                        variant === 'success' ? 'text-[var(--legal-success)]' :
+                        variant === 'danger' ? 'text-[var(--legal-warning)]' :
+                        'text-[var(--legal-text-muted)]'
+                      }`} />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                          {insight.metric}
+                        </p>
+                        <p className="text-sm font-semibold text-[var(--legal-text-primary)] truncate">
+                          {insight.value}
+                        </p>
+                      </div>
+                    </div>
                   );
                 })}
               </div>
@@ -329,16 +341,33 @@ export const Dashboard: React.FC = () => {
       ) : null}
 
       {/* Critical Deadlines Alert */}
-      <LegalCard variant="danger" padding="md">
+      <LegalCard padding="lg" className="border-l-4 border-[var(--legal-warning)] bg-gradient-to-r from-amber-500/5 to-transparent">
         <div className="flex items-start gap-4">
-          <AlertCircle className="w-6 h-6 text-[var(--legal-error)] flex-shrink-0 mt-1" />
+          <div className="p-2.5 bg-[var(--legal-warning)]/15 rounded-lg flex-shrink-0">
+            <AlertCircle className="w-6 h-6 text-[var(--legal-warning)]" />
+          </div>
           <div className="flex-1">
-            <h2 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">Critical Deadlines</h2>
-            <p className="text-[var(--legal-text-secondary)] text-sm mb-3">You have 3 deadlines due in the next 7 days</p>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-error)]/10 border-l-4 border-[var(--legal-error)]">
-                <span className="font-medium text-[var(--legal-text-primary)]">Motion to Dismiss - Smith v. Jones</span>
-                <LegalBadge variant="urgent" size="sm">Due in 2 days</LegalBadge>
+            <div className="flex items-start justify-between gap-4 mb-3">
+              <div>
+                <h2 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-1">Critical Deadlines</h2>
+                <p className="text-[var(--legal-text-secondary)] text-sm">You have 3 deadlines due in the next 7 days</p>
+              </div>
+              <LegalButton
+                variant="secondary"
+                size="sm"
+                leftIcon={<Calendar className="w-4 h-4" />}
+                onClick={() => navigate('/legal/calendar')}
+              >
+                View Calendar
+              </LegalButton>
+            </div>
+            <div className="space-y-2.5 mt-4">
+              <div className="flex items-center justify-between p-3.5 rounded-lg bg-white/50 dark:bg-[var(--legal-surface-raised)] border border-[var(--legal-border)] hover:border-[var(--legal-warning)] hover:shadow-sm transition-all">
+                <div className="flex-1">
+                  <p className="font-medium text-[var(--legal-text-primary)] mb-1">Motion to Dismiss - Smith v. Jones</p>
+                  <p className="text-xs text-[var(--legal-text-muted)]">Case #2024-CV-1234</p>
+                </div>
+                <LegalBadge variant="warning" size="sm" className="ml-4">Due in 2 days</LegalBadge>
               </div>
             </div>
           </div>

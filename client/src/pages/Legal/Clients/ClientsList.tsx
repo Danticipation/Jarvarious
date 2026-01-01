@@ -278,7 +278,8 @@ export const ClientsList: React.FC = () => {
       potential: { variant: 'warning' as const, label: 'Potential' },
       conflict: { variant: 'danger' as const, label: 'Conflict' },
     };
-    const info = variants[status];
+    // Fallback to 'clear' if status is undefined or invalid
+    const info = variants[status] || variants.clear;
     return <LegalBadge variant={info.variant} size="sm">{info.label}</LegalBadge>;
   };
 

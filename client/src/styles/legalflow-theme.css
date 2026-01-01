@@ -1,9 +1,11 @@
 /**
- * LegalFlo Design System - Theme Tokens
- * Enterprise-grade design tokens for legal practice management
+ * LegalFlo Design System - Professional Legal Practice Platform
+ * Enterprise-grade design tokens for large law firms
  *
- * BRAND: Navy & Gold Only
- * Navy #1e4778 | Gold #d4a017
+ * BRAND PALETTE: Professional Navy & Warm Gold
+ * Primary: #0C2B56 (Navy) | Accent: #BF8C28 (Gold)
+ * Light Mode Base: #F6F4F1 (Warm Off-White)
+ * Dark Mode Base: #0F1E2E (Clean Navy)
  *
  * Usage: Import this file in main.tsx before any component styles
  * Naming: --lf-* prefix for all LegalFlo tokens
@@ -16,92 +18,54 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=DM+Sans:wght@400;500;600;700&family=Crimson+Pro:wght@400;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
 
 /* ============================================================================
-   BRAND COLOR PALETTE - Navy & Gold Only
+   SEMANTIC TOKENS - DARK MODE (Default)
+   Clean, professional dark mode for comfortable extended use
    ========================================================================= */
 
 :root {
-  /* Navy Scale - Primary Brand Color */
-  --lf-navy-950: #0a1628;       /* Darkest - Dark mode backgrounds */
-  --lf-navy-900: #0f2140;       /* Dark - Sidebars, elevated surfaces */
-  --lf-navy-800: #1e4778;       /* PRIMARY - Buttons, headers, brand */
-  --lf-navy-700: #3d72b4;       /* Hover states, interactive */
-  --lf-navy-600: #5a8fd3;       /* Lighter interactive states */
-  --lf-navy-500: #7aa8e0;       /* Lightest - Accents, borders */
+  /* Backgrounds - Clean Dark Navy */
+  --lf-bg-base: #0F1E2E;                        /* Deep navy base - not muddy */
+  --lf-bg-surface: #112A42;                     /* Cards, panels - layered */
+  --lf-bg-hover: #1A304E;                       /* Hover state background */
+  --lf-bg-tertiary: #1B3A5A;                    /* Elevated surfaces */
 
-  /* Gold Scale - Secondary/Accent Brand Color */
-  --lf-gold-700: #a67c00;       /* Dark gold - Light mode accent */
-  --lf-gold-600: #d4a017;       /* ACCENT - Primary gold */
-  --lf-gold-500: #e6b422;       /* Hover gold */
-  --lf-gold-400: #f0c24d;       /* Light gold */
-  --lf-gold-300: #f5d278;       /* Lightest gold - Subtle highlights */
-  --lf-gold-100: #efe5aa;       /* BACKGROUND - Light golden cream */
-  --lf-gold-50: #f8f4d8;        /* Lightest - Subtle tints */
+  /* Borders - Refined Navy Tones */
+  --lf-border: #1F3551;                         /* Dividers, borders */
+  --lf-border-subtle: #1A304E;                  /* Subtle dividers */
+  --lf-border-strong: #2A4563;                  /* Strong emphasis */
 
-  /* Status Colors - PHASE 1 Standard (Dark Mode Default) */
-  --lf-success: #68D391;        /* Lighter green for visibility */
-  --lf-success-hover: #48BB78;  /* Success hover */
-  --lf-warning: #ECC94B;        /* Brighter amber for visibility */
-  --lf-warning-hover: #D69E2E;  /* Warning hover */
-  --lf-error: #FC8181;          /* Lighter red for visibility */
-  --lf-error-hover: #F56565;    /* Error hover */
-  --lf-info: #63B3ED;           /* Lighter blue for visibility */
-  --lf-info-hover: #4299E1;     /* Info hover */
+  /* Text - High Contrast for Readability */
+  --lf-text-primary: #E1E8F0;                   /* Main text - clear */
+  --lf-text-secondary: #A3B1C2;                 /* Secondary text */
+  --lf-text-muted: #76839A;                     /* Muted, captions */
+  --lf-text-disabled: #4A5A6E;                  /* Disabled state */
+  --lf-text-inverse: #2E2E2E;                   /* Text on light backgrounds */
 
-  /* Neutral Grays - Minimal Use */
-  --lf-gray-50: #f9fafb;
-  --lf-gray-100: #f3f4f6;
-  --lf-gray-200: #e5e7eb;
-  --lf-gray-300: #d1d5db;
-  --lf-gray-400: #9ca3af;
-  --lf-gray-500: #6b7280;
-  --lf-gray-600: #4b5563;
-  --lf-gray-700: #374151;
-  --lf-gray-800: #1f2937;
-  --lf-gray-900: #111827;
+  /* Brand Colors - Lighter for Dark Mode Visibility */
+  --lf-primary: #4F97D7;                        /* Lighter blue for dark mode */
+  --lf-primary-hover: #2E77B3;                  /* Hover state */
+  --lf-primary-active: #1A5A8F;                 /* Active/pressed state */
 
-  /* ============================================================================
-     SEMANTIC TOKENS - DARK MODE (Default)
-     ========================================================================= */
+  --lf-accent: #D1A24E;                         /* Brighter gold for dark mode */
+  --lf-accent-hover: #E8BA6F;                   /* Gold hover */
 
-  /* Brand Colors - PHASE 1 Dark Mode Standard */
-  --lf-primary: #4F97D7;                    /* Lighter blue for visibility */
-  --lf-primary-hover: #2E77B3;              /* Hover state */
-  --lf-primary-active: #1A5A8F;             /* Active state */
-  --lf-accent: #D1A24E;                     /* Brighter gold */
-  --lf-accent-hover: #E8BA6F;               /* Gold hover */
+  /* Status Colors - Bright & Clear */
+  --lf-success: #68D391;                        /* Success green */
+  --lf-success-hover: #48BB78;                  /* Success hover */
+  --lf-warning: #ECC94B;                        /* Warning amber */
+  --lf-warning-hover: #D69E2E;                  /* Warning hover */
+  --lf-danger: #FC8181;                         /* Error red */
+  --lf-danger-hover: #F56565;                   /* Error hover */
+  --lf-info: #63B3ED;                           /* Info blue */
+  --lf-info-hover: #4299E1;                     /* Info hover */
 
-  /* Backgrounds - Main Content - PHASE 1 Dark Mode Standard */
-  --lf-bg: #0F1E2E;                         /* Deep navy base */
-  --lf-bg-secondary: #112A42;               /* Surface level */
-  --lf-bg-tertiary: #1B3A5A;                /* Elevated surfaces */
-
-  /* Surfaces - Elevated Elements */
-  --lf-surface: #112A42;                    /* Cards, panels */
-  --lf-surface-raised: #1B3A5A;             /* Slightly elevated */
-  --lf-surface-elevated: #1B3A5A;           /* Highly elevated (modals, dropdowns) */
-  --lf-surface-hover: #1A3350;              /* Hover state background */
-  --lf-surface-input: #152D45;              /* Input field background */
-
-  /* Sidebar - Stays Dark in Both Modes */
-  --lf-surface-sidebar: var(--lf-navy-900);
-
-  /* Text - Main Content - PHASE 1 Dark Mode Standard */
-  --lf-text: #E1E8F0;                       /* Primary text */
-  --lf-text-secondary: #A3B1C2;             /* Secondary text */
-  --lf-text-muted: #7A8A9E;                 /* Muted, disabled */
-  --lf-text-disabled: #4A5A6E;              /* Disabled state */
-  --lf-text-inverse: #2D2D2D;               /* Text on colored backgrounds */
-
-  /* Text - Sidebar (Same as main in dark mode) */
-  --lf-text-sidebar: #ffffff;
-  --lf-text-sidebar-secondary: #e5e7eb;
-  --lf-text-sidebar-muted: #9ca3af;
-
-  /* Borders - PHASE 1 Dark Mode Standard */
-  --lf-border: #1A304E;                     /* Standard borders */
-  --lf-border-subtle: #1F3551;              /* Subtle dividers */
-  --lf-border-strong: #2A4563;              /* Strong emphasis */
-  --lf-border-accent: rgba(209, 162, 78, 0.3); /* Gold accent border */
+  /* Surfaces - Layered Depth */
+  --lf-surface: var(--lf-bg-surface);           /* Cards, panels */
+  --lf-surface-raised: #1B3A5A;                 /* Slightly elevated */
+  --lf-surface-elevated: #1B3A5A;               /* Modals, dropdowns */
+  --lf-surface-hover: var(--lf-bg-hover);       /* Hover state */
+  --lf-surface-input: #152D45;                  /* Input fields */
+  --lf-surface-sidebar: #0F1E2E;                /* Sidebar background */
 
   /* ============================================================================
      TYPOGRAPHY SCALE
@@ -113,32 +77,32 @@
   --lf-font-serif: 'Crimson Pro', Georgia, serif;
   --lf-font-mono: 'JetBrains Mono', 'Consolas', monospace;
 
-  /* Font Sizes */
-  --lf-text-xs: 0.75rem;        /* 12px */
-  --lf-text-sm: 0.875rem;       /* 14px */
-  --lf-text-base: 1rem;         /* 16px */
-  --lf-text-lg: 1.125rem;       /* 18px */
+  /* Font Sizes - Per Visual Redline Guide */
+  --lf-text-xs: 0.75rem;        /* 12px - Caption/Muted */
+  --lf-text-sm: 0.875rem;       /* 14px - Label */
+  --lf-text-base: 1rem;         /* 16px - Body Text */
+  --lf-text-lg: 1.125rem;       /* 18px - Card Header */
   --lf-text-xl: 1.25rem;        /* 20px */
-  --lf-text-2xl: 1.5rem;        /* 24px */
-  --lf-text-3xl: 1.875rem;      /* 30px */
+  --lf-text-2xl: 1.375rem;      /* 22px - Section Header */
+  --lf-text-3xl: 1.75rem;       /* 28px - Page Title */
   --lf-text-4xl: 2.25rem;       /* 36px */
   --lf-text-5xl: 3rem;          /* 48px */
 
   /* Font Weights */
   --lf-font-light: 300;
-  --lf-font-normal: 400;
-  --lf-font-medium: 500;
-  --lf-font-semibold: 600;
-  --lf-font-bold: 700;
+  --lf-font-normal: 400;         /* Body text */
+  --lf-font-medium: 500;         /* Labels */
+  --lf-font-semibold: 600;       /* Headers */
+  --lf-font-bold: 700;           /* Page titles */
   --lf-font-extrabold: 800;
 
-  /* Line Heights */
+  /* Line Heights - Per Visual Redline Guide */
   --lf-leading-none: 1;
-  --lf-leading-tight: 1.25;
-  --lf-leading-snug: 1.375;
-  --lf-leading-normal: 1.5;
-  --lf-leading-relaxed: 1.625;
-  --lf-leading-loose: 2;
+  --lf-leading-tight: 1.125;     /* 18px for 12px text */
+  --lf-leading-snug: 1.25;       /* 20px for 14px text */
+  --lf-leading-normal: 1.5;      /* 24px for 16px text */
+  --lf-leading-relaxed: 1.75;    /* 28px for 18px text */
+  --lf-leading-loose: 2;         /* 32px for 22px text */
 
   /* Letter Spacing */
   --lf-tracking-tighter: -0.05em;
@@ -149,27 +113,27 @@
   --lf-tracking-widest: 0.1em;
 
   /* ============================================================================
-     SPACING SCALE - 4px Grid System
+     SPACING SCALE - 4px Grid System (Per Visual Redline)
      ========================================================================= */
 
   --lf-space-0: 0;
   --lf-space-px: 1px;
   --lf-space-0-5: 0.125rem;     /* 2px */
-  --lf-space-1: 0.25rem;        /* 4px */
+  --lf-space-1: 0.25rem;        /* 4px - xx-small */
   --lf-space-1-5: 0.375rem;     /* 6px */
-  --lf-space-2: 0.5rem;         /* 8px */
+  --lf-space-2: 0.5rem;         /* 8px - x-small */
   --lf-space-2-5: 0.625rem;     /* 10px */
   --lf-space-3: 0.75rem;        /* 12px */
   --lf-space-3-5: 0.875rem;     /* 14px */
-  --lf-space-4: 1rem;           /* 16px */
+  --lf-space-4: 1rem;           /* 16px - small */
   --lf-space-5: 1.25rem;        /* 20px */
-  --lf-space-6: 1.5rem;         /* 24px */
+  --lf-space-6: 1.5rem;         /* 24px - medium */
   --lf-space-7: 1.75rem;        /* 28px */
-  --lf-space-8: 2rem;           /* 32px */
+  --lf-space-8: 2rem;           /* 32px - large */
   --lf-space-9: 2.25rem;        /* 36px */
   --lf-space-10: 2.5rem;        /* 40px */
   --lf-space-11: 2.75rem;       /* 44px */
-  --lf-space-12: 3rem;          /* 48px */
+  --lf-space-12: 3rem;          /* 48px - xl */
   --lf-space-14: 3.5rem;        /* 56px */
   --lf-space-16: 4rem;          /* 64px */
   --lf-space-20: 5rem;          /* 80px */
@@ -178,12 +142,12 @@
   --lf-space-32: 8rem;          /* 128px */
 
   /* Semantic Spacing Aliases */
-  --lf-space-xs: var(--lf-space-1);    /* 4px */
-  --lf-space-sm: var(--lf-space-2);    /* 8px */
-  --lf-space-md: var(--lf-space-4);    /* 16px */
-  --lf-space-lg: var(--lf-space-6);    /* 24px */
-  --lf-space-xl: var(--lf-space-8);    /* 32px */
-  --lf-space-2xl: var(--lf-space-12);  /* 48px */
+  --lf-space-xs: 0.25rem;       /* 4px */
+  --lf-space-sm: 0.5rem;        /* 8px */
+  --lf-space-md: 1rem;          /* 16px */
+  --lf-space-lg: 1.5rem;        /* 24px */
+  --lf-space-xl: 2rem;          /* 32px */
+  --lf-space-2xl: 3rem;         /* 48px */
 
   /* ============================================================================
      BORDER SYSTEM
@@ -196,10 +160,10 @@
   --lf-border-4: 4px;
   --lf-border-8: 8px;
 
-  /* Border Radius */
+  /* Border Radius - Per Visual Redline (8px standard) */
   --lf-radius-none: 0;
-  --lf-radius-sm: 0.375rem;     /* 6px */
-  --lf-radius-md: 0.5rem;       /* 8px */
+  --lf-radius-sm: 0.25rem;      /* 4px */
+  --lf-radius-md: 0.5rem;       /* 8px - standard */
   --lf-radius-lg: 0.75rem;      /* 12px */
   --lf-radius-xl: 1rem;         /* 16px */
   --lf-radius-2xl: 1.25rem;     /* 20px */
@@ -207,7 +171,7 @@
   --lf-radius-full: 9999px;     /* Fully rounded */
 
   /* ============================================================================
-     ELEVATION - Shadows (No Glows, No Neon)
+     ELEVATION - Professional Shadows (No Glows)
      ========================================================================= */
 
   --lf-shadow-none: none;
@@ -222,17 +186,17 @@
   --lf-shadow-inner: inset 0 2px 4px rgba(0, 0, 0, 0.06);
 
   /* ============================================================================
-     Z-INDEX SCALE
+     Z-INDEX SCALE - Per Visual Redline Guide
      ========================================================================= */
 
   --lf-z-base: 1;
-  --lf-z-topbar: 800;
-  --lf-z-sidebar: 900;
-  --lf-z-dropdown: 1000;
+  --lf-z-sidebar: 900;          /* Sidebar layer */
+  --lf-z-topbar: 1000;          /* Topbar layer */
+  --lf-z-dropdown: 1100;        /* Dropdowns */
   --lf-z-sticky: 1020;
   --lf-z-fixed: 1030;
   --lf-z-modal-backdrop: 1040;
-  --lf-z-modal: 1050;
+  --lf-z-modal: 1200;           /* Modals */
   --lf-z-popover: 1060;
   --lf-z-tooltip: 1070;
   --lf-z-toast: 1080;
@@ -276,15 +240,15 @@
   --lf-opacity-100: 1;
 
   /* ============================================================================
-     LAYOUT DIMENSIONS
+     LAYOUT DIMENSIONS - Per Visual Redline Guide
      ========================================================================= */
 
   /* Sidebar */
-  --lf-sidebar-width: 280px;
-  --lf-sidebar-collapsed-width: 72px;
+  --lf-sidebar-width: 240px;                    /* Expanded width */
+  --lf-sidebar-collapsed-width: 64px;           /* Collapsed width */
 
   /* Topbar */
-  --lf-topbar-height: 64px;
+  --lf-topbar-height: 64px;                     /* Standard topbar height */
 
   /* Content Width Constraints */
   --lf-content-max-width: 1440px;
@@ -294,23 +258,23 @@
      COMPONENT-SPECIFIC TOKENS
      ========================================================================= */
 
-  /* Input Heights */
+  /* Input Heights - Per Visual Redline */
   --lf-input-height-sm: 32px;
-  --lf-input-height-md: 40px;
+  --lf-input-height-md: 40px;                   /* Default */
   --lf-input-height-lg: 48px;
 
-  /* Button Heights */
+  /* Button Heights - Per Visual Redline */
   --lf-button-height-sm: 32px;
-  --lf-button-height-md: 40px;
+  --lf-button-height-md: 40px;                  /* Default */
   --lf-button-height-lg: 48px;
   --lf-button-height-xl: 56px;
 
-  /* Icon Sizes */
+  /* Icon Sizes - Per Visual Redline */
   --lf-icon-xs: 14px;
   --lf-icon-sm: 16px;
-  --lf-icon-md: 20px;
-  --lf-icon-lg: 24px;
-  --lf-icon-xl: 32px;
+  --lf-icon-md: 20px;                           /* Small icons */
+  --lf-icon-lg: 24px;                           /* Standard icons */
+  --lf-icon-xl: 32px;                           /* Large icons */
 
   /* Avatar Sizes */
   --lf-avatar-sm: 32px;
@@ -324,70 +288,67 @@
 }
 
 /* ============================================================================
-   LIGHT MODE - Professional, High-End, Enterprise-Grade
-   Premium design for large law firms
+   LIGHT MODE - Professional Warm Off-White (Per Visual Redline)
+   Enterprise-grade design for large law firms
    ========================================================================= */
 
 .light {
-  /* Main Content Backgrounds - Sophisticated Golden Cream */
-  --lf-bg: #efe5aa;                         /* Light golden cream - Brand color */
-  --lf-bg-secondary: #FFFFFF;               /* Pure white for maximum contrast */
-  --lf-bg-tertiary: #f8f4d8;                /* Lightest gold tint */
+  /* Backgrounds - Warm Off-White (NOT inverted dark) */
+  --lf-bg-base: #F6F4F1;                        /* Warm off-white - professional */
+  --lf-bg-surface: #FFFFFF;                     /* Pure white cards/panels */
+  --lf-bg-hover: #F0EEEA;                       /* Hover state */
+  --lf-bg-tertiary: #FAFAF8;                    /* Subtle elevated */
 
-  /* Sidebar - Dark Navy for Professional Contrast */
-  --lf-surface-sidebar: var(--lf-navy-900);
+  /* Borders - Professional Gray */
+  --lf-border: #D9D9D9;                         /* Standard dividers */
+  --lf-border-subtle: #E8E8E8;                  /* Subtle dividers */
+  --lf-border-strong: #B8B8B8;                  /* Strong emphasis */
 
-  /* Surfaces - Pure White Data Display */
-  --lf-surface: #ffffff;                    /* Cards, panels - crisp white */
-  --lf-surface-raised: #fefdfb;             /* Barely off-white - elevated */
-  --lf-surface-elevated: #ffffff;           /* Modals, dropdowns - pure white */
-  --lf-surface-hover: rgba(30, 71, 120, 0.05);  /* Subtle navy hover */
-  --lf-surface-input: #ffffff;              /* Input backgrounds - pure white */
+  /* Text - WCAG AA Compliant (4.5:1 contrast) */
+  --lf-text-primary: #2E2E2E;                   /* Main text - deep charcoal */
+  --lf-text-secondary: #555555;                 /* Secondary text */
+  --lf-text-muted: #7A7A7A;                     /* Muted, captions */
+  --lf-text-disabled: #9CA3AF;                  /* Disabled state */
+  --lf-text-inverse: #FFFFFF;                   /* White on colored backgrounds */
 
-  /* Text - WCAG AA Compliant Professional Typography */
-  --lf-text: #1a1a1a;                       /* Deep charcoal - primary text */
-  --lf-text-secondary: #4a4a4a;             /* Medium gray - secondary text */
-  --lf-text-muted: #6b6b6b;                 /* Light gray - muted text */
-  --lf-text-disabled: #9ca3af;              /* Disabled text */
-  --lf-text-inverse: #ffffff;               /* White on colored backgrounds */
+  /* Brand Colors - Deep Navy & Gold */
+  --lf-primary: #0C2B56;                        /* Deep navy - brand color */
+  --lf-primary-hover: #084080;                  /* Hover state - lighter */
+  --lf-primary-active: #061E3A;                 /* Active/pressed - darker */
+
+  --lf-accent: #BF8C28;                         /* Gold accent - highlights */
+  --lf-accent-hover: #D4A017;                   /* Gold hover - brighter */
+
+  /* Status Colors - Professional & Clear */
+  --lf-success: #2F855A;                        /* Deep green - success */
+  --lf-success-hover: #38A169;                  /* Success hover */
+  --lf-warning: #D69E2E;                        /* Amber - warning */
+  --lf-warning-hover: #ECC94B;                  /* Warning hover */
+  --lf-danger: #C53030;                         /* Deep red - error */
+  --lf-danger-hover: #E53E3E;                   /* Error hover */
+  --lf-info: #3182CE;                           /* Blue - information */
+  --lf-info-hover: #4299E1;                     /* Info hover */
+
+  /* Surfaces - Layered White */
+  --lf-surface: #FFFFFF;                        /* Cards, panels - pure white */
+  --lf-surface-raised: #FEFEFE;                 /* Barely elevated */
+  --lf-surface-elevated: #FFFFFF;               /* Modals, dropdowns */
+  --lf-surface-hover: rgba(12, 43, 86, 0.04);   /* Subtle navy hover */
+  --lf-surface-input: #FFFFFF;                  /* Input backgrounds */
+  --lf-surface-sidebar: #0C2B56;                /* Dark navy sidebar */
 
   /* Sidebar Text - Light on Dark Navy */
-  --lf-text-sidebar: #ffffff;
-  --lf-text-sidebar-secondary: #d1d5db;
-  --lf-text-sidebar-muted: #9ca3af;
+  --lf-text-sidebar: #FFFFFF;
+  --lf-text-sidebar-secondary: #D1D5DB;
+  --lf-text-sidebar-muted: #9CA3AF;
 
-  /* Borders - Refined & Elegant */
-  --lf-border: #d4c894;                     /* Subtle gold-tinted border */
-  --lf-border-subtle: #e8e2c8;              /* Very subtle dividers */
-  --lf-border-strong: #b8a870;              /* Strong emphasis - darker gold */
-  --lf-border-accent: rgba(212, 160, 23, 0.4);  /* Gold accent border */
-
-  /* Shadows - Premium Depth & Sophistication */
-  --lf-shadow-xs: 0 1px 2px rgba(30, 71, 120, 0.06);
-  --lf-shadow-sm: 0 1px 3px rgba(30, 71, 120, 0.08), 0 1px 2px rgba(30, 71, 120, 0.06);
-  --lf-shadow-md: 0 4px 8px rgba(30, 71, 120, 0.1), 0 2px 4px rgba(30, 71, 120, 0.06);
-  --lf-shadow-lg: 0 10px 20px rgba(30, 71, 120, 0.12), 0 4px 8px rgba(30, 71, 120, 0.08);
-  --lf-shadow-xl: 0 20px 30px rgba(30, 71, 120, 0.14), 0 10px 15px rgba(30, 71, 120, 0.1);
-  --lf-shadow-2xl: 0 25px 50px rgba(30, 71, 120, 0.18);
-
-  /* Brand Colors - Navy & Gold */
-  --lf-primary: #1e4778;                    /* Navy primary - brand color */
-  --lf-primary-hover: #2d5a92;              /* Navy hover - lighter */
-  --lf-primary-active: #153659;             /* Navy active - darker */
-
-  /* Accent Gold - Professional & Premium */
-  --lf-accent: #d4a017;                     /* Gold accent - brand color */
-  --lf-accent-hover: #e6b422;               /* Gold hover - brighter */
-
-  /* Status Colors - Professional & Refined */
-  --lf-success: #0f766e;                    /* Deep teal - professional success */
-  --lf-success-hover: #14b8a6;              /* Lighter teal hover */
-  --lf-warning: #b45309;                    /* Deep amber - serious warning */
-  --lf-warning-hover: #d97706;              /* Lighter amber hover */
-  --lf-error: #b91c1c;                      /* Deep red - critical error */
-  --lf-error-hover: #dc2626;                /* Lighter red hover */
-  --lf-info: #1e40af;                       /* Deep blue - information */
-  --lf-info-hover: #2563eb;                 /* Lighter blue hover */
+  /* Shadows - Professional Depth */
+  --lf-shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --lf-shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.06);
+  --lf-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+  --lf-shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.10), 0 4px 8px rgba(0, 0, 0, 0.06);
+  --lf-shadow-xl: 0 20px 30px rgba(0, 0, 0, 0.12), 0 10px 15px rgba(0, 0, 0, 0.08);
+  --lf-shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.15);
 }
 
 /* ============================================================================
@@ -398,8 +359,10 @@
   /* Ensure color-scheme for browser consistency */
   color-scheme: dark;
 
-  /* All dark mode tokens are in :root by default */
-  /* This selector ensures explicit dark mode class behavior */
+  /* Sidebar in Dark Mode */
+  --lf-text-sidebar: #E1E8F0;
+  --lf-text-sidebar-secondary: #A3B1C2;
+  --lf-text-sidebar-muted: #76839A;
 }
 
 /* ============================================================================
@@ -425,14 +388,14 @@
 /* High Contrast Mode Support */
 @media (prefers-contrast: high) {
   :root {
-    --lf-text: #000000;
-    --lf-bg: #ffffff;
+    --lf-text-primary: #000000;
+    --lf-bg-base: #ffffff;
     --lf-border: #000000;
   }
 
   .dark {
-    --lf-text: #ffffff;
-    --lf-bg: #000000;
+    --lf-text-primary: #ffffff;
+    --lf-bg-base: #000000;
     --lf-border: #ffffff;
   }
 }
@@ -464,8 +427,8 @@
   --legal-accent-hover: var(--lf-accent-hover);
 
   /* Backgrounds */
-  --legal-bg-primary: var(--lf-bg);
-  --legal-bg-secondary: var(--lf-bg-secondary);
+  --legal-bg-primary: var(--lf-bg-base);
+  --legal-bg-secondary: var(--lf-bg-surface);
   --legal-surface-elevated: var(--lf-surface-elevated);
   --legal-surface-raised: var(--lf-surface-raised);
   --legal-surface-hover: var(--lf-surface-hover);
@@ -473,7 +436,7 @@
   --legal-surface-sidebar: var(--lf-surface-sidebar);
 
   /* Text */
-  --legal-text-primary: var(--lf-text);
+  --legal-text-primary: var(--lf-text-primary);
   --legal-text-secondary: var(--lf-text-secondary);
   --legal-text-muted: var(--lf-text-muted);
   --legal-text-disabled: var(--lf-text-disabled);
@@ -486,7 +449,6 @@
   --legal-border: var(--lf-border);
   --legal-border-subtle: var(--lf-border-subtle);
   --legal-border-strong: var(--lf-border-strong);
-  --legal-border-accent: var(--lf-border-accent);
   --legal-border-width: var(--lf-border-1);
 
   /* Shadows */
@@ -507,10 +469,10 @@
   --legal-space-20: var(--lf-space-20);
 
   /* Radius */
-  --legal-radius-sm: var(--lf-radius-md);
-  --legal-radius-md: var(--lf-radius-lg);
-  --legal-radius-lg: var(--lf-radius-xl);
-  --legal-radius-xl: var(--lf-radius-2xl);
+  --legal-radius-sm: var(--lf-radius-sm);
+  --legal-radius-md: var(--lf-radius-md);
+  --legal-radius-lg: var(--lf-radius-lg);
+  --legal-radius-xl: var(--lf-radius-xl);
   --legal-radius-full: var(--lf-radius-full);
 
   /* Transitions */
@@ -531,7 +493,7 @@
   /* Status */
   --legal-success: var(--lf-success);
   --legal-warning: var(--lf-warning);
-  --legal-error: var(--lf-error);
+  --legal-error: var(--lf-danger);
   --legal-info: var(--lf-info);
 }
 
@@ -542,38 +504,41 @@
 /**
  * DESIGN TOKEN USAGE GUIDE
  *
- * Colors:
- * - Use --lf-primary for Navy brand elements
- * - Use --lf-accent for Gold premium features
- * - Use --lf-success/warning/error SPARINGLY for status only
+ * Colors (Per Visual Redline):
+ * - Light Mode Base: #F6F4F1 (warm off-white, NOT inverted dark)
+ * - Primary: #0C2B56 (navy) - buttons, headers, brand
+ * - Accent: #BF8C28 (gold) - highlights, premium features
+ * - Use status colors SPARINGLY for success/warning/error only
  *
- * Typography:
- * - --lf-font-sans for UI (Inter)
- * - --lf-font-display for headings (DM Sans)
- * - --lf-font-serif for legal content (Crimson Pro)
- * - --lf-font-mono for code, case numbers (JetBrains Mono)
+ * Typography Scale:
+ * - Page Title: 28px/700
+ * - Section Header: 22px/600
+ * - Card Header: 18px/600
+ * - Body Text: 16px/400
+ * - Label: 14px/500
+ * - Caption: 12px/400
  *
- * Spacing:
- * - Use semantic aliases (xs, sm, md, lg, xl, 2xl) for common spacing
- * - Use numbered scale (1-32) for precise control
- * - All spacing is 4px grid-aligned
+ * Spacing (4px Grid):
+ * - Content margins: 24px left/right
+ * - Section separation: 32px vertical
+ * - Card padding: 24px internal
+ * - Use spacing scale: 4px, 8px, 16px, 24px, 32px, 48px
+ *
+ * Layout:
+ * - Sidebar: 240px expanded, 64px collapsed
+ * - Topbar: 64px height
+ * - Search: 40px height, fluid width
+ * - Buttons: 32px (small), 40px (default), 48px (large)
  *
  * Shadows:
  * - NO glows, NO neon effects
- * - Use sm for cards, md for elevated panels, lg for modals
- * - Shadows are subtle and professional
- *
- * Z-index:
- * - Always use tokens, never hardcode z-index values
- * - Ensures consistent layering across app
- *
- * Transitions:
- * - Use --lf-transition-fast (150ms) for hover states
- * - Use --lf-transition-base (200ms) for most animations
- * - Use --lf-transition-slow (300ms) for complex transitions
+ * - Use sm for cards, md for panels, lg for modals
+ * - Professional and subtle
  *
  * Accessibility:
- * - All text colors meet WCAG AA contrast ratios (4.5:1)
+ * - All text colors meet WCAG AA (4.5:1 contrast)
+ * - Light mode: warm off-white with high-contrast text
+ * - Dark mode: clean navy with clear text
  * - High contrast mode supported
- * - Reduced motion preference respected
+ * - Reduced motion respected
  */

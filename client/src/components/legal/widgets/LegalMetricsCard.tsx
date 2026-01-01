@@ -88,22 +88,22 @@ export const LegalMetricsCard: React.FC<LegalMetricsCardProps> = ({
   return (
     <LegalCard
       variant={variant}
-      padding="md"
+      padding="lg"
       hoverable={!!onClick}
       className={cn('transition-all duration-200', className)}
       onClick={onClick}
     >
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-legal-text-muted text-sm font-medium mb-2">{title}</p>
-          <p className="text-3xl font-bold text-legal-text-primary mb-1">{value}</p>
-          {subtitle && <p className="text-legal-text-secondary text-xs">{subtitle}</p>}
+      <div className="flex items-start justify-between gap-4">
+        <div className="flex-1 min-w-0">
+          <p className="text-legal-text-muted text-sm font-medium mb-3 uppercase tracking-wide">{title}</p>
+          <p className="text-[32px] leading-none font-bold text-legal-text-primary mb-2">{value}</p>
+          {subtitle && <p className="text-legal-text-secondary text-sm">{subtitle}</p>}
         </div>
 
         {Icon && (
           <div
             className={cn(
-              'p-3 rounded-lg',
+              'p-3 rounded-lg flex-shrink-0',
               variant === 'premium' && 'bg-legal-gold/20',
               variant === 'success' && 'bg-legal-status-active/20',
               variant === 'danger' && 'bg-legal-status-urgent/20',
@@ -124,10 +124,10 @@ export const LegalMetricsCard: React.FC<LegalMetricsCardProps> = ({
       </div>
 
       {trend && (
-        <div className={cn('flex items-center gap-1 mt-3', getTrendColor())}>
+        <div className={cn('flex items-center gap-1.5 mt-4 pt-3 border-t border-[var(--legal-border)]', getTrendColor())}>
           {TrendIcon && <TrendIcon className="w-4 h-4" />}
           <span className="text-sm font-semibold">{trend.value}</span>
-          {trend.label && <span className="text-xs text-legal-text-muted ml-1">{trend.label}</span>}
+          {trend.label && <span className="text-sm text-legal-text-muted ml-1">{trend.label}</span>}
         </div>
       )}
     </LegalCard>

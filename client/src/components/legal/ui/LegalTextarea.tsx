@@ -33,9 +33,9 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={textareaId} className="block mb-2 text-sm font-bold text-white tracking-wide">
+          <label htmlFor={textareaId} className="block mb-2 text-sm font-medium text-[var(--lf-text-primary)] tracking-wide">
             {label}
-            {required && <span className="text-red-400 ml-1" aria-label="required">*</span>}
+            {required && <span className="text-[var(--lf-danger)] ml-1" aria-label="required">*</span>}
           </label>
         )}
 
@@ -53,11 +53,11 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
             showCharCount && maxLength && charCountId
           )}
           className={cn(
-            'legal-textarea w-full bg-gradient-to-br from-[#1e4778]/20 to-[#0f2140]/30 border-2 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-400 transition-all duration-300 resize-y min-h-[120px] backdrop-blur-sm',
-            'focus:outline-none focus:ring-2 focus:ring-[#d4a017]/50 focus:shadow-lg focus:shadow-[#d4a017]/20',
+            'legal-textarea w-full bg-[var(--lf-surface-input)] border rounded-lg px-4 py-3 text-sm text-[var(--lf-text-primary)] placeholder:text-[var(--lf-text-muted)] transition-all duration-200 resize-y min-h-[120px]',
+            'focus:outline-none focus:ring-2 focus:ring-[var(--lf-accent)] focus:border-[var(--lf-accent)]',
             error
-              ? 'border-red-500/60 focus:border-red-500'
-              : 'border-[#1e4778]/40 focus:border-[#d4a017] hover:border-[#1e4778]/60',
+              ? 'border-[var(--lf-danger)] focus:border-[var(--lf-danger)] focus:ring-[var(--lf-danger)]'
+              : 'border-[var(--lf-border)] hover:border-[var(--lf-border-strong)]',
             disabled && 'opacity-40 cursor-not-allowed',
             className
           )}
@@ -67,21 +67,21 @@ export const LegalTextarea = React.forwardRef<HTMLTextAreaElement, LegalTextarea
         <div className="flex items-center justify-between mt-2">
           <div className="flex-1">
             {error && (
-              <p id={errorId} className="text-xs text-red-400 font-semibold flex items-center gap-1" role="alert">
-                <span className="inline-block w-1 h-1 bg-red-400 rounded-full"></span>
+              <p id={errorId} className="text-xs text-[var(--lf-danger)] font-medium flex items-center gap-1" role="alert">
+                <span className="inline-block w-1 h-1 bg-[var(--lf-danger)] rounded-full"></span>
                 {error}
               </p>
             )}
 
             {!error && helperText && (
-              <p id={helperTextId} className="text-xs text-gray-400">
+              <p id={helperTextId} className="text-xs text-[var(--lf-text-muted)]">
                 {helperText}
               </p>
             )}
           </div>
 
           {showCharCount && maxLength && (
-            <p id={charCountId} className="text-xs text-[#d4a017] font-semibold ml-4 tabular-nums" aria-live="polite">
+            <p id={charCountId} className="text-xs text-[var(--lf-text-secondary)] font-medium ml-4 tabular-nums" aria-live="polite">
               {charCount} / {maxLength}
             </p>
           )}
