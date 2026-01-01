@@ -243,7 +243,7 @@ export const LegalLayout: React.FC = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+        <nav className="flex-1 pt-6 pb-4 px-3 space-y-1 overflow-y-auto">
           {navigationItems.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.path);
@@ -253,9 +253,9 @@ export const LegalLayout: React.FC = () => {
                 key={item.id}
                 to={item.path}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors duration-150 font-medium relative',
+                  'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-150 font-medium relative group',
                   active
-                    ? 'bg-[var(--legal-primary)] text-white'
+                    ? 'bg-[var(--legal-primary)] text-white shadow-sm'
                     : 'text-[var(--legal-text-sidebar-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-sidebar-primary)]',
                   sidebarCollapsed && 'justify-center px-3'
                 )}
@@ -263,7 +263,7 @@ export const LegalLayout: React.FC = () => {
               >
                 {/* Active indicator */}
                 {active && (
-                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[var(--legal-gold)] rounded-r-full" />
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-[var(--legal-gold)] rounded-r-full" />
                 )}
 
                 <Icon
@@ -271,7 +271,7 @@ export const LegalLayout: React.FC = () => {
                   strokeWidth={active ? 2.5 : 2}
                 />
                 {!sidebarCollapsed && (
-                  <span className="text-sm">{item.label}</span>
+                  <span className="text-[15px]">{item.label}</span>
                 )}
               </Link>
             );
@@ -311,13 +311,13 @@ export const LegalLayout: React.FC = () => {
       {/* HEADER */}
       {/* ================================================================== */}
       <header
-        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-6 sticky top-0"
+        className="h-20 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)] flex items-center justify-between px-8 sticky top-0"
         style={{ gridArea: 'header', zIndex: 'var(--legal-z-sticky)' }}
       >
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 mr-4"
+          className="lg:hidden w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 mr-4"
           aria-label="Toggle mobile menu"
         >
           {mobileMenuOpen ? (
@@ -343,12 +343,13 @@ export const LegalLayout: React.FC = () => {
         </div>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3 ml-6">
+        <div className="flex items-center gap-2 ml-8">
           {/* AI Support Button */}
           <button
             onClick={() => setShowAISupport(true)}
-            className="p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+            className="w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
             title="AI Support - Get Help"
+            aria-label="Open AI Support"
           >
             <MessageSquare className="w-5 h-5" strokeWidth={2} />
           </button>
@@ -360,10 +361,11 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={notificationsRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="p-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 relative"
+              className="w-11 h-11 flex items-center justify-center text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150 relative"
+              aria-label="View notifications"
             >
               <Bell className="w-5 h-5" strokeWidth={2} />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
+              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
             </button>
 
             {/* Notifications Dropdown */}
@@ -410,9 +412,10 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={profileMenuRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-2 px-3 py-2 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+              className="flex items-center gap-3 pl-3 pr-4 h-11 text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] rounded-lg transition-colors duration-150"
+              aria-label="Open profile menu"
             >
-              <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)] flex items-center justify-center font-semibold text-white text-sm">
+              <div className="w-9 h-9 rounded-full bg-[var(--legal-primary)] flex items-center justify-center font-semibold text-white text-sm flex-shrink-0">
                 JD
               </div>
               <span className="text-sm font-medium hidden sm:inline">John Doe</span>
