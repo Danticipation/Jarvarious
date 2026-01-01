@@ -256,11 +256,32 @@ export const DocumentsList: React.FC = () => {
     });
   }, [documents, searchQuery, documentTypeFilter]);
 
-  const handleFileUpload = async (files: File[]) => {
-    console.log('Uploading files:', files);
-    // Simulate upload
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-  };
+  const handleFileUpload = useCallback(async (files: File[]) => {
+    try {
+      const formData = new FormData();
+      files.forEach((file) => {
+        formData.append('files', file);
+      });
+
+      const response = await apiClient.post<Document[]>('/api/legal/documents/upload', formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+      });
+
+      if (response.success && response.data) {
+        setDocuments((prev) => [...response.data!, ...prev]);
+        setUploadModalOpen(false);
+        toast.success(`${files.length} document(s) uploaded successfully`);
+        fetchDocuments(false);
+      } else {
+        throw new Error(response.error?.message || 'Failed to upload documents');
+      }
+    } catch (err: any) {
+      console.error('Error uploading documents:', err);
+      toast.error(err.message || 'Failed to upload documents');
+    }
+  }, [fetchDocuments]);
 
   // ============================================================================
   // RENDER
@@ -378,16 +399,22 @@ export const DocumentsList: React.FC = () => {
       </LegalCard>
 
       {/* Documents Grid/List */}
-      {filteredDocuments.length === 0 ? (
+      {loading ? (
         <LegalCard padding="lg">
-          <div className="text-center py-12">
-            <FileText className="w-16 h-16 mx-auto mb-4 text-[var(--legal-text-muted)] opacity-50" />
-            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">No documents found</h3>
-            <p className="text-[var(--legal-text-secondary)] mb-6">Upload your first document to get started</p>
-            <LegalButton variant="primary" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setUploadModalOpen(true)}>
-              Upload Document
-            </LegalButton>
-          </div>
+          <LegalSkeleton count={6} height={200} />
+        </LegalCard>
+      ) : filteredDocuments.length === 0 ? (
+        <LegalCard padding="lg">
+          <LegalEmptyState
+            icon={<FileText className="w-16 h-16" />}
+            title="No documents found"
+            description={searchQuery || documentTypeFilter !== 'all' ? 'Try adjusting your search filters' : 'Upload your first document to get started'}
+            action={
+              <LegalButton variant="primary" leftIcon={<Upload className="w-4 h-4" />} onClick={() => setUploadModalOpen(true)}>
+                Upload Document
+              </LegalButton>
+            }
+          />
         </LegalCard>
       ) : viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
