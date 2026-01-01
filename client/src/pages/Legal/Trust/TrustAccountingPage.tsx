@@ -694,46 +694,64 @@ export const TrustAccountingPage: React.FC = () => {
 
       {/* Compliance Alert */}
       {complianceStatus === 'compliant' ? (
-        <LegalCard variant="success" padding="md">
-          <div className="flex items-center gap-3">
-            <CheckCircle className="w-6 h-6 text-green-400" />
+        <LegalCard padding="lg" className="border-l-4 border-[var(--legal-success)] bg-gradient-to-r from-green-500/5 to-transparent">
+          <div className="flex items-start gap-5">
+            <div className="p-3 bg-[var(--legal-success)]/15 rounded-lg flex-shrink-0">
+              <CheckCircle className="w-7 h-7 text-[var(--legal-success)]" />
+            </div>
             <div className="flex-1">
-              <h3 className="text-[var(--legal-text-primary)] font-semibold">Trust Account Compliant</h3>
-              <p className="text-[var(--legal-text-secondary)] text-sm">
-                All IOLTA requirements met. Last reconciliation: {formatDate(reconciliation.lastReconciledDate)}
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-[var(--legal-text-muted)]">Book Balance</p>
-              <p className="text-xl font-bold text-green-400">{formatCurrency(totalTrustBalance)}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-sm text-[var(--legal-text-muted)]">Client Ledger</p>
-              <p className="text-xl font-bold text-green-400">
-                {formatCurrency(clientBalances.reduce((sum, cb) => sum + cb.balance, 0))}
-              </p>
+              <div className="flex items-start justify-between gap-6 mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-1">Trust Account Compliant</h3>
+                  <p className="text-[var(--legal-text-secondary)] text-sm">
+                    All IOLTA requirements met. Last reconciliation: {formatDate(reconciliation.lastReconciledDate)}
+                  </p>
+                </div>
+                <LegalBadge variant="success" size="sm" className="flex-shrink-0">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Verified
+                </LegalBadge>
+              </div>
+              <div className="grid grid-cols-2 gap-6">
+                <div className="p-4 rounded-lg bg-[var(--legal-surface-raised)] border border-[var(--legal-border)]">
+                  <p className="text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide mb-2">Book Balance</p>
+                  <p className="text-2xl font-bold text-[var(--legal-success)]">{formatCurrency(totalTrustBalance)}</p>
+                </div>
+                <div className="p-4 rounded-lg bg-[var(--legal-surface-raised)] border border-[var(--legal-border)]">
+                  <p className="text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide mb-2">Client Ledger</p>
+                  <p className="text-2xl font-bold text-[var(--legal-success)]">
+                    {formatCurrency(clientBalances.reduce((sum, cb) => sum + cb.balance, 0))}
+                  </p>
+                </div>
+              </div>
             </div>
           </div>
         </LegalCard>
       ) : (
-        <LegalCard variant="danger" padding="md">
-          <div className="flex items-center gap-3">
-            <AlertCircle className="w-6 h-6 text-red-400" />
+        <LegalCard padding="lg" className="border-l-4 border-[var(--legal-error)] bg-gradient-to-r from-red-500/5 to-transparent">
+          <div className="flex items-start gap-5">
+            <div className="p-3 bg-[var(--legal-error)]/15 rounded-lg flex-shrink-0">
+              <AlertCircle className="w-7 h-7 text-[var(--legal-error)]" />
+            </div>
             <div className="flex-1">
-              <h3 className="text-[var(--legal-text-primary)] font-semibold">Balance Discrepancy Detected</h3>
-              <p className="text-[var(--legal-text-secondary)] text-sm">
-                Book balance does not match client ledger total. Please review and reconcile.
-              </p>
+              <div className="flex items-start justify-between gap-6 mb-4">
+                <div>
+                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-1">Balance Discrepancy Detected</h3>
+                  <p className="text-[var(--legal-text-secondary)] text-sm">
+                    Book balance does not match client ledger total. Please review and reconcile.
+                  </p>
+                </div>
+                <LegalButton variant="danger" size="sm" onClick={handleStartReconciliation} leftIcon={<RefreshCw className="w-4 h-4" />}>
+                  Reconcile Now
+                </LegalButton>
+              </div>
+              <div className="p-4 rounded-lg bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30">
+                <p className="text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide mb-2">Difference</p>
+                <p className="text-2xl font-bold text-[var(--legal-error)]">
+                  {formatCurrency(Math.abs(totalTrustBalance - clientBalances.reduce((sum, cb) => sum + cb.balance, 0)))}
+                </p>
+              </div>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-[var(--legal-text-muted)]">Difference</p>
-              <p className="text-xl font-bold text-red-400">
-                {formatCurrency(Math.abs(totalTrustBalance - clientBalances.reduce((sum, cb) => sum + cb.balance, 0)))}
-              </p>
-            </div>
-            <LegalButton variant="danger" onClick={handleStartReconciliation}>
-              Reconcile Now
-            </LegalButton>
           </div>
         </LegalCard>
       )}
