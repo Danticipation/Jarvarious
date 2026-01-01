@@ -1,0 +1,310 @@
+/**
+ * Smoke Tests: Navigation & Core Features
+ * High-level tests to ensure critical user paths work
+ */
+
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen, userEvent, renderWithProviders } from '@/test/test-utils';
+import { LegalBreadcrumb } from '@/components/legal/ui/LegalBreadcrumb';
+import { LegalGlobalSearch } from '@/components/legal/ui/LegalGlobalSearch';
+import { FileText, Users, Scale } from 'lucide-react';
+
+describe('Smoke Tests: Navigation', () => {
+  describe('Breadcrumb Navigation', () => {
+    it('renders breadcrumb trail', () => {
+      render(
+        <LegalBreadcrumb
+          items={[
+            { label: 'Matters', href: '/legal/matters' },
+            { label: 'Smith v. Johnson', href: '/legal/matters/123' },
+            { label: 'Documents' },
+          ]}
+        />
+      );
+
+      expect(screen.getByText('Home')).toBeInTheDocument();
+      expect(screen.getByText('Matters')).toBeInTheDocument();
+      expect(screen.getByText('Smith v. Johnson')).toBeInTheDocument();
+      expect(screen.getByText('Documents')).toBeInTheDocument();
+    });
+
+    it('renders breadcrumb links', () => {
+      render(
+        <LegalBreadcrumb
+          items={[
+            { label: 'Matters', href: '/legal/matters' },
+            { label: 'Current Matter' },
+          ]}
+        />
+      );
+
+      const mattersLink = screen.getByRole('link', { name: /matters/i });
+      expect(mattersLink).toHaveAttribute('href', '/legal/matters');
+    });
+
+    it('marks last item as current page', () => {
+      render(
+        <LegalBreadcrumb
+          items={[
+            { label: 'Matters', href: '/legal/matters' },
+            { label: 'Current Page' },
+          ]}
+        />
+      );
+
+      const currentPage = screen.getByText('Current Page');
+      expect(currentPage).toHaveAttribute('aria-current', 'page');
+    });
+
+    it('includes custom icons', () => {
+      render(
+        <LegalBreadcrumb
+          items={[
+            {
+              label: 'Documents',
+              href: '/legal/documents',
+              icon: <FileText data-testid="doc-icon" />,
+            },
+            { label: 'Current' },
+          ]}
+        />
+      );
+
+      expect(screen.getByTestId('doc-icon')).toBeInTheDocument();
+    });
+
+    it('can hide home link', () => {
+      render(
+        <LegalBreadcrumb
+          items={[{ label: 'Matters', href: '/legal/matters' }]}
+          showHome={false}
+        />
+      );
+
+      expect(screen.queryByText('Home')).not.toBeInTheDocument();
+      expect(screen.getByText('Matters')).toBeInTheDocument();
+    });
+  });
+
+  describe('Global Search', () => {
+    it('renders search input', () => {
+      render(<LegalGlobalSearch />);
+
+      expect(
+        screen.getByPlaceholderText(/search matters, clients, documents/i)
+      ).toBeInTheDocument();
+    });
+
+    it('accepts user input', async () => {
+      const user = userEvent.setup();
+      render(<LegalGlobalSearch />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'Smith v. Johnson');
+
+      expect(searchInput).toHaveValue('Smith v. Johnson');
+    });
+
+    it('shows clear button when input has text', async () => {
+      const user = userEvent.setup();
+      render(<LegalGlobalSearch />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'test');
+
+      // Clear button should appear (X icon button)
+      const container = searchInput.closest('div');
+      expect(container?.querySelector('button')).toBeInTheDocument();
+    });
+
+    it('clears search when clear button clicked', async () => {
+      const user = userEvent.setup();
+      render(<LegalGlobalSearch />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'test query');
+      expect(searchInput).toHaveValue('test query');
+
+      // Find and click clear button (X icon)
+      const clearButton = searchInput.parentElement?.querySelector('button');
+      if (clearButton) {
+        await user.click(clearButton);
+      }
+
+      expect(searchInput).toHaveValue('');
+    });
+
+    it('debounces search input', async () => {
+      vi.useFakeTimers();
+      const onSearch = vi.fn().mockResolvedValue([]);
+      const user = userEvent.setup({ delay: null });
+
+      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={300} />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'test');
+
+      // Should not call immediately
+      expect(onSearch).not.toHaveBeenCalled();
+
+      // Fast-forward time
+      vi.advanceTimersByTime(300);
+
+      // Should call after debounce
+      await vi.waitFor(() => {
+        expect(onSearch).toHaveBeenCalled();
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('shows loading state while searching', async () => {
+      vi.useFakeTimers();
+      const onSearch = vi.fn(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+      const user = userEvent.setup({ delay: null });
+
+      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'test');
+
+      vi.advanceTimersByTime(100);
+
+      // Should show loading spinner
+      await vi.waitFor(() => {
+        const spinner = document.querySelector('.animate-spin');
+        expect(spinner).toBeInTheDocument();
+      });
+
+      vi.useRealTimers();
+    });
+
+    it('handles keyboard navigation', async () => {
+      const user = userEvent.setup();
+      render(<LegalGlobalSearch />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+
+      // Focus input
+      await user.click(searchInput);
+      expect(searchInput).toHaveFocus();
+
+      // Type search query
+      await user.type(searchInput, 'smith');
+
+      // Escape should clear focus/close dropdown
+      await user.keyboard('{Escape}');
+      // After escape, input might lose focus or dropdown closes
+    });
+
+    it('respects minimum query length', async () => {
+      const onSearch = vi.fn().mockResolvedValue([]);
+      const user = userEvent.setup();
+
+      render(<LegalGlobalSearch onSearch={onSearch} minQueryLength={3} />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+
+      // Type less than min length
+      await user.type(searchInput, 'ab');
+
+      // Should not search
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(onSearch).not.toHaveBeenCalled();
+
+      // Type enough characters
+      await user.type(searchInput, 'c'); // "abc"
+
+      // Should search now
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      expect(onSearch).toHaveBeenCalled();
+    });
+  });
+
+  describe('Core Component Rendering', () => {
+    it('renders multiple UI components together', () => {
+      render(
+        <div>
+          <LegalBreadcrumb
+            items={[
+              { label: 'Matters', href: '/legal/matters' },
+              { label: 'Current' },
+            ]}
+          />
+          <LegalGlobalSearch />
+        </div>
+      );
+
+      // Breadcrumb
+      expect(screen.getByText('Matters')).toBeInTheDocument();
+
+      // Search
+      expect(screen.getByPlaceholderText(/search/i)).toBeInTheDocument();
+    });
+  });
+
+  describe('Accessibility Smoke Tests', () => {
+    it('breadcrumb has proper ARIA label', () => {
+      render(<LegalBreadcrumb items={[{ label: 'Test' }]} />);
+
+      const nav = screen.getByRole('navigation', { name: /breadcrumb/i });
+      expect(nav).toBeInTheDocument();
+    });
+
+    it('search input is keyboard accessible', async () => {
+      const user = userEvent.setup();
+      render(<LegalGlobalSearch />);
+
+      // Tab to search input
+      await user.tab();
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      expect(searchInput).toHaveFocus();
+    });
+
+    it('breadcrumb links are keyboard accessible', async () => {
+      const user = userEvent.setup();
+      render(
+        <LegalBreadcrumb
+          items={[
+            { label: 'First', href: '/first' },
+            { label: 'Second', href: '/second' },
+            { label: 'Current' },
+          ]}
+        />
+      );
+
+      // Tab through links
+      await user.tab(); // Home link
+      expect(screen.getByRole('link', { name: /home/i })).toHaveFocus();
+
+      await user.tab(); // First link
+      expect(screen.getByRole('link', { name: /first/i })).toHaveFocus();
+
+      await user.tab(); // Second link
+      expect(screen.getByRole('link', { name: /second/i })).toHaveFocus();
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('search handles errors gracefully', async () => {
+      const onSearch = vi.fn().mockRejectedValue(new Error('Search failed'));
+      const user = userEvent.setup();
+
+      const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
+
+      const searchInput = screen.getByPlaceholderText(/search/i);
+      await user.type(searchInput, 'test');
+
+      // Wait for search to complete
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      // Should log error but not crash
+      expect(consoleSpy).toHaveBeenCalled();
+
+      consoleSpy.mockRestore();
+    });
+  });
+});
