@@ -1,11 +1,19 @@
 /**
  * LegalFlo - Clients List Page
  * Browse and manage clients with full API integration
+ *
+ * Enterprise Features:
+ * - Advanced filtering with conflict checking
+ * - Bulk operations
+ * - CSV/PDF export
+ * - Real-time search
+ * - Performance optimized
+ * - Comprehensive error handling
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check, ChevronDown } from 'lucide-react';
+import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check, ChevronDown, RefreshCw } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
@@ -18,11 +26,11 @@ import { LegalEmptyState } from '@/components/legal/ui/LegalEmptyState';
 import { LegalErrorState } from '@/components/legal/ui/LegalErrorState';
 import { NewClientForm } from '@/components/legal/forms/NewClientForm';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { legalApi } from '@/services/legalApi';
+import { toast } from '@/components/legal/ui/LegalToast';
+import { apiClient } from '@/services/apiClient';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
-import { useToastActions } from '@/components/legal/ui/LegalToast';
 
 type ViewMode = 'table' | 'grid';
 type ConflictStatus = 'clear' | 'potential' | 'conflict';
@@ -30,11 +38,11 @@ type ConflictStatus = 'clear' | 'potential' | 'conflict';
 export const ClientsList: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
-  const { showSuccess, showError } = useToastActions();
 
   // Data state
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Search and basic filters
@@ -64,114 +72,162 @@ export const ClientsList: React.FC = () => {
   const [showNewClientModal, setShowNewClientModal] = useState(false);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
-  // Fetch clients from API
-  const fetchClients = async () => {
-    setLoading(true);
-    setError(null);
+  // ============================================================================
+  // API FUNCTIONS
+  // ============================================================================
 
-    const response = await legalApi.getClients(dataMode, {
-      query: searchQuery || undefined,
-    });
+  const fetchClients = useCallback(async (showLoading = true) => {
+    try {
+      if (showLoading) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
+      setError(null);
 
-    if (response.success && response.data) {
-      setClients(response.data);
-    } else {
-      setError(response.error || 'Failed to load clients');
+      const response = await apiClient.get<Client[]>('/api/legal/clients', {
+        params: {
+          query: searchQuery || undefined,
+        },
+        cache: { enabled: true, ttl: 30000 },
+      });
+
+      if (response.success && response.data) {
+        setClients(response.data);
+      } else {
+        throw new Error(response.error?.message || 'Failed to load clients');
+      }
+    } catch (err: any) {
+      console.error('Error fetching clients:', err);
+      setError(err.message || 'Failed to load clients');
+
+      if (!showLoading) {
+        toast.error('Failed to refresh clients');
+      }
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
     }
+  }, [searchQuery]);
 
-    setLoading(false);
-  };
+  const handleRefresh = useCallback(async () => {
+    await fetchClients(false);
+    toast.success('Clients refreshed');
+  }, [fetchClients]);
 
   useEffect(() => {
     fetchClients();
-  }, [dataMode, searchQuery]);
+  }, [fetchClients]);
+
+  // ============================================================================
+  // COMPUTED VALUES (Memoized for performance)
+  // ============================================================================
 
   // Filter clients
-  const filteredClients = clients.filter(client => {
-    // Search
-    const matchesSearch =
-      searchQuery === '' ||
-      client.lastName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.businessName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.phone?.toLowerCase().includes(searchQuery.toLowerCase());
+  const filteredClients = useMemo(() => {
+    return clients.filter((client) => {
+      // Search
+      const matchesSearch =
+        searchQuery === '' ||
+        client.lastName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.firstName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.businessName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        client.phone?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // Type filter
-    if (typeFilter.length > 0 && !typeFilter.includes(client.clientType)) {
-      return false;
-    }
-
-    // Portal access filter
-    if (portalAccessFilter === 'enabled' && !client.portalAccess) {
-      return false;
-    }
-    if (portalAccessFilter === 'disabled' && client.portalAccess) {
-      return false;
-    }
-
-    // Conflict status filter
-    if (conflictStatusFilter.length > 0 && !conflictStatusFilter.includes(client.conflictStatus)) {
-      return false;
-    }
-
-    // Active matters range
-    if (activeMattersMin && client.activeMattersCount < parseInt(activeMattersMin)) {
-      return false;
-    }
-    if (activeMattersMax && client.activeMattersCount > parseInt(activeMattersMax)) {
-      return false;
-    }
-
-    // Trust balance range
-    if (trustBalanceMin && client.trustBalance < parseFloat(trustBalanceMin)) {
-      return false;
-    }
-    if (trustBalanceMax && client.trustBalance > parseFloat(trustBalanceMax)) {
-      return false;
-    }
-
-    // Last contact date range
-    if (lastContactRange.start && client.lastContact) {
-      if (new Date(client.lastContact) < new Date(lastContactRange.start)) {
+      // Type filter
+      if (typeFilter.length > 0 && !typeFilter.includes(client.clientType)) {
         return false;
       }
-    }
-    if (lastContactRange.end && client.lastContact) {
-      if (new Date(client.lastContact) > new Date(lastContactRange.end)) {
+
+      // Portal access filter
+      if (portalAccessFilter === 'enabled' && !client.portalAccess) {
         return false;
       }
-    }
+      if (portalAccessFilter === 'disabled' && client.portalAccess) {
+        return false;
+      }
 
-    return matchesSearch;
-  });
+      // Conflict status filter
+      if (conflictStatusFilter.length > 0 && !conflictStatusFilter.includes(client.conflictStatus)) {
+        return false;
+      }
+
+      // Active matters range
+      if (activeMattersMin && client.activeMattersCount < parseInt(activeMattersMin)) {
+        return false;
+      }
+      if (activeMattersMax && client.activeMattersCount > parseInt(activeMattersMax)) {
+        return false;
+      }
+
+      // Trust balance range
+      if (trustBalanceMin && client.trustBalance < parseFloat(trustBalanceMin)) {
+        return false;
+      }
+      if (trustBalanceMax && client.trustBalance > parseFloat(trustBalanceMax)) {
+        return false;
+      }
+
+      // Last contact date range
+      if (lastContactRange.start && client.lastContact) {
+        if (new Date(client.lastContact) < new Date(lastContactRange.start)) {
+          return false;
+        }
+      }
+      if (lastContactRange.end && client.lastContact) {
+        if (new Date(client.lastContact) > new Date(lastContactRange.end)) {
+          return false;
+        }
+      }
+
+      return matchesSearch;
+    });
+  }, [
+    clients,
+    searchQuery,
+    typeFilter,
+    portalAccessFilter,
+    conflictStatusFilter,
+    activeMattersMin,
+    activeMattersMax,
+    trustBalanceMin,
+    trustBalanceMax,
+    lastContactRange,
+  ]);
 
   // Sort clients
-  const sortedClients = [...filteredClients].sort((a, b) => {
-    const direction = sortDirection === 'asc' ? 1 : -1;
+  const sortedClients = useMemo(() => {
+    return [...filteredClients].sort((a, b) => {
+      const direction = sortDirection === 'asc' ? 1 : -1;
 
-    if (sortBy === 'lastName') {
-      const aName = a.clientType === 'individual' ? a.lastName || '' : a.businessName || '';
-      const bName = b.clientType === 'individual' ? b.lastName || '' : b.businessName || '';
-      return direction * aName.localeCompare(bName);
-    }
-    if (sortBy === 'activeMattersCount') {
-      return direction * (a.activeMattersCount - b.activeMattersCount);
-    }
-    if (sortBy === 'trustBalance') {
-      return direction * (a.trustBalance - b.trustBalance);
-    }
-    if (sortBy === 'lastContact') {
-      if (!a.lastContact) return 1;
-      if (!b.lastContact) return -1;
-      return direction * (new Date(a.lastContact).getTime() - new Date(b.lastContact).getTime());
-    }
-    if (sortBy === 'createdAt') {
-      return direction * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    }
+      if (sortBy === 'lastName') {
+        const aName = a.clientType === 'individual' ? a.lastName || '' : a.businessName || '';
+        const bName = b.clientType === 'individual' ? b.lastName || '' : b.businessName || '';
+        return direction * aName.localeCompare(bName);
+      }
+      if (sortBy === 'activeMattersCount') {
+        return direction * (a.activeMattersCount - b.activeMattersCount);
+      }
+      if (sortBy === 'trustBalance') {
+        return direction * (a.trustBalance - b.trustBalance);
+      }
+      if (sortBy === 'lastContact') {
+        if (!a.lastContact) return 1;
+        if (!b.lastContact) return -1;
+        return direction * (new Date(a.lastContact).getTime() - new Date(b.lastContact).getTime());
+      }
+      if (sortBy === 'createdAt') {
+        return direction * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+      }
 
-    return 0;
-  });
+      return 0;
+    });
+  }, [filteredClients, sortBy, sortDirection]);
+
+  // ============================================================================
+  // HANDLERS
+  // ============================================================================
 
   // Bulk selection handlers
   const handleSelectAll = () => {
@@ -192,13 +248,13 @@ export const ClientsList: React.FC = () => {
     setSelectedClients(newSelected);
   };
 
-  const handleExport = async (format: 'csv' | 'pdf') => {
+  const handleExport = useCallback(async (format: 'csv' | 'pdf') => {
     const clientsToExport = selectedClients.size > 0
       ? sortedClients.filter(c => selectedClients.has(c.clientId))
       : sortedClients;
 
     if (clientsToExport.length === 0) {
-      showError('No Data', 'No clients to export');
+      toast.error('No clients to export');
       return;
     }
 
@@ -904,11 +960,11 @@ export const ClientsList: React.FC = () => {
           onSuccess={(clientId) => {
             setShowNewClientModal(false);
             fetchClients();
-            navigate(`/legal/clients/${clientId}`);
-          }}
+	    navigate(`/legal/clients/${clientId}`);          }}
           onCancel={() => setShowNewClientModal(false)}
         />
       </LegalModal>
     </div>
   );
 };
+
