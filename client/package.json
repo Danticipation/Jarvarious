@@ -7,7 +7,15 @@
     "start:dev": "nodemon --watch ../server --ext ts,json --exec \"npm run serve\"",
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "vitest",
+    "test:ui": "vitest --ui",
+    "test:run": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest watch",
+    "test:unit": "vitest run --testPathPattern=src/.*\\.test\\.[jt]sx?$",
+    "test:integration": "vitest run --testPathPattern=test/integration",
+    "test:smoke": "vitest run --testPathPattern=test/smoke"
   },
   "devDependencies": {
     "@tailwindcss/nesting": "^0.0.0-insiders.565cd3e",
