@@ -31,15 +31,15 @@ export const LegalInput = React.forwardRef<HTMLInputElement, LegalInputProps>(
     return (
       <div className="w-full">
         {label && (
-          <label htmlFor={inputId} className="block mb-2 text-sm font-semibold text-[var(--legal-text-primary)]">
+          <label htmlFor={inputId} className="block mb-2 text-sm font-semibold text-[var(--lf-text-primary)]">
             {label}
-            {required && <span className="text-[var(--legal-error)] ml-1" aria-label="required">*</span>}
+            {required && <span className="text-[var(--lf-error)] ml-1" aria-label="required">*</span>}
           </label>
         )}
 
         <div className="relative">
           {leftIcon && (
-            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[var(--legal-text-muted)]" aria-hidden="true">
+            <div className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[var(--lf-text-muted)]" aria-hidden="true">
               {leftIcon}
             </div>
           )}
@@ -53,35 +53,35 @@ export const LegalInput = React.forwardRef<HTMLInputElement, LegalInputProps>(
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={cn(error && errorId, helperText && helperTextId)}
             className={cn(
-              'legal-input w-full bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg px-4 py-2.5 text-sm text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] transition-all duration-150',
-              'focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)]/20 focus:border-[var(--legal-primary)]',
+              'legal-input w-full bg-[var(--lf-surface-input)] border border-[var(--lf-border)] rounded-lg px-4 py-2.5 text-sm text-[var(--lf-text-primary)] placeholder-[var(--lf-text-muted)] transition-all duration-150',
+              'focus:outline-none focus:ring-2 focus:ring-[var(--lf-primary)]/20 focus:border-[var(--lf-primary)]',
               error
-                ? 'border-[var(--legal-error)] focus:border-[var(--legal-error)] focus:ring-[var(--legal-error)]/20'
-                : 'hover:border-[var(--legal-border-strong)]',
+                ? 'border-[var(--lf-error)] focus:border-[var(--lf-error)] focus:ring-[var(--lf-error)]/20'
+                : 'hover:border-[var(--lf-border-strong)]',
               leftIcon && 'pl-10',
               rightIcon && 'pr-10',
-              disabled && 'opacity-40 cursor-not-allowed bg-[var(--legal-surface-raised)]',
+              disabled && 'opacity-40 cursor-not-allowed bg-[var(--lf-surface-raised)]',
               className
             )}
             {...props}
           />
 
           {rightIcon && (
-            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--legal-text-muted)]" aria-hidden="true">
+            <div className="absolute right-3 top-1/2 transform -translate-y-1/2 text-[var(--lf-text-muted)]" aria-hidden="true">
               {rightIcon}
             </div>
           )}
         </div>
 
         {error && (
-          <p id={errorId} className="mt-1.5 text-xs text-[var(--legal-error)] font-medium flex items-center gap-1.5" role="alert">
-            <span className="inline-block w-1.5 h-1.5 bg-[var(--legal-error)] rounded-full"></span>
+          <p id={errorId} className="mt-1.5 text-xs text-[var(--lf-error)] font-medium flex items-center gap-1.5" role="alert">
+            <span className="inline-block w-1.5 h-1.5 bg-[var(--lf-error)] rounded-full"></span>
             {error}
           </p>
         )}
 
         {!error && helperText && (
-          <p id={helperTextId} className="mt-1.5 text-xs text-[var(--legal-text-muted)]">
+          <p id={helperTextId} className="mt-1.5 text-xs text-[var(--lf-text-muted)]">
             {helperText}
           </p>
         )}

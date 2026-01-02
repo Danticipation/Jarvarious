@@ -159,10 +159,10 @@ export const AICopilot: React.FC<AICopilotProps> = ({
           // Expanded panel
           <LegalCard variant="premium" padding="none" className="shadow-2xl max-h-[600px] flex flex-col">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 border-b border-[var(--legal-border)]">
+            <div className="flex items-center justify-between p-4 border-b border-[var(--lf-border)]">
               <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[var(--legal-gold)]" />
-                <h3 className="font-semibold text-[var(--legal-text-primary)]">{title}</h3>
+                <Sparkles className="w-5 h-5 text-[var(--lf-gold)]" />
+                <h3 className="font-semibold text-[var(--lf-text-primary)]">{title}</h3>
                 {suggestions.length > 0 && (
                   <LegalBadge variant="premium" size="sm">
                     {suggestions.length}
@@ -171,7 +171,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
               </div>
               <button
                 onClick={toggleExpanded}
-                className="p-1.5 rounded-lg hover:bg-[var(--legal-surface-hover)] text-[var(--legal-text-secondary)] transition-colors"
+                className="p-1.5 rounded-lg hover:bg-[var(--lf-surface-hover)] text-[var(--lf-text-secondary)] transition-colors"
                 aria-label="Collapse copilot"
               >
                 <ChevronDown className="w-5 h-5" />
@@ -179,9 +179,9 @@ export const AICopilot: React.FC<AICopilotProps> = ({
             </div>
 
             {/* Context indicator */}
-            <div className="px-4 py-2 bg-[var(--legal-primary)]/10 border-b border-[var(--legal-border)]">
-              <p className="text-xs text-[var(--legal-text-secondary)]">
-                Context: <span className="font-semibold text-[var(--legal-primary)]">{context}</span>
+            <div className="px-4 py-2 bg-[var(--lf-primary)]/10 border-b border-[var(--lf-border)]">
+              <p className="text-xs text-[var(--lf-text-secondary)]">
+                Context: <span className="font-semibold text-[var(--lf-primary)]">{context}</span>
               </p>
             </div>
 
@@ -189,7 +189,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {loading && (
                 <div className="flex items-center justify-center py-8">
-                  <Loader2 className="w-6 h-6 animate-spin text-[var(--legal-gold)]" />
+                  <Loader2 className="w-6 h-6 animate-spin text-[var(--lf-gold)]" />
                 </div>
               )}
 
@@ -201,8 +201,8 @@ export const AICopilot: React.FC<AICopilotProps> = ({
 
               {!loading && !error && suggestions.length === 0 && (
                 <div className="text-center py-8">
-                  <Lightbulb className="w-12 h-12 mx-auto mb-3 text-[var(--legal-text-muted)]" />
-                  <p className="text-sm text-[var(--legal-text-muted)]">
+                  <Lightbulb className="w-12 h-12 mx-auto mb-3 text-[var(--lf-text-muted)]" />
+                  <p className="text-sm text-[var(--lf-text-muted)]">
                     No suggestions right now. Ask me anything!
                   </p>
                 </div>
@@ -213,27 +213,27 @@ export const AICopilot: React.FC<AICopilotProps> = ({
                 suggestions.map((suggestion) => (
                   <div
                     key={suggestion.id}
-                    className="p-3 rounded-lg bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] hover:border-[var(--legal-gold)]/50 transition-colors"
+                    className="p-3 rounded-lg bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] hover:border-[var(--lf-gold)]/50 transition-colors"
                   >
                     <div className="flex items-start gap-2">
                       <div className={cn(
                         'p-1.5 rounded',
-                        suggestion.type === 'insight' && 'bg-[var(--legal-gold)]/20 text-[var(--legal-gold)]',
+                        suggestion.type === 'insight' && 'bg-[var(--lf-gold)]/20 text-[var(--lf-gold)]',
                         suggestion.type === 'warning' && 'bg-red-500/20 text-red-400',
                         suggestion.type === 'action' && 'bg-green-500/20 text-green-400',
-                        suggestion.type === 'citation' && 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)]'
+                        suggestion.type === 'citation' && 'bg-[var(--lf-primary)]/20 text-[var(--lf-primary)]'
                       )}>
                         {getSuggestionIcon(suggestion.type)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-1">
+                        <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-1">
                           {suggestion.title}
                         </h4>
-                        <p className="text-xs text-[var(--legal-text-secondary)] leading-relaxed">
+                        <p className="text-xs text-[var(--lf-text-secondary)] leading-relaxed">
                           {suggestion.description}
                         </p>
                         {suggestion.citation && (
-                          <p className="mt-2 text-xs text-[var(--legal-text-muted)] italic border-l-2 border-[var(--legal-border)] pl-2">
+                          <p className="mt-2 text-xs text-[var(--lf-text-muted)] italic border-l-2 border-[var(--lf-border)] pl-2">
                             {suggestion.citation}
                           </p>
                         )}
@@ -255,7 +255,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
 
             {/* Input */}
             {onSendMessage && (
-              <div className="p-4 border-t border-[var(--legal-border)]">
+              <div className="p-4 border-t border-[var(--lf-border)]">
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -263,7 +263,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={handleKeyDown}
                     placeholder={promptPlaceholder}
-                    className="flex-1 px-3 py-2 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-sm text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent"
+                    className="flex-1 px-3 py-2 bg-[var(--lf-surface-input)] border border-[var(--lf-border)] rounded-lg text-sm text-[var(--lf-text-primary)] placeholder-[var(--lf-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--lf-primary)] focus:border-transparent"
                   />
                   <LegalButton
                     variant="primary"
@@ -289,11 +289,11 @@ export const AICopilot: React.FC<AICopilotProps> = ({
       {/* Header */}
       <button
         onClick={toggleExpanded}
-        className="w-full flex items-center justify-between p-4 hover:bg-[var(--legal-surface-hover)] transition-colors rounded-t-lg"
+        className="w-full flex items-center justify-between p-4 hover:bg-[var(--lf-surface-hover)] transition-colors rounded-t-lg"
       >
         <div className="flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[var(--legal-gold)]" />
-          <h3 className="font-semibold text-[var(--legal-text-primary)]">{title}</h3>
+          <Sparkles className="w-5 h-5 text-[var(--lf-gold)]" />
+          <h3 className="font-semibold text-[var(--lf-text-primary)]">{title}</h3>
           {suggestions.length > 0 && (
             <LegalBadge variant="premium" size="sm">
               {suggestions.length}
@@ -301,19 +301,19 @@ export const AICopilot: React.FC<AICopilotProps> = ({
           )}
         </div>
         {isExpanded ? (
-          <ChevronUp className="w-5 h-5 text-[var(--legal-text-secondary)]" />
+          <ChevronUp className="w-5 h-5 text-[var(--lf-text-secondary)]" />
         ) : (
-          <ChevronDown className="w-5 h-5 text-[var(--legal-text-secondary)]" />
+          <ChevronDown className="w-5 h-5 text-[var(--lf-text-secondary)]" />
         )}
       </button>
 
       {/* Content (collapsible) */}
       {isExpanded && (
-        <div className="border-t border-[var(--legal-border)]">
+        <div className="border-t border-[var(--lf-border)]">
           {/* Context */}
-          <div className="px-4 py-2 bg-[var(--legal-primary)]/10">
-            <p className="text-xs text-[var(--legal-text-secondary)]">
-              Context: <span className="font-semibold text-[var(--legal-primary)]">{context}</span>
+          <div className="px-4 py-2 bg-[var(--lf-primary)]/10">
+            <p className="text-xs text-[var(--lf-text-secondary)]">
+              Context: <span className="font-semibold text-[var(--lf-primary)]">{context}</span>
             </p>
           </div>
 
@@ -321,7 +321,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
           <div className="p-4 space-y-3 max-h-96 overflow-y-auto">
             {loading && (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className="w-6 h-6 animate-spin text-[var(--legal-gold)]" />
+                <Loader2 className="w-6 h-6 animate-spin text-[var(--lf-gold)]" />
               </div>
             )}
 
@@ -333,8 +333,8 @@ export const AICopilot: React.FC<AICopilotProps> = ({
 
             {!loading && !error && suggestions.length === 0 && (
               <div className="text-center py-8">
-                <Lightbulb className="w-12 h-12 mx-auto mb-3 text-[var(--legal-text-muted)]" />
-                <p className="text-sm text-[var(--legal-text-muted)]">No suggestions available</p>
+                <Lightbulb className="w-12 h-12 mx-auto mb-3 text-[var(--lf-text-muted)]" />
+                <p className="text-sm text-[var(--lf-text-muted)]">No suggestions available</p>
               </div>
             )}
 
@@ -343,27 +343,27 @@ export const AICopilot: React.FC<AICopilotProps> = ({
               suggestions.map((suggestion) => (
                 <div
                   key={suggestion.id}
-                  className="p-3 rounded-lg bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)]"
+                  className="p-3 rounded-lg bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)]"
                 >
                   <div className="flex items-start gap-2">
                     <div className={cn(
                       'p-1.5 rounded',
-                      suggestion.type === 'insight' && 'bg-[var(--legal-gold)]/20 text-[var(--legal-gold)]',
+                      suggestion.type === 'insight' && 'bg-[var(--lf-gold)]/20 text-[var(--lf-gold)]',
                       suggestion.type === 'warning' && 'bg-red-500/20 text-red-400',
                       suggestion.type === 'action' && 'bg-green-500/20 text-green-400',
-                      suggestion.type === 'citation' && 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)]'
+                      suggestion.type === 'citation' && 'bg-[var(--lf-primary)]/20 text-[var(--lf-primary)]'
                     )}>
                       {getSuggestionIcon(suggestion.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-1">
+                      <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-1">
                         {suggestion.title}
                       </h4>
-                      <p className="text-xs text-[var(--legal-text-secondary)] leading-relaxed">
+                      <p className="text-xs text-[var(--lf-text-secondary)] leading-relaxed">
                         {suggestion.description}
                       </p>
                       {suggestion.citation && (
-                        <p className="mt-2 text-xs text-[var(--legal-text-muted)] italic border-l-2 border-[var(--legal-border)] pl-2">
+                        <p className="mt-2 text-xs text-[var(--lf-text-muted)] italic border-l-2 border-[var(--lf-border)] pl-2">
                           {suggestion.citation}
                         </p>
                       )}
@@ -385,7 +385,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
 
           {/* Input */}
           {onSendMessage && (
-            <div className="p-4 border-t border-[var(--legal-border)]">
+            <div className="p-4 border-t border-[var(--lf-border)]">
               <div className="flex gap-2">
                 <input
                   type="text"
@@ -393,7 +393,7 @@ export const AICopilot: React.FC<AICopilotProps> = ({
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyDown={handleKeyDown}
                   placeholder={promptPlaceholder}
-                  className="flex-1 px-3 py-2 bg-[var(--legal-surface-input)] border border-[var(--legal-border)] rounded-lg text-sm text-[var(--legal-text-primary)] placeholder-[var(--legal-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--legal-primary)] focus:border-transparent"
+                  className="flex-1 px-3 py-2 bg-[var(--lf-surface-input)] border border-[var(--lf-border)] rounded-lg text-sm text-[var(--lf-text-primary)] placeholder-[var(--lf-text-muted)] focus:outline-none focus:ring-2 focus:ring-[var(--lf-primary)] focus:border-transparent"
                 />
                 <LegalButton
                   variant="primary"

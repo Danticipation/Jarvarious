@@ -257,7 +257,7 @@ export const Dashboard: React.FC = () => {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Good {greeting}, {userName}
           </h1>
         </div>
@@ -282,10 +282,10 @@ export const Dashboard: React.FC = () => {
       {/* Welcome Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Good {greeting}, {userName}
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             {today.toLocaleDateString('en-US', {
               weekday: 'long',
               year: 'numeric',
@@ -337,17 +337,17 @@ export const Dashboard: React.FC = () => {
           <LegalSkeleton height={140} />
         </LegalCard>
       ) : aiInsights.length > 0 ? (
-        <LegalCard variant="premium" padding="lg" className="border-[var(--legal-accent)]">
+        <LegalCard variant="premium" padding="lg" className="border-[var(--lf-accent)]">
           <div className="flex items-start gap-5">
-            <div className="p-3 bg-[var(--legal-accent)]/20 rounded-lg flex-shrink-0">
-              <Sparkles className="w-7 h-7 text-[var(--legal-accent)]" />
+            <div className="p-3 bg-[var(--lf-accent)]/20 rounded-lg flex-shrink-0">
+              <Sparkles className="w-7 h-7 text-[var(--lf-accent)]" />
             </div>
             <div className="flex-1 min-w-0">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-3 flex items-center gap-2">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-3 flex items-center gap-2">
                 <span>AI Practice Insights</span>
-                {aiLoading && <RefreshCw className="w-4 h-4 animate-spin text-[var(--legal-accent)]" />}
+                {aiLoading && <RefreshCw className="w-4 h-4 animate-spin text-[var(--lf-accent)]" />}
               </h3>
-              <p className="text-[var(--legal-text-secondary)] text-sm leading-relaxed mb-4 max-w-3xl">
+              <p className="text-[var(--lf-text-secondary)] text-sm leading-relaxed mb-4 max-w-3xl">
                 {aiInsights[0]?.message || 'AI-powered insights about your practice performance.'}
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -364,18 +364,18 @@ export const Dashboard: React.FC = () => {
                   return (
                     <div
                       key={index}
-                      className="flex items-center gap-2 p-3 rounded-lg bg-[var(--legal-surface-raised)] border border-[var(--legal-border)]"
+                      className="flex items-center gap-2 p-3 rounded-lg bg-[var(--lf-surface-raised)] border border-[var(--lf-border)]"
                     >
                       <Icon className={`w-4 h-4 flex-shrink-0 ${
-                        variant === 'success' ? 'text-[var(--legal-success)]' :
-                        variant === 'danger' ? 'text-[var(--legal-warning)]' :
-                        'text-[var(--legal-text-muted)]'
+                        variant === 'success' ? 'text-[var(--lf-success)]' :
+                        variant === 'danger' ? 'text-[var(--lf-warning)]' :
+                        'text-[var(--lf-text-muted)]'
                       }`} />
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                        <p className="text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                           {insight.metric}
                         </p>
-                        <p className="text-sm font-semibold text-[var(--legal-text-primary)] truncate">
+                        <p className="text-sm font-semibold text-[var(--lf-text-primary)] truncate">
                           {insight.value}
                         </p>
                       </div>
@@ -389,16 +389,16 @@ export const Dashboard: React.FC = () => {
       ) : null}
 
       {/* Critical Deadlines Alert */}
-      <LegalCard padding="lg" className="border-l-4 border-[var(--legal-warning)] bg-gradient-to-r from-amber-500/5 to-transparent">
+      <LegalCard padding="lg" className="border-l-4 border-[var(--lf-warning)] bg-gradient-to-r from-amber-500/5 to-transparent">
         <div className="flex items-start gap-4">
-          <div className="p-2.5 bg-[var(--legal-warning)]/15 rounded-lg flex-shrink-0">
-            <AlertCircle className="w-6 h-6 text-[var(--legal-warning)]" />
+          <div className="p-2.5 bg-[var(--lf-warning)]/15 rounded-lg flex-shrink-0">
+            <AlertCircle className="w-6 h-6 text-[var(--lf-warning)]" />
           </div>
           <div className="flex-1">
             <div className="flex items-start justify-between gap-4 mb-3">
               <div>
-                <h2 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-1">Critical Deadlines</h2>
-                <p className="text-[var(--legal-text-secondary)] text-sm">You have 3 deadlines due in the next 7 days</p>
+                <h2 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-1">Critical Deadlines</h2>
+                <p className="text-[var(--lf-text-secondary)] text-sm">You have 3 deadlines due in the next 7 days</p>
               </div>
               <LegalButton
                 variant="secondary"
@@ -410,10 +410,10 @@ export const Dashboard: React.FC = () => {
               </LegalButton>
             </div>
             <div className="space-y-2.5 mt-4">
-              <div className="flex items-center justify-between p-3.5 rounded-lg bg-white/50 dark:bg-[var(--legal-surface-raised)] border border-[var(--legal-border)] hover:border-[var(--legal-warning)] hover:shadow-sm transition-all">
+              <div className="flex items-center justify-between p-3.5 rounded-lg bg-[var(--lf-surface-raised)] border border-[var(--lf-border)] hover:border-[var(--lf-warning)] hover:shadow-sm transition-all">
                 <div className="flex-1">
-                  <p className="font-medium text-[var(--legal-text-primary)] mb-1">Motion to Dismiss - Smith v. Jones</p>
-                  <p className="text-xs text-[var(--legal-text-muted)]">Case #2024-CV-1234</p>
+                  <p className="font-medium text-[var(--lf-text-primary)] mb-1">Motion to Dismiss - Smith v. Jones</p>
+                  <p className="text-xs text-[var(--lf-text-muted)]">Case #2024-CV-1234</p>
                 </div>
                 <LegalBadge variant="warning" size="sm" className="ml-4">Due in 2 days</LegalBadge>
               </div>
@@ -479,12 +479,12 @@ export const Dashboard: React.FC = () => {
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Monthly Revenue Trend</h3>
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Monthly Revenue Trend</h3>
           <LegalChart type="area" data={revenueData} height={250} />
         </LegalCard>
 
         <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Matter Status Distribution</h3>
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Matter Status Distribution</h3>
           <LegalChart type="donut" data={matterStatusData} height={250} showLegend />
         </LegalCard>
       </div>
@@ -494,8 +494,8 @@ export const Dashboard: React.FC = () => {
         {/* Recent Time Entries */}
         <LegalCard padding="md">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Recent Time Entries</h2>
-            <Link to="/legal/billing" className="text-sm text-[var(--legal-primary)] hover:underline">
+            <h2 className="text-xl font-semibold text-[var(--lf-text-primary)]">Recent Time Entries</h2>
+            <Link to="/legal/billing" className="text-sm text-[var(--lf-primary)] hover:underline">
               View All →
             </Link>
           </div>
@@ -505,18 +505,18 @@ export const Dashboard: React.FC = () => {
                 .filter(a => a.type === 'timeEntry')
                 .slice(0, 3)
                 .map(activity => (
-                  <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)] hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer">
+                  <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--lf-surface-raised)] hover:bg-[var(--lf-surface-hover)] transition-colors cursor-pointer">
                     <div>
-                      <p className="text-sm font-medium text-[var(--legal-text-primary)]">{activity.title}</p>
-                      <p className="text-xs text-[var(--legal-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
+                      <p className="text-sm font-medium text-[var(--lf-text-primary)]">{activity.title}</p>
+                      <p className="text-xs text-[var(--lf-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
                     </div>
-                    <Clock className="w-4 h-4 text-[var(--legal-accent)]" />
+                    <Clock className="w-4 h-4 text-[var(--lf-accent)]" />
                   </div>
                 ))
             ) : (
               <div className="text-center py-8">
-                <Clock className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-3 opacity-50" />
-                <p className="text-sm text-[var(--legal-text-muted)]">No recent time entries</p>
+                <Clock className="w-12 h-12 text-[var(--lf-text-muted)] mx-auto mb-3 opacity-50" />
+                <p className="text-sm text-[var(--lf-text-muted)]">No recent time entries</p>
                 <LegalButton
                   variant="ghost"
                   size="sm"
@@ -534,28 +534,28 @@ export const Dashboard: React.FC = () => {
         {/* Recent Communications */}
         <LegalCard padding="md">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Recent Activity</h2>
-            <Link to="/legal/matters" className="text-sm text-[var(--legal-primary)] hover:underline">
+            <h2 className="text-xl font-semibold text-[var(--lf-text-primary)]">Recent Activity</h2>
+            <Link to="/legal/matters" className="text-sm text-[var(--lf-primary)] hover:underline">
               View All →
             </Link>
           </div>
           <div className="space-y-3">
             {stats && stats.recentActivity && stats.recentActivity.length > 0 ? (
               stats.recentActivity.slice(0, 3).map(activity => (
-                <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--legal-surface-raised)] hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer">
+                <div key={activity.id} className="flex items-center justify-between p-3 rounded-lg bg-[var(--lf-surface-raised)] hover:bg-[var(--lf-surface-hover)] transition-colors cursor-pointer">
                   <div>
-                    <p className="text-sm font-medium text-[var(--legal-text-primary)]">{activity.title}</p>
-                    <p className="text-xs text-[var(--legal-text-muted)] mt-1">{activity.description}</p>
-                    <p className="text-xs text-[var(--legal-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
+                    <p className="text-sm font-medium text-[var(--lf-text-primary)]">{activity.title}</p>
+                    <p className="text-xs text-[var(--lf-text-muted)] mt-1">{activity.description}</p>
+                    <p className="text-xs text-[var(--lf-text-muted)] mt-1">{formatDateTime(activity.timestamp)}</p>
                   </div>
                   <LegalBadge variant="default" size="sm">{activity.type}</LegalBadge>
                 </div>
               ))
             ) : (
               <div className="text-center py-8">
-                <FileText className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-3 opacity-50" />
-                <p className="text-sm text-[var(--legal-text-muted)]">No recent activity</p>
-                <p className="text-xs text-[var(--legal-text-muted)] mt-2">
+                <FileText className="w-12 h-12 text-[var(--lf-text-muted)] mx-auto mb-3 opacity-50" />
+                <p className="text-sm text-[var(--lf-text-muted)]">No recent activity</p>
+                <p className="text-xs text-[var(--lf-text-muted)] mt-2">
                   Activity from matters, clients, and documents will appear here
                 </p>
               </div>

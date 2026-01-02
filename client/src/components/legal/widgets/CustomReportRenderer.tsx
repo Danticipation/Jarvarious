@@ -165,13 +165,13 @@ export const CustomReportRenderer: React.FC<CustomReportRendererProps> = ({
         <div className="flex items-start justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-3 mb-2">
-              <FileText className="w-6 h-6 text-[var(--legal-primary)]" />
-              <h2 className="text-2xl font-display font-bold text-[var(--legal-text-primary)]">
+              <FileText className="w-6 h-6 text-[var(--lf-primary)]" />
+              <h2 className="text-2xl font-display font-bold text-[var(--lf-text-primary)]">
                 {config.name}
               </h2>
             </div>
 
-            <div className="flex flex-wrap gap-4 text-sm text-[var(--legal-text-secondary)]">
+            <div className="flex flex-wrap gap-4 text-sm text-[var(--lf-text-secondary)]">
               <div className="flex items-center gap-2">
                 <span className="font-medium">Data Source:</span>
                 <LegalBadge variant="info" className="capitalize">
@@ -207,7 +207,7 @@ export const CustomReportRenderer: React.FC<CustomReportRendererProps> = ({
           {onClose && (
             <button
               onClick={onClose}
-              className="text-sm text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] transition-colors"
+              className="text-sm text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] transition-colors"
             >
               Close Report
             </button>
@@ -216,23 +216,23 @@ export const CustomReportRenderer: React.FC<CustomReportRendererProps> = ({
 
         {/* Active Filters Display */}
         {config.filters.length > 0 && (
-          <div className="mt-4 pt-4 border-t border-[var(--legal-border)]">
-            <div className="text-sm font-medium text-[var(--legal-text-secondary)] mb-2">
+          <div className="mt-4 pt-4 border-t border-[var(--lf-border)]">
+            <div className="text-sm font-medium text-[var(--lf-text-secondary)] mb-2">
               Active Filters:
             </div>
             <div className="flex flex-wrap gap-2">
               {config.filters.map((filter, idx) => (
                 <div
                   key={idx}
-                  className="px-3 py-1 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg text-xs"
+                  className="px-3 py-1 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg text-xs"
                 >
-                  <span className="font-medium text-[var(--legal-text-primary)]">
+                  <span className="font-medium text-[var(--lf-text-primary)]">
                     {filter.field}
                   </span>
-                  <span className="text-[var(--legal-text-muted)] mx-1">
+                  <span className="text-[var(--lf-text-muted)] mx-1">
                     {filter.operator}
                   </span>
-                  <span className="text-[var(--legal-accent)]">
+                  <span className="text-[var(--lf-accent)]">
                     {filter.value}
                   </span>
                 </div>
@@ -245,15 +245,15 @@ export const CustomReportRenderer: React.FC<CustomReportRendererProps> = ({
       {/* Report Visualization */}
       <LegalCard padding="md">
         <div className="flex items-center gap-2 mb-4">
-          <BarChart3 className="w-5 h-5 text-[var(--legal-primary)]" />
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">
+          <BarChart3 className="w-5 h-5 text-[var(--lf-primary)]" />
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">
             {config.chartType === 'table' ? 'Data Table' : 'Visualization'}
           </h3>
         </div>
 
         {filteredData.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-[var(--legal-text-muted)]">
+            <p className="text-[var(--lf-text-muted)]">
               No data matches the selected filters
             </p>
           </div>
@@ -285,32 +285,32 @@ export const CustomReportRenderer: React.FC<CustomReportRendererProps> = ({
 
       {/* Summary Statistics */}
       {config.chartType === 'table' && filteredData.length > 0 && (
-        <LegalCard padding="md" className="bg-[var(--legal-surface-elevated)]">
-          <h3 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-3">
+        <LegalCard padding="md" className="bg-[var(--lf-surface-elevated)]">
+          <h3 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-3">
             Summary
           </h3>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
             <div>
-              <span className="text-[var(--legal-text-muted)]">Total Records:</span>
-              <span className="ml-2 font-semibold text-[var(--legal-text-primary)]">
+              <span className="text-[var(--lf-text-muted)]">Total Records:</span>
+              <span className="ml-2 font-semibold text-[var(--lf-text-primary)]">
                 {filteredData.length}
               </span>
             </div>
             <div>
-              <span className="text-[var(--legal-text-muted)]">Fields Displayed:</span>
-              <span className="ml-2 font-semibold text-[var(--legal-text-primary)]">
+              <span className="text-[var(--lf-text-muted)]">Fields Displayed:</span>
+              <span className="ml-2 font-semibold text-[var(--lf-text-primary)]">
                 {config.selectedFields.length}
               </span>
             </div>
             <div>
-              <span className="text-[var(--legal-text-muted)]">Filters Applied:</span>
-              <span className="ml-2 font-semibold text-[var(--legal-text-primary)]">
+              <span className="text-[var(--lf-text-muted)]">Filters Applied:</span>
+              <span className="ml-2 font-semibold text-[var(--lf-text-primary)]">
                 {config.filters.length}
               </span>
             </div>
             <div>
-              <span className="text-[var(--legal-text-muted)]">Data Source:</span>
-              <span className="ml-2 font-semibold text-[var(--legal-text-primary)] capitalize">
+              <span className="text-[var(--lf-text-muted)]">Data Source:</span>
+              <span className="ml-2 font-semibold text-[var(--lf-text-primary)] capitalize">
                 {config.dataSource}
               </span>
             </div>

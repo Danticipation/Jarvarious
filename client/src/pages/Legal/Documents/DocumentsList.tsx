@@ -292,7 +292,7 @@ export const DocumentsList: React.FC = () => {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Documents
           </h1>
         </div>
@@ -317,10 +317,10 @@ export const DocumentsList: React.FC = () => {
       {/* Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Documents
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             {loading ? 'Loading...' : `${filteredDocuments.length} documents`}
           </p>
         </div>
@@ -423,8 +423,8 @@ export const DocumentsList: React.FC = () => {
               <div className="space-y-4">
                 {/* Icon & Type */}
                 <div className="flex items-start justify-between">
-                  <div className="p-3 bg-[var(--legal-primary)]/15 rounded-lg">
-                    <FileText className="w-7 h-7 text-[var(--legal-primary)]" />
+                  <div className="p-3 bg-[var(--lf-primary)]/15 rounded-lg">
+                    <FileText className="w-7 h-7 text-[var(--lf-primary)]" />
                   </div>
                   <LegalBadge variant="ghost" size="sm">
                     {doc.documentType}
@@ -433,10 +433,10 @@ export const DocumentsList: React.FC = () => {
 
                 {/* File Name */}
                 <div>
-                  <h3 className="text-[var(--legal-text-primary)] font-semibold text-base line-clamp-2 leading-snug mb-2">
+                  <h3 className="text-[var(--lf-text-primary)] font-semibold text-base line-clamp-2 leading-snug mb-2">
                     {doc.fileName}
                   </h3>
-                  <p className="text-[var(--legal-text-muted)] text-sm font-mono">{doc.matterNumber}</p>
+                  <p className="text-[var(--lf-text-muted)] text-sm font-mono">{doc.matterNumber}</p>
                 </div>
 
                 {/* AI Analysis Badge */}
@@ -450,7 +450,7 @@ export const DocumentsList: React.FC = () => {
                 )}
 
                 {/* Metadata */}
-                <div className="pt-4 border-t border-[var(--legal-border)] space-y-1 text-xs text-[var(--legal-text-muted)]">
+                <div className="pt-4 border-t border-[var(--lf-border)] space-y-1 text-xs text-[var(--lf-text-muted)]">
                   <p className="flex items-center justify-between">
                     <span>Size:</span>
                     <span className="font-medium">{formatFileSize(doc.fileSize)}</span>
@@ -466,21 +466,21 @@ export const DocumentsList: React.FC = () => {
         </div>
       ) : (
         <LegalCard padding="none">
-          <div className="divide-y divide-[var(--legal-border)]">
+          <div className="divide-y divide-[var(--lf-border)]">
             {filteredDocuments.map(doc => (
               <div
                 key={doc.documentId}
-                className="p-5 hover:bg-[var(--legal-surface-hover)] transition-colors cursor-pointer"
+                className="p-5 hover:bg-[var(--lf-surface-hover)] transition-colors cursor-pointer"
                 onClick={() => navigate(`/legal/documents/${doc.documentId}`)}
               >
                 <div className="flex items-center gap-5">
-                  <div className="p-2.5 bg-[var(--legal-primary)]/15 rounded-lg flex-shrink-0">
-                    <FileText className="w-6 h-6 text-[var(--legal-primary)]" />
+                  <div className="p-2.5 bg-[var(--lf-primary)]/15 rounded-lg flex-shrink-0">
+                    <FileText className="w-6 h-6 text-[var(--lf-primary)]" />
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-2">
-                      <h3 className="text-[var(--legal-text-primary)] font-semibold truncate">{doc.fileName}</h3>
+                      <h3 className="text-[var(--lf-text-primary)] font-semibold truncate">{doc.fileName}</h3>
                       {doc.aiAnalysis && (
                         <LegalBadge variant="premium" size="sm" className="gap-1 flex-shrink-0">
                           <Sparkles className="w-3 h-3" />
@@ -488,14 +488,14 @@ export const DocumentsList: React.FC = () => {
                         </LegalBadge>
                       )}
                     </div>
-                    <div className="flex items-center gap-3 text-sm text-[var(--legal-text-muted)]">
+                    <div className="flex items-center gap-3 text-sm text-[var(--lf-text-muted)]">
                       <span className="font-mono">{doc.matterNumber}</span>
                       <span>•</span>
                       <LegalBadge variant="ghost" size="sm">{doc.documentType}</LegalBadge>
                     </div>
                   </div>
 
-                  <div className="text-right text-sm text-[var(--legal-text-muted)] hidden md:block">
+                  <div className="text-right text-sm text-[var(--lf-text-muted)] hidden md:block">
                     <p className="font-medium">{formatFileSize(doc.fileSize)}</p>
                     <p className="text-xs mt-1">{formatDateTime(doc.uploadedAt)}</p>
                   </div>
@@ -523,7 +523,7 @@ export const DocumentsList: React.FC = () => {
                       onClick={(e) => handleDeleteDocument(doc.documentId, e)}
                       aria-label="Delete document"
                     >
-                      <Trash2 className="w-4 h-4 text-[var(--legal-error)]" />
+                      <Trash2 className="w-4 h-4 text-[var(--lf-error)]" />
                     </LegalButton>
                   </div>
                 </div>
@@ -557,9 +557,9 @@ export const DocumentsList: React.FC = () => {
       >
         <div className="space-y-6">
           <div className="text-center py-8">
-            <Sparkles className="w-16 h-16 mx-auto mb-4 text-[var(--legal-accent)]" />
-            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">AI Document Generation</h3>
-            <p className="text-[var(--legal-text-secondary)]">
+            <Sparkles className="w-16 h-16 mx-auto mb-4 text-[var(--lf-accent)]" />
+            <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">AI Document Generation</h3>
+            <p className="text-[var(--lf-text-secondary)]">
               Generate legal documents using AI. Select a template and provide case details.
             </p>
           </div>

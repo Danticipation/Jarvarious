@@ -14,16 +14,16 @@ import { cn } from '@/lib/utils';
 const badgeVariants = cva('legal-badge inline-flex items-center gap-1.5 font-semibold transition-colors uppercase tracking-wider', {
   variants: {
     variant: {
-      default: 'bg-[var(--legal-primary)]/20 text-[var(--legal-primary)] border border-[var(--legal-primary)]',
-      active: 'bg-[var(--legal-success)]/20 text-[var(--legal-success)] border border-[var(--legal-success)]',
-      pending: 'bg-[var(--legal-warning)]/20 text-[var(--legal-warning)] border border-[var(--legal-warning)]',
-      closed: 'bg-[var(--legal-text-muted)]/20 text-[var(--legal-text-muted)] border border-[var(--legal-text-muted)]',
-      urgent: 'bg-[var(--legal-error)]/20 text-[var(--legal-error)] border border-[var(--legal-error)] animate-pulse',
-      success: 'bg-[var(--legal-success)]/20 text-[var(--legal-success)] border border-[var(--legal-success)]',
-      warning: 'bg-[var(--legal-warning)]/20 text-[var(--legal-warning)] border border-[var(--legal-warning)]',
-      danger: 'bg-[var(--legal-error)]/20 text-[var(--legal-error)] border border-[var(--legal-error)]',
-      premium: 'bg-[var(--legal-accent)]/20 text-[var(--legal-accent)] border border-[var(--legal-accent)]',
-      ghost: 'bg-transparent text-[var(--legal-text-secondary)] border border-[var(--legal-text-secondary)]/30',
+      default: 'bg-[var(--lf-primary)]/20 text-[var(--lf-primary)] border border-[var(--lf-primary)]',
+      active: 'bg-[var(--lf-success)]/20 text-[var(--lf-success)] border border-[var(--lf-success)]',
+      pending: 'bg-[var(--lf-warning)]/20 text-[var(--lf-warning)] border border-[var(--lf-warning)]',
+      closed: 'bg-[var(--lf-text-muted)]/20 text-[var(--lf-text-muted)] border border-[var(--lf-text-muted)]',
+      urgent: 'bg-[var(--lf-error)]/20 text-[var(--lf-error)] border border-[var(--lf-error)] animate-pulse',
+      success: 'bg-[var(--lf-success)]/20 text-[var(--lf-success)] border border-[var(--lf-success)]',
+      warning: 'bg-[var(--lf-warning)]/20 text-[var(--lf-warning)] border border-[var(--lf-warning)]',
+      danger: 'bg-[var(--lf-error)]/20 text-[var(--lf-error)] border border-[var(--lf-error)]',
+      premium: 'bg-[var(--lf-accent)]/20 text-[var(--lf-accent)] border border-[var(--lf-accent)]',
+      ghost: 'bg-transparent text-[var(--lf-text-secondary)] border border-[var(--lf-text-secondary)]/30',
     },
     size: {
       sm: 'px-2 py-0.5 text-xs rounded-full',

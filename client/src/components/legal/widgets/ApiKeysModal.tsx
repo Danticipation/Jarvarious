@@ -124,14 +124,14 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
     <LegalModal isOpen={isOpen} onClose={onClose} title="API Keys" size="md">
       <div className="space-y-6">
         {/* Warning Banner */}
-        <div className="p-4 bg-[var(--legal-warning)]/10 border border-[var(--legal-warning)]/30 rounded-lg">
+        <div className="p-4 bg-[var(--lf-warning)]/10 border border-[var(--lf-warning)]/30 rounded-lg">
           <div className="flex items-start gap-3">
-            <AlertCircle className="w-5 h-5 text-[var(--legal-warning)] mt-0.5 flex-shrink-0" />
+            <AlertCircle className="w-5 h-5 text-[var(--lf-warning)] mt-0.5 flex-shrink-0" />
             <div>
-              <p className="text-sm font-medium text-[var(--legal-text-primary)]">
+              <p className="text-sm font-medium text-[var(--lf-text-primary)]">
                 Keep Your API Keys Secure
               </p>
-              <p className="text-sm text-[var(--legal-text-muted)] mt-1">
+              <p className="text-sm text-[var(--lf-text-muted)] mt-1">
                 API keys provide access to your account data. Never share them publicly or commit
                 them to source control. Treat them like passwords.
               </p>
@@ -141,8 +141,8 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
 
         {/* Create Form */}
         {showCreateForm ? (
-          <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
-            <h3 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-3">
+          <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
+            <h3 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-3">
               Create New API Key
             </h3>
             <div className="space-y-3">
@@ -188,7 +188,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
         {/* API Keys List */}
         <div className="space-y-3">
           {apiKeys.length === 0 ? (
-            <div className="text-center py-8 text-[var(--legal-text-muted)]">
+            <div className="text-center py-8 text-[var(--lf-text-muted)]">
               <Key className="w-12 h-12 mx-auto mb-3 opacity-30" />
               <p className="text-sm">No API keys yet. Create one to get started.</p>
             </div>
@@ -196,17 +196,17 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
             apiKeys.map(key => (
               <div
                 key={key.id}
-                className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]"
+                className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]"
               >
                 <div className="flex items-start justify-between mb-3">
                   <div className="flex-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="font-medium text-[var(--legal-text-primary)]">{key.name}</h4>
+                      <h4 className="font-medium text-[var(--lf-text-primary)]">{key.name}</h4>
                       <LegalBadge variant={key.status === 'active' ? 'success' : 'default'} size="sm">
                         {key.status}
                       </LegalBadge>
                     </div>
-                    <p className="text-xs text-[var(--legal-text-muted)] mt-1">
+                    <p className="text-xs text-[var(--lf-text-muted)] mt-1">
                       Created {formatDate(key.created)}
                       {key.lastUsed && ` • Last used ${formatDate(key.lastUsed)}`}
                     </p>
@@ -218,7 +218,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
                       size="sm"
                       onClick={() => handleRevokeKey(key.id)}
                       leftIcon={<Trash2 className="w-4 h-4" />}
-                      className="text-[var(--legal-danger)] hover:text-[var(--legal-danger)] hover:bg-[var(--legal-danger)]/10"
+                      className="text-[var(--lf-danger)] hover:text-[var(--lf-danger)] hover:bg-[var(--lf-danger)]/10"
                     >
                       Revoke
                     </LegalButton>
@@ -226,7 +226,7 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 font-mono text-sm bg-[var(--legal-bg-primary)] px-3 py-2 rounded border border-[var(--legal-border)] text-[var(--legal-text-primary)]">
+                  <div className="flex-1 font-mono text-sm bg-[var(--lf-bg-primary)] px-3 py-2 rounded border border-[var(--lf-border)] text-[var(--lf-text-primary)]">
                     {visibleKeys.has(key.id) ? key.key : maskKey(key.key)}
                   </div>
 
@@ -257,12 +257,12 @@ export const ApiKeysModal: React.FC<ApiKeysModalProps> = ({ isOpen, onClose }) =
         </div>
 
         {/* Documentation Link */}
-        <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
-          <p className="text-sm text-[var(--legal-text-secondary)]">
-            <strong className="text-[var(--legal-text-primary)]">Need help?</strong> Check out our{' '}
+        <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
+          <p className="text-sm text-[var(--lf-text-secondary)]">
+            <strong className="text-[var(--lf-text-primary)]">Need help?</strong> Check out our{' '}
             <a
               href="#"
-              className="text-[var(--legal-primary)] hover:underline"
+              className="text-[var(--lf-primary)] hover:underline"
               onClick={e => {
                 e.preventDefault();
                 toast.showInfo('Documentation', 'API documentation coming soon!');

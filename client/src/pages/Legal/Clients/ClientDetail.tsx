@@ -247,13 +247,13 @@ export const ClientDetail: React.FC = () => {
       label: 'Matter #',
       sortable: true,
       width: '120px',
-      render: value => <span className="font-mono text-[var(--legal-primary)] font-semibold">{value}</span>,
+      render: value => <span className="font-mono text-[var(--lf-primary)] font-semibold">{value}</span>,
     },
     {
       key: 'title',
       label: 'Matter Title',
       sortable: true,
-      render: value => <span className="text-[var(--legal-text-primary)]">{value}</span>,
+      render: value => <span className="text-[var(--lf-text-primary)]">{value}</span>,
     },
     {
       key: 'practiceArea',
@@ -282,7 +282,7 @@ export const ClientDetail: React.FC = () => {
       key: 'openDate',
       label: 'Opened',
       sortable: true,
-      render: value => <span className="text-sm text-[var(--legal-text-muted)]">{formatDate(value)}</span>,
+      render: value => <span className="text-sm text-[var(--lf-text-muted)]">{formatDate(value)}</span>,
     },
   ];
 
@@ -331,7 +331,7 @@ export const ClientDetail: React.FC = () => {
       <div>
         <button
           onClick={() => navigate('/legal/clients')}
-          className="flex items-center gap-2 text-sm text-[var(--legal-text-secondary)] hover:text-[var(--legal-primary)] transition-colors mb-4"
+          className="flex items-center gap-2 text-sm text-[var(--lf-text-secondary)] hover:text-[var(--lf-primary)] transition-colors mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Clients
@@ -341,15 +341,15 @@ export const ClientDetail: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
         <div className="flex flex-col sm:flex-row items-start gap-4 w-full sm:w-auto">
-          <div className="p-3 sm:p-4 rounded-lg bg-[var(--legal-primary)]/20">
+          <div className="p-3 sm:p-4 rounded-lg bg-[var(--lf-primary)]/20">
             {client.clientType === 'individual' ? (
-              <User className="w-6 h-6 sm:w-8 sm:h-8 text-[var(--legal-primary)]" />
+              <User className="w-6 h-6 sm:w-8 sm:h-8 text-[var(--lf-primary)]" />
             ) : (
-              <Building className="w-6 h-6 sm:w-8 sm:h-8 text-[var(--legal-primary)]" />
+              <Building className="w-6 h-6 sm:w-8 sm:h-8 text-[var(--lf-primary)]" />
             )}
           </div>
           <div className="flex-1">
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">{clientName}</h1>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">{clientName}</h1>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-2">
               <LegalBadge variant={client.clientType === 'individual' ? 'default' : 'premium'} size="sm">
                 {client.clientType === 'individual' ? 'Individual' : 'Business'}
@@ -359,7 +359,7 @@ export const ClientDetail: React.FC = () => {
               </LegalBadge>
               {getConflictBadge(client.conflictStatus)}
             </div>
-            <p className="text-xs sm:text-sm text-[var(--legal-text-muted)] mt-2">
+            <p className="text-xs sm:text-sm text-[var(--lf-text-muted)] mt-2">
               Client since {formatDate(client.createdAt)} • Last contact {formatDate(client.lastContact || '')}
             </p>
           </div>
@@ -402,12 +402,12 @@ export const ClientDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <Mail className="w-5 h-5 text-[var(--legal-primary)]" />
+                      <Mail className="w-5 h-5 text-[var(--lf-primary)]" />
                       <div>
-                        <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Email</p>
+                        <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Email</p>
                         <a
                           href={`mailto:${client.email}`}
-                          className="text-sm text-[var(--legal-primary)] hover:underline"
+                          className="text-sm text-[var(--lf-primary)] hover:underline"
                         >
                           {client.email}
                         </a>
@@ -415,10 +415,10 @@ export const ClientDetail: React.FC = () => {
                     </div>
 
                     <div className="flex items-center gap-3">
-                      <Phone className="w-5 h-5 text-[var(--legal-primary)]" />
+                      <Phone className="w-5 h-5 text-[var(--lf-primary)]" />
                       <div>
-                        <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Phone</p>
-                        <a href={`tel:${client.phone}`} className="text-sm text-[var(--legal-primary)] hover:underline">
+                        <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Phone</p>
+                        <a href={`tel:${client.phone}`} className="text-sm text-[var(--lf-primary)] hover:underline">
                           {client.phone}
                         </a>
                       </div>
@@ -426,10 +426,10 @@ export const ClientDetail: React.FC = () => {
 
                     {client.address && (
                       <div className="flex items-start gap-3">
-                        <MapPin className="w-5 h-5 text-[var(--legal-primary)] mt-1" />
+                        <MapPin className="w-5 h-5 text-[var(--lf-primary)] mt-1" />
                         <div>
-                          <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Address</p>
-                          <p className="text-sm text-[var(--legal-text-primary)]">
+                          <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Address</p>
+                          <p className="text-sm text-[var(--lf-text-primary)]">
                             {client.address.street1}
                             {client.address.street2 && `, ${client.address.street2}`}
                             <br />
@@ -452,7 +452,7 @@ export const ClientDetail: React.FC = () => {
                     {mockCommunications.slice(0, 3).map((comm, index) => (
                       <div
                         key={comm.id}
-                        className="flex items-start gap-3 p-3 rounded-lg bg-[var(--legal-surface-elevated)] hover:bg-[var(--legal-surface-raised)] transition-colors"
+                        className="flex items-start gap-3 p-3 rounded-lg bg-[var(--lf-surface-elevated)] hover:bg-[var(--lf-surface-raised)] transition-colors"
                       >
                         <div className="mt-1">
                           {comm.type === 'call' && <Phone className="w-4 h-4 text-blue-400" />}
@@ -461,10 +461,10 @@ export const ClientDetail: React.FC = () => {
                         </div>
                         <div className="flex-1">
                           <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-medium text-[var(--legal-text-primary)]">{comm.subject}</span>
-                            <span className="text-xs text-[var(--legal-text-muted)]">{formatDateTime(comm.date)}</span>
+                            <span className="text-sm font-medium text-[var(--lf-text-primary)]">{comm.subject}</span>
+                            <span className="text-xs text-[var(--lf-text-muted)]">{formatDateTime(comm.date)}</span>
                           </div>
-                          <p className="text-xs text-[var(--legal-text-secondary)] line-clamp-1">{comm.summary}</p>
+                          <p className="text-xs text-[var(--lf-text-secondary)] line-clamp-1">{comm.summary}</p>
                         </div>
                       </div>
                     ))}
@@ -480,13 +480,13 @@ export const ClientDetail: React.FC = () => {
                 <LegalCardHeader>
                   <div className="flex items-center justify-between">
                     <LegalCardTitle>Trust Balance</LegalCardTitle>
-                    <DollarSign className="w-5 h-5 text-[var(--legal-accent)]" />
+                    <DollarSign className="w-5 h-5 text-[var(--lf-accent)]" />
                   </div>
                 </LegalCardHeader>
                 <LegalCardContent>
-                  <p className="text-4xl font-bold text-[var(--legal-accent)] mb-2">{formatCurrency(client.trustBalance)}</p>
-                  <p className="text-xs text-[var(--legal-text-muted)]">Last updated {formatDate(client.updatedAt)}</p>
-                  <div className="mt-4 pt-4 border-t border-[var(--legal-border)]">
+                  <p className="text-4xl font-bold text-[var(--lf-accent)] mb-2">{formatCurrency(client.trustBalance)}</p>
+                  <p className="text-xs text-[var(--lf-text-muted)]">Last updated {formatDate(client.updatedAt)}</p>
+                  <div className="mt-4 pt-4 border-t border-[var(--lf-border)]">
                     <LegalButton variant="secondary" size="sm" className="w-full">
                       View Transactions
                     </LegalButton>
@@ -502,20 +502,20 @@ export const ClientDetail: React.FC = () => {
                 <LegalCardContent>
                   <div className="space-y-4">
                     <div>
-                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Active Matters</p>
-                      <p className="text-2xl font-bold text-[var(--legal-primary)] mt-1">{client.activeMattersCount}</p>
+                      <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Active Matters</p>
+                      <p className="text-2xl font-bold text-[var(--lf-primary)] mt-1">{client.activeMattersCount}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Total Invoices</p>
-                      <p className="text-2xl font-bold text-[var(--legal-text-primary)] mt-1">{mockInvoices.length}</p>
+                      <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Total Invoices</p>
+                      <p className="text-2xl font-bold text-[var(--lf-text-primary)] mt-1">{mockInvoices.length}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Communications</p>
-                      <p className="text-2xl font-bold text-[var(--legal-text-primary)] mt-1">{mockCommunications.length}</p>
+                      <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Communications</p>
+                      <p className="text-2xl font-bold text-[var(--lf-text-primary)] mt-1">{mockCommunications.length}</p>
                     </div>
                     <div>
-                      <p className="text-xs text-[var(--legal-text-muted)] uppercase tracking-wide">Client Since</p>
-                      <p className="text-sm text-[var(--legal-text-primary)] mt-1">{formatDate(client.createdAt)}</p>
+                      <p className="text-xs text-[var(--lf-text-muted)] uppercase tracking-wide">Client Since</p>
+                      <p className="text-sm text-[var(--lf-text-primary)] mt-1">{formatDate(client.createdAt)}</p>
                     </div>
                   </div>
                 </LegalCardContent>
@@ -527,8 +527,8 @@ export const ClientDetail: React.FC = () => {
         {/* Matters Tab */}
         <LegalTabPanel tabId="matters" activeTab={activeTab}>
           <LegalCard padding="none">
-            <div className="p-4 border-b border-[var(--legal-border)] flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">Client Matters</h3>
+            <div className="p-4 border-b border-[var(--lf-border)] flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">Client Matters</h3>
               <LegalButton variant="primary" size="sm" leftIcon={<Plus className="w-4 h-4" />}>
                 New Matter
               </LegalButton>
@@ -547,9 +547,9 @@ export const ClientDetail: React.FC = () => {
           <LegalCard>
             <LegalCardContent>
               <div className="text-center py-12">
-                <FileText className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-4 opacity-50" />
-                <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">No Documents</h3>
-                <p className="text-sm text-[var(--legal-text-muted)] mb-4">
+                <FileText className="w-12 h-12 text-[var(--lf-text-muted)] mx-auto mb-4 opacity-50" />
+                <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">No Documents</h3>
+                <p className="text-sm text-[var(--lf-text-muted)] mb-4">
                   Documents related to this client will appear here
                 </p>
                 <LegalButton variant="primary" leftIcon={<Plus className="w-4 h-4" />}>
@@ -563,8 +563,8 @@ export const ClientDetail: React.FC = () => {
         {/* Communications Tab */}
         <LegalTabPanel tabId="communications" activeTab={activeTab}>
           <LegalCard padding="none">
-            <div className="p-4 border-b border-[var(--legal-border)] flex items-center justify-between">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">Communication History</h3>
+            <div className="p-4 border-b border-[var(--lf-border)] flex items-center justify-between">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">Communication History</h3>
               <LegalButton variant="primary" size="sm" leftIcon={<Plus className="w-4 h-4" />}>
                 Log Communication
               </LegalButton>
@@ -574,7 +574,7 @@ export const ClientDetail: React.FC = () => {
                 {mockCommunications.map(comm => (
                   <div
                     key={comm.id}
-                    className="p-4 rounded-lg bg-[var(--legal-surface-elevated)] hover:bg-[var(--legal-surface-raised)] transition-colors cursor-pointer"
+                    className="p-4 rounded-lg bg-[var(--lf-surface-elevated)] hover:bg-[var(--lf-surface-raised)] transition-colors cursor-pointer"
                   >
                     <div className="flex items-start gap-3">
                       <div className="mt-1">
@@ -585,8 +585,8 @@ export const ClientDetail: React.FC = () => {
                       <div className="flex-1">
                         <div className="flex items-start justify-between mb-2">
                           <div>
-                            <h4 className="text-sm font-semibold text-[var(--legal-text-primary)]">{comm.subject}</h4>
-                            <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">
+                            <h4 className="text-sm font-semibold text-[var(--lf-text-primary)]">{comm.subject}</h4>
+                            <p className="text-xs text-[var(--lf-text-muted)] mt-0.5">
                               {formatDateTime(comm.date)}
                               {comm.duration && ` • ${comm.duration} min`}
                             </p>
@@ -605,7 +605,7 @@ export const ClientDetail: React.FC = () => {
                             {comm.sentiment}
                           </LegalBadge>
                         </div>
-                        <p className="text-sm text-[var(--legal-text-secondary)]">{comm.summary}</p>
+                        <p className="text-sm text-[var(--lf-text-secondary)]">{comm.summary}</p>
                       </div>
                     </div>
                   </div>
@@ -620,34 +620,34 @@ export const ClientDetail: React.FC = () => {
           <div className="space-y-6">
             {/* Trust Transactions */}
             <LegalCard padding="none">
-              <div className="p-4 border-b border-[var(--legal-border)]">
-                <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">Trust Account Transactions</h3>
+              <div className="p-4 border-b border-[var(--lf-border)]">
+                <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">Trust Account Transactions</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-[var(--legal-surface-elevated)]">
+                  <thead className="bg-[var(--lf-surface-elevated)]">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Date
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Description
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Amount
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Balance
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-legal-border">
                     {mockTrustTransactions.map(transaction => (
-                      <tr key={transaction.id} className="hover:bg-[var(--legal-surface-elevated)] transition-colors">
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)]">
+                      <tr key={transaction.id} className="hover:bg-[var(--lf-surface-elevated)] transition-colors">
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)]">
                           {formatDate(transaction.date)}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)]">{transaction.description}</td>
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)]">{transaction.description}</td>
                         <td
                           className={`px-4 py-3 text-sm font-mono text-right ${
                             transaction.type === 'deposit' ? 'text-green-400' : 'text-red-400'
@@ -656,7 +656,7 @@ export const ClientDetail: React.FC = () => {
                           {transaction.type === 'deposit' ? '+' : ''}
                           {formatCurrency(transaction.amount)}
                         </td>
-                        <td className="px-4 py-3 text-sm font-mono font-semibold text-right text-[var(--legal-accent)]">
+                        <td className="px-4 py-3 text-sm font-mono font-semibold text-right text-[var(--lf-accent)]">
                           {formatCurrency(transaction.balance)}
                         </td>
                       </tr>
@@ -668,44 +668,44 @@ export const ClientDetail: React.FC = () => {
 
             {/* Invoices */}
             <LegalCard padding="none">
-              <div className="p-4 border-b border-[var(--legal-border)]">
-                <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">Invoices</h3>
+              <div className="p-4 border-b border-[var(--lf-border)]">
+                <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">Invoices</h3>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full">
-                  <thead className="bg-[var(--legal-surface-elevated)]">
+                  <thead className="bg-[var(--lf-surface-elevated)]">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Invoice #
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Date
                       </th>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Due Date
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Total
                       </th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Amount Due
                       </th>
-                      <th className="px-4 py-3 text-center text-xs font-medium text-[var(--legal-text-muted)] uppercase tracking-wide">
+                      <th className="px-4 py-3 text-center text-xs font-medium text-[var(--lf-text-muted)] uppercase tracking-wide">
                         Status
                       </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-legal-border">
                     {mockInvoices.map(invoice => (
-                      <tr key={invoice.id} className="hover:bg-[var(--legal-surface-elevated)] transition-colors">
-                        <td className="px-4 py-3 text-sm font-mono text-[var(--legal-primary)] font-semibold">
+                      <tr key={invoice.id} className="hover:bg-[var(--lf-surface-elevated)] transition-colors">
+                        <td className="px-4 py-3 text-sm font-mono text-[var(--lf-primary)] font-semibold">
                           {invoice.invoiceNumber}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)]">{formatDate(invoice.date)}</td>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-secondary)]">
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)]">{formatDate(invoice.date)}</td>
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-secondary)]">
                           {formatDate(invoice.dueDate)}
                         </td>
-                        <td className="px-4 py-3 text-sm font-mono text-right text-[var(--legal-text-primary)]">
+                        <td className="px-4 py-3 text-sm font-mono text-right text-[var(--lf-text-primary)]">
                           {formatCurrency(invoice.total)}
                         </td>
                         <td

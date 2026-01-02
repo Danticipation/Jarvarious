@@ -83,8 +83,8 @@ export const SettingsPage: React.FC = () => {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-display font-bold text-[var(--legal-text-primary)]">Settings</h1>
-        <p className="text-[var(--legal-text-secondary)] mt-1">Configure your legal practice management system</p>
+        <h1 className="text-3xl font-display font-bold text-[var(--lf-text-primary)]">Settings</h1>
+        <p className="text-[var(--lf-text-secondary)] mt-1">Configure your legal practice management system</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -101,14 +101,14 @@ export const SettingsPage: React.FC = () => {
                     className={cn(
                       'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-left text-sm relative',
                       activeSection === section.id
-                        ? 'bg-[var(--legal-surface-hover)] text-[var(--legal-primary)] font-medium'
-                        : 'text-[var(--legal-text-secondary)] hover:bg-[var(--legal-surface-hover)] hover:text-[var(--legal-text-primary)]'
+                        ? 'bg-[var(--lf-surface-hover)] text-[var(--lf-primary)] font-medium'
+                        : 'text-[var(--lf-text-secondary)] hover:bg-[var(--lf-surface-hover)] hover:text-[var(--lf-text-primary)]'
                     )}
                   >
                     <Icon className="w-4 h-4" />
                     <span>{section.label}</span>
                     {activeSection === section.id && (
-                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[var(--legal-primary)] rounded-r-full" />
+                      <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[var(--lf-primary)] rounded-r-full" />
                     )}
                   </button>
                 );
@@ -122,7 +122,7 @@ export const SettingsPage: React.FC = () => {
           {/* Appearance & Data Mode */}
           {activeSection === 'appearance' && (
             <div>
-              <h2 className="text-2xl font-semibold text-[var(--legal-text-primary)] mb-6">Appearance & Data Mode</h2>
+              <h2 className="text-2xl font-semibold text-[var(--lf-text-primary)] mb-6">Appearance & Data Mode</h2>
               <SettingsPanel />
             </div>
           )}
@@ -130,7 +130,7 @@ export const SettingsPage: React.FC = () => {
           {/* Firm Profile */}
           {activeSection === 'firm' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Firm Profile</h2>
+              <h2 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-6">Firm Profile</h2>
 
               <div className="space-y-4">
                 <div>
@@ -178,7 +178,7 @@ export const SettingsPage: React.FC = () => {
           {activeSection === 'users' && (
             <LegalCard padding="md">
               <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">Users & Roles</h2>
+                <h2 className="text-xl font-semibold text-[var(--lf-text-primary)]">Users & Roles</h2>
                 <LegalButton variant="primary" size="sm">
                   Add User
                 </LegalButton>
@@ -192,11 +192,11 @@ export const SettingsPage: React.FC = () => {
                 ].map((user, index) => (
                   <div
                     key={index}
-                    className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
+                    className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] flex items-center justify-between"
                   >
                     <div>
-                      <h4 className="text-[var(--legal-text-primary)] font-medium">{user.name}</h4>
-                      <p className="text-[var(--legal-text-muted)] text-sm">
+                      <h4 className="text-[var(--lf-text-primary)] font-medium">{user.name}</h4>
+                      <p className="text-[var(--lf-text-muted)] text-sm">
                         {user.role} • {user.email}
                       </p>
                     </div>
@@ -216,7 +216,7 @@ export const SettingsPage: React.FC = () => {
           {/* Billing Rates */}
           {activeSection === 'billing' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Billing Rates</h2>
+              <h2 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-6">Billing Rates</h2>
 
               <div className="space-y-4">
                 <div>
@@ -244,7 +244,7 @@ export const SettingsPage: React.FC = () => {
           {/* Integrations */}
           {activeSection === 'integrations' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Integrations</h2>
+              <h2 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-6">Integrations</h2>
 
               <div className="space-y-4">
                 {[
@@ -257,16 +257,16 @@ export const SettingsPage: React.FC = () => {
                   return (
                     <div
                       key={index}
-                      className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
+                      className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] flex items-center justify-between"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="p-3 bg-[var(--legal-primary)]/20 rounded-lg">
-                          <Icon className="w-6 h-6 text-[var(--legal-primary)]" />
+                        <div className="p-3 bg-[var(--lf-primary)]/20 rounded-lg">
+                          <Icon className="w-6 h-6 text-[var(--lf-primary)]" />
                         </div>
 
                         <div>
-                          <h4 className="text-[var(--legal-text-primary)] font-medium">{integration.name}</h4>
-                          <p className="text-[var(--legal-text-muted)] text-sm">{integration.description}</p>
+                          <h4 className="text-[var(--lf-text-primary)] font-medium">{integration.name}</h4>
+                          <p className="text-[var(--lf-text-muted)] text-sm">{integration.description}</p>
                         </div>
                       </div>
 
@@ -284,11 +284,11 @@ export const SettingsPage: React.FC = () => {
                 })}
 
                 <div className="pt-6">
-                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">API Access</h3>
-                  <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">API Access</h3>
+                  <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] flex items-center justify-between">
                     <div>
-                      <h4 className="text-[var(--legal-text-primary)] font-medium">API Keys</h4>
-                      <p className="text-[var(--legal-text-muted)] text-sm">Manage API keys for custom integrations</p>
+                      <h4 className="text-[var(--lf-text-primary)] font-medium">API Keys</h4>
+                      <p className="text-[var(--lf-text-muted)] text-sm">Manage API keys for custom integrations</p>
                     </div>
                     <LegalButton variant="primary" size="sm" onClick={() => setShowApiKeysModal(true)}>
                       Manage API Keys
@@ -302,7 +302,7 @@ export const SettingsPage: React.FC = () => {
           {/* Notifications */}
           {activeSection === 'notifications' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Notification Preferences</h2>
+              <h2 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-6">Notification Preferences</h2>
 
               <div className="space-y-4">
                 {[
@@ -313,11 +313,11 @@ export const SettingsPage: React.FC = () => {
                 ].map((pref, index) => (
                   <div
                     key={index}
-                    className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between"
+                    className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] flex items-center justify-between"
                   >
                     <div>
-                      <h4 className="text-[var(--legal-text-primary)] font-medium">{pref.label}</h4>
-                      <p className="text-[var(--legal-text-muted)] text-sm">{pref.description}</p>
+                      <h4 className="text-[var(--lf-text-primary)] font-medium">{pref.label}</h4>
+                      <p className="text-[var(--lf-text-muted)] text-sm">{pref.description}</p>
                     </div>
 
                     <div className="legal-toggle">
@@ -334,17 +334,17 @@ export const SettingsPage: React.FC = () => {
           {/* Security */}
           {activeSection === 'security' && (
             <LegalCard padding="md">
-              <h2 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-6">Security Settings</h2>
+              <h2 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-6">Security Settings</h2>
 
               <div className="space-y-4">
                 <div>
                   <label className="legal-label">Two-Factor Authentication</label>
-                  <div className="flex items-center justify-between p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+                  <div className="flex items-center justify-between p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
                     <div>
-                      <p className="text-[var(--legal-text-primary)] font-medium">
+                      <p className="text-[var(--lf-text-primary)] font-medium">
                         {twoFactorEnabled ? '2FA Enabled' : 'Enable 2FA'}
                       </p>
-                      <p className="text-[var(--legal-text-muted)] text-sm">
+                      <p className="text-[var(--lf-text-muted)] text-sm">
                         {twoFactorEnabled
                           ? 'Your account is protected with two-factor authentication'
                           : 'Add an extra layer of security'}
@@ -373,11 +373,11 @@ export const SettingsPage: React.FC = () => {
                 </div>
 
                 <div className="pt-6">
-                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Data Management</h3>
-                  <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Data Management</h3>
+                  <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] flex items-center justify-between">
                     <div>
-                      <h4 className="text-[var(--legal-text-primary)] font-medium">Export Your Data</h4>
-                      <p className="text-[var(--legal-text-muted)] text-sm">Download a complete export of your firm's data</p>
+                      <h4 className="text-[var(--lf-text-primary)] font-medium">Export Your Data</h4>
+                      <p className="text-[var(--lf-text-muted)] text-sm">Download a complete export of your firm's data</p>
                     </div>
                     <LegalButton variant="secondary" size="sm" leftIcon={<Download className="w-4 h-4" />} onClick={handleExportData}>
                       Export Data

@@ -425,7 +425,7 @@ export const MattersList: React.FC = () => {
       label: 'Matter #',
       sortable: true,
       width: '120px',
-      render: value => <span className="font-mono text-[var(--legal-primary)] font-semibold">{value}</span>,
+      render: value => <span className="font-mono text-[var(--lf-primary)] font-semibold">{value}</span>,
     },
     {
       key: 'clientName',
@@ -437,7 +437,7 @@ export const MattersList: React.FC = () => {
       key: 'title',
       label: 'Matter Title',
       sortable: true,
-      render: value => <span className="text-[var(--legal-text-primary)]">{value}</span>,
+      render: value => <span className="text-[var(--lf-text-primary)]">{value}</span>,
     },
     {
       key: 'practiceArea',
@@ -467,7 +467,7 @@ export const MattersList: React.FC = () => {
       label: 'Opened',
       sortable: true,
       width: '120px',
-      render: value => <span className="text-sm text-[var(--legal-text-muted)]">{formatDate(value)}</span>,
+      render: value => <span className="text-sm text-[var(--lf-text-muted)]">{formatDate(value)}</span>,
     },
   ];
 
@@ -485,8 +485,8 @@ export const MattersList: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Matters</h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">Matters</h1>
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             {loading
               ? 'Loading...'
               : `${sortedMatters.length} ${sortedMatters.length === 1 ? 'matter' : 'matters'}${
@@ -523,13 +523,13 @@ export const MattersList: React.FC = () => {
                   className="fixed inset-0 z-10"
                   onClick={() => setShowExportMenu(false)}
                 />
-                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-1 z-20">
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg shadow-lg py-1 z-20">
                   <button
                     onClick={() => {
                       handleExport('csv');
                       setShowExportMenu(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                   >
                     Export as CSV
                   </button>
@@ -538,7 +538,7 @@ export const MattersList: React.FC = () => {
                       handleExport('pdf');
                       setShowExportMenu(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                   >
                     Export as PDF
                   </button>
@@ -561,15 +561,15 @@ export const MattersList: React.FC = () => {
 
       {/* Bulk Actions Toolbar */}
       {selectedMatters.size > 0 && (
-        <LegalCard variant="primary" padding="sm" className="bg-[var(--legal-primary)]/10 border-[var(--legal-primary)]">
+        <LegalCard variant="primary" padding="sm" className="bg-[var(--lf-primary)]/10 border-[var(--lf-primary)]">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
-              <span className="text-sm font-medium text-[var(--legal-text-primary)]">
+              <span className="text-sm font-medium text-[var(--lf-text-primary)]">
                 {selectedMatters.size} {selectedMatters.size === 1 ? 'matter' : 'matters'} selected
               </span>
               <button
                 onClick={() => setSelectedMatters(new Set())}
-                className="text-sm text-[var(--legal-primary)] hover:underline"
+                className="text-sm text-[var(--lf-primary)] hover:underline"
               >
                 Clear selection
               </button>
@@ -612,7 +612,7 @@ export const MattersList: React.FC = () => {
               <span className="hidden sm:inline">Advanced Filters</span>
               <span className="sm:hidden">Filters</span>
               {hasActiveFilters && (
-                <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[var(--legal-primary)] text-xs text-white">
+                <span className="ml-2 px-1.5 py-0.5 rounded-full bg-[var(--lf-primary)] text-xs text-white">
                   {[
                     statusFilter.length,
                     practiceAreaFilter.length,
@@ -635,8 +635,8 @@ export const MattersList: React.FC = () => {
               onClick={() => setViewMode('table')}
               className={`p-2 rounded transition-colors ${
                 viewMode === 'table'
-                  ? 'bg-[var(--legal-primary)] text-white'
-                  : 'bg-[var(--legal-surface-elevated)] text-[var(--legal-text-muted)] hover:text-[var(--legal-primary)]'
+                  ? 'bg-[var(--lf-primary)] text-white'
+                  : 'bg-[var(--lf-surface-elevated)] text-[var(--lf-text-muted)] hover:text-[var(--lf-primary)]'
               }`}
               aria-label="Table view"
             >
@@ -646,8 +646,8 @@ export const MattersList: React.FC = () => {
               onClick={() => setViewMode('grid')}
               className={`p-2 rounded transition-colors ${
                 viewMode === 'grid'
-                  ? 'bg-[var(--legal-primary)] text-white'
-                  : 'bg-[var(--legal-surface-elevated)] text-[var(--legal-text-muted)] hover:text-[var(--legal-primary)]'
+                  ? 'bg-[var(--lf-primary)] text-white'
+                  : 'bg-[var(--lf-surface-elevated)] text-[var(--lf-text-muted)] hover:text-[var(--lf-primary)]'
               }`}
               aria-label="Grid view"
             >
@@ -658,8 +658,8 @@ export const MattersList: React.FC = () => {
 
         {/* Advanced Filters Panel */}
         {showAdvancedFilters && (
-          <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-[var(--legal-border)] space-y-4">
-            <h3 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-3">Advanced Filters</h3>
+          <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-[var(--lf-border)] space-y-4">
+            <h3 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-3">Advanced Filters</h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {/* Status Filter (Multi-select) */}
@@ -704,7 +704,7 @@ export const MattersList: React.FC = () => {
                         }}
                         className="rounded"
                       />
-                      <span className="text-[var(--legal-text-primary)]">{PracticeAreaConfig[area].label}</span>
+                      <span className="text-[var(--lf-text-primary)]">{PracticeAreaConfig[area].label}</span>
                     </label>
                   ))}
                 </div>
@@ -728,7 +728,7 @@ export const MattersList: React.FC = () => {
                         }}
                         className="rounded"
                       />
-                      <span className="text-[var(--legal-text-primary)]">{attorney}</span>
+                      <span className="text-[var(--lf-text-primary)]">{attorney}</span>
                     </label>
                   ))}
                 </div>
@@ -754,7 +754,7 @@ export const MattersList: React.FC = () => {
                         }}
                         className="rounded"
                       />
-                      <span className="text-[var(--legal-text-primary)] capitalize">{type.replace('-', ' ')}</span>
+                      <span className="text-[var(--lf-text-primary)] capitalize">{type.replace('-', ' ')}</span>
                     </label>
                   ))}
                 </div>
@@ -768,7 +768,7 @@ export const MattersList: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-2 gap-3 mt-2">
                   <div>
-                    <label className="text-xs text-[var(--legal-text-muted)]">From</label>
+                    <label className="text-xs text-[var(--lf-text-muted)]">From</label>
                     <LegalInput
                       type="date"
                       value={dateRangeFilter.start || ''}
@@ -776,7 +776,7 @@ export const MattersList: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-[var(--legal-text-muted)]">To</label>
+                    <label className="text-xs text-[var(--lf-text-muted)]">To</label>
                     <LegalInput
                       type="date"
                       value={dateRangeFilter.end || ''}
@@ -795,7 +795,7 @@ export const MattersList: React.FC = () => {
             {statusFilter.map(status => (
               <span
                 key={status}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--legal-surface-elevated)] text-sm text-[var(--legal-text-primary)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lf-surface-elevated)] text-sm text-[var(--lf-text-primary)]"
               >
                 Status: <MatterStatusBadge status={status} size="sm" />
                 <button
@@ -809,7 +809,7 @@ export const MattersList: React.FC = () => {
             {practiceAreaFilter.map(area => (
               <span
                 key={area}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--legal-surface-elevated)] text-sm text-[var(--legal-text-primary)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lf-surface-elevated)] text-sm text-[var(--lf-text-primary)]"
               >
                 Area: {PracticeAreaConfig[area].label}
                 <button
@@ -823,7 +823,7 @@ export const MattersList: React.FC = () => {
             {attorneyFilter.map(attorney => (
               <span
                 key={attorney}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--legal-surface-elevated)] text-sm text-[var(--legal-text-primary)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lf-surface-elevated)] text-sm text-[var(--lf-text-primary)]"
               >
                 Attorney: {attorney}
                 <button
@@ -869,7 +869,7 @@ export const MattersList: React.FC = () => {
           {/* Pagination Controls */}
           {totalPages > 1 && (
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-sm text-[var(--legal-text-secondary)]">
+              <div className="text-sm text-[var(--lf-text-secondary)]">
                 Showing {startIndex + 1}-{endIndex} of {totalItems} matters
               </div>
 
@@ -962,7 +962,7 @@ export const MattersList: React.FC = () => {
                 <LegalCard
                   key={matter.matterId}
                   variant={isSelected ? 'premium' : 'default'}
-                  className="cursor-pointer hover:border-[var(--legal-primary)] transition-all"
+                  className="cursor-pointer hover:border-[var(--lf-primary)] transition-all"
                   onClick={() => navigate(`/legal/matters/${matter.matterId}`)}
                 >
                   <div className="p-4">
@@ -976,11 +976,11 @@ export const MattersList: React.FC = () => {
                             onClick={e => e.stopPropagation()}
                             className="rounded"
                           />
-                          <span className="text-xs font-mono text-[var(--legal-primary)] font-semibold">
+                          <span className="text-xs font-mono text-[var(--lf-primary)] font-semibold">
                             #{matter.matterNumber}
                           </span>
                         </div>
-                        <h3 className="text-base font-semibold text-[var(--legal-text-primary)] line-clamp-2 mb-2">
+                        <h3 className="text-base font-semibold text-[var(--lf-text-primary)] line-clamp-2 mb-2">
                           {matter.title}
                         </h3>
                       </div>
@@ -989,8 +989,8 @@ export const MattersList: React.FC = () => {
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-[var(--legal-text-muted)]">Client:</span>
-                        <span className="font-medium text-[var(--legal-text-primary)]">{matter.clientName}</span>
+                        <span className="text-[var(--lf-text-muted)]">Client:</span>
+                        <span className="font-medium text-[var(--lf-text-primary)]">{matter.clientName}</span>
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -1001,13 +1001,13 @@ export const MattersList: React.FC = () => {
                       </div>
 
                       <div className="flex items-center justify-between text-xs">
-                        <span className="text-[var(--legal-text-muted)]">Attorney:</span>
-                        <span className="text-[var(--legal-text-secondary)]">{matter.responsibleAttorney}</span>
+                        <span className="text-[var(--lf-text-muted)]">Attorney:</span>
+                        <span className="text-[var(--lf-text-secondary)]">{matter.responsibleAttorney}</span>
                       </div>
 
-                      <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--legal-border)]">
-                        <span className="text-[var(--legal-text-muted)]">Opened:</span>
-                        <span className="text-[var(--legal-text-secondary)]">{formatDate(matter.openDate)}</span>
+                      <div className="flex items-center justify-between text-xs pt-2 border-t border-[var(--lf-border)]">
+                        <span className="text-[var(--lf-text-muted)]">Opened:</span>
+                        <span className="text-[var(--lf-text-secondary)]">{formatDate(matter.openDate)}</span>
                       </div>
                     </div>
                   </div>
@@ -1020,7 +1020,7 @@ export const MattersList: React.FC = () => {
           {/* Pagination Controls for Grid View */}
           {totalPages > 1 && (
             <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="text-sm text-[var(--legal-text-secondary)]">
+              <div className="text-sm text-[var(--lf-text-secondary)]">
                 Showing {startIndex + 1}-{endIndex} of {totalItems} matters
               </div>
 
@@ -1094,7 +1094,7 @@ export const MattersList: React.FC = () => {
         size="md"
       >
         <div className="space-y-4">
-          <p className="text-sm text-[var(--legal-text-secondary)]">
+          <p className="text-sm text-[var(--lf-text-secondary)]">
             Apply action to {selectedMatters.size} selected {selectedMatters.size === 1 ? 'matter' : 'matters'}
           </p>
 
@@ -1105,7 +1105,7 @@ export const MattersList: React.FC = () => {
                 <button
                   key={status}
                   onClick={() => handleBulkStatusChange(status)}
-                  className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--legal-surface-elevated)] hover:bg-legal-surface-light transition-colors"
+                  className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--lf-surface-elevated)] hover:bg-legal-surface-light transition-colors"
                 >
                   <MatterStatusBadge status={status} />
                 </button>

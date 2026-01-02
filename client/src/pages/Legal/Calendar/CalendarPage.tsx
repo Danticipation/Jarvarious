@@ -506,7 +506,7 @@ export const CalendarPage: React.FC = () => {
               {event.title}
             </div>
             {!compact && event.location && (
-              <div className="text-xs text-[var(--legal-text-muted)] flex items-center gap-1 mt-1">
+              <div className="text-xs text-[var(--lf-text-muted)] flex items-center gap-1 mt-1">
                 <MapPin className="w-3 h-3" />
                 {event.location}
               </div>
@@ -532,7 +532,7 @@ export const CalendarPage: React.FC = () => {
       <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {/* Day headers */}
         {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} className="text-center text-[var(--legal-text-muted)] font-semibold text-xs sm:text-sm py-2">
+          <div key={day} className="text-center text-[var(--lf-text-muted)] font-semibold text-xs sm:text-sm py-2">
             <span className="hidden sm:inline">{day}</span>
             <span className="sm:hidden">{day.charAt(0)}</span>
           </div>
@@ -550,23 +550,23 @@ export const CalendarPage: React.FC = () => {
               key={day.toISOString()}
               className={cn(
                 'min-h-[80px] sm:min-h-[120px] p-1 sm:p-2 rounded-lg border transition-all cursor-pointer',
-                isCurrentMonth ? 'bg-[var(--legal-surface-elevated)] border-[var(--legal-border)]' : 'bg-legal-surface/30 border-transparent',
-                isDayToday && 'ring-2 ring-[var(--legal-primary)] border-[var(--legal-primary)] bg-[var(--legal-primary)]/5',
-                isSelected && !isDayToday && 'bg-[var(--legal-primary)]/10',
-                'hover:bg-[var(--legal-primary)]/5'
+                isCurrentMonth ? 'bg-[var(--lf-surface-elevated)] border-[var(--lf-border)]' : 'bg-legal-surface/30 border-transparent',
+                isDayToday && 'ring-2 ring-[var(--lf-primary)] border-[var(--lf-primary)] bg-[var(--lf-primary)]/5',
+                isSelected && !isDayToday && 'bg-[var(--lf-primary)]/10',
+                'hover:bg-[var(--lf-primary)]/5'
               )}
               onClick={() => setSelectedDate(day)}
             >
               <div className="flex items-center justify-between mb-2">
                 {isDayToday ? (
-                  <div className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--legal-primary)] text-white font-bold text-sm">
+                  <div className="flex items-center justify-center w-7 h-7 rounded-full bg-[var(--lf-primary)] text-white font-bold text-sm">
                     {format(day, 'd')}
                   </div>
                 ) : (
                   <span
                     className={cn(
                       'text-sm font-semibold',
-                      isCurrentMonth ? 'text-[var(--legal-text-primary)]' : 'text-[var(--legal-text-muted)]'
+                      isCurrentMonth ? 'text-[var(--lf-text-primary)]' : 'text-[var(--lf-text-muted)]'
                     )}
                   >
                     {format(day, 'd')}
@@ -583,7 +583,7 @@ export const CalendarPage: React.FC = () => {
               <div className="space-y-1">
                 {dayEvents.slice(0, 3).map(event => renderEventCard(event, true))}
                 {dayEvents.length > 3 && (
-                  <div className="text-xs text-[var(--legal-text-muted)] text-center pt-1">
+                  <div className="text-xs text-[var(--lf-text-muted)] text-center pt-1">
                     +{dayEvents.length - 3} more
                   </div>
                 )}
@@ -605,15 +605,15 @@ export const CalendarPage: React.FC = () => {
         <div className="min-w-[800px]">
           {/* Day headers */}
           <div className="grid grid-cols-8 gap-2 mb-4">
-            <div className="text-[var(--legal-text-muted)] text-sm font-semibold">Time</div>
+            <div className="text-[var(--lf-text-muted)] text-sm font-semibold">Time</div>
             {weekDays.map(day => (
               <div key={day.toISOString()} className="text-center">
-                <div className="text-[var(--legal-text-muted)] text-sm font-semibold">
+                <div className="text-[var(--lf-text-muted)] text-sm font-semibold">
                   {format(day, 'EEE')}
                 </div>
                 <div className={cn(
                   'text-2xl font-bold mt-1',
-                  isToday(day) ? 'text-[var(--legal-primary)]' : 'text-[var(--legal-text-primary)]'
+                  isToday(day) ? 'text-[var(--lf-primary)]' : 'text-[var(--lf-text-primary)]'
                 )}>
                   {format(day, 'd')}
                 </div>
@@ -624,8 +624,8 @@ export const CalendarPage: React.FC = () => {
           {/* Time grid */}
           <div className="space-y-0">
             {hours.filter(h => h >= 7 && h <= 20).map(hour => (
-              <div key={hour} className="grid grid-cols-8 gap-2 min-h-[80px] border-t border-[var(--legal-border)]">
-                <div className="text-[var(--legal-text-muted)] text-sm pt-1">
+              <div key={hour} className="grid grid-cols-8 gap-2 min-h-[80px] border-t border-[var(--lf-border)]">
+                <div className="text-[var(--lf-text-muted)] text-sm pt-1">
                   {format(new Date().setHours(hour, 0), 'ha')}
                 </div>
                 {weekDays.map(day => {
@@ -633,7 +633,7 @@ export const CalendarPage: React.FC = () => {
                   return (
                     <div
                       key={`${day.toISOString()}-${hour}`}
-                      className="bg-[var(--legal-surface-elevated)] rounded p-1"
+                      className="bg-[var(--lf-surface-elevated)] rounded p-1"
                     >
                       {slotEvents.map(event => renderEventCard(event, false))}
                     </div>
@@ -659,11 +659,11 @@ export const CalendarPage: React.FC = () => {
             {hours.filter(h => h >= 7 && h <= 20).map(hour => {
               const slotEvents = getEventsForTimeSlot(currentDate, hour);
               return (
-                <div key={hour} className="flex gap-4 min-h-[100px] border-t border-[var(--legal-border)]">
-                  <div className="w-20 text-[var(--legal-text-muted)] text-sm pt-2">
+                <div key={hour} className="flex gap-4 min-h-[100px] border-t border-[var(--lf-border)]">
+                  <div className="w-20 text-[var(--lf-text-muted)] text-sm pt-2">
                     {format(new Date().setHours(hour, 0), 'h:mm a')}
                   </div>
-                  <div className="flex-1 bg-[var(--legal-surface-elevated)] rounded p-2">
+                  <div className="flex-1 bg-[var(--lf-surface-elevated)] rounded p-2">
                     {slotEvents.map(event => renderEventCard(event, false))}
                   </div>
                 </div>
@@ -675,12 +675,12 @@ export const CalendarPage: React.FC = () => {
         {/* Events list */}
         <div className="col-span-4">
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">
               Events Today ({dayEvents.length})
             </h3>
             <div className="space-y-2">
               {dayEvents.length === 0 ? (
-                <p className="text-[var(--legal-text-muted)] text-sm text-center py-4">
+                <p className="text-[var(--lf-text-muted)] text-sm text-center py-4">
                   No events scheduled for today
                 </p>
               ) : (
@@ -691,14 +691,14 @@ export const CalendarPage: React.FC = () => {
                     return (
                       <div
                         key={event.eventId}
-                        className="p-3 rounded-lg bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] hover:border-[var(--legal-primary)] transition-colors cursor-pointer"
+                        className="p-3 rounded-lg bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] hover:border-[var(--lf-primary)] transition-colors cursor-pointer"
                         onClick={() => setSelectedEvent(event)}
                       >
                         <div className="flex items-start gap-2 mb-2">
                           <span className="text-xl">{config.icon}</span>
                           <div className="flex-1">
-                            <h4 className="text-[var(--legal-text-primary)] font-medium">{event.title}</h4>
-                            <p className="text-[var(--legal-text-muted)] text-sm">
+                            <h4 className="text-[var(--lf-text-primary)] font-medium">{event.title}</h4>
+                            <p className="text-[var(--lf-text-muted)] text-sm">
                               {event.startTime}{event.endTime && ` - ${event.endTime}`}
                             </p>
                           </div>
@@ -707,7 +707,7 @@ export const CalendarPage: React.FC = () => {
                           </LegalBadge>
                         </div>
                         {event.location && (
-                          <div className="flex items-center gap-1 text-[var(--legal-text-muted)] text-xs">
+                          <div className="flex items-center gap-1 text-[var(--lf-text-muted)] text-xs">
                             <MapPin className="w-3 h-3" />
                             {event.location}
                           </div>
@@ -732,7 +732,7 @@ export const CalendarPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Calendar
           </h1>
         </div>
@@ -766,8 +766,8 @@ export const CalendarPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Calendar</h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">Calendar</h1>
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             {filteredEvents.length} event{filteredEvents.length !== 1 ? 's' : ''}
             {filters.eventType || searchQuery ? ' (filtered)' : ''}
           </p>
@@ -775,7 +775,7 @@ export const CalendarPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--legal-text-muted)]" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lf-text-muted)]" />
             <LegalInput
               placeholder="Search events..."
               value={searchQuery}
@@ -823,7 +823,7 @@ export const CalendarPage: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30 rounded-lg text-[var(--legal-error)] flex items-start gap-3">
+        <div className="p-4 bg-[var(--lf-error)]/10 border border-[var(--lf-error)]/30 rounded-lg text-[var(--lf-error)] flex items-start gap-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-medium">{error}</p>
@@ -845,7 +845,7 @@ export const CalendarPage: React.FC = () => {
               <ChevronLeft className="w-5 h-5" />
             </LegalButton>
 
-            <h2 className="text-2xl font-bold text-[var(--legal-text-primary)] min-w-[280px] text-center">
+            <h2 className="text-2xl font-bold text-[var(--lf-text-primary)] min-w-[280px] text-center">
               {getPeriodTitle()}
             </h2>
 
@@ -888,7 +888,7 @@ export const CalendarPage: React.FC = () => {
       {/* Upcoming Events (only show in month view) */}
       {viewMode === 'month' && (
         <LegalCard padding="md">
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">
             Upcoming Events
           </h3>
 
@@ -906,19 +906,19 @@ export const CalendarPage: React.FC = () => {
                 return (
                   <div
                     key={event.eventId}
-                    className="p-3 rounded-lg bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] hover:border-[var(--legal-primary)] transition-colors cursor-pointer"
+                    className="p-3 rounded-lg bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] hover:border-[var(--lf-primary)] transition-colors cursor-pointer"
                     onClick={() => setSelectedEvent(event)}
                   >
                     <div className="flex items-start gap-3">
                       <div className="text-2xl">{config.icon}</div>
 
                       <div className="flex-1">
-                        <h4 className="text-[var(--legal-text-primary)] font-medium mb-1">{event.title}</h4>
-                        <p className="text-[var(--legal-text-muted)] text-sm mb-2">
+                        <h4 className="text-[var(--lf-text-primary)] font-medium mb-1">{event.title}</h4>
+                        <p className="text-[var(--lf-text-muted)] text-sm mb-2">
                           {formatDateTime(`${event.startDate}T${event.startTime || '00:00'}`)}
                         </p>
                         {event.location && (
-                          <div className="flex items-center gap-1 text-[var(--legal-text-muted)] text-xs">
+                          <div className="flex items-center gap-1 text-[var(--lf-text-muted)] text-xs">
                             <MapPin className="w-3 h-3" />
                             {event.location}
                           </div>
@@ -938,7 +938,7 @@ export const CalendarPage: React.FC = () => {
               })}
 
             {filteredEvents.filter(e => new Date(e.startDate) >= startOfDay(new Date())).length === 0 && (
-              <p className="text-[var(--legal-text-muted)] text-sm text-center py-4">
+              <p className="text-[var(--lf-text-muted)] text-sm text-center py-4">
                 No upcoming events
               </p>
             )}
@@ -1149,15 +1149,15 @@ export const CalendarPage: React.FC = () => {
             </div>
 
             {selectedEvent.description && (
-              <p className="text-[var(--legal-text-secondary)]">{selectedEvent.description}</p>
+              <p className="text-[var(--lf-text-secondary)]">{selectedEvent.description}</p>
             )}
 
-            <div className="space-y-2 text-sm bg-[var(--legal-surface-elevated)] p-4 rounded-lg">
+            <div className="space-y-2 text-sm bg-[var(--lf-surface-elevated)] p-4 rounded-lg">
               <div className="flex items-start gap-2">
-                <Clock className="w-4 h-4 text-[var(--legal-text-muted)] mt-0.5" />
+                <Clock className="w-4 h-4 text-[var(--lf-text-muted)] mt-0.5" />
                 <div className="flex-1">
-                  <span className="text-[var(--legal-text-muted)]">Date & Time:</span>
-                  <p className="text-[var(--legal-text-primary)] font-medium">
+                  <span className="text-[var(--lf-text-muted)]">Date & Time:</span>
+                  <p className="text-[var(--lf-text-primary)] font-medium">
                     {formatDateTime(`${selectedEvent.startDate}T${selectedEvent.startTime || '00:00'}`)}
                     {selectedEvent.endTime && ` - ${selectedEvent.endTime}`}
                   </p>
@@ -1166,30 +1166,30 @@ export const CalendarPage: React.FC = () => {
 
               {selectedEvent.location && (
                 <div className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-[var(--legal-text-muted)] mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[var(--lf-text-muted)] mt-0.5" />
                   <div className="flex-1">
-                    <span className="text-[var(--legal-text-muted)]">Location:</span>
-                    <p className="text-[var(--legal-text-primary)]">{selectedEvent.location}</p>
+                    <span className="text-[var(--lf-text-muted)]">Location:</span>
+                    <p className="text-[var(--lf-text-primary)]">{selectedEvent.location}</p>
                   </div>
                 </div>
               )}
 
               {selectedEvent.matterNumber && (
                 <div className="flex items-start gap-2">
-                  <CalendarIcon className="w-4 h-4 text-[var(--legal-text-muted)] mt-0.5" />
+                  <CalendarIcon className="w-4 h-4 text-[var(--lf-text-muted)] mt-0.5" />
                   <div className="flex-1">
-                    <span className="text-[var(--legal-text-muted)]">Matter:</span>
-                    <p className="text-[var(--legal-text-primary)] font-mono">{selectedEvent.matterNumber}</p>
+                    <span className="text-[var(--lf-text-muted)]">Matter:</span>
+                    <p className="text-[var(--lf-text-primary)] font-mono">{selectedEvent.matterNumber}</p>
                   </div>
                 </div>
               )}
 
               {selectedEvent.attendees && selectedEvent.attendees.length > 0 && (
                 <div className="flex items-start gap-2">
-                  <Users className="w-4 h-4 text-[var(--legal-text-muted)] mt-0.5" />
+                  <Users className="w-4 h-4 text-[var(--lf-text-muted)] mt-0.5" />
                   <div className="flex-1">
-                    <span className="text-[var(--legal-text-muted)]">Attendees:</span>
-                    <p className="text-[var(--legal-text-primary)]">{selectedEvent.attendees.join(', ')}</p>
+                    <span className="text-[var(--lf-text-muted)]">Attendees:</span>
+                    <p className="text-[var(--lf-text-primary)]">{selectedEvent.attendees.join(', ')}</p>
                   </div>
                 </div>
               )}

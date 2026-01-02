@@ -233,7 +233,7 @@ export const TimerWidget: React.FC<TimerWidgetProps> = ({
     return (
       <div
         className={cn(
-          'fixed z-[var(--legal-z-fixed)] cursor-move',
+          'fixed z-[var(--lf-z-fixed)] cursor-move',
           'legal-card p-3 border-2',
           isRunning ? 'border-legal-status-active animate-pulse-glow' : 'border-legal-primary',
           className
@@ -266,7 +266,7 @@ export const TimerWidget: React.FC<TimerWidgetProps> = ({
   return (
     <div
       className={cn(
-        'fixed z-[var(--legal-z-fixed)] cursor-move',
+        'fixed z-[var(--lf-z-fixed)] cursor-move',
         'legal-card p-4 w-96 border-2',
         isRunning ? 'border-legal-status-active animate-pulse-glow' : 'border-legal-primary',
         className

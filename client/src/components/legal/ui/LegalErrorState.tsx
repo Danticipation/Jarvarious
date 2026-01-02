@@ -51,17 +51,17 @@ export const LegalErrorState: React.FC<LegalErrorStateProps> = ({
   return (
     <div className={`flex flex-col items-center justify-center text-center ${sizeClasses[size]}`}>
       {/* Icon */}
-      <div className="mb-4 text-[var(--legal-error)]">
+      <div className="mb-4 text-[var(--lf-error)]">
         {icon || <AlertCircle className={iconSizes[size]} strokeWidth={1.5} />}
       </div>
 
       {/* Title */}
-      <h3 className={`font-semibold text-[var(--legal-text-primary)] mb-2 ${titleSizes[size]}`}>
+      <h3 className={`font-semibold text-[var(--lf-text-primary)] mb-2 ${titleSizes[size]}`}>
         {title}
       </h3>
 
       {/* Message */}
-      <p className="text-sm text-[var(--legal-text-secondary)] max-w-md mb-6">
+      <p className="text-sm text-[var(--lf-text-secondary)] max-w-md mb-6">
         {message}
       </p>
 

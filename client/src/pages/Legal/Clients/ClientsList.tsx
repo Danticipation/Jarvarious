@@ -367,15 +367,15 @@ export const ClientsList: React.FC = () => {
       sortable: true,
       render: (_, client) => (
         <div>
-          <p className="font-medium text-[var(--legal-text-primary)]">
+          <p className="font-medium text-[var(--lf-text-primary)]">
             {client.clientType === 'individual' ? `${client.firstName} ${client.lastName || ''}` : client.businessName}
           </p>
           <div className="flex items-center gap-3 mt-1">
-            <span className="text-xs text-[var(--legal-text-muted)] flex items-center gap-1">
+            <span className="text-xs text-[var(--lf-text-muted)] flex items-center gap-1">
               <Mail className="w-3 h-3" />
               {client.email}
             </span>
-            <span className="text-xs text-[var(--legal-text-muted)] flex items-center gap-1">
+            <span className="text-xs text-[var(--lf-text-muted)] flex items-center gap-1">
               <Phone className="w-3 h-3" />
               {client.phone}
             </span>
@@ -399,8 +399,8 @@ export const ClientsList: React.FC = () => {
       align: 'center',
       render: value => (
         <div className="flex items-center justify-center gap-1">
-          <FileText className="w-4 h-4 text-[var(--legal-primary)]" />
-          <span className="text-sm font-semibold text-[var(--legal-primary)]">{value}</span>
+          <FileText className="w-4 h-4 text-[var(--lf-primary)]" />
+          <span className="text-sm font-semibold text-[var(--lf-primary)]">{value}</span>
         </div>
       ),
     },
@@ -410,7 +410,7 @@ export const ClientsList: React.FC = () => {
       sortable: true,
       align: 'right',
       render: value => (
-        <span className={`text-sm font-mono ${value > 0 ? 'text-[var(--legal-accent)] font-semibold' : 'text-[var(--legal-text-muted)]'}`}>
+        <span className={`text-sm font-mono ${value > 0 ? 'text-[var(--lf-accent)] font-semibold' : 'text-[var(--lf-text-muted)]'}`}>
           {formatCurrency(value)}
         </span>
       ),
@@ -419,7 +419,7 @@ export const ClientsList: React.FC = () => {
       key: 'lastContact',
       label: 'Last Contact',
       sortable: true,
-      render: value => <span className="text-sm text-[var(--legal-text-muted)]">{value ? formatDate(value) : 'Never'}</span>,
+      render: value => <span className="text-sm text-[var(--lf-text-muted)]">{value ? formatDate(value) : 'Never'}</span>,
     },
     {
       key: 'conflictStatus',
@@ -443,8 +443,8 @@ export const ClientsList: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Clients</h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">Clients</h1>
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             {loading
               ? 'Loading...'
               : `${sortedClients.length} ${sortedClients.length === 1 ? 'client' : 'clients'}${
@@ -481,13 +481,13 @@ export const ClientsList: React.FC = () => {
                   className="fixed inset-0 z-10"
                   onClick={() => setShowExportMenu(false)}
                 />
-                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-1 z-20">
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg shadow-lg py-1 z-20">
                   <button
                     onClick={() => {
                       handleExport('csv');
                       setShowExportMenu(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                   >
                     Export as CSV
                   </button>
@@ -496,7 +496,7 @@ export const ClientsList: React.FC = () => {
                       handleExport('pdf');
                       setShowExportMenu(false);
                     }}
-                    className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                    className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                   >
                     Export as PDF
                   </button>
@@ -522,10 +522,10 @@ export const ClientsList: React.FC = () => {
         <div className="legal-card p-3 sm:p-4 bg-legal-primary/10 border-legal-primary">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3">
-              <span className="text-sm font-medium text-[var(--legal-text-primary)]">
+              <span className="text-sm font-medium text-[var(--lf-text-primary)]">
                 {selectedClients.size} {selectedClients.size === 1 ? 'client' : 'clients'} selected
               </span>
-              <button onClick={() => setSelectedClients(new Set())} className="text-sm text-[var(--legal-primary)] hover:underline">
+              <button onClick={() => setSelectedClients(new Set())} className="text-sm text-[var(--lf-primary)] hover:underline">
                 Clear selection
               </button>
             </div>
@@ -590,7 +590,7 @@ export const ClientsList: React.FC = () => {
               className={`p-2 rounded transition-colors ${
                 viewMode === 'table'
                   ? 'bg-legal-primary text-white'
-                  : 'bg-[var(--legal-surface-elevated)] text-[var(--legal-text-muted)] hover:text-[var(--legal-primary)]'
+                  : 'bg-[var(--lf-surface-elevated)] text-[var(--lf-text-muted)] hover:text-[var(--lf-primary)]'
               }`}
               aria-label="Table view"
             >
@@ -601,7 +601,7 @@ export const ClientsList: React.FC = () => {
               className={`p-2 rounded transition-colors ${
                 viewMode === 'grid'
                   ? 'bg-legal-primary text-white'
-                  : 'bg-[var(--legal-surface-elevated)] text-[var(--legal-text-muted)] hover:text-[var(--legal-primary)]'
+                  : 'bg-[var(--lf-surface-elevated)] text-[var(--lf-text-muted)] hover:text-[var(--lf-primary)]'
               }`}
               aria-label="Grid view"
             >
@@ -613,7 +613,7 @@ export const ClientsList: React.FC = () => {
         {/* Advanced Filters Panel */}
         {showAdvancedFilters && (
           <div className="mt-4 sm:mt-6 pt-4 sm:pt-6 border-t border-legal-border space-y-4">
-            <h3 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-3">Advanced Filters</h3>
+            <h3 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-3">Advanced Filters</h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {/* Client Type */}
@@ -634,7 +634,7 @@ export const ClientsList: React.FC = () => {
                         }}
                         className="rounded"
                       />
-                      <span className="text-[var(--legal-text-primary)] capitalize">{type}</span>
+                      <span className="text-[var(--lf-text-primary)] capitalize">{type}</span>
                     </label>
                   ))}
                 </div>
@@ -653,7 +653,7 @@ export const ClientsList: React.FC = () => {
                         onChange={() => setPortalAccessFilter(access)}
                         className="rounded-full"
                       />
-                      <span className="text-[var(--legal-text-primary)] capitalize">{access}</span>
+                      <span className="text-[var(--lf-text-primary)] capitalize">{access}</span>
                     </label>
                   ))}
                 </div>
@@ -743,7 +743,7 @@ export const ClientsList: React.FC = () => {
                 </label>
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <div>
-                    <label className="text-xs text-[var(--legal-text-muted)]">From</label>
+                    <label className="text-xs text-[var(--lf-text-muted)]">From</label>
                     <LegalInput
                       type="date"
                       value={lastContactRange.start || ''}
@@ -751,7 +751,7 @@ export const ClientsList: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="text-xs text-[var(--legal-text-muted)]">To</label>
+                    <label className="text-xs text-[var(--lf-text-muted)]">To</label>
                     <LegalInput
                       type="date"
                       value={lastContactRange.end || ''}
@@ -770,7 +770,7 @@ export const ClientsList: React.FC = () => {
             {typeFilter.map(type => (
               <span
                 key={type}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--legal-surface-elevated)] text-sm text-[var(--legal-text-primary)]"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lf-surface-elevated)] text-sm text-[var(--lf-text-primary)]"
               >
                 Type: {type}
                 <button onClick={() => setTypeFilter(typeFilter.filter(t => t !== type))} className="ml-1 hover:text-red-400">
@@ -779,7 +779,7 @@ export const ClientsList: React.FC = () => {
               </span>
             ))}
             {portalAccessFilter !== 'all' && (
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--legal-surface-elevated)] text-sm text-[var(--legal-text-primary)]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--lf-surface-elevated)] text-sm text-[var(--lf-text-primary)]">
                 Portal: {portalAccessFilter}
                 <button onClick={() => setPortalAccessFilter('all')} className="ml-1 hover:text-red-400">
                   <X className="w-3 h-3" />
@@ -858,7 +858,7 @@ export const ClientsList: React.FC = () => {
                           className="rounded"
                         />
                         <div>
-                          <h3 className="text-base font-semibold text-[var(--legal-text-primary)] line-clamp-1">{clientName}</h3>
+                          <h3 className="text-base font-semibold text-[var(--lf-text-primary)] line-clamp-1">{clientName}</h3>
                         </div>
                       </div>
                       <LegalBadge variant={client.clientType === 'individual' ? 'default' : 'premium'} size="sm">
@@ -867,22 +867,22 @@ export const ClientsList: React.FC = () => {
                     </div>
 
                     <div className="space-y-2">
-                      <div className="flex items-center gap-2 text-xs text-[var(--legal-text-muted)]">
+                      <div className="flex items-center gap-2 text-xs text-[var(--lf-text-muted)]">
                         <Mail className="w-3 h-3" />
                         <span className="line-clamp-1">{client.email}</span>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-[var(--legal-text-muted)]">
+                      <div className="flex items-center gap-2 text-xs text-[var(--lf-text-muted)]">
                         <Phone className="w-3 h-3" />
                         <span>{client.phone}</span>
                       </div>
 
                       <div className="flex items-center justify-between pt-2 border-t border-legal-border">
                         <div className="flex items-center gap-1">
-                          <FileText className="w-4 h-4 text-[var(--legal-primary)]" />
-                          <span className="text-sm font-semibold text-[var(--legal-primary)]">{client.activeMattersCount}</span>
-                          <span className="text-xs text-[var(--legal-text-muted)]">matters</span>
+                          <FileText className="w-4 h-4 text-[var(--lf-primary)]" />
+                          <span className="text-sm font-semibold text-[var(--lf-primary)]">{client.activeMattersCount}</span>
+                          <span className="text-xs text-[var(--lf-text-muted)]">matters</span>
                         </div>
-                        <span className={`text-sm font-mono ${client.trustBalance > 0 ? 'text-[var(--legal-accent)] font-semibold' : 'text-[var(--legal-text-muted)]'}`}>
+                        <span className={`text-sm font-mono ${client.trustBalance > 0 ? 'text-[var(--lf-accent)] font-semibold' : 'text-[var(--lf-text-muted)]'}`}>
                           {formatCurrency(client.trustBalance)}
                         </span>
                       </div>
@@ -894,7 +894,7 @@ export const ClientsList: React.FC = () => {
                         </LegalBadge>
                       </div>
 
-                      <div className="text-xs text-[var(--legal-text-muted)] pt-2">
+                      <div className="text-xs text-[var(--lf-text-muted)] pt-2">
                         Last contact: {client.lastContact ? formatDate(client.lastContact) : 'Never'}
                       </div>
                     </div>
@@ -909,7 +909,7 @@ export const ClientsList: React.FC = () => {
       {/* Bulk Actions Modal */}
       <LegalModal isOpen={showBulkActions} onClose={() => setShowBulkActions(false)} title="Bulk Actions" size="md">
         <div className="space-y-4">
-          <p className="text-sm text-[var(--legal-text-secondary)]">
+          <p className="text-sm text-[var(--lf-text-secondary)]">
             Apply action to {selectedClients.size} selected {selectedClients.size === 1 ? 'client' : 'clients'}
           </p>
 
@@ -922,10 +922,10 @@ export const ClientsList: React.FC = () => {
                   setShowBulkActions(false);
                   setSelectedClients(new Set());
                 }}
-                className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--legal-surface-elevated)] hover:bg-legal-surface-light transition-colors"
+                className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--lf-surface-elevated)] hover:bg-legal-surface-light transition-colors"
               >
                 <Check className="w-4 h-4 text-green-400" />
-                <span className="text-[var(--legal-text-primary)]">Enable Portal Access</span>
+                <span className="text-[var(--lf-text-primary)]">Enable Portal Access</span>
               </button>
               <button
                 onClick={() => {
@@ -933,10 +933,10 @@ export const ClientsList: React.FC = () => {
                   setShowBulkActions(false);
                   setSelectedClients(new Set());
                 }}
-                className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--legal-surface-elevated)] hover:bg-legal-surface-light transition-colors"
+                className="w-full flex items-center gap-3 p-3 rounded-lg bg-[var(--lf-surface-elevated)] hover:bg-legal-surface-light transition-colors"
               >
                 <X className="w-4 h-4 text-red-400" />
-                <span className="text-[var(--legal-text-primary)]">Disable Portal Access</span>
+                <span className="text-[var(--lf-text-primary)]">Disable Portal Access</span>
               </button>
             </div>
           </div>

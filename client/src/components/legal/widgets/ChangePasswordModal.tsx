@@ -33,7 +33,7 @@ const calculatePasswordStrength = (password: string): PasswordStrength => {
   let score = 0;
 
   if (!password) {
-    return { score: 0, label: 'Too weak', color: 'var(--legal-danger)' };
+    return { score: 0, label: 'Too weak', color: 'var(--lf-danger)' };
   }
 
   // Length
@@ -47,17 +47,17 @@ const calculatePasswordStrength = (password: string): PasswordStrength => {
 
   const labels = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'];
   const colors = [
-    'var(--legal-danger)',
-    'var(--legal-warning)',
-    'var(--legal-warning)',
-    'var(--legal-success)',
-    'var(--legal-success)',
+    'var(--lf-danger)',
+    'var(--lf-warning)',
+    'var(--lf-warning)',
+    'var(--lf-success)',
+    'var(--lf-success)',
   ];
 
   return {
     score,
     label: labels[score] || 'Too weak',
-    color: colors[score] || 'var(--legal-danger)',
+    color: colors[score] || 'var(--lf-danger)',
   };
 };
 
@@ -163,7 +163,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <button
               type="button"
               onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] transition-colors"
             >
               {showCurrentPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -186,7 +186,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <button
               type="button"
               onClick={() => setShowNewPassword(!showNewPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] transition-colors"
             >
               {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -196,12 +196,12 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
           {newPassword && (
             <div className="mt-2">
               <div className="flex items-center justify-between mb-1">
-                <span className="text-xs text-[var(--legal-text-muted)]">Password strength:</span>
+                <span className="text-xs text-[var(--lf-text-muted)]">Password strength:</span>
                 <span className="text-xs font-medium" style={{ color: passwordStrength.color }}>
                   {passwordStrength.label}
                 </span>
               </div>
-              <div className="h-1 bg-[var(--legal-surface-elevated)] rounded-full overflow-hidden">
+              <div className="h-1 bg-[var(--lf-surface-elevated)] rounded-full overflow-hidden">
                 <div
                   className="h-full transition-all duration-300 rounded-full"
                   style={{
@@ -230,7 +230,7 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <button
               type="button"
               onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] transition-colors"
             >
               {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
             </button>
@@ -241,13 +241,13 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
             <div className="mt-2 flex items-center gap-2 text-xs">
               {newPassword === confirmPassword ? (
                 <>
-                  <CheckCircle2 className="w-4 h-4 text-[var(--legal-success)]" />
-                  <span className="text-[var(--legal-success)]">Passwords match</span>
+                  <CheckCircle2 className="w-4 h-4 text-[var(--lf-success)]" />
+                  <span className="text-[var(--lf-success)]">Passwords match</span>
                 </>
               ) : (
                 <>
-                  <XCircle className="w-4 h-4 text-[var(--legal-danger)]" />
-                  <span className="text-[var(--legal-danger)]">Passwords do not match</span>
+                  <XCircle className="w-4 h-4 text-[var(--lf-danger)]" />
+                  <span className="text-[var(--lf-danger)]">Passwords do not match</span>
                 </>
               )}
             </div>
@@ -255,29 +255,29 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ isOpen
         </div>
 
         {/* Password Requirements */}
-        <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
-          <p className="text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+        <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
+          <p className="text-sm font-medium text-[var(--lf-text-primary)] mb-2">
             Password must contain:
           </p>
-          <ul className="space-y-1 text-xs text-[var(--legal-text-muted)]">
+          <ul className="space-y-1 text-xs text-[var(--lf-text-muted)]">
             <li className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[var(--legal-text-muted)]" />
+              <span className="w-1 h-1 rounded-full bg-[var(--lf-text-muted)]" />
               At least 8 characters
             </li>
             <li className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[var(--legal-text-muted)]" />
+              <span className="w-1 h-1 rounded-full bg-[var(--lf-text-muted)]" />
               One uppercase letter
             </li>
             <li className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[var(--legal-text-muted)]" />
+              <span className="w-1 h-1 rounded-full bg-[var(--lf-text-muted)]" />
               One lowercase letter
             </li>
             <li className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[var(--legal-text-muted)]" />
+              <span className="w-1 h-1 rounded-full bg-[var(--lf-text-muted)]" />
               One number
             </li>
             <li className="flex items-center gap-2">
-              <span className="w-1 h-1 rounded-full bg-[var(--legal-text-muted)]" />
+              <span className="w-1 h-1 rounded-full bg-[var(--lf-text-muted)]" />
               One special character (recommended)
             </li>
           </ul>

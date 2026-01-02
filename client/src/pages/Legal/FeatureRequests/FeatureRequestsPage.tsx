@@ -558,11 +558,11 @@ export const FeatureRequestsPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)] flex items-center gap-2">
-            <Sparkles className="w-8 h-8 text-[var(--legal-accent)]" />
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)] flex items-center gap-2">
+            <Sparkles className="w-8 h-8 text-[var(--lf-accent)]" />
             Feature Requests
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             Share your ideas and vote on features you'd like to see
           </p>
         </div>
@@ -587,11 +587,11 @@ export const FeatureRequestsPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)] flex items-center gap-2">
-            <Sparkles className="w-8 h-8 text-[var(--legal-accent)]" />
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)] flex items-center gap-2">
+            <Sparkles className="w-8 h-8 text-[var(--lf-accent)]" />
             Feature Requests
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             Share your ideas and vote on features you'd like to see
           </p>
         </div>
@@ -693,8 +693,8 @@ export const FeatureRequestsPage: React.FC = () => {
                       }}
                       className={`flex flex-col items-center gap-1 px-3 py-2 rounded-lg border-2 transition-all ${
                         request.hasVoted
-                          ? 'bg-[var(--legal-primary)] border-[var(--legal-primary)] text-white'
-                          : 'border-[var(--legal-border)] text-[var(--legal-text-secondary)] hover:border-[var(--legal-primary)] hover:text-[var(--legal-primary)]'
+                          ? 'bg-[var(--lf-primary)] border-[var(--lf-primary)] text-white'
+                          : 'border-[var(--lf-border)] text-[var(--lf-text-secondary)] hover:border-[var(--lf-primary)] hover:text-[var(--lf-primary)]'
                       }`}
                     >
                       <ThumbsUp className="w-5 h-5" strokeWidth={2} />
@@ -704,7 +704,7 @@ export const FeatureRequestsPage: React.FC = () => {
                     {/* Content */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-4 mb-2">
-                        <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">
+                        <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">
                           {request.title}
                         </h3>
                         <LegalBadge variant={statusInfo.variant} className="flex items-center gap-1">
@@ -712,10 +712,10 @@ export const FeatureRequestsPage: React.FC = () => {
                           {statusInfo.label}
                         </LegalBadge>
                       </div>
-                      <p className="text-sm text-[var(--legal-text-secondary)] mb-3 line-clamp-2">
+                      <p className="text-sm text-[var(--lf-text-secondary)] mb-3 line-clamp-2">
                         {request.description}
                       </p>
-                      <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--legal-text-muted)]">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--lf-text-muted)]">
                         <LegalBadge variant="ghost" size="sm">
                           {areaConfig[request.area]}
                         </LegalBadge>
@@ -777,13 +777,13 @@ export const FeatureRequestsPage: React.FC = () => {
 
           {/* File Attachments */}
           <div>
-            <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+            <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
               Attachments (Optional)
             </label>
             <div className="space-y-2">
-              <label className="flex items-center justify-center px-4 py-3 border-2 border-dashed border-[var(--legal-border)] rounded-lg cursor-pointer hover:border-[var(--legal-primary)] hover:bg-[var(--legal-bg-hover)] transition-colors">
-                <Paperclip className="w-4 h-4 mr-2 text-[var(--legal-text-muted)]" />
-                <span className="text-sm text-[var(--legal-text-secondary)]">
+              <label className="flex items-center justify-center px-4 py-3 border-2 border-dashed border-[var(--lf-border)] rounded-lg cursor-pointer hover:border-[var(--lf-primary)] hover:bg-[var(--lf-bg-hover)] transition-colors">
+                <Paperclip className="w-4 h-4 mr-2 text-[var(--lf-text-muted)]" />
+                <span className="text-sm text-[var(--lf-text-secondary)]">
                   Add screenshots (PNG, JPG, GIF, WebP - max 5MB each)
                 </span>
                 <input
@@ -800,22 +800,22 @@ export const FeatureRequestsPage: React.FC = () => {
                   {newRequest.attachments.map((file, index) => (
                     <div
                       key={index}
-                      className="flex items-center justify-between px-3 py-2 bg-[var(--legal-bg-hover)] rounded-lg"
+                      className="flex items-center justify-between px-3 py-2 bg-[var(--lf-bg-hover)] rounded-lg"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <Paperclip className="w-4 h-4 text-[var(--legal-text-muted)] flex-shrink-0" />
-                        <span className="text-sm text-[var(--legal-text-primary)] truncate">
+                        <Paperclip className="w-4 h-4 text-[var(--lf-text-muted)] flex-shrink-0" />
+                        <span className="text-sm text-[var(--lf-text-primary)] truncate">
                           {file.name}
                         </span>
-                        <span className="text-xs text-[var(--legal-text-muted)] flex-shrink-0">
+                        <span className="text-xs text-[var(--lf-text-muted)] flex-shrink-0">
                           ({(file.size / 1024).toFixed(1)} KB)
                         </span>
                       </div>
                       <button
                         onClick={() => removeAttachment(index)}
-                        className="p-1 hover:bg-[var(--legal-bg)] rounded transition-colors"
+                        className="p-1 hover:bg-[var(--lf-bg)] rounded transition-colors"
                       >
-                        <X className="w-4 h-4 text-[var(--legal-text-muted)]" />
+                        <X className="w-4 h-4 text-[var(--lf-text-muted)]" />
                       </button>
                     </div>
                   ))}
@@ -876,8 +876,8 @@ export const FeatureRequestsPage: React.FC = () => {
                   disabled={isVoting === selectedRequest.id}
                   className={`flex items-center gap-1 px-3 py-1 rounded-lg border-2 text-sm font-medium transition-all disabled:opacity-50 ${
                     selectedRequest.hasVoted
-                      ? 'bg-[var(--legal-primary)] border-[var(--legal-primary)] text-white'
-                      : 'border-[var(--legal-border)] text-[var(--legal-text-secondary)] hover:border-[var(--legal-primary)] hover:text-[var(--legal-primary)]'
+                      ? 'bg-[var(--lf-primary)] border-[var(--lf-primary)] text-white'
+                      : 'border-[var(--lf-border)] text-[var(--lf-text-secondary)] hover:border-[var(--lf-primary)] hover:text-[var(--lf-primary)]'
                   }`}
                 >
                   <ThumbsUp className="w-4 h-4" />
@@ -911,10 +911,10 @@ export const FeatureRequestsPage: React.FC = () => {
 
             {/* Description */}
             <div>
-              <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-2">
+              <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-2">
                 Description
               </h4>
-              <p className="text-sm text-[var(--legal-text-primary)] whitespace-pre-wrap">
+              <p className="text-sm text-[var(--lf-text-primary)] whitespace-pre-wrap">
                 {selectedRequest.description}
               </p>
             </div>
@@ -922,7 +922,7 @@ export const FeatureRequestsPage: React.FC = () => {
             {/* Attachments */}
             {selectedRequest.attachments && selectedRequest.attachments.length > 0 && (
               <div>
-                <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-2">
+                <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-2">
                   Attachments
                 </h4>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
@@ -932,7 +932,7 @@ export const FeatureRequestsPage: React.FC = () => {
                       href={attachment.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="relative group aspect-video bg-[var(--legal-bg-hover)] rounded-lg overflow-hidden border border-[var(--legal-border)] hover:border-[var(--legal-primary)] transition-colors"
+                      className="relative group aspect-video bg-[var(--lf-bg-hover)] rounded-lg overflow-hidden border border-[var(--lf-border)] hover:border-[var(--lf-primary)] transition-colors"
                     >
                       <img
                         src={attachment.url}
@@ -951,14 +951,14 @@ export const FeatureRequestsPage: React.FC = () => {
             )}
 
             {/* Metadata */}
-            <div className="pt-4 border-t border-[var(--legal-border)] text-xs text-[var(--legal-text-muted)] space-y-1">
+            <div className="pt-4 border-t border-[var(--lf-border)] text-xs text-[var(--lf-text-muted)] space-y-1">
               <p>
                 Submitted by {selectedRequest.submittedBy} on{' '}
                 {selectedRequest.submittedAt.toLocaleDateString()}
               </p>
               <p>Last updated {selectedRequest.updatedAt.toLocaleDateString()}</p>
               {selectedRequest.duplicateOfId && (
-                <p className="flex items-center gap-1 text-[var(--legal-warning)]">
+                <p className="flex items-center gap-1 text-[var(--lf-warning)]">
                   <Link2 className="w-3 h-3" />
                   Marked as duplicate of #{selectedRequest.duplicateOfId}
                 </p>
@@ -966,8 +966,8 @@ export const FeatureRequestsPage: React.FC = () => {
             </div>
 
             {/* Comments Section */}
-            <div className="border-t border-[var(--legal-border)] pt-4">
-              <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-4 flex items-center gap-2">
+            <div className="border-t border-[var(--lf-border)] pt-4">
+              <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-4 flex items-center gap-2">
                 <MessageSquare className="w-4 h-4" />
                 Comments ({comments.length})
               </h4>
@@ -977,7 +977,7 @@ export const FeatureRequestsPage: React.FC = () => {
                 {isLoadingComments ? (
                   <LegalSkeleton height={80} count={2} />
                 ) : comments.length === 0 ? (
-                  <p className="text-sm text-[var(--legal-text-muted)] italic text-center py-4">
+                  <p className="text-sm text-[var(--lf-text-muted)] italic text-center py-4">
                     No comments yet. Be the first to comment!
                   </p>
                 ) : (
@@ -986,13 +986,13 @@ export const FeatureRequestsPage: React.FC = () => {
                       key={comment.id}
                       className={`p-4 rounded-lg ${
                         comment.isAdminNote
-                          ? 'bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800'
-                          : 'bg-[var(--legal-bg-hover)]'
+                          ? 'bg-[var(--lf-info)]/10 border border-[var(--lf-info)]/30'
+                          : 'bg-[var(--lf-bg-hover)]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-3 mb-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-sm font-semibold text-[var(--legal-text-primary)]">
+                          <span className="text-sm font-semibold text-[var(--lf-text-primary)]">
                             {comment.userName}
                           </span>
                           {comment.userRole === 'admin' && (
@@ -1007,7 +1007,7 @@ export const FeatureRequestsPage: React.FC = () => {
                             </LegalBadge>
                           )}
                         </div>
-                        <span className="text-xs text-[var(--legal-text-muted)]">
+                        <span className="text-xs text-[var(--lf-text-muted)]">
                           {comment.createdAt.toLocaleDateString()}{' '}
                           {comment.createdAt.toLocaleTimeString([], {
                             hour: '2-digit',
@@ -1015,7 +1015,7 @@ export const FeatureRequestsPage: React.FC = () => {
                           })}
                         </span>
                       </div>
-                      <p className="text-sm text-[var(--legal-text-primary)] whitespace-pre-wrap">
+                      <p className="text-sm text-[var(--lf-text-primary)] whitespace-pre-wrap">
                         {comment.content}
                       </p>
                     </div>
@@ -1042,9 +1042,9 @@ export const FeatureRequestsPage: React.FC = () => {
                       onChange={(e) =>
                         setNewComment({ ...newComment, isAdminNote: e.target.checked })
                       }
-                      className="rounded border-[var(--legal-border)]"
+                      className="rounded border-[var(--lf-border)]"
                     />
-                    <span className="text-[var(--legal-text-secondary)]">
+                    <span className="text-[var(--lf-text-secondary)]">
                       Post as admin status update
                     </span>
                   </label>

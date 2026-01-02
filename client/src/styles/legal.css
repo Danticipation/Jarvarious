@@ -56,12 +56,12 @@
   --legal-bg-secondary: var(--legal-navy-900);
   --legal-bg-tertiary: var(--legal-navy-800);
 
-  /* Surfaces */
-  --legal-surface-sidebar: var(--legal-navy-900);
-  --legal-surface-elevated: #1a2f4f;
-  --legal-surface-raised: rgba(30, 71, 120, 0.15);
-  --legal-surface-hover: rgba(30, 71, 120, 0.08);
-  --legal-surface-input: rgba(30, 71, 120, 0.2);
+  /* Surfaces - Legacy mapping to legalflow-theme.css */
+  --legal-surface-sidebar: var(--lf-surface-sidebar);
+  --legal-surface-elevated: var(--lf-surface-elevated);
+  --legal-surface-raised: var(--lf-surface-raised);
+  --legal-surface-hover: var(--lf-surface-hover);
+  --legal-surface-input: var(--lf-surface-input);
 
   /* Text - Main Content */
   --legal-text-primary: #ffffff;

@@ -48,13 +48,13 @@ describe('LegalButton', () => {
     it('renders primary variant', () => {
       render(<LegalButton variant="primary">Primary</LegalButton>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('bg-[var(--legal-primary)]');
+      expect(button).toHaveClass('bg-[var(--lf-primary)]');
     });
 
     it('renders secondary variant', () => {
       render(<LegalButton variant="secondary">Secondary</LegalButton>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('bg-[var(--legal-primary)]/10');
+      expect(button).toHaveClass('bg-[var(--lf-primary)]/10');
     });
 
     it('renders danger variant', () => {

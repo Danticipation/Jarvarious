@@ -227,22 +227,22 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
 
       {/* Modal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="bg-[var(--legal-surface)] rounded-lg shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="bg-[var(--lf-surface)] rounded-lg shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-[var(--legal-border)]">
+          <div className="flex items-center justify-between p-6 border-b border-[var(--lf-border)]">
             <div>
-              <h2 className="text-2xl font-display font-bold text-[var(--legal-text-primary)]">
+              <h2 className="text-2xl font-display font-bold text-[var(--lf-text-primary)]">
                 Custom Report Builder
               </h2>
-              <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+              <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
                 Build and customize your own reports
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-[var(--legal-hover)] rounded-lg transition-colors"
+              className="p-2 hover:bg-[var(--lf-hover)] rounded-lg transition-colors"
             >
-              <X className="w-6 h-6 text-[var(--legal-text-secondary)]" />
+              <X className="w-6 h-6 text-[var(--lf-text-secondary)]" />
             </button>
           </div>
 
@@ -253,7 +253,7 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
               <div className="col-span-2 space-y-6">
                 {/* Report Name */}
                 <LegalCard padding="md">
-                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">
+                  <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">
                     Report Details
                   </h3>
                   <LegalInput
@@ -267,8 +267,8 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                 {/* Data Source */}
                 <LegalCard padding="md">
                   <div className="flex items-center gap-2 mb-4">
-                    <Database className="w-5 h-5 text-[var(--legal-primary)]" />
-                    <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">
+                    <Database className="w-5 h-5 text-[var(--lf-primary)]" />
+                    <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">
                       Data Source
                     </h3>
                   </div>
@@ -292,26 +292,26 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
 
                 {/* Field Selection */}
                 <LegalCard padding="md">
-                  <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">
+                  <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">
                     Select Fields ({selectedFields.length}/{availableFields.length})
                   </h3>
                   <div className="grid grid-cols-2 gap-3">
                     {availableFields.map((field) => (
                       <label
                         key={field.key}
-                        className="flex items-center gap-3 p-3 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg cursor-pointer hover:border-[var(--legal-primary)] transition-colors"
+                        className="flex items-center gap-3 p-3 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg cursor-pointer hover:border-[var(--lf-primary)] transition-colors"
                       >
                         <input
                           type="checkbox"
                           checked={selectedFields.includes(field.key)}
                           onChange={() => handleToggleField(field.key)}
-                          className="w-4 h-4 text-[var(--legal-primary)] rounded border-[var(--legal-border)] focus:ring-[var(--legal-primary)]"
+                          className="w-4 h-4 text-[var(--lf-primary)] rounded border-[var(--lf-border)] focus:ring-[var(--lf-primary)]"
                         />
                         <div className="flex-1">
-                          <div className="text-sm font-medium text-[var(--legal-text-primary)]">
+                          <div className="text-sm font-medium text-[var(--lf-text-primary)]">
                             {field.label}
                           </div>
-                          <div className="text-xs text-[var(--legal-text-muted)] capitalize">
+                          <div className="text-xs text-[var(--lf-text-muted)] capitalize">
                             {field.type}
                           </div>
                         </div>
@@ -324,8 +324,8 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                 <LegalCard padding="md">
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
-                      <Filter className="w-5 h-5 text-[var(--legal-primary)]" />
-                      <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">
+                      <Filter className="w-5 h-5 text-[var(--lf-primary)]" />
+                      <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">
                         Filters
                       </h3>
                     </div>
@@ -340,13 +340,13 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                   </div>
 
                   {filters.length === 0 ? (
-                    <p className="text-sm text-[var(--legal-text-muted)] text-center py-4">
+                    <p className="text-sm text-[var(--lf-text-muted)] text-center py-4">
                       No filters added. Click "Add Filter" to get started.
                     </p>
                   ) : (
                     <div className="space-y-3">
                       {filters.map((filter, index) => (
-                        <div key={index} className="flex items-center gap-3 p-3 bg-[var(--legal-surface-elevated)] rounded-lg">
+                        <div key={index} className="flex items-center gap-3 p-3 bg-[var(--lf-surface-elevated)] rounded-lg">
                           <LegalSelect
                             value={filter.field}
                             onChange={(e) => handleUpdateFilter(index, { field: e.target.value })}
@@ -372,9 +372,9 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                           />
                           <button
                             onClick={() => handleRemoveFilter(index)}
-                            className="p-2 hover:bg-[var(--legal-hover)] rounded-lg transition-colors"
+                            className="p-2 hover:bg-[var(--lf-hover)] rounded-lg transition-colors"
                           >
-                            <Trash2 className="w-4 h-4 text-[var(--legal-text-muted)]" />
+                            <Trash2 className="w-4 h-4 text-[var(--lf-text-muted)]" />
                           </button>
                         </div>
                       ))}
@@ -387,8 +387,8 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
               <div className="space-y-6">
                 <LegalCard padding="md">
                   <div className="flex items-center gap-2 mb-4">
-                    <BarChart3 className="w-5 h-5 text-[var(--legal-primary)]" />
-                    <h3 className="text-lg font-semibold text-[var(--legal-text-primary)]">
+                    <BarChart3 className="w-5 h-5 text-[var(--lf-primary)]" />
+                    <h3 className="text-lg font-semibold text-[var(--lf-text-primary)]">
                       Visualization
                     </h3>
                   </div>
@@ -405,8 +405,8 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                         onClick={() => setChartType(option.value as ChartType)}
                         className={`w-full flex items-center gap-3 p-3 rounded-lg border transition-colors ${
                           chartType === option.value
-                            ? 'bg-[var(--legal-primary)]/10 border-[var(--legal-primary)] text-[var(--legal-primary)]'
-                            : 'bg-[var(--legal-surface-elevated)] border-[var(--legal-border)] text-[var(--legal-text-primary)] hover:border-[var(--legal-primary)]'
+                            ? 'bg-[var(--lf-primary)]/10 border-[var(--lf-primary)] text-[var(--lf-primary)]'
+                            : 'bg-[var(--lf-surface-elevated)] border-[var(--lf-border)] text-[var(--lf-text-primary)] hover:border-[var(--lf-primary)]'
                         }`}
                       >
                         <option.icon className="w-5 h-5" />
@@ -416,30 +416,30 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
                   </div>
                 </LegalCard>
 
-                <LegalCard padding="md" className="bg-[var(--legal-surface-elevated)]">
-                  <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-2">
+                <LegalCard padding="md" className="bg-[var(--lf-surface-elevated)]">
+                  <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-2">
                     Report Summary
                   </h4>
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-[var(--legal-text-muted)]">Data Source:</span>
-                      <span className="text-[var(--legal-text-primary)] font-medium capitalize">{dataSource}</span>
+                      <span className="text-[var(--lf-text-muted)]">Data Source:</span>
+                      <span className="text-[var(--lf-text-primary)] font-medium capitalize">{dataSource}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[var(--legal-text-muted)]">Fields:</span>
+                      <span className="text-[var(--lf-text-muted)]">Fields:</span>
                       <LegalBadge variant={selectedFields.length > 0 ? 'success' : 'default'}>
                         {selectedFields.length} selected
                       </LegalBadge>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[var(--legal-text-muted)]">Filters:</span>
+                      <span className="text-[var(--lf-text-muted)]">Filters:</span>
                       <LegalBadge variant={filters.length > 0 ? 'info' : 'default'}>
                         {filters.length} active
                       </LegalBadge>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[var(--legal-text-muted)]">Chart Type:</span>
-                      <span className="text-[var(--legal-text-primary)] font-medium capitalize">{chartType}</span>
+                      <span className="text-[var(--lf-text-muted)]">Chart Type:</span>
+                      <span className="text-[var(--lf-text-primary)] font-medium capitalize">{chartType}</span>
                     </div>
                   </div>
                 </LegalCard>
@@ -448,8 +448,8 @@ export const ReportBuilderModal: React.FC<ReportBuilderModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between p-6 border-t border-[var(--legal-border)] bg-[var(--legal-surface-elevated)]">
-            <p className="text-sm text-[var(--legal-text-muted)]">
+          <div className="flex items-center justify-between p-6 border-t border-[var(--lf-border)] bg-[var(--lf-surface-elevated)]">
+            <p className="text-sm text-[var(--lf-text-muted)]">
               {canGenerate ? 'Ready to generate report' : 'Select at least one field to continue'}
             </p>
             <div className="flex gap-3">

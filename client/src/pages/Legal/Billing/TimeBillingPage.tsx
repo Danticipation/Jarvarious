@@ -825,7 +825,7 @@ export const TimeBillingPage: React.FC = () => {
     {
       key: 'matterNumber',
       label: 'Matter',
-      render: value => <span className="font-mono text-[var(--legal-primary)]">{value}</span>,
+      render: value => <span className="font-mono text-[var(--lf-primary)]">{value}</span>,
     },
     {
       key: 'description',
@@ -846,7 +846,7 @@ export const TimeBillingPage: React.FC = () => {
       key: 'amount',
       label: 'Amount',
       width: '120px',
-      render: value => <span className="font-semibold text-[var(--legal-accent)]">{formatCurrency(value)}</span>,
+      render: value => <span className="font-semibold text-[var(--lf-accent)]">{formatCurrency(value)}</span>,
     },
     {
       key: 'invoiced',
@@ -891,7 +891,7 @@ export const TimeBillingPage: React.FC = () => {
       key: 'invoiceNumber',
       label: 'Invoice #',
       width: '150px',
-      render: value => <span className="font-mono text-[var(--legal-primary)]">{value}</span>,
+      render: value => <span className="font-mono text-[var(--lf-primary)]">{value}</span>,
     },
     {
       key: 'clientName',
@@ -921,7 +921,7 @@ export const TimeBillingPage: React.FC = () => {
       key: 'balance',
       label: 'Balance',
       width: '120px',
-      render: value => <span className="font-semibold text-[var(--legal-accent)]">{formatCurrency(value)}</span>,
+      render: value => <span className="font-semibold text-[var(--lf-accent)]">{formatCurrency(value)}</span>,
     },
     {
       key: 'status',
@@ -998,7 +998,7 @@ export const TimeBillingPage: React.FC = () => {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Time & Billing
           </h1>
         </div>
@@ -1038,8 +1038,8 @@ export const TimeBillingPage: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Time & Billing</h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">Track time and manage invoices</p>
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">Time & Billing</h1>
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">Track time and manage invoices</p>
         </div>
 
         <div className="flex flex-wrap gap-2 sm:gap-3 w-full sm:w-auto">
@@ -1080,7 +1080,7 @@ export const TimeBillingPage: React.FC = () => {
 
       {/* Error Message */}
       {error && (
-        <div className="p-4 bg-[var(--legal-error)]/10 border border-[var(--legal-error)]/30 rounded-lg text-[var(--legal-error)] flex items-start gap-3">
+        <div className="p-4 bg-[var(--lf-error)]/10 border border-[var(--lf-error)]/30 rounded-lg text-[var(--lf-error)] flex items-start gap-3">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
           <div className="flex-1">
             <p className="font-medium">{error}</p>
@@ -1130,21 +1130,21 @@ export const TimeBillingPage: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center justify-between border-b-2 border-[var(--legal-border)]">
+      <div className="flex items-center justify-between border-b-2 border-[var(--lf-border)]">
         <div className="flex gap-1">
           <button
             onClick={() => setActiveTab('time')}
             className={cn(
               'px-5 py-3 font-semibold text-sm transition-all relative',
               activeTab === 'time'
-                ? 'text-[var(--legal-primary)]'
-                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)]',
+                ? 'text-[var(--lf-primary)]'
+                : 'text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)]',
               'rounded-t-lg'
             )}
           >
             Time Entries ({filteredTimeEntries.length})
             {activeTab === 'time' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--legal-primary)]" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--lf-primary)]" />
             )}
           </button>
 
@@ -1153,21 +1153,21 @@ export const TimeBillingPage: React.FC = () => {
             className={cn(
               'px-5 py-3 font-semibold text-sm transition-all relative',
               activeTab === 'invoices'
-                ? 'text-[var(--legal-primary)]'
-                : 'text-[var(--legal-text-muted)] hover:text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)]',
+                ? 'text-[var(--lf-primary)]'
+                : 'text-[var(--lf-text-muted)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)]',
               'rounded-t-lg'
             )}
           >
             Invoices ({filteredInvoices.length})
             {activeTab === 'invoices' && (
-              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--legal-primary)]" />
+              <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-[var(--lf-primary)]" />
             )}
           </button>
         </div>
 
         {activeTab === 'time' && selectedTimeEntries.size > 0 && (
           <div className="flex items-center gap-3 pb-2">
-            <span className="text-sm text-[var(--legal-text-muted)]">
+            <span className="text-sm text-[var(--lf-text-muted)]">
               {selectedTimeEntries.size} selected • {formatHours(selectedEntriesHours)} • {formatCurrency(selectedEntriesTotal)}
             </span>
             <LegalButton
@@ -1187,7 +1187,7 @@ export const TimeBillingPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--legal-text-muted)]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lf-text-muted)]" />
               <LegalInput
                 placeholder="Search time entries..."
                 value={timeSearchQuery}
@@ -1235,13 +1235,13 @@ export const TimeBillingPage: React.FC = () => {
                     className="fixed inset-0 z-10"
                     onClick={() => setShowTimeEntriesExportMenu(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                  <div className="absolute right-0 mt-2 w-48 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg shadow-lg py-2 z-20">
                     <button
                       onClick={() => {
                         handleExportTimeEntries('csv');
                         setShowTimeEntriesExportMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                     >
                       Export as CSV
                     </button>
@@ -1250,7 +1250,7 @@ export const TimeBillingPage: React.FC = () => {
                         handleExportTimeEntries('pdf');
                         setShowTimeEntriesExportMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                     >
                       Export as PDF
                     </button>
@@ -1275,7 +1275,7 @@ export const TimeBillingPage: React.FC = () => {
         <div className="space-y-4">
           <div className="flex items-center gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--legal-text-muted)]" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lf-text-muted)]" />
               <LegalInput
                 placeholder="Search invoices..."
                 value={invoiceSearchQuery}
@@ -1314,13 +1314,13 @@ export const TimeBillingPage: React.FC = () => {
                     className="fixed inset-0 z-10"
                     onClick={() => setShowInvoicesExportMenu(false)}
                   />
-                  <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                  <div className="absolute right-0 mt-2 w-48 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg shadow-lg py-2 z-20">
                     <button
                       onClick={() => {
                         handleExportInvoices('csv');
                         setShowInvoicesExportMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                     >
                       Export as CSV
                     </button>
@@ -1329,7 +1329,7 @@ export const TimeBillingPage: React.FC = () => {
                         handleExportInvoices('pdf');
                         setShowInvoicesExportMenu(false);
                       }}
-                      className="w-full px-4 py-2 text-left text-sm text-[var(--legal-text-primary)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      className="w-full px-4 py-2 text-left text-sm text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                     >
                       Export as PDF
                     </button>
@@ -1444,8 +1444,8 @@ export const TimeBillingPage: React.FC = () => {
           {timeEntryForm.billable && (
             <LegalCard padding="sm" variant="ghost">
               <div className="flex justify-between text-sm">
-                <span className="text-[var(--legal-text-muted)]">Amount:</span>
-                <span className="text-[var(--legal-accent)] font-bold text-lg">
+                <span className="text-[var(--lf-text-muted)]">Amount:</span>
+                <span className="text-[var(--lf-accent)] font-bold text-lg">
                   {formatCurrency(timeEntryForm.hours * timeEntryForm.billingRate)}
                 </span>
               </div>
@@ -1482,9 +1482,9 @@ export const TimeBillingPage: React.FC = () => {
       >
         <div className="space-y-6">
           <div className="text-center py-4">
-            <FileText className="w-16 h-16 mx-auto mb-4 text-[var(--legal-accent)]" />
-            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">Generate Invoice</h3>
-            <p className="text-[var(--legal-text-secondary)]">
+            <FileText className="w-16 h-16 mx-auto mb-4 text-[var(--lf-accent)]" />
+            <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">Generate Invoice</h3>
+            <p className="text-[var(--lf-text-secondary)]">
               {selectedTimeEntries.size} time {selectedTimeEntries.size === 1 ? 'entry' : 'entries'} selected
             </p>
           </div>
@@ -1522,16 +1522,16 @@ export const TimeBillingPage: React.FC = () => {
           <LegalCard padding="md" variant="ghost">
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-[var(--legal-text-muted)]">Selected Entries:</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">{selectedTimeEntries.size}</span>
+                <span className="text-[var(--lf-text-muted)]">Selected Entries:</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">{selectedTimeEntries.size}</span>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-[var(--legal-text-muted)]">Total Hours:</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">{formatHours(selectedEntriesHours)}</span>
+                <span className="text-[var(--lf-text-muted)]">Total Hours:</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">{formatHours(selectedEntriesHours)}</span>
               </div>
-              <div className="flex justify-between border-t border-[var(--legal-border)] pt-2">
-                <span className="text-[var(--legal-text-primary)] font-semibold">Total Amount:</span>
-                <span className="text-[var(--legal-accent)] font-bold text-lg">{formatCurrency(selectedEntriesTotal)}</span>
+              <div className="flex justify-between border-t border-[var(--lf-border)] pt-2">
+                <span className="text-[var(--lf-text-primary)] font-semibold">Total Amount:</span>
+                <span className="text-[var(--lf-accent)] font-bold text-lg">{formatCurrency(selectedEntriesTotal)}</span>
               </div>
             </div>
           </LegalCard>
@@ -1566,9 +1566,9 @@ export const TimeBillingPage: React.FC = () => {
             {/* Invoice Header */}
             <div className="flex items-start justify-between">
               <div>
-                <h3 className="text-2xl font-bold text-[var(--legal-text-primary)] mb-2">{selectedInvoice.clientName}</h3>
-                <p className="text-[var(--legal-text-muted)] text-sm">
-                  Matter: <span className="font-mono text-[var(--legal-primary)]">{selectedInvoice.matterNumber}</span>
+                <h3 className="text-2xl font-bold text-[var(--lf-text-primary)] mb-2">{selectedInvoice.clientName}</h3>
+                <p className="text-[var(--lf-text-muted)] text-sm">
+                  Matter: <span className="font-mono text-[var(--lf-primary)]">{selectedInvoice.matterNumber}</span>
                 </p>
               </div>
               <LegalBadge
@@ -1582,47 +1582,47 @@ export const TimeBillingPage: React.FC = () => {
             </div>
 
             {/* Invoice Dates */}
-            <div className="grid grid-cols-3 gap-4 bg-[var(--legal-surface-elevated)] p-4 rounded-lg">
+            <div className="grid grid-cols-3 gap-4 bg-[var(--lf-surface-elevated)] p-4 rounded-lg">
               <div>
-                <p className="text-[var(--legal-text-muted)] text-xs mb-1">Issue Date</p>
-                <p className="text-[var(--legal-text-primary)] font-medium">{formatDate(selectedInvoice.issueDate)}</p>
+                <p className="text-[var(--lf-text-muted)] text-xs mb-1">Issue Date</p>
+                <p className="text-[var(--lf-text-primary)] font-medium">{formatDate(selectedInvoice.issueDate)}</p>
               </div>
               <div>
-                <p className="text-[var(--legal-text-muted)] text-xs mb-1">Due Date</p>
-                <p className="text-[var(--legal-text-primary)] font-medium">{formatDate(selectedInvoice.dueDate)}</p>
+                <p className="text-[var(--lf-text-muted)] text-xs mb-1">Due Date</p>
+                <p className="text-[var(--lf-text-primary)] font-medium">{formatDate(selectedInvoice.dueDate)}</p>
               </div>
               {selectedInvoice.paidDate && (
                 <div>
-                  <p className="text-[var(--legal-text-muted)] text-xs mb-1">Paid Date</p>
-                  <p className="text-[var(--legal-text-primary)] font-medium">{formatDate(selectedInvoice.paidDate)}</p>
+                  <p className="text-[var(--lf-text-muted)] text-xs mb-1">Paid Date</p>
+                  <p className="text-[var(--lf-text-primary)] font-medium">{formatDate(selectedInvoice.paidDate)}</p>
                 </div>
               )}
             </div>
 
             {/* Line Items */}
             <div>
-              <h4 className="text-[var(--legal-text-primary)] font-semibold mb-3">Line Items</h4>
-              <div className="border border-[var(--legal-border)] rounded-lg overflow-hidden">
+              <h4 className="text-[var(--lf-text-primary)] font-semibold mb-3">Line Items</h4>
+              <div className="border border-[var(--lf-border)] rounded-lg overflow-hidden">
                 <table className="w-full">
-                  <thead className="bg-[var(--legal-surface-elevated)]">
+                  <thead className="bg-[var(--lf-surface-elevated)]">
                     <tr>
-                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--legal-text-muted)] uppercase">Description</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase">Hours</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase">Rate</th>
-                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--legal-text-muted)] uppercase">Amount</th>
+                      <th className="px-4 py-3 text-left text-xs font-medium text-[var(--lf-text-muted)] uppercase">Description</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase">Hours</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase">Rate</th>
+                      <th className="px-4 py-3 text-right text-xs font-medium text-[var(--lf-text-muted)] uppercase">Amount</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-legal-border">
                     {selectedInvoice.lineItems.map(item => (
                       <tr key={item.lineItemId}>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)]">{item.description}</td>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)] text-right">
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)]">{item.description}</td>
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)] text-right">
                           {item.hours ? formatHours(item.hours) : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm text-[var(--legal-text-primary)] text-right">
+                        <td className="px-4 py-3 text-sm text-[var(--lf-text-primary)] text-right">
                           {item.rate ? formatCurrency(item.rate) : '-'}
                         </td>
-                        <td className="px-4 py-3 text-sm font-medium text-[var(--legal-text-primary)] text-right">
+                        <td className="px-4 py-3 text-sm font-medium text-[var(--lf-text-primary)] text-right">
                           {formatCurrency(item.amount)}
                         </td>
                       </tr>
@@ -1633,30 +1633,30 @@ export const TimeBillingPage: React.FC = () => {
             </div>
 
             {/* Invoice Totals */}
-            <div className="bg-[var(--legal-surface-elevated)] p-4 rounded-lg space-y-2">
+            <div className="bg-[var(--lf-surface-elevated)] p-4 rounded-lg space-y-2">
               <div className="flex justify-between text-sm">
-                <span className="text-[var(--legal-text-muted)]">Subtotal:</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">{formatCurrency(selectedInvoice.subtotal)}</span>
+                <span className="text-[var(--lf-text-muted)]">Subtotal:</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">{formatCurrency(selectedInvoice.subtotal)}</span>
               </div>
               {selectedInvoice.tax > 0 && (
                 <div className="flex justify-between text-sm">
-                  <span className="text-[var(--legal-text-muted)]">Tax:</span>
-                  <span className="text-[var(--legal-text-primary)] font-medium">{formatCurrency(selectedInvoice.tax)}</span>
+                  <span className="text-[var(--lf-text-muted)]">Tax:</span>
+                  <span className="text-[var(--lf-text-primary)] font-medium">{formatCurrency(selectedInvoice.tax)}</span>
                 </div>
               )}
-              <div className="flex justify-between border-t border-[var(--legal-border)] pt-2">
-                <span className="text-[var(--legal-text-primary)] font-semibold">Total:</span>
-                <span className="text-[var(--legal-accent)] font-bold text-xl">{formatCurrency(selectedInvoice.total)}</span>
+              <div className="flex justify-between border-t border-[var(--lf-border)] pt-2">
+                <span className="text-[var(--lf-text-primary)] font-semibold">Total:</span>
+                <span className="text-[var(--lf-accent)] font-bold text-xl">{formatCurrency(selectedInvoice.total)}</span>
               </div>
               {selectedInvoice.amountPaid > 0 && (
                 <>
                   <div className="flex justify-between text-sm">
-                    <span className="text-[var(--legal-text-muted)]">Amount Paid:</span>
+                    <span className="text-[var(--lf-text-muted)]">Amount Paid:</span>
                     <span className="text-green-400 font-medium">-{formatCurrency(selectedInvoice.amountPaid)}</span>
                   </div>
-                  <div className="flex justify-between border-t border-[var(--legal-border)] pt-2">
-                    <span className="text-[var(--legal-text-primary)] font-semibold">Balance Due:</span>
-                    <span className="text-[var(--legal-accent)] font-bold text-xl">{formatCurrency(selectedInvoice.balance)}</span>
+                  <div className="flex justify-between border-t border-[var(--lf-border)] pt-2">
+                    <span className="text-[var(--lf-text-primary)] font-semibold">Balance Due:</span>
+                    <span className="text-[var(--lf-accent)] font-bold text-xl">{formatCurrency(selectedInvoice.balance)}</span>
                   </div>
                 </>
               )}
@@ -1719,12 +1719,12 @@ export const TimeBillingPage: React.FC = () => {
       >
         <div className="space-y-4">
           <div className="text-center py-4">
-            <CreditCard className="w-16 h-16 mx-auto mb-4 text-[var(--legal-primary)]" />
-            <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">
+            <CreditCard className="w-16 h-16 mx-auto mb-4 text-[var(--lf-primary)]" />
+            <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">
               {selectedInvoice?.invoiceNumber}
             </h3>
-            <p className="text-[var(--legal-text-muted)] text-sm">
-              Balance: <span className="text-[var(--legal-accent)] font-bold">{formatCurrency(selectedInvoice?.balance || 0)}</span>
+            <p className="text-[var(--lf-text-muted)] text-sm">
+              Balance: <span className="text-[var(--lf-accent)] font-bold">{formatCurrency(selectedInvoice?.balance || 0)}</span>
             </p>
           </div>
 

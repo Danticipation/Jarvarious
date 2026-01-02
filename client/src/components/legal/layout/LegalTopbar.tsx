@@ -56,7 +56,7 @@ export const LegalTopbar: React.FC<LegalTopbarProps> = ({
 
   return (
     <header
-      className="legal-topbar sticky top-0 h-16 bg-gradient-to-r from-black to-[#0a0a0a] border-b-2 border-legal-primary z-[var(--legal-z-sticky)] flex items-center px-6 gap-6"
+      className="legal-topbar sticky top-0 h-16 bg-gradient-to-r from-black to-[#0a0a0a] border-b-2 border-legal-primary z-[var(--lf-z-sticky)] flex items-center px-6 gap-6"
       style={{
         boxShadow: '0 0 20px rgba(13, 130, 218, 0.5)',
         marginLeft: sidebarCollapsed ? '5rem' : '18rem',

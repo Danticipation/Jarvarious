@@ -124,7 +124,7 @@ export const LegalMetricsCard: React.FC<LegalMetricsCardProps> = ({
       </div>
 
       {trend && (
-        <div className={cn('flex items-center gap-1.5 mt-4 pt-3 border-t border-[var(--legal-border)]', getTrendColor())}>
+        <div className={cn('flex items-center gap-1.5 mt-4 pt-3 border-t border-[var(--lf-border)]', getTrendColor())}>
           {TrendIcon && <TrendIcon className="w-4 h-4" />}
           <span className="text-sm font-semibold">{trend.value}</span>
           {trend.label && <span className="text-sm text-legal-text-muted ml-1">{trend.label}</span>}

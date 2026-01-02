@@ -111,14 +111,14 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
     <LegalModal isOpen={isOpen} onClose={onClose} title="Notification Preferences" size="md">
       <div className="space-y-6">
         {/* Info Banner */}
-        <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+        <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
           <div className="flex items-start gap-3">
-            <Bell className="w-5 h-5 text-[var(--legal-primary)] mt-0.5" />
+            <Bell className="w-5 h-5 text-[var(--lf-primary)] mt-0.5" />
             <div>
-              <p className="text-sm font-medium text-[var(--legal-text-primary)]">
+              <p className="text-sm font-medium text-[var(--lf-text-primary)]">
                 Manage Your Notifications
               </p>
-              <p className="text-sm text-[var(--legal-text-muted)] mt-1">
+              <p className="text-sm text-[var(--lf-text-muted)] mt-1">
                 Choose how you want to be notified about important events in LegalFlow. You can
                 receive notifications via email, in-app, or both.
               </p>
@@ -127,16 +127,16 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
         </div>
 
         {/* Preferences Table */}
-        <div className="border border-[var(--legal-border)] rounded-lg overflow-hidden">
+        <div className="border border-[var(--lf-border)] rounded-lg overflow-hidden">
           {/* Header */}
-          <div className="grid grid-cols-[1fr,auto,auto] gap-4 p-4 bg-[var(--legal-surface-elevated)] border-b border-[var(--legal-border)]">
-            <div className="text-sm font-semibold text-[var(--legal-text-primary)]">
+          <div className="grid grid-cols-[1fr,auto,auto] gap-4 p-4 bg-[var(--lf-surface-elevated)] border-b border-[var(--lf-border)]">
+            <div className="text-sm font-semibold text-[var(--lf-text-primary)]">
               Notification Type
             </div>
-            <div className="text-sm font-semibold text-[var(--legal-text-primary)] text-center w-20">
+            <div className="text-sm font-semibold text-[var(--lf-text-primary)] text-center w-20">
               Email
             </div>
-            <div className="text-sm font-semibold text-[var(--legal-text-primary)] text-center w-20">
+            <div className="text-sm font-semibold text-[var(--lf-text-primary)] text-center w-20">
               In-App
             </div>
           </div>
@@ -146,16 +146,16 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
             <div
               key={pref.id}
               className={`grid grid-cols-[1fr,auto,auto] gap-4 p-4 ${
-                index !== preferences.length - 1 ? 'border-b border-[var(--legal-border)]' : ''
-              } hover:bg-[var(--legal-surface-elevated)] transition-colors`}
+                index !== preferences.length - 1 ? 'border-b border-[var(--lf-border)]' : ''
+              } hover:bg-[var(--lf-surface-elevated)] transition-colors`}
             >
               <div className="flex items-start gap-3">
-                <div className="text-[var(--legal-primary)] mt-0.5">{pref.icon}</div>
+                <div className="text-[var(--lf-primary)] mt-0.5">{pref.icon}</div>
                 <div>
-                  <p className="text-sm font-medium text-[var(--legal-text-primary)]">
+                  <p className="text-sm font-medium text-[var(--lf-text-primary)]">
                     {pref.label}
                   </p>
-                  <p className="text-xs text-[var(--legal-text-muted)] mt-0.5">
+                  <p className="text-xs text-[var(--lf-text-muted)] mt-0.5">
                     {pref.description}
                   </p>
                 </div>
@@ -166,7 +166,7 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
                   type="checkbox"
                   checked={pref.email}
                   onChange={() => handleToggle(pref.id, 'email')}
-                  className="w-4 h-4 rounded border-[var(--legal-border)] text-[var(--legal-primary)] focus:ring-[var(--legal-primary)] focus:ring-offset-0 cursor-pointer"
+                  className="w-4 h-4 rounded border-[var(--lf-border)] text-[var(--lf-primary)] focus:ring-[var(--lf-primary)] focus:ring-offset-0 cursor-pointer"
                 />
               </div>
 
@@ -175,7 +175,7 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
                   type="checkbox"
                   checked={pref.inApp}
                   onChange={() => handleToggle(pref.id, 'inApp')}
-                  className="w-4 h-4 rounded border-[var(--legal-border)] text-[var(--legal-primary)] focus:ring-[var(--legal-primary)] focus:ring-offset-0 cursor-pointer"
+                  className="w-4 h-4 rounded border-[var(--lf-border)] text-[var(--lf-primary)] focus:ring-[var(--lf-primary)] focus:ring-offset-0 cursor-pointer"
                 />
               </div>
             </div>
@@ -183,10 +183,10 @@ export const ManageNotificationsModal: React.FC<ManageNotificationsModalProps> =
         </div>
 
         {/* Quick Actions */}
-        <div className="flex items-center justify-between p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+        <div className="flex items-center justify-between p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
           <div>
-            <p className="text-sm font-medium text-[var(--legal-text-primary)]">Quick Actions</p>
-            <p className="text-xs text-[var(--legal-text-muted)] mt-1">
+            <p className="text-sm font-medium text-[var(--lf-text-primary)]">Quick Actions</p>
+            <p className="text-xs text-[var(--lf-text-muted)] mt-1">
               Enable or disable all notifications at once
             </p>
           </div>

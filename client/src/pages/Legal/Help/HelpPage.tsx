@@ -15,10 +15,10 @@ export const HelpPage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             Help & Support
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             Get help with LegalFlow and contact support
           </p>
         </div>
@@ -40,13 +40,13 @@ export const HelpPage: React.FC = () => {
         {/* Documentation */}
         <LegalCard className="hover:shadow-md transition-shadow cursor-pointer">
           <div className="p-6">
-            <div className="w-12 h-12 rounded-lg bg-[var(--legal-primary)]/10 flex items-center justify-center mb-4">
-              <Book className="w-6 h-6 text-[var(--legal-primary)]" strokeWidth={2} />
+            <div className="w-12 h-12 rounded-lg bg-[var(--lf-primary)]/10 flex items-center justify-center mb-4">
+              <Book className="w-6 h-6 text-[var(--lf-primary)]" strokeWidth={2} />
             </div>
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
               Documentation
             </h3>
-            <p className="text-sm text-[var(--legal-text-secondary)] mb-4">
+            <p className="text-sm text-[var(--lf-text-secondary)] mb-4">
               Browse comprehensive guides and tutorials for using LegalFlow effectively.
             </p>
             <LegalButton
@@ -62,13 +62,13 @@ export const HelpPage: React.FC = () => {
         {/* Video Tutorials */}
         <LegalCard className="hover:shadow-md transition-shadow cursor-pointer">
           <div className="p-6">
-            <div className="w-12 h-12 rounded-lg bg-[var(--legal-accent)]/10 flex items-center justify-center mb-4">
-              <Video className="w-6 h-6 text-[var(--legal-accent)]" strokeWidth={2} />
+            <div className="w-12 h-12 rounded-lg bg-[var(--lf-accent)]/10 flex items-center justify-center mb-4">
+              <Video className="w-6 h-6 text-[var(--lf-accent)]" strokeWidth={2} />
             </div>
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
               Video Tutorials
             </h3>
-            <p className="text-sm text-[var(--legal-text-secondary)] mb-4">
+            <p className="text-sm text-[var(--lf-text-secondary)] mb-4">
               Watch step-by-step video guides covering common workflows and features.
             </p>
             <LegalButton
@@ -84,13 +84,13 @@ export const HelpPage: React.FC = () => {
         {/* Contact Support */}
         <LegalCard className="hover:shadow-md transition-shadow cursor-pointer">
           <div className="p-6">
-            <div className="w-12 h-12 rounded-lg bg-[var(--legal-success)]/10 flex items-center justify-center mb-4">
-              <Mail className="w-6 h-6 text-[var(--legal-success)]" strokeWidth={2} />
+            <div className="w-12 h-12 rounded-lg bg-[var(--lf-success)]/10 flex items-center justify-center mb-4">
+              <Mail className="w-6 h-6 text-[var(--lf-success)]" strokeWidth={2} />
             </div>
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
               Contact Support
             </h3>
-            <p className="text-sm text-[var(--legal-text-secondary)] mb-4">
+            <p className="text-sm text-[var(--lf-text-secondary)] mb-4">
               Need personalized help? Reach out to our support team directly.
             </p>
             <LegalButton
@@ -107,8 +107,8 @@ export const HelpPage: React.FC = () => {
       {/* FAQ Section */}
       <LegalCard>
         <div className="p-6">
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-[var(--legal-primary)]" />
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-[var(--lf-primary)]" />
             Frequently Asked Questions
           </h3>
 
@@ -135,11 +135,11 @@ export const HelpPage: React.FC = () => {
                 a: 'Yes, all data is encrypted in transit (TLS) and at rest. We use industry-standard security practices.',
               },
             ].map((faq, i) => (
-              <div key={i} className="pb-4 border-b border-[var(--legal-border)] last:border-0 last:pb-0">
-                <h4 className="text-sm font-semibold text-[var(--legal-text-primary)] mb-2">
+              <div key={i} className="pb-4 border-b border-[var(--lf-border)] last:border-0 last:pb-0">
+                <h4 className="text-sm font-semibold text-[var(--lf-text-primary)] mb-2">
                   {faq.q}
                 </h4>
-                <p className="text-sm text-[var(--legal-text-secondary)]">
+                <p className="text-sm text-[var(--lf-text-secondary)]">
                   {faq.a}
                 </p>
               </div>
@@ -151,34 +151,34 @@ export const HelpPage: React.FC = () => {
       {/* Quick Links */}
       <LegalCard>
         <div className="p-6">
-          <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">
+          <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">
             Quick Links
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <a
               href="#"
-              className="flex items-center gap-2 text-sm text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] transition-colors"
+              className="flex items-center gap-2 text-sm text-[var(--lf-primary)] hover:text-[var(--lf-primary-hover)] transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               Release Notes
             </a>
             <a
               href="#"
-              className="flex items-center gap-2 text-sm text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] transition-colors"
+              className="flex items-center gap-2 text-sm text-[var(--lf-primary)] hover:text-[var(--lf-primary-hover)] transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               Keyboard Shortcuts
             </a>
             <a
               href="#"
-              className="flex items-center gap-2 text-sm text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] transition-colors"
+              className="flex items-center gap-2 text-sm text-[var(--lf-primary)] hover:text-[var(--lf-primary-hover)] transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               API Documentation
             </a>
             <a
               href="#"
-              className="flex items-center gap-2 text-sm text-[var(--legal-primary)] hover:text-[var(--legal-primary-hover)] transition-colors"
+              className="flex items-center gap-2 text-sm text-[var(--lf-primary)] hover:text-[var(--lf-primary-hover)] transition-colors"
             >
               <ExternalLink className="w-4 h-4" />
               Status Page

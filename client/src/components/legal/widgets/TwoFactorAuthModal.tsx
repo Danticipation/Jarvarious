@@ -168,27 +168,27 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   const renderIntroStep = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--legal-primary)]/20 rounded-full mb-4">
-          <Shield className="w-8 h-8 text-[var(--legal-primary)]" />
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--lf-primary)]/20 rounded-full mb-4">
+          <Shield className="w-8 h-8 text-[var(--lf-primary)]" />
         </div>
-        <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">
           Enable Two-Factor Authentication
         </h3>
-        <p className="text-[var(--legal-text-secondary)]">
+        <p className="text-[var(--lf-text-secondary)]">
           Add an extra layer of security to your account by requiring a verification code in addition to your password.
         </p>
       </div>
 
-      <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] space-y-3">
+      <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] space-y-3">
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-0.5">
-            <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)]/20 flex items-center justify-center text-[var(--legal-primary)] font-semibold text-sm">
+            <div className="w-8 h-8 rounded-full bg-[var(--lf-primary)]/20 flex items-center justify-center text-[var(--lf-primary)] font-semibold text-sm">
               1
             </div>
           </div>
           <div>
-            <h4 className="font-medium text-[var(--legal-text-primary)]">Download an Authenticator App</h4>
-            <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+            <h4 className="font-medium text-[var(--lf-text-primary)]">Download an Authenticator App</h4>
+            <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
               Install an app like Google Authenticator, Authy, or Microsoft Authenticator on your phone.
             </p>
           </div>
@@ -196,13 +196,13 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
 
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-0.5">
-            <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)]/20 flex items-center justify-center text-[var(--legal-primary)] font-semibold text-sm">
+            <div className="w-8 h-8 rounded-full bg-[var(--lf-primary)]/20 flex items-center justify-center text-[var(--lf-primary)] font-semibold text-sm">
               2
             </div>
           </div>
           <div>
-            <h4 className="font-medium text-[var(--legal-text-primary)]">Scan the QR Code</h4>
-            <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+            <h4 className="font-medium text-[var(--lf-text-primary)]">Scan the QR Code</h4>
+            <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
               Use your authenticator app to scan the QR code we'll show you.
             </p>
           </div>
@@ -210,13 +210,13 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
 
         <div className="flex items-start gap-3">
           <div className="flex-shrink-0 mt-0.5">
-            <div className="w-8 h-8 rounded-full bg-[var(--legal-primary)]/20 flex items-center justify-center text-[var(--legal-primary)] font-semibold text-sm">
+            <div className="w-8 h-8 rounded-full bg-[var(--lf-primary)]/20 flex items-center justify-center text-[var(--lf-primary)] font-semibold text-sm">
               3
             </div>
           </div>
           <div>
-            <h4 className="font-medium text-[var(--legal-text-primary)]">Enter Verification Code</h4>
-            <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+            <h4 className="font-medium text-[var(--lf-text-primary)]">Enter Verification Code</h4>
+            <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
               Enter the 6-digit code from your app to complete setup.
             </p>
           </div>
@@ -237,16 +237,16 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   const renderScanStep = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
           Scan QR Code
         </h3>
-        <p className="text-sm text-[var(--legal-text-secondary)]">
+        <p className="text-sm text-[var(--lf-text-secondary)]">
           Open your authenticator app and scan this QR code.
         </p>
       </div>
 
       {/* QR Code */}
-      <div className="flex justify-center p-6 bg-white rounded-lg border border-[var(--legal-border)]">
+      <div className="flex justify-center p-6 bg-white rounded-lg border border-[var(--lf-border)]">
         {secret && (
           <QRCodeSVG
             value={getQRCodeValue()}
@@ -258,20 +258,20 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
       </div>
 
       {/* Manual Entry */}
-      <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+      <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
         <div className="flex items-start gap-3 mb-3">
-          <Key className="w-5 h-5 text-[var(--legal-primary)] mt-0.5" />
+          <Key className="w-5 h-5 text-[var(--lf-primary)] mt-0.5" />
           <div className="flex-1">
-            <h4 className="text-sm font-medium text-[var(--legal-text-primary)] mb-1">
+            <h4 className="text-sm font-medium text-[var(--lf-text-primary)] mb-1">
               Can't scan the code?
             </h4>
-            <p className="text-sm text-[var(--legal-text-secondary)]">
+            <p className="text-sm text-[var(--lf-text-secondary)]">
               Enter this secret key manually in your authenticator app:
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <div className="flex-1 font-mono text-sm bg-[var(--legal-bg-primary)] px-3 py-2 rounded border border-[var(--legal-border)] text-[var(--legal-text-primary)] break-all">
+          <div className="flex-1 font-mono text-sm bg-[var(--lf-bg-primary)] px-3 py-2 rounded border border-[var(--lf-border)] text-[var(--lf-text-primary)] break-all">
             {secret}
           </div>
           <LegalButton
@@ -297,10 +297,10 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   const renderVerifyStep = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
           Enter Verification Code
         </h3>
-        <p className="text-sm text-[var(--legal-text-secondary)]">
+        <p className="text-sm text-[var(--lf-text-secondary)]">
           Enter the 6-digit code from your authenticator app to verify the setup.
         </p>
       </div>
@@ -315,7 +315,7 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
           leftIcon={<Smartphone className="w-4 h-4" />}
           autoFocus
         />
-        <p className="text-xs text-[var(--legal-text-muted)] mt-2">
+        <p className="text-xs text-[var(--lf-text-muted)] mt-2">
           The code changes every 30 seconds. Enter the current code shown in your app.
         </p>
       </div>
@@ -339,33 +339,33 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   const renderBackupStep = () => (
     <div className="space-y-6">
       <div>
-        <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-2">
           Save Your Backup Codes
         </h3>
-        <p className="text-sm text-[var(--legal-text-secondary)]">
+        <p className="text-sm text-[var(--lf-text-secondary)]">
           Store these codes in a safe place. You can use them to access your account if you lose your phone.
         </p>
       </div>
 
-      <div className="p-4 bg-[var(--legal-warning)]/10 border border-[var(--legal-warning)]/30 rounded-lg">
+      <div className="p-4 bg-[var(--lf-warning)]/10 border border-[var(--lf-warning)]/30 rounded-lg">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-[var(--legal-warning)] mt-0.5 flex-shrink-0" />
+          <AlertCircle className="w-5 h-5 text-[var(--lf-warning)] mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-medium text-[var(--legal-text-primary)]">
+            <p className="text-sm font-medium text-[var(--lf-text-primary)]">
               Important: Each code can only be used once
             </p>
-            <p className="text-sm text-[var(--legal-text-muted)] mt-1">
+            <p className="text-sm text-[var(--lf-text-muted)] mt-1">
               Download and store these codes securely. You won't be able to see them again.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+      <div className="grid grid-cols-2 gap-2 p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
         {backupCodes.map((backup, index) => (
           <div
             key={index}
-            className="font-mono text-sm text-[var(--legal-text-primary)] px-3 py-2 bg-[var(--legal-bg-primary)] rounded border border-[var(--legal-border)]"
+            className="font-mono text-sm text-[var(--lf-text-primary)] px-3 py-2 bg-[var(--lf-bg-primary)] rounded border border-[var(--lf-border)]"
           >
             {backup.code}
           </div>
@@ -391,32 +391,32 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
 
   const renderCompleteStep = () => (
     <div className="space-y-6 text-center">
-      <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--legal-success)]/20 rounded-full mb-2">
-        <CheckCircle className="w-8 h-8 text-[var(--legal-success)]" />
+      <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--lf-success)]/20 rounded-full mb-2">
+        <CheckCircle className="w-8 h-8 text-[var(--lf-success)]" />
       </div>
 
       <div>
-        <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">
           Two-Factor Authentication Enabled
         </h3>
-        <p className="text-[var(--legal-text-secondary)]">
+        <p className="text-[var(--lf-text-secondary)]">
           Your account is now protected with two-factor authentication. You'll need your authenticator app to sign in.
         </p>
       </div>
 
-      <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] text-left">
-        <h4 className="text-sm font-medium text-[var(--legal-text-primary)] mb-2">Next Steps:</h4>
-        <ul className="text-sm text-[var(--legal-text-secondary)] space-y-1">
+      <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] text-left">
+        <h4 className="text-sm font-medium text-[var(--lf-text-primary)] mb-2">Next Steps:</h4>
+        <ul className="text-sm text-[var(--lf-text-secondary)] space-y-1">
           <li className="flex items-start gap-2">
-            <span className="text-[var(--legal-primary)]">•</span>
+            <span className="text-[var(--lf-primary)]">•</span>
             <span>Keep your backup codes in a safe place</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-[var(--legal-primary)]">•</span>
+            <span className="text-[var(--lf-primary)]">•</span>
             <span>You'll be asked for a code the next time you sign in</span>
           </li>
           <li className="flex items-start gap-2">
-            <span className="text-[var(--legal-primary)]">•</span>
+            <span className="text-[var(--lf-primary)]">•</span>
             <span>Make sure your authenticator app is backed up</span>
           </li>
         </ul>
@@ -431,41 +431,41 @@ export const TwoFactorAuthModal: React.FC<TwoFactorAuthModalProps> = ({
   const renderEnabledStatus = () => (
     <div className="space-y-6">
       <div className="text-center">
-        <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--legal-success)]/20 rounded-full mb-4">
-          <Lock className="w-8 h-8 text-[var(--legal-success)]" />
+        <div className="inline-flex items-center justify-center w-16 h-16 bg-[var(--lf-success)]/20 rounded-full mb-4">
+          <Lock className="w-8 h-8 text-[var(--lf-success)]" />
         </div>
-        <h3 className="text-xl font-semibold text-[var(--legal-text-primary)] mb-2">
+        <h3 className="text-xl font-semibold text-[var(--lf-text-primary)] mb-2">
           Two-Factor Authentication Active
         </h3>
-        <p className="text-[var(--legal-text-secondary)]">
+        <p className="text-[var(--lf-text-secondary)]">
           Your account is protected with two-factor authentication.
         </p>
       </div>
 
-      <div className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]">
+      <div className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]">
         <div className="flex items-center justify-between mb-3">
           <div>
-            <h4 className="font-medium text-[var(--legal-text-primary)]">Status</h4>
-            <p className="text-sm text-[var(--legal-text-secondary)]">Two-factor authentication is enabled</p>
+            <h4 className="font-medium text-[var(--lf-text-primary)]">Status</h4>
+            <p className="text-sm text-[var(--lf-text-secondary)]">Two-factor authentication is enabled</p>
           </div>
           <LegalBadge variant="success">Active</LegalBadge>
         </div>
 
-        <div className="pt-3 border-t border-[var(--legal-border)]">
-          <p className="text-sm text-[var(--legal-text-secondary)] mb-3">
+        <div className="pt-3 border-t border-[var(--lf-border)]">
+          <p className="text-sm text-[var(--lf-text-secondary)] mb-3">
             You're using an authenticator app for two-factor authentication. A verification code is required when signing in.
           </p>
         </div>
       </div>
 
-      <div className="p-4 bg-[var(--legal-warning)]/10 border border-[var(--legal-warning)]/30 rounded-lg">
+      <div className="p-4 bg-[var(--lf-warning)]/10 border border-[var(--lf-warning)]/30 rounded-lg">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-[var(--legal-warning)] mt-0.5 flex-shrink-0" />
+          <AlertCircle className="w-5 h-5 text-[var(--lf-warning)] mt-0.5 flex-shrink-0" />
           <div>
-            <p className="text-sm font-medium text-[var(--legal-text-primary)]">
+            <p className="text-sm font-medium text-[var(--lf-text-primary)]">
               Disabling 2FA reduces account security
             </p>
-            <p className="text-sm text-[var(--legal-text-muted)] mt-1">
+            <p className="text-sm text-[var(--lf-text-muted)] mt-1">
               We strongly recommend keeping two-factor authentication enabled to protect your account.
             </p>
           </div>

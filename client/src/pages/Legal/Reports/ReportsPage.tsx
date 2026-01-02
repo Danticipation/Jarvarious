@@ -577,7 +577,7 @@ export const ReportsPage: React.FC = () => {
     {
       key: 'attorney',
       label: 'Attorney',
-      render: value => <span className="font-medium text-[var(--legal-text-primary)]">{value}</span>,
+      render: value => <span className="font-medium text-[var(--lf-text-primary)]">{value}</span>,
     },
     {
       key: 'hours',
@@ -607,7 +607,7 @@ export const ReportsPage: React.FC = () => {
       key: 'revenue',
       label: 'Revenue',
       width: '140px',
-      render: value => <span className="font-semibold text-[var(--legal-accent)]">{formatCurrency(value)}</span>,
+      render: value => <span className="font-semibold text-[var(--lf-accent)]">{formatCurrency(value)}</span>,
     },
   ];
 
@@ -615,7 +615,7 @@ export const ReportsPage: React.FC = () => {
     {
       key: 'clientName',
       label: 'Client',
-      render: value => <span className="font-medium text-[var(--legal-text-primary)]">{value}</span>,
+      render: value => <span className="font-medium text-[var(--lf-text-primary)]">{value}</span>,
     },
     {
       key: 'activeMatters',
@@ -638,7 +638,7 @@ export const ReportsPage: React.FC = () => {
       key: 'totalRevenue',
       label: 'Total Revenue',
       width: '140px',
-      render: value => <span className="font-semibold text-[var(--legal-accent)]">{formatCurrency(value)}</span>,
+      render: value => <span className="font-semibold text-[var(--lf-accent)]">{formatCurrency(value)}</span>,
     },
     {
       key: 'lastActivity',
@@ -686,8 +686,8 @@ export const ReportsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">Reports & Analytics</h1>
-            <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">Practice insights and performance metrics</p>
+            <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">Reports & Analytics</h1>
+            <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">Practice insights and performance metrics</p>
           </div>
           <LegalButton
             variant="ghost"
@@ -762,17 +762,17 @@ export const ReportsPage: React.FC = () => {
             {showExportMenu && (
               <>
                 <div className="fixed inset-0 z-10" onClick={() => setShowExportMenu(false)} />
-                <div className="absolute right-0 mt-2 w-48 bg-[var(--legal-surface-elevated)] border border-[var(--legal-border)] rounded-lg shadow-lg py-2 z-20">
+                <div className="absolute right-0 mt-2 w-48 bg-[var(--lf-surface-elevated)] border border-[var(--lf-border)] rounded-lg shadow-lg py-2 z-20">
                   <button
                     onClick={() => handleExportReport('csv')}
-                    className="w-full px-4 py-2 text-left text-[var(--legal-text-primary)] hover:bg-[var(--legal-hover)] transition-colors flex items-center gap-2"
+                    className="w-full px-4 py-2 text-left text-[var(--lf-text-primary)] hover:bg-[var(--lf-hover)] transition-colors flex items-center gap-2"
                   >
                     <Download className="w-4 h-4" />
                     Export as CSV
                   </button>
                   <button
                     onClick={() => handleExportReport('pdf')}
-                    className="w-full px-4 py-2 text-left text-[var(--legal-text-primary)] hover:bg-[var(--legal-hover)] transition-colors flex items-center gap-2"
+                    className="w-full px-4 py-2 text-left text-[var(--lf-text-primary)] hover:bg-[var(--lf-hover)] transition-colors flex items-center gap-2"
                   >
                     <FileText className="w-4 h-4" />
                     Export as PDF
@@ -865,7 +865,7 @@ export const ReportsPage: React.FC = () => {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Monthly Revenue Trend */}
             <LegalCard padding="md">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Revenue Trend (12 Months)</h3>
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Revenue Trend (12 Months)</h3>
               <LegalChart
                 type="area"
                 data={monthlyRevenueData}
@@ -876,34 +876,34 @@ export const ReportsPage: React.FC = () => {
 
             {/* Practice Area Distribution */}
             <LegalCard padding="md">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Revenue by Practice Area</h3>
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Revenue by Practice Area</h3>
               <LegalChart type="donut" data={practiceAreaData} height={300} showLegend />
             </LegalCard>
           </div>
 
           {/* Top Performing Matters */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Top Performing Matters</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Top Performing Matters</h3>
 
             <div className="space-y-3">
               {topMatters.map((matter) => (
                 <div
                   key={matter.matterId}
-                  className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)] hover:border-[var(--legal-primary)] transition-colors"
+                  className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)] hover:border-[var(--lf-primary)] transition-colors"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-3">
-                      <h4 className="text-[var(--legal-text-primary)] font-medium">
+                      <h4 className="text-[var(--lf-text-primary)] font-medium">
                         {matter.matterNumber} - {matter.matterTitle}
                       </h4>
                       <LegalBadge variant={matter.status === 'active' ? 'success' : 'default'} size="sm">
                         {matter.status}
                       </LegalBadge>
                     </div>
-                    <span className="text-[var(--legal-accent)] font-bold text-lg">{formatCurrency(matter.revenue)}</span>
+                    <span className="text-[var(--lf-accent)] font-bold text-lg">{formatCurrency(matter.revenue)}</span>
                   </div>
 
-                  <div className="flex items-center gap-4 text-sm text-[var(--legal-text-muted)] mb-3">
+                  <div className="flex items-center gap-4 text-sm text-[var(--lf-text-muted)] mb-3">
                     <span>{formatHours(matter.hours)}</span>
                     <span>•</span>
                     <span>{matter.profitMargin}% profit margin</span>
@@ -960,7 +960,7 @@ export const ReportsPage: React.FC = () => {
 
           {/* Revenue & Profit Chart */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Revenue & Profit Analysis</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Revenue & Profit Analysis</h3>
             <LegalChart
               type="bar"
               data={monthlyRevenueData}
@@ -972,21 +972,21 @@ export const ReportsPage: React.FC = () => {
 
           {/* Accounts Receivable Aging */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Accounts Receivable Aging</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Accounts Receivable Aging</h3>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
               {collectionAnalysis.map((item, index) => (
                 <div
                   key={index}
-                  className="p-4 bg-[var(--legal-surface-elevated)] rounded-lg border border-[var(--legal-border)]"
+                  className="p-4 bg-[var(--lf-surface-elevated)] rounded-lg border border-[var(--lf-border)]"
                 >
-                  <p className="text-[var(--legal-text-muted)] text-sm mb-1">{item.ageRange}</p>
-                  <p className="text-2xl font-bold text-[var(--legal-text-primary)] mb-1">
+                  <p className="text-[var(--lf-text-muted)] text-sm mb-1">{item.ageRange}</p>
+                  <p className="text-2xl font-bold text-[var(--lf-text-primary)] mb-1">
                     {formatCurrency(item.amount)}
                   </p>
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[var(--legal-text-muted)]">{item.count} invoices</span>
-                    <span className="text-[var(--legal-accent)] font-semibold">{item.percentage}%</span>
+                    <span className="text-[var(--lf-text-muted)]">{item.count} invoices</span>
+                    <span className="text-[var(--lf-accent)] font-semibold">{item.percentage}%</span>
                   </div>
                 </div>
               ))}
@@ -1040,7 +1040,7 @@ export const ReportsPage: React.FC = () => {
 
           {/* Billable vs Non-Billable */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Billable vs Non-Billable Hours (6 Months)</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Billable vs Non-Billable Hours (6 Months)</h3>
             <LegalChart
               type="bar"
               data={billableData}
@@ -1052,7 +1052,7 @@ export const ReportsPage: React.FC = () => {
 
           {/* Attorney Performance */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Attorney Performance</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Attorney Performance</h3>
             <LegalTable
               columns={attorneyColumns}
               data={attorneyPerformance}
@@ -1064,7 +1064,7 @@ export const ReportsPage: React.FC = () => {
           {/* Performance Rings */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <LegalCard padding="md">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 text-center">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 text-center">
                 Utilization Rate
               </h3>
               <div className="flex justify-center">
@@ -1075,13 +1075,13 @@ export const ReportsPage: React.FC = () => {
                   label={`${productivityMetrics.utilizationRate}%`}
                 />
               </div>
-              <p className="text-[var(--legal-text-muted)] text-sm text-center mt-4">
+              <p className="text-[var(--lf-text-muted)] text-sm text-center mt-4">
                 Target: 80% | Current: {productivityMetrics.utilizationRate}%
               </p>
             </LegalCard>
 
             <LegalCard padding="md">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 text-center">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 text-center">
                 Realization Rate
               </h3>
               <div className="flex justify-center">
@@ -1092,13 +1092,13 @@ export const ReportsPage: React.FC = () => {
                   label={`${productivityMetrics.realization_rate}%`}
                 />
               </div>
-              <p className="text-[var(--legal-text-muted)] text-sm text-center mt-4">
+              <p className="text-[var(--lf-text-muted)] text-sm text-center mt-4">
                 Billed vs Standard Rates
               </p>
             </LegalCard>
 
             <LegalCard padding="md">
-              <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 text-center">
+              <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 text-center">
                 Collection Rate
               </h3>
               <div className="flex justify-center">
@@ -1109,7 +1109,7 @@ export const ReportsPage: React.FC = () => {
                   label={`${Math.round((revenueMetrics.totalCollected / revenueMetrics.totalInvoiced) * 100)}%`}
                 />
               </div>
-              <p className="text-[var(--legal-text-muted)] text-sm text-center mt-4">
+              <p className="text-[var(--lf-text-muted)] text-sm text-center mt-4">
                 Of Invoiced Amounts
               </p>
             </LegalCard>
@@ -1155,7 +1155,7 @@ export const ReportsPage: React.FC = () => {
 
           {/* Client Revenue Distribution */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Revenue by Client</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Revenue by Client</h3>
             <LegalChart
               type="donut"
               data={clientMetrics.map(c => ({ name: c.clientName, value: c.totalRevenue }))}
@@ -1166,7 +1166,7 @@ export const ReportsPage: React.FC = () => {
 
           {/* Client Performance Table */}
           <LegalCard padding="md">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4">Client Performance</h3>
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4">Client Performance</h3>
             <LegalTable
               columns={clientColumns}
               data={clientMetrics}

@@ -62,10 +62,10 @@ export const ProfilePage: React.FC = () => {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--legal-text-primary)]">
+          <h1 className="text-2xl sm:text-3xl font-display font-bold text-[var(--lf-text-primary)]">
             My Profile
           </h1>
-          <p className="text-sm sm:text-base text-[var(--legal-text-secondary)] mt-1">
+          <p className="text-sm sm:text-base text-[var(--lf-text-secondary)] mt-1">
             Manage your account information and preferences
           </p>
         </div>
@@ -102,13 +102,13 @@ export const ProfilePage: React.FC = () => {
         {/* Profile Card */}
         <LegalCard className="lg:col-span-1">
           <div className="p-6 flex flex-col items-center text-center">
-            <div className="w-24 h-24 rounded-full bg-[var(--legal-primary)] flex items-center justify-center text-white text-3xl font-bold mb-4">
+            <div className="w-24 h-24 rounded-full bg-[var(--lf-primary)] flex items-center justify-center text-white text-3xl font-bold mb-4">
               {formData.firstName[0]}{formData.lastName[0]}
             </div>
-            <h2 className="text-xl font-semibold text-[var(--legal-text-primary)]">
+            <h2 className="text-xl font-semibold text-[var(--lf-text-primary)]">
               {formData.firstName} {formData.lastName}
             </h2>
-            <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+            <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
               {formData.title}
             </p>
             <div className="mt-4">
@@ -116,18 +116,18 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             {/* Quick Stats */}
-            <div className="w-full mt-6 pt-6 border-t border-[var(--legal-border)] space-y-4">
+            <div className="w-full mt-6 pt-6 border-t border-[var(--lf-border)] space-y-4">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[var(--legal-text-secondary)]">Member since</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">Jan 2024</span>
+                <span className="text-[var(--lf-text-secondary)]">Member since</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">Jan 2024</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[var(--legal-text-secondary)]">Active matters</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">12</span>
+                <span className="text-[var(--lf-text-secondary)]">Active matters</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">12</span>
               </div>
               <div className="flex items-center justify-between text-sm">
-                <span className="text-[var(--legal-text-secondary)]">Total clients</span>
-                <span className="text-[var(--legal-text-primary)] font-medium">34</span>
+                <span className="text-[var(--lf-text-secondary)]">Total clients</span>
+                <span className="text-[var(--lf-text-primary)] font-medium">34</span>
               </div>
             </div>
           </div>
@@ -136,8 +136,8 @@ export const ProfilePage: React.FC = () => {
         {/* Personal Information */}
         <LegalCard className="lg:col-span-2">
           <div className="p-6">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 flex items-center gap-2">
-              <User className="w-5 h-5 text-[var(--legal-primary)]" />
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 flex items-center gap-2">
+              <User className="w-5 h-5 text-[var(--lf-primary)]" />
               Personal Information
             </h3>
 
@@ -187,7 +187,7 @@ export const ProfilePage: React.FC = () => {
             </div>
 
             <div className="mt-6">
-              <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+              <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
                 Practice Areas
               </label>
               <div className="flex flex-wrap gap-2">
@@ -199,7 +199,7 @@ export const ProfilePage: React.FC = () => {
                     {isEditing && (
                       <button
                         onClick={() => handleRemovePracticeArea(i)}
-                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-[var(--legal-danger)]/20 text-[var(--legal-danger)] opacity-0 group-hover:opacity-100 transition-opacity"
+                        className="absolute right-1 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-[var(--lf-danger)]/20 text-[var(--lf-danger)] opacity-0 group-hover:opacity-100 transition-opacity"
                         aria-label="Remove practice area"
                       >
                         <X className="w-3 h-3" />
@@ -211,7 +211,7 @@ export const ProfilePage: React.FC = () => {
                 {isEditing && !showAddPracticeArea && (
                   <button
                     onClick={() => setShowAddPracticeArea(true)}
-                    className="px-3 py-1 text-xs font-medium text-[var(--legal-primary)] border border-[var(--legal-border)] rounded-lg hover:bg-[var(--legal-surface-hover)] transition-colors flex items-center gap-1"
+                    className="px-3 py-1 text-xs font-medium text-[var(--lf-primary)] border border-[var(--lf-border)] rounded-lg hover:bg-[var(--lf-surface-hover)] transition-colors flex items-center gap-1"
                   >
                     <Plus className="w-3 h-3" />
                     Add Area
@@ -239,7 +239,7 @@ export const ProfilePage: React.FC = () => {
                     <button
                       onClick={handleAddPracticeArea}
                       disabled={!newPracticeArea.trim()}
-                      className="p-1.5 rounded-lg bg-[var(--legal-primary)] text-white hover:bg-[var(--legal-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="p-1.5 rounded-lg bg-[var(--lf-primary)] text-white hover:bg-[var(--lf-primary)]/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       aria-label="Confirm add practice area"
                     >
                       <Check className="w-4 h-4" />
@@ -249,7 +249,7 @@ export const ProfilePage: React.FC = () => {
                         setShowAddPracticeArea(false);
                         setNewPracticeArea('');
                       }}
-                      className="p-1.5 rounded-lg text-[var(--legal-text-muted)] hover:bg-[var(--legal-surface-hover)] transition-colors"
+                      className="p-1.5 rounded-lg text-[var(--lf-text-muted)] hover:bg-[var(--lf-surface-hover)] transition-colors"
                       aria-label="Cancel add practice area"
                     >
                       <X className="w-4 h-4" />
@@ -264,14 +264,14 @@ export const ProfilePage: React.FC = () => {
         {/* Security Settings */}
         <LegalCard className="lg:col-span-3">
           <div className="p-6">
-            <h3 className="text-lg font-semibold text-[var(--legal-text-primary)] mb-4 flex items-center gap-2">
-              <Shield className="w-5 h-5 text-[var(--legal-primary)]" />
+            <h3 className="text-lg font-semibold text-[var(--lf-text-primary)] mb-4 flex items-center gap-2">
+              <Shield className="w-5 h-5 text-[var(--lf-primary)]" />
               Security & Preferences
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+                <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
                   Password
                 </label>
                 <LegalButton variant="secondary" size="sm" onClick={() => setShowChangePasswordModal(true)}>
@@ -280,7 +280,7 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+                <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
                   Two-Factor Authentication
                 </label>
                 <LegalBadge variant={twoFactorEnabled ? 'success' : 'warning'}>
@@ -297,7 +297,7 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+                <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
                   Notification Preferences
                 </label>
                 <LegalButton variant="secondary" size="sm" onClick={() => setShowNotificationsModal(true)}>
@@ -306,10 +306,10 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-[var(--legal-text-primary)] mb-2">
+                <label className="block text-sm font-medium text-[var(--lf-text-primary)] mb-2">
                   Session Management
                 </label>
-                <p className="text-sm text-[var(--legal-text-secondary)]">
+                <p className="text-sm text-[var(--lf-text-secondary)]">
                   Last login: December 27, 2025 at 10:32 AM
                 </p>
               </div>

@@ -214,7 +214,7 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose,
 
   return (
     <div
-      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[var(--legal-z-modal-backdrop)] flex items-start justify-center pt-24 animate-fade-in"
+      className="fixed inset-0 bg-black/80 backdrop-blur-sm z-[var(--lf-z-modal-backdrop)] flex items-start justify-center pt-24 animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

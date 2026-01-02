@@ -105,27 +105,27 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
 
       {/* Modal */}
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="bg-[var(--legal-surface)] rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
+        <div className="bg-[var(--lf-surface)] rounded-lg shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col">
           {/* Header */}
-          <div className="flex items-center justify-between p-6 border-b border-[var(--legal-border)]">
+          <div className="flex items-center justify-between p-6 border-b border-[var(--lf-border)]">
             <div>
-              <h2 className="text-2xl font-display font-bold text-[var(--legal-text-primary)]">
+              <h2 className="text-2xl font-display font-bold text-[var(--lf-text-primary)]">
                 Report Template Library
               </h2>
-              <p className="text-sm text-[var(--legal-text-secondary)] mt-1">
+              <p className="text-sm text-[var(--lf-text-secondary)] mt-1">
                 Load a saved template or start from a preset
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-[var(--legal-hover)] rounded-lg transition-colors"
+              className="p-2 hover:bg-[var(--lf-hover)] rounded-lg transition-colors"
             >
-              <X className="w-6 h-6 text-[var(--legal-text-secondary)]" />
+              <X className="w-6 h-6 text-[var(--lf-text-secondary)]" />
             </button>
           </div>
 
           {/* Search */}
-          <div className="p-6 border-b border-[var(--legal-border)]">
+          <div className="p-6 border-b border-[var(--lf-border)]">
             <LegalInput
               placeholder="Search templates..."
               value={searchQuery}
@@ -138,8 +138,8 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
           <div className="flex-1 overflow-y-auto p-6">
             {filteredTemplates.length === 0 ? (
               <div className="text-center py-12">
-                <AlertCircle className="w-12 h-12 text-[var(--legal-text-muted)] mx-auto mb-4" />
-                <p className="text-[var(--legal-text-muted)]">
+                <AlertCircle className="w-12 h-12 text-[var(--lf-text-muted)] mx-auto mb-4" />
+                <p className="text-[var(--lf-text-muted)]">
                   {searchQuery ? 'No templates match your search' : 'No templates saved yet'}
                 </p>
               </div>
@@ -154,8 +154,8 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                       padding="md"
                       className={`cursor-pointer transition-all ${
                         isSelected
-                          ? 'ring-2 ring-[var(--legal-primary)] bg-[var(--legal-primary)]/5'
-                          : 'hover:border-[var(--legal-primary)]'
+                          ? 'ring-2 ring-[var(--lf-primary)] bg-[var(--lf-primary)]/5'
+                          : 'hover:border-[var(--lf-primary)]'
                       }`}
                       onClick={() => setSelectedTemplate(template.id)}
                     >
@@ -163,8 +163,8 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                         <div className="flex items-center gap-3 flex-1">
                           <div className={`p-2 rounded-lg ${
                             isSelected
-                              ? 'bg-[var(--legal-primary)] text-white'
-                              : 'bg-[var(--legal-surface-elevated)] text-[var(--legal-primary)]'
+                              ? 'bg-[var(--lf-primary)] text-white'
+                              : 'bg-[var(--lf-surface-elevated)] text-[var(--lf-primary)]'
                           }`}>
                             {isSelected ? (
                               <Check className="w-5 h-5" />
@@ -173,11 +173,11 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h3 className="font-semibold text-[var(--legal-text-primary)] truncate">
+                            <h3 className="font-semibold text-[var(--lf-text-primary)] truncate">
                               {template.name}
                             </h3>
                             {template.description && (
-                              <p className="text-sm text-[var(--legal-text-muted)] mt-1 line-clamp-2">
+                              <p className="text-sm text-[var(--lf-text-muted)] mt-1 line-clamp-2">
                                 {template.description}
                               </p>
                             )}
@@ -202,7 +202,7 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between text-xs text-[var(--legal-text-muted)] mb-3">
+                      <div className="flex items-center justify-between text-xs text-[var(--lf-text-muted)] mb-3">
                         <div className="flex items-center gap-1">
                           <Calendar className="w-3 h-3" />
                           {new Date(template.createdAt).toLocaleDateString()}
@@ -215,7 +215,7 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
                             e.stopPropagation();
                             handleDuplicate(template.id);
                           }}
-                          className="flex-1 px-3 py-1.5 text-xs font-medium text-[var(--legal-text-secondary)] hover:text-[var(--legal-text-primary)] bg-[var(--legal-surface-elevated)] hover:bg-[var(--legal-hover)] rounded transition-colors flex items-center justify-center gap-1"
+                          className="flex-1 px-3 py-1.5 text-xs font-medium text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] bg-[var(--lf-surface-elevated)] hover:bg-[var(--lf-hover)] rounded transition-colors flex items-center justify-center gap-1"
                         >
                           <Copy className="w-3 h-3" />
                           Duplicate
@@ -239,8 +239,8 @@ export const TemplateLibraryModal: React.FC<TemplateLibraryModalProps> = ({
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-between p-6 border-t border-[var(--legal-border)] bg-[var(--legal-surface-elevated)]">
-            <p className="text-sm text-[var(--legal-text-muted)]">
+          <div className="flex items-center justify-between p-6 border-t border-[var(--lf-border)] bg-[var(--lf-surface-elevated)]">
+            <p className="text-sm text-[var(--lf-text-muted)]">
               {filteredTemplates.length} template{filteredTemplates.length !== 1 ? 's' : ''} available
             </p>
             <div className="flex gap-3">

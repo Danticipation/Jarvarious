@@ -205,7 +205,7 @@ export const LegalLayout: React.FC = () => {
       {mobileMenuOpen && (
         <div
           className="fixed inset-0 bg-black/50 lg:hidden"
-          style={{ zIndex: 'var(--legal-z-modal-backdrop)' }}
+          style={{ zIndex: 'var(--lf-z-modal-backdrop)' }}
           onClick={() => setMobileMenuOpen(false)}
           aria-label="Close mobile menu"
         />
