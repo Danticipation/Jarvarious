@@ -263,7 +263,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   // API HELPERS
   // ============================================================================
 
-  const apiRequest = useCallback(async <T>(
+  const apiRequest = useCallback(async <T,>(
     endpoint: string,
     options: RequestInit = {}
   ): Promise<{ success: boolean; data?: T; error?: string }> => {
