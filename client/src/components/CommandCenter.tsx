@@ -37,7 +37,6 @@ import TopNavBar from '@/components/nav/TopNavBar';
 import React, { useEffect, useState } from 'react';
 import '@/styles/CommandCenter.css';
 import '@/styles/NeonTheme.css';
-import '@/styles/StyledComponents.css';
 
 // Mock functions for now
 const openVoiceStudio = async () => console.log('Voice Studio opened');
