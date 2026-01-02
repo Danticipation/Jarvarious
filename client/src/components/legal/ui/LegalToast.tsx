@@ -148,7 +148,7 @@ export const toast = {
   /**
    * Show a promise-based toast that updates based on promise state
    */
-  promise: async <T>(
+  promise: async <T,>(
     promise: Promise<T>,
     options: {
       loading: string;
