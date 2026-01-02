@@ -316,7 +316,7 @@ export const LegalLayout: React.FC = () => {
       {/* HEADER */}
       {/* ================================================================== */}
       <header
-        className="bg-[var(--lf-bg-surface)] border-b border-[var(--lf-border)] sticky top-0"
+        className="bg-[var(--lf-surface-sidebar)] border-b border-[var(--lf-border)] sticky top-0"
         style={{
           gridArea: 'header',
           zIndex: 'var(--lf-z-topbar)',
@@ -332,7 +332,7 @@ export const LegalLayout: React.FC = () => {
         <div className="flex items-center">
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
+            className="lg:hidden w-11 h-11 flex items-center justify-center text-[var(--lf-text-sidebar-secondary)] hover:text-[var(--lf-text-sidebar)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
             aria-label="Toggle mobile menu"
           >
             {mobileMenuOpen ? (
@@ -357,7 +357,7 @@ export const LegalLayout: React.FC = () => {
           {/* AI Support Button */}
           <button
             onClick={() => setShowAISupport(true)}
-            className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
+            className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-sidebar-secondary)] hover:text-[var(--lf-text-sidebar)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
             title="AI Support - Get Help"
             aria-label="Open AI Support"
           >
@@ -371,7 +371,7 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={notificationsRef}>
             <button
               onClick={() => setShowNotifications(!showNotifications)}
-              className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150 relative"
+              className="w-11 h-11 flex items-center justify-center text-[var(--lf-text-sidebar-secondary)] hover:text-[var(--lf-text-sidebar)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150 relative"
               aria-label="View notifications"
             >
               <Bell className="w-5 h-5" strokeWidth={2} />
@@ -422,7 +422,7 @@ export const LegalLayout: React.FC = () => {
           <div className="relative" ref={profileMenuRef}>
             <button
               onClick={() => setShowProfileMenu(!showProfileMenu)}
-              className="flex items-center gap-3 pl-3 pr-4 h-11 text-[var(--lf-text-secondary)] hover:text-[var(--lf-text-primary)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
+              className="flex items-center gap-3 pl-3 pr-4 h-11 text-[var(--lf-text-sidebar-secondary)] hover:text-[var(--lf-text-sidebar)] hover:bg-[var(--lf-surface-hover)] rounded-lg transition-colors duration-150"
               aria-label="Open profile menu"
             >
               <div className="w-9 h-9 rounded-full bg-[var(--lf-primary)] flex items-center justify-center font-semibold text-white text-sm flex-shrink-0">

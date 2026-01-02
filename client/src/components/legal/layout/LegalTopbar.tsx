@@ -6,7 +6,6 @@
 import React, { useState } from 'react';
 import { Search, Clock, Bell, User, Play, Pause, Square, Menu, Command } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import '@/styles/legal.css';
 
 // ============================================================================
 // TYPES

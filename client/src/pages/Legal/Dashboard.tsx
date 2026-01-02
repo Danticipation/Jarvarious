@@ -44,7 +44,6 @@ import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
 import { AICopilot } from '@/components/legal/widgets/AICopilot';
 import { useAISuggestions } from '@/hooks/legal/useAISuggestions';
 import { useAuth } from '@/contexts/AuthContext';
-import '@/styles/legal.css';
 
 // ============================================================================
 // TYPES

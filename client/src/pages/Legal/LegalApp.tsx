@@ -13,7 +13,6 @@ import { ToastProvider } from '@/components/legal/ui/LegalToast';
 import { LegalErrorBoundary } from '@/components/legal/ErrorBoundary';
 import '@/styles/legalflow-theme.css';
 import '@/styles/legalflow-layout.css';
-import '@/styles/legal.css';
 
 // ============================================================================
 // REACT QUERY CONFIG
