@@ -9,6 +9,7 @@ import { handleDatabaseError, withRetry } from './utils/dbErrorHandler.js';
 import fieldServiceRouter from './modules/field-service/routes.js';
 import twoFactorRouter from './modules/auth/twoFactorRoutes.js';
 import legalRouter from './modules/legal/routes.js';
+import analyticsRouter from './routes/analytics.js';
 
 const logger = {
   info: console.log,
@@ -43,6 +44,14 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     logger.info('✅ LegalFlo module registered at /api/legal (includes client portal)');
   } catch (error) {
     logger.error('❌ Failed to initialize LegalFlo module:', error);
+  }
+
+  // Analytics - Business Intelligence & Reporting
+  try {
+    app.use('/api/analytics', analyticsRouter);
+    logger.info('✅ Analytics module registered at /api/analytics');
+  } catch (error) {
+    logger.error('❌ Failed to initialize Analytics module:', error);
   }
 
   // System mode endpoints
