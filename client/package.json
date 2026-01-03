@@ -18,8 +18,10 @@
     "test:smoke": "vitest run --testPathPattern=test/smoke"
   },
   "devDependencies": {
+    "": "link:/",
     "@tailwindcss/nesting": "^0.0.0-insiders.565cd3e",
     "@tailwindcss/typography": "^0.5.16",
+    "@testing-library/react": "^16.3.1",
     "@tsconfig/node18": "^18.2.4",
     "@types/airtable": "^0.10.5",
     "@types/axios": "^0.9.36",
@@ -32,6 +34,7 @@
     "@types/react": "^18.3.23",
     "@types/uuid": "^10.0.0",
     "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/ui": "^4.0.16",
     "autoprefixer": "^10.4.21",
     "cross-env": "^7.0.3",
     "nodemon": "^3.1.0",
@@ -41,7 +44,8 @@
     "tailwindcss": "^4.1.11",
     "tailwindcss-animate": "^1.0.7",
     "vite": "^7.0.5",
-    "vite-tsconfig-paths": "^5.1.4"
+    "vite-tsconfig-paths": "^5.1.4",
+    "vitest": "^4.0.16"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.1",
