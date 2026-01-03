@@ -6,7 +6,9 @@ import { desc, eq, count, sql } from 'drizzle-orm';
 import { validate } from './middleware/validationMiddleware.js';
 import { systemModeSchema, systemEventSchema, contentCreationSchema, pipelineStartSchema } from './schemas/commonSchemas.js';
 import { handleDatabaseError, withRetry } from './utils/dbErrorHandler.js';
-// import { initializeFieldServiceModule } from './modules/field-service/index.js';
+import fieldServiceRouter from './modules/field-service/routes.js';
+import twoFactorRouter from './modules/auth/twoFactorRoutes.js';
+import legalRouter from './modules/legal/routes.js';
 
 const logger = {
   info: console.log,
@@ -19,16 +21,29 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
   // Airtable routes
   app.use('/api/airtable', airtableRouter);
 
-  // TradeFlow module (temporarily disabled for module resolution debugging)
-  /*
+  // TradeFlow (Field Service) module - PRODUCTION READY
   try {
-    const fieldServiceRouter = await initializeFieldServiceModule(app, io);
     app.use('/api/field-service', fieldServiceRouter);
     logger.info('✅ TradeFlow module registered at /api/field-service');
   } catch (error) {
     logger.error('❌ Failed to initialize TradeFlow module:', error);
   }
-  */
+
+  // Two-Factor Authentication (2FA/MFA) - ENTERPRISE SECURITY
+  try {
+    app.use('/api/auth/2fa', twoFactorRouter);
+    logger.info('✅ 2FA/MFA authentication registered at /api/auth/2fa');
+  } catch (error) {
+    logger.error('❌ Failed to initialize 2FA module:', error);
+  }
+
+  // LegalFlo - Legal Practice Management with Client Portal
+  try {
+    app.use('/api/legal', legalRouter);
+    logger.info('✅ LegalFlo module registered at /api/legal (includes client portal)');
+  } catch (error) {
+    logger.error('❌ Failed to initialize LegalFlo module:', error);
+  }
 
   // System mode endpoints
   app.get('/api/system-mode', (req, res) => {

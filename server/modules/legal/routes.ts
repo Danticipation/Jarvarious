@@ -18,6 +18,7 @@ import * as conflictService from './conflictService';
 import * as aiDocumentService from './aiDocumentService';
 import * as aiResearchService from './aiResearchService';
 import * as voiceService from './voiceService';
+import { portalAuth, portalData, portalMessaging, portalPayments } from './portalService';
 
 const router = express.Router();
 
@@ -986,6 +987,257 @@ router.post('/sms/send', async (req: Request, res: Response) => {
 });
 
 // ============================================================================
+// CLIENT PORTAL ROUTES
+// ============================================================================
+
+/**
+ * POST /portal/register
+ * Register new client portal user
+ */
+router.post('/portal/register', async (req: Request, res: Response) => {
+  try {
+    const { clientId, email, password, firstName, lastName } = req.body;
+    if (!clientId || !email || !password || !firstName || !lastName) {
+      return res.status(400).json({
+        success: false,
+        error: 'clientId, email, password, firstName, and lastName are required',
+      });
+    }
+    const result = await portalAuth.registerUser(clientId, email, password, firstName, lastName);
+    result.success
+      ? res.status(201).json({ success: true, data: result.data })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/login
+ * Authenticate portal user and get JWT token
+ */
+router.post('/portal/login', async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'email and password are required' });
+    }
+    const result = await portalAuth.login({ email, password });
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(401).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/refresh-token
+ * Refresh JWT token
+ */
+router.post('/portal/refresh-token', async (req: Request, res: Response) => {
+  try {
+    const { token } = req.body;
+    if (!token) {
+      return res.status(400).json({ success: false, error: 'token is required' });
+    }
+    const result = portalAuth.refreshToken(token);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(401).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/reset-password
+ * Reset password with reset token
+ */
+router.post('/portal/reset-password', async (req: Request, res: Response) => {
+  try {
+    const { email, newPassword, resetToken } = req.body;
+    if (!email || !newPassword || !resetToken) {
+      return res.status(400).json({ success: false, error: 'email, newPassword, and resetToken are required' });
+    }
+    const result = await portalAuth.resetPassword(email, newPassword, resetToken);
+    result.success
+      ? res.status(200).json({ success: true, message: 'Password reset successfully' })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/dashboard/:clientId
+ * Get client portal dashboard data
+ */
+router.get('/portal/dashboard/:clientId', async (req: Request, res: Response) => {
+  try {
+    const result = await portalData.getPortalDashboard(req.params.clientId);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/matters/:clientId
+ * Get client matters (portal view)
+ */
+router.get('/portal/matters/:clientId', async (req: Request, res: Response) => {
+  try {
+    const result = await portalData.getClientMatters(req.params.clientId);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/documents/:clientId
+ * Get client documents (portal view)
+ */
+router.get('/portal/documents/:clientId', async (req: Request, res: Response) => {
+  try {
+    const matterId = req.query.matterId as string | undefined;
+    const result = await portalData.getClientDocuments(req.params.clientId, matterId);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/invoices/:clientId
+ * Get client invoices (portal view)
+ */
+router.get('/portal/invoices/:clientId', async (req: Request, res: Response) => {
+  try {
+    const result = await portalData.getClientInvoices(req.params.clientId);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/events/:clientId
+ * Get upcoming events for client
+ */
+router.get('/portal/events/:clientId', async (req: Request, res: Response) => {
+  try {
+    const days = req.query.days ? parseInt(req.query.days as string) : 30;
+    const result = await portalData.getUpcomingEvents(req.params.clientId, days);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/notifications/:clientId
+ * Get portal notifications
+ */
+router.get('/portal/notifications/:clientId', async (req: Request, res: Response) => {
+  try {
+    const unreadOnly = req.query.unreadOnly === 'true';
+    const result = await portalData.getPortalNotifications(req.params.clientId, unreadOnly);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/notifications/:id/read
+ * Mark notification as read
+ */
+router.post('/portal/notifications/:id/read', async (req: Request, res: Response) => {
+  try {
+    const result = await portalData.markNotificationRead(req.params.id);
+    result.success
+      ? res.status(200).json({ success: true, message: 'Notification marked as read' })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/messages
+ * Send message to attorney
+ */
+router.post('/portal/messages', async (req: Request, res: Response) => {
+  try {
+    const { clientId, matterId, subject, message } = req.body;
+    if (!clientId || !matterId || !subject || !message) {
+      return res.status(400).json({
+        success: false,
+        error: 'clientId, matterId, subject, and message are required',
+      });
+    }
+    const result = await portalMessaging.sendMessageToAttorney(clientId, matterId, subject, message);
+    result.success
+      ? res.status(201).json({ success: true, data: result.data })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * GET /portal/messages/:clientId
+ * Get message thread
+ */
+router.get('/portal/messages/:clientId', async (req: Request, res: Response) => {
+  try {
+    const matterId = req.query.matterId as string | undefined;
+    const result = await portalMessaging.getMessageThread(req.params.clientId, matterId);
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(500).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+/**
+ * POST /portal/payments
+ * Process online payment via portal
+ */
+router.post('/portal/payments', async (req: Request, res: Response) => {
+  try {
+    const { clientId, invoiceId, amount, paymentMethod } = req.body;
+    if (!clientId || !invoiceId || !amount || !paymentMethod) {
+      return res.status(400).json({
+        success: false,
+        error: 'clientId, invoiceId, amount, and paymentMethod are required',
+      });
+    }
+    const result = await portalPayments.processPortalPayment(clientId, invoiceId, amount, paymentMethod);
+    result.success
+      ? res.status(201).json({ success: true, data: result.data })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+// ============================================================================
 // HEALTH & INFO
 // ============================================================================
 
@@ -1006,6 +1258,7 @@ router.get('/health', (req, res) => {
       'ai-analysis',
       'ai-research',
       'voice',
+      'portal',
     ],
     timestamp: new Date().toISOString(),
   });
