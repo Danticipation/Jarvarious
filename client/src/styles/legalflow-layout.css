@@ -443,3 +443,96 @@
     overflow: visible;
   }
 }
+
+/* ============================================================================
+   LEGAL PAGE LAYOUT COMPONENTS (v2.0)
+   New AppShell layout system for consistent page structure
+   ========================================================================= */
+
+/* Legal App Shell - Root container */
+.legal-app-shell {
+  min-height: 100vh;
+  background-color: var(--legal-background, var(--lf-bg));
+}
+
+/* Legal Page Header - Standardized page headers */
+.legal-page-header {
+  margin-bottom: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .legal-page-header {
+    margin-bottom: 2rem;
+  }
+}
+
+/* Legal Page Content - Main content container */
+.legal-page-content {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+}
+
+/* Legal Page Sidebar - Optional sidebar for navigation */
+.legal-page-sidebar {
+  flex-shrink: 0;
+}
+
+/* Sidebar responsive behavior */
+@media (max-width: 1024px) {
+  .legal-page-sidebar {
+    display: none; /* Hide on tablet/mobile - consider making it a drawer */
+  }
+}
+
+/* Page layout grid when sidebar is present */
+.legal-page-layout-with-sidebar {
+  display: flex;
+  gap: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .legal-page-layout-with-sidebar {
+    gap: 2rem;
+  }
+}
+
+/* Breadcrumb navigation hover states */
+.legal-breadcrumb-link {
+  transition: color var(--lf-transition-base, 150ms ease);
+}
+
+.legal-breadcrumb-link:hover {
+  color: var(--legal-text-primary, var(--lf-text-primary));
+}
+
+/* Page header responsive stacking */
+.legal-page-header-flex {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (min-width: 640px) {
+  .legal-page-header-flex {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+}
+
+/* Print styles for layouts */
+@media print {
+  .legal-page-sidebar {
+    display: none;
+  }
+
+  .legal-page-header {
+    margin-bottom: 1rem;
+  }
+
+  .legal-page-content {
+    padding: 0;
+  }
+}
+
