@@ -338,7 +338,7 @@ export const toast: ToastAPI = {
   info: (options) => toastStore.addToast('info', options),
   loading: (options) => toastStore.addToast('loading', options),
   
-  promise: async <T>(
+  promise: async <T,>(
     promise: Promise<T>,
     options: ToastPromiseOptions<T>
   ): Promise<T> => {
