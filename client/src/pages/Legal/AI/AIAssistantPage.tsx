@@ -56,6 +56,7 @@ import { LegalMetricsCard } from '@/components/legal/widgets/LegalMetricsCard';
 import { toast } from '@/components/legal/ui/LegalToast';
 import { apiClient } from '@/services/apiClient';
 import { formatDate, formatDateTime } from '@/lib/legalTheme';
+import { useSimpleVoiceRecognition } from '@/hooks/legal/useVoiceRecognition';
 
 // ============================================================================
 // TYPES
@@ -265,6 +266,9 @@ export const AIAssistantPage: React.FC = () => {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
+
+  // Voice recognition for chat
+  const voiceChat = useSimpleVoiceRecognition();
 
   // Document Summary state
   const [summaryText, setSummaryText] = useState('');
@@ -514,6 +518,22 @@ export const AIAssistantPage: React.FC = () => {
     ));
     toast.success(liked ? 'Feedback recorded' : 'Feedback recorded');
   };
+
+  const handleVoiceInput = () => {
+    if (voiceChat.isListening) {
+      voiceChat.stop();
+    } else {
+      voiceChat.start();
+    }
+  };
+
+  // Auto-update chat input when voice transcript changes
+  useEffect(() => {
+    if (voiceChat.transcript) {
+      setChatInput(prev => prev + ' ' + voiceChat.transcript);
+      voiceChat.clearTranscript();
+    }
+  }, [voiceChat.transcript]);
 
   // ============================================================================
   // EFFECTS
@@ -979,15 +999,28 @@ export const AIAssistantPage: React.FC = () => {
 
               {/* Chat Input */}
               <div className="border-t border-[var(--lf-border)] p-4">
+                {voiceChat.error && (
+                  <div className="mb-2 p-2 bg-red-500/10 border border-red-500/30 rounded text-xs text-red-500">
+                    {voiceChat.error}
+                  </div>
+                )}
                 <div className="flex gap-2">
-                  <LegalTextarea
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyDown={handleChatKeyPress}
-                    placeholder="Ask a legal question..."
-                    rows={2}
-                    className="flex-1"
-                  />
+                  <div className="flex-1">
+                    <LegalTextarea
+                      value={chatInput + (voiceChat.isListening ? voiceChat.interimTranscript : '')}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyDown={handleChatKeyPress}
+                      placeholder={voiceChat.isListening ? "Listening... Speak now." : "Ask a legal question... (or use voice input)"}
+                      rows={2}
+                      className="w-full"
+                    />
+                    {voiceChat.isListening && (
+                      <div className="text-xs text-[var(--lf-accent)] mt-1 flex items-center gap-1">
+                        <span className="inline-block w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+                        Recording... Click the mic button to stop
+                      </div>
+                    )}
+                  </div>
                   <div className="flex flex-col gap-2">
                     <LegalButton
                       variant="primary"
@@ -998,13 +1031,14 @@ export const AIAssistantPage: React.FC = () => {
                       Send
                     </LegalButton>
                     <LegalButton
-                      variant="ghost"
+                      variant={voiceChat.isListening ? "danger" : "ghost"}
                       size="sm"
-                      leftIcon={<Mic className="w-4 h-4" />}
-                      title="Voice input (coming soon)"
-                      disabled
+                      leftIcon={<Mic className={`w-4 h-4 ${voiceChat.isListening ? 'animate-pulse' : ''}`} />}
+                      onClick={handleVoiceInput}
+                      disabled={!voiceChat.isSupported}
+                      title={voiceChat.isSupported ? (voiceChat.isListening ? "Stop recording" : "Start voice input") : "Voice not supported"}
                     >
-                      Voice
+                      {voiceChat.isListening ? "Stop" : "Voice"}
                     </LegalButton>
                   </div>
                 </div>
