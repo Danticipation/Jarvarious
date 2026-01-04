@@ -45,7 +45,8 @@ import knowledgeRoutes from './modules/knowledge/routes';
 import leadScraperRoutes from './modules/lead-scraper/routes';
 import { registerRealScrapingRoutes } from './modules/lead-scraper/realScrapingRoutes';
 import { registerScraperRoutes } from './modules/lead-scraper/scraper/scraperRoutes';
-import legalRoutes from './modules/legal/routes';
+// LegalFlow v2.0 - PostgreSQL/Drizzle comprehensive API (150+ endpoints)
+import legalRoutes from './routes/legal/index';
 import marketingRoutes from './modules/marketing/routes';
 import monitoringRoutes from './modules/monitoring/routes';
 import notificationsRoutes from './modules/notifications/routes';
