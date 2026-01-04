@@ -358,3 +358,8 @@ export type InsertKnowledgeItem = z.infer<typeof insertKnowledgeItemSchema>;
 // Call Logs Types
 export type CallLog = typeof callLogs.$inferSelect;
 export type InsertCallLog = z.infer<typeof insertCallLogSchema>;
+
+// ============================================================================
+// LEGALFLOW MODULE - Import all legal tables
+// ============================================================================
+export * from '../server/db/schema/legal';

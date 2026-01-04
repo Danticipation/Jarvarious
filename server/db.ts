@@ -6,6 +6,7 @@
 
 import { drizzle } from 'drizzle-orm/node-postgres';
 import pg from 'pg';
+import * as schema from '../shared/schema';
 
 // ============================================================================
 // DATABASE CONNECTION
@@ -26,8 +27,8 @@ if (connectionString) {
     connectionTimeoutMillis: 2000,
   });
 
-  db = drizzle(pool);
-  console.log('✅ Database connected successfully');
+  db = drizzle(pool, { schema });
+  console.log('✅ Database connected successfully (with LegalFlow schema)');
 } else {
   // Development mode without database - allow server to start
   console.warn('⚠️  DATABASE_URL not set - running in mock mode');
