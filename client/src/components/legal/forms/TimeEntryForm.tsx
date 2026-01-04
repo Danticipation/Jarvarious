@@ -6,11 +6,13 @@
 import React, { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, Loader2, Clock } from 'lucide-react';
+import { AlertCircle, Loader2, Clock, Mic } from 'lucide-react';
 import { timeEntrySchema, type TimeEntryFormData } from '@/lib/legalValidation';
 import { LegalInput } from '@/components/legal/ui/LegalInput';
 import { LegalSelect } from '@/components/legal/ui/LegalSelect';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
+import { LegalModal } from '@/components/legal/ui/LegalModal';
+import { VoiceDictation } from '@/components/legal/widgets/VoiceDictation';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
@@ -40,6 +42,7 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [matters, setMatters] = useState<Array<{ value: string; label: string }>>([]);
   const [loadingMatters, setLoadingMatters] = useState(true);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
 
   const today = new Date().toISOString().split('T')[0];
 
@@ -47,6 +50,7 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: { errors },
     reset,
   } = useForm<TimeEntryFormData>({
@@ -254,9 +258,20 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
 
       {/* Description */}
       <div>
-        <label className="block text-sm font-medium text-legal-text-primary mb-2">
-          Description <span className="text-red-500">*</span>
-        </label>
+        <div className="flex items-center justify-between mb-2">
+          <label className="block text-sm font-medium text-legal-text-primary">
+            Description <span className="text-red-500">*</span>
+          </label>
+          <LegalButton
+            type="button"
+            variant="ghost"
+            size="sm"
+            leftIcon={<Mic className="w-4 h-4" />}
+            onClick={() => setShowVoiceModal(true)}
+          >
+            Voice Dictation
+          </LegalButton>
+        </div>
         <textarea
           {...register('description')}
           rows={4}
@@ -265,7 +280,7 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
               ? 'border-red-500 focus:border-red-500'
               : 'border-legal-border focus:border-legal-primary'
           } bg-legal-surface text-legal-text-primary placeholder-legal-text-muted focus:outline-none focus:ring-2 focus:ring-legal-primary/20 transition-colors`}
-          placeholder="Describe the work performed in detail..."
+          placeholder="Describe the work performed in detail... (or use voice dictation)"
         />
         {errors.description && (
           <div className="flex items-center gap-1 mt-1 text-sm text-red-500">
@@ -274,7 +289,7 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
           </div>
         )}
         <p className="text-xs text-legal-text-muted mt-1">
-          Detailed description of work (10-500 characters)
+          Detailed description of work (10-500 characters) • Use voice dictation for hands-free entry
         </p>
       </div>
 
@@ -300,6 +315,29 @@ export const TimeEntryForm: React.FC<TimeEntryFormProps> = ({
           {isSubmitting ? 'Logging Time...' : 'Log Time Entry'}
         </LegalButton>
       </div>
+
+      {/* Voice Dictation Modal */}
+      <LegalModal
+        isOpen={showVoiceModal}
+        onClose={() => setShowVoiceModal(false)}
+        title="Voice Dictation - Time Entry Description"
+        size="lg"
+      >
+        <VoiceDictation
+          placeholder="Describe the work performed... Speak clearly and naturally."
+          continuous={true}
+          onInsert={(text) => {
+            const currentDescription = watch('description') || '';
+            const newDescription = currentDescription
+              ? `${currentDescription} ${text}`.trim()
+              : text;
+            setValue('description', newDescription, { shouldValidate: true });
+            setShowVoiceModal(false);
+          }}
+          showConfidence={true}
+          showSettings={true}
+        />
+      </LegalModal>
     </form>
   );
 };
