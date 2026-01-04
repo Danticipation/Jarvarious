@@ -25,6 +25,7 @@ import {
   HelpCircle,
   MessageSquare,
   Sparkles,
+  CheckSquare,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { CommandPalette } from '../widgets/CommandPalette';
@@ -45,6 +46,9 @@ const navigationItems = [
   { id: 'calendar', label: 'Calendar', icon: Calendar, path: '/legal/calendar' },
   { id: 'billing', label: 'Time & Billing', icon: DollarSign, path: '/legal/billing' },
   { id: 'trust', label: 'Trust Accounting', icon: Building2, path: '/legal/trust' },
+  { id: 'communications', label: 'Communications', icon: MessageSquare, path: '/legal/communications' },
+  { id: 'tasks', label: 'Tasks', icon: CheckSquare, path: '/legal/tasks' },
+  { id: 'ai', label: 'AI Assistant', icon: Sparkles, path: '/legal/ai' },
   { id: 'reports', label: 'Reports', icon: BarChart3, path: '/legal/reports' },
   { id: 'feature-requests', label: 'Feature Requests', icon: Sparkles, path: '/legal/feedback' },
   { id: 'settings', label: 'Settings', icon: Settings, path: '/legal/settings' },

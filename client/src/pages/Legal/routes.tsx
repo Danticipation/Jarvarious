@@ -26,6 +26,9 @@ const DocumentsList = lazy(() => import('./Documents/DocumentsList').then(m => (
 const CalendarPage = lazy(() => import('./Calendar/CalendarPage').then(m => ({ default: m.CalendarPage })));
 const TimeBillingPage = lazy(() => import('./Billing/TimeBillingPage').then(m => ({ default: m.TimeBillingPage })));
 const TrustAccountingPage = lazy(() => import('./Trust/TrustAccountingPage').then(m => ({ default: m.TrustAccountingPage })));
+const CommunicationsList = lazy(() => import('./Communications/CommunicationsList').then(m => ({ default: m.CommunicationsList })));
+const TasksList = lazy(() => import('./Tasks/TasksList').then(m => ({ default: m.TasksList })));
+const AIAssistantPage = lazy(() => import('./AI/AIAssistantPage').then(m => ({ default: m.AIAssistantPage })));
 const ReportsPage = lazy(() => import('./Reports/ReportsPage').then(m => ({ default: m.ReportsPage })));
 const SettingsPage = lazy(() => import('./Settings/SettingsPage').then(m => ({ default: m.SettingsPage })));
 const ProfilePage = lazy(() => import('./Profile/ProfilePage').then(m => ({ default: m.ProfilePage })));
@@ -136,6 +139,36 @@ export const LegalRoutes: React.FC = () => {
           element={
             <Suspense fallback={<RouteLoadingFallback />}>
               <TrustAccountingPage />
+            </Suspense>
+          }
+        />
+
+        {/* Communications */}
+        <Route
+          path="communications"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <CommunicationsList />
+            </Suspense>
+          }
+        />
+
+        {/* Tasks */}
+        <Route
+          path="tasks"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <TasksList />
+            </Suspense>
+          }
+        />
+
+        {/* AI Assistant */}
+        <Route
+          path="ai"
+          element={
+            <Suspense fallback={<RouteLoadingFallback />}>
+              <AIAssistantPage />
             </Suspense>
           }
         />
