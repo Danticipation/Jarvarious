@@ -7,6 +7,8 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { LegalButton } from './ui/LegalButton';
 import { LegalCard } from './ui/LegalCard';
 import { AlertCircle, RefreshCw, Home } from 'lucide-react';
+import { logger } from '@/lib/legalLogger';
+import { errorTracking } from '@/lib/errorTracking';
 
 // ============================================================================
 // TYPES
@@ -46,8 +48,11 @@ export class LegalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBound
   }
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo): void {
-    // Log error to error reporting service
-    console.error('ErrorBoundary caught error:', error, errorInfo);
+    // Log error locally
+    logger.error('ErrorBoundary', 'Caught unhandled error', error);
+
+    // Send to error tracking service (Sentry, LogRocket, etc.)
+    errorTracking.captureReactError(error, errorInfo, 'ErrorBoundary');
 
     // Call custom error handler if provided
     if (this.props.onError) {
@@ -58,9 +63,6 @@ export class LegalErrorBoundary extends Component<ErrorBoundaryProps, ErrorBound
       error,
       errorInfo,
     });
-
-    // TODO: Send to error tracking service (e.g., Sentry, LogRocket)
-    // logErrorToService(error, errorInfo);
   }
 
   handleReset = () => {
@@ -186,9 +188,14 @@ export function useLegalErrorHandler() {
 
   React.useEffect(() => {
     if (error) {
-      // Log to error service
-      console.error('Error Handler:', error);
-      // TODO: Send to error tracking service
+      // Log error locally
+      logger.error('ErrorHandler', 'Caught error in component', error);
+
+      // Send to error tracking service
+      errorTracking.captureException(error, {
+        module: 'ErrorHandler',
+        hookBased: true,
+      });
     }
   }, [error]);
 
