@@ -16,6 +16,7 @@ import { formatDateTime } from '@/lib/legalTheme';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '../ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
+import { useAuth } from '@/contexts/AuthContext';
 
 // ============================================================================
 // TYPES
@@ -200,6 +201,7 @@ const noteCategories: { value: NoteCategory; label: string; color: string }[] = 
 export const NotesTab: React.FC = () => {
   const { dataMode } = useLegalSettings();
   const { success: showSuccess, error: showError } = useToastActions();
+  const { user } = useAuth();
 
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
@@ -378,13 +380,17 @@ export const NotesTab: React.FC = () => {
         }
       } else {
         // Create new note
+        const authorName = user?.firstName && user?.lastName
+          ? `${user.firstName} ${user.lastName}`
+          : user?.username || 'Unknown User';
+
         const response = await legalApi.createNote(dataMode, {
           title,
           content,
           category,
           tags,
           isPinned,
-          author: 'Current User', // TODO: Get from auth context
+          author: authorName,
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString(),
         });
