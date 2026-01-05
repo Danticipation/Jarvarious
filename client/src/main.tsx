@@ -10,6 +10,8 @@ import ReactDOM from 'react-dom/client';
 import { StrictMode } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { registerServiceWorker } from './lib/offline/serviceWorkerRegistration';
+import { initializeSyncManager } from './lib/offline/syncManager';
 import './index.css';
 
 // Lazy load modules for code splitting and performance
@@ -38,7 +40,7 @@ ReactDOM.createRoot(root).render(
           <Routes>
             {/* LegalFlow - Legal Practice Management Suite */}
             <Route path="/legal/*" element={<LegalApp />} />
-            
+
             {/* Main Command Center */}
             <Route path="/*" element={<CommandCenter />} />
           </Routes>
@@ -47,3 +49,45 @@ ReactDOM.createRoot(root).render(
     </ErrorBoundary>
   </StrictMode>
 );
+
+// ============================================================================
+// SERVICE WORKER & OFFLINE SUPPORT
+// ============================================================================
+
+// Register Service Worker for offline capabilities
+registerServiceWorker({
+  onSuccess: (registration) => {
+    console.log('[App] Service Worker registered successfully');
+
+    // Initialize sync manager after Service Worker is ready
+    initializeSyncManager({
+      autoSync: true,
+      syncInterval: 30000, // 30 seconds
+      maxConcurrentSyncs: 3,
+      conflictStrategy: {
+        strategy: 'client-wins', // Default to client-wins for offline-first
+      },
+      onSyncComplete: (result) => {
+        console.log('[App] Sync completed:', result.item.type, result.item.operation);
+      },
+      onSyncError: (item, error) => {
+        console.error('[App] Sync error:', item.type, item.operation, error);
+      },
+    }).then(() => {
+      console.log('[App] Sync Manager initialized');
+    });
+  },
+  onUpdate: (registration) => {
+    console.log('[App] Service Worker update available');
+
+    // Dispatch custom event for update notification
+    window.dispatchEvent(
+      new CustomEvent('sw-update-available', {
+        detail: { registration },
+      })
+    );
+  },
+  onError: (error) => {
+    console.error('[App] Service Worker registration failed:', error);
+  },
+});

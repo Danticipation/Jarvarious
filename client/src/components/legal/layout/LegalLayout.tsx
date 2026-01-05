@@ -33,6 +33,7 @@ import { ThemeToggle } from '../widgets/ThemeToggle';
 import { SupportDrawer } from '@/components/support/SupportDrawer';
 import { useSupportContext } from '@/contexts/SupportContextProvider';
 import { LegalGlobalSearch } from '../ui/LegalGlobalSearch';
+import { NetworkStatusBadge, SyncStatusIndicator } from '../widgets/OfflineIndicators';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -370,6 +371,10 @@ export const LegalLayout: React.FC = () => {
 
           {/* Theme Toggle */}
           <ThemeToggle />
+
+          {/* Offline Status Indicators */}
+          <NetworkStatusBadge size="sm" />
+          <SyncStatusIndicator showDetails />
 
           {/* Notifications */}
           <div className="relative" ref={notificationsRef}>
