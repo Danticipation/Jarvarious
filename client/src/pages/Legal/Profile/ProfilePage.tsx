@@ -3,7 +3,7 @@
  * View and edit user profile information
  */
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { User, Mail, Phone, Briefcase, Calendar, Shield, Save, Edit2, X, Plus, Check } from 'lucide-react';
 import { LegalCard } from '@/components/legal/ui/LegalCard';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -12,9 +12,13 @@ import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { ChangePasswordModal } from '@/components/legal/widgets/ChangePasswordModal';
 import { ManageNotificationsModal } from '@/components/legal/widgets/ManageNotificationsModal';
 import { TwoFactorAuthModal } from '@/components/legal/widgets/TwoFactorAuthModal';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/components/legal/ui/LegalToast';
 
 export const ProfilePage: React.FC = () => {
+  const { user, updateProfile } = useAuth();
   const [isEditing, setIsEditing] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
   const [showNotificationsModal, setShowNotificationsModal] = useState(false);
   const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
@@ -22,21 +26,57 @@ export const ProfilePage: React.FC = () => {
   const [showAddPracticeArea, setShowAddPracticeArea] = useState(false);
   const [newPracticeArea, setNewPracticeArea] = useState('');
   const [formData, setFormData] = useState({
-    firstName: 'John',
-    lastName: 'Doe',
-    email: 'john.doe@lawfirm.com',
-    phone: '(555) 123-4567',
-    title: 'Senior Attorney',
-    barNumber: 'CA-12345678',
-    practiceAreas: ['Litigation', 'Corporate Law'],
+    firstName: user?.firstName || 'John',
+    lastName: user?.lastName || 'Doe',
+    email: user?.email || 'john.doe@lawfirm.com',
+    phone: '',
+    title: '',
+    barNumber: '',
+    practiceAreas: [] as string[],
   });
 
-  const handleSave = () => {
-    // TODO: Implement save to API
-    console.log('Saving profile:', formData);
-    setIsEditing(false);
-    setShowAddPracticeArea(false);
-    setNewPracticeArea('');
+  // Initialize form data from user context
+  useEffect(() => {
+    if (user) {
+      setFormData({
+        firstName: user.firstName || '',
+        lastName: user.lastName || '',
+        email: user.email || '',
+        phone: '',
+        title: '',
+        barNumber: '',
+        practiceAreas: [],
+      });
+    }
+  }, [user]);
+
+  const handleSave = async () => {
+    if (!formData.firstName.trim() || !formData.lastName.trim()) {
+      toast.error('First name and last name are required');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      const success = await updateProfile({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        email: formData.email.trim(),
+      });
+
+      if (success) {
+        toast.success('Profile updated successfully');
+        setIsEditing(false);
+        setShowAddPracticeArea(false);
+        setNewPracticeArea('');
+      } else {
+        toast.error('Failed to update profile');
+      }
+    } catch (error: any) {
+      toast.error(error.message || 'An error occurred while updating profile');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleAddPracticeArea = () => {
@@ -90,8 +130,10 @@ export const ProfilePage: React.FC = () => {
                 variant="premium"
                 leftIcon={<Save className="w-4 h-4" />}
                 onClick={handleSave}
+                loading={isSaving}
+                disabled={isSaving}
               >
-                Save Changes
+                {isSaving ? 'Saving...' : 'Save Changes'}
               </LegalButton>
             </>
           )}
