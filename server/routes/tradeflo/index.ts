@@ -20,6 +20,8 @@ import authRoutes from './auth';
 import companyRoutes from './companies';
 import userRoutes from './users';
 import customerRoutes from './customers';
+import estimateRoutes from './estimates';
+import pricebookRoutes from './pricebook';
 
 const router = Router();
 
@@ -38,5 +40,7 @@ router.use('/auth', authRoutes);
 router.use('/companies', companyRoutes);
 router.use('/users', userRoutes);
 router.use('/customers', customerRoutes);
+router.use('/estimates', estimateRoutes);
+router.use('/pricebook', pricebookRoutes);
 
 export default router;
