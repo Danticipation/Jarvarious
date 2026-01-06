@@ -22,6 +22,8 @@ import userRoutes from './users';
 import customerRoutes from './customers';
 import estimateRoutes from './estimates';
 import pricebookRoutes from './pricebook';
+import jobRoutes from './jobs';
+import invoiceRoutes from './invoices';
 
 const router = Router();
 
@@ -31,7 +33,7 @@ router.get('/health', (req, res) => {
     status: 'healthy',
     service: 'TradeFlo API',
     timestamp: new Date().toISOString(),
-    version: '1.0.0',
+    version: '2.0.0',
   });
 });
 
@@ -42,5 +44,7 @@ router.use('/users', userRoutes);
 router.use('/customers', customerRoutes);
 router.use('/estimates', estimateRoutes);
 router.use('/pricebook', pricebookRoutes);
+router.use('/jobs', jobRoutes);
+router.use('/invoices', invoiceRoutes);
 
 export default router;
