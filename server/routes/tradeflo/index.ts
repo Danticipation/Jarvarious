@@ -26,6 +26,7 @@ import jobRoutes from './jobs.js';
 import invoiceRoutes from './invoices.js';
 import schedulingRoutes from './scheduling.js';
 import analyticsRoutes from './analytics.js';
+import inventoryRoutes from './inventory.js';
 
 const router = Router();
 
@@ -50,5 +51,6 @@ router.use('/jobs', jobRoutes);
 router.use('/invoices', invoiceRoutes);
 router.use('/scheduling', schedulingRoutes);
 router.use('/analytics', analyticsRoutes);
+router.use('/inventory', inventoryRoutes);
 
 export default router;
