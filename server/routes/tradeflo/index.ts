@@ -29,6 +29,7 @@ import analyticsRoutes from './analytics.js';
 import inventoryRoutes from './inventory.js';
 import serviceAgreementRoutes from './service-agreements.js';
 import communicationsRoutes from './communications.js';
+import equipmentRoutes from './equipment.js';
 
 const router = Router();
 
@@ -56,5 +57,6 @@ router.use('/analytics', analyticsRoutes);
 router.use('/inventory', inventoryRoutes);
 router.use('/service-agreements', serviceAgreementRoutes);
 router.use('/communications', communicationsRoutes);
+router.use('/equipment', equipmentRoutes);
 
 export default router;
