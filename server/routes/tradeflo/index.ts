@@ -28,6 +28,7 @@ import schedulingRoutes from './scheduling.js';
 import analyticsRoutes from './analytics.js';
 import inventoryRoutes from './inventory.js';
 import serviceAgreementRoutes from './service-agreements.js';
+import communicationsRoutes from './communications.js';
 
 const router = Router();
 
@@ -54,5 +55,6 @@ router.use('/scheduling', schedulingRoutes);
 router.use('/analytics', analyticsRoutes);
 router.use('/inventory', inventoryRoutes);
 router.use('/service-agreements', serviceAgreementRoutes);
+router.use('/communications', communicationsRoutes);
 
 export default router;
