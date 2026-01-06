@@ -137,7 +137,12 @@ async function main() {
         '/api/users/auth/login',
         '/api/users/auth/verify',
         '/api/users/auth/refresh',
-        '/api/users/health'
+        '/api/users/health',
+        '/api/tradeflo/auth/login',
+        '/api/tradeflo/auth/register',
+        '/api/tradeflo/auth/refresh',
+        '/api/tradeflo/auth/reset-password',
+        '/api/tradeflo/health'
       ];
 
       if (publicEndpoints.some(endpoint => req.path.startsWith(endpoint))) {

@@ -10,6 +10,7 @@ import fieldServiceRouter from './modules/field-service/routes.js';
 import twoFactorRouter from './modules/auth/twoFactorRoutes.js';
 import legalRouter from './modules/legal/routes.js';
 import analyticsRouter from './routes/analytics.js';
+import tradeFloRouter from './routes/tradeflo/index.js';
 
 const logger = {
   info: console.log,
@@ -52,6 +53,14 @@ export async function registerRoutes(app: Express, io?: any): Promise<void> {
     logger.info('✅ Analytics module registered at /api/analytics');
   } catch (error) {
     logger.error('❌ Failed to initialize Analytics module:', error);
+  }
+
+  // TradeFlo - AI-Native Field Service Management Platform
+  try {
+    app.use('/api/tradeflo', tradeFloRouter);
+    logger.info('✅ TradeFlo module registered at /api/tradeflo');
+  } catch (error) {
+    logger.error('❌ Failed to initialize TradeFlo module:', error);
   }
 
   // System mode endpoints
