@@ -16,14 +16,16 @@
  */
 
 import { Router } from 'express';
-import authRoutes from './auth';
-import companyRoutes from './companies';
-import userRoutes from './users';
-import customerRoutes from './customers';
-import estimateRoutes from './estimates';
-import pricebookRoutes from './pricebook';
-import jobRoutes from './jobs';
-import invoiceRoutes from './invoices';
+import authRoutes from './auth.js';
+import companyRoutes from './companies.js';
+import userRoutes from './users.js';
+import customerRoutes from './customers.js';
+import estimateRoutes from './estimates.js';
+import pricebookRoutes from './pricebook.js';
+import jobRoutes from './jobs.js';
+import invoiceRoutes from './invoices.js';
+import schedulingRoutes from './scheduling.js';
+import analyticsRoutes from './analytics.js';
 
 const router = Router();
 
@@ -46,5 +48,7 @@ router.use('/estimates', estimateRoutes);
 router.use('/pricebook', pricebookRoutes);
 router.use('/jobs', jobRoutes);
 router.use('/invoices', invoiceRoutes);
+router.use('/scheduling', schedulingRoutes);
+router.use('/analytics', analyticsRoutes);
 
 export default router;
