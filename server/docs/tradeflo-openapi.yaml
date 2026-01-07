@@ -1,0 +1,932 @@
+openapi: 3.0.3
+info:
+  title: TradeFlo API
+  description: |
+    **AI-Native Field Service Management Platform**
+
+    TradeFlo is a comprehensive field service management system built for trades businesses
+    (HVAC, plumbing, electrical, landscaping, pool service). This API provides complete
+    operational management from customer acquisition through revenue recognition.
+
+    ## Key Features
+    - Multi-tenant SaaS architecture with complete data isolation
+    - AI-powered scheduling with 6-factor technician scoring
+    - ML-based revenue forecasting and business intelligence
+    - Recurring revenue management (MRR/ARR)
+    - Multi-channel communications (SMS, Email, Voice)
+    - Multi-location inventory management
+    - Equipment & asset tracking with depreciation
+
+    ## Authentication
+    All API endpoints (except `/auth/*`) require JWT Bearer token authentication.
+
+    1. **Login**: POST `/api/tradeflo/auth/login` with email/password
+    2. **Receive**: Access token (24h) and refresh token (7d)
+    3. **Use**: Include `Authorization: Bearer {access_token}` header in all requests
+    4. **Refresh**: POST `/api/tradeflo/auth/refresh` with refresh token when expired
+
+    ## Multi-Tenant Isolation
+    All data is automatically filtered by `companyId` from the authenticated user's token.
+    Users cannot access data from other companies.
+
+    ## Rate Limiting
+    - 100 requests per 15 minutes per IP address
+    - 1000 requests per hour per authenticated user
+
+    ## Error Handling
+    All errors follow standard HTTP status codes:
+    - `400` - Validation error (check response body for details)
+    - `401` - Unauthorized (missing or invalid token)
+    - `403` - Forbidden (insufficient permissions)
+    - `404` - Resource not found
+    - `409` - Conflict (duplicate resource)
+    - `500` - Internal server error
+
+  version: 2.0.0
+  contact:
+    name: TradeFlo API Support
+    url: https://tradeflo.io/support
+    email: api@tradeflo.io
+  license:
+    name: Proprietary
+    url: https://tradeflo.io/license
+
+servers:
+  - url: https://api.tradeflo.io
+    description: Production server
+  - url: https://staging-api.tradeflo.io
+    description: Staging server
+  - url: http://localhost:3000
+    description: Local development server
+
+tags:
+  - name: Authentication
+    description: User authentication and session management
+  - name: Companies
+    description: Company management and settings
+  - name: Users
+    description: User management and permissions
+  - name: Customers
+    description: Customer and property management
+  - name: Estimates
+    description: Estimates and proposals with Good/Better/Best pricing
+  - name: Pricebook
+    description: Service and parts catalog
+  - name: Jobs
+    description: Job management and tracking
+  - name: Invoices
+    description: Invoicing and payment processing
+  - name: Scheduling
+    description: AI-powered scheduling and dispatch
+  - name: Analytics
+    description: Business intelligence and reporting
+  - name: Inventory
+    description: Multi-location inventory management
+  - name: Service Agreements
+    description: Recurring revenue and membership programs
+  - name: Communications
+    description: Multi-channel messaging (SMS, Email, Voice)
+  - name: Equipment
+    description: Equipment and asset tracking
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT access token obtained from `/auth/login`
+
+  schemas:
+    Error:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          description: Human-readable error message
+        code:
+          type: string
+          description: Machine-readable error code
+        details:
+          type: object
+          description: Additional error details (validation errors, etc.)
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+        total:
+          type: integer
+          minimum: 0
+        pages:
+          type: integer
+          minimum: 0
+
+    UserRole:
+      type: string
+      enum:
+        - owner
+        - admin
+        - dispatcher
+        - technician
+        - sales
+        - accountant
+      description: |
+        User roles with hierarchical permissions:
+        - `owner` - Full access to all features
+        - `admin` - Company management (cannot delete company)
+        - `dispatcher` - Scheduling, jobs, customer service
+        - `technician` - Field work, job completion
+        - `sales` - Estimates, customers, sales pipeline
+        - `accountant` - Financial data, invoices, payments
+
+    Company:
+      type: object
+      required:
+        - id
+        - name
+        - businessType
+        - email
+        - phone
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          maxLength: 200
+        businessType:
+          type: string
+          enum: [hvac, plumbing, electrical, roofing, landscaping, pool_service, general_contractor, other]
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        website:
+          type: string
+          format: uri
+        taxId:
+          type: string
+        licenseNumber:
+          type: string
+        settings:
+          type: object
+          description: Company-specific settings (JSON)
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    User:
+      type: object
+      required:
+        - id
+        - companyId
+        - email
+        - role
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        phone:
+          type: string
+        role:
+          $ref: '#/components/schemas/UserRole'
+        isActive:
+          type: boolean
+        mfaEnabled:
+          type: boolean
+        lastLoginAt:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Customer:
+      type: object
+      required:
+        - id
+        - companyId
+        - firstName
+        - lastName
+        - type
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        firstName:
+          type: string
+        lastName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        type:
+          type: string
+          enum: [residential, commercial, property_management]
+        companyName:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        creditLimit:
+          type: number
+          format: decimal
+        balance:
+          type: number
+          format: decimal
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Property:
+      type: object
+      required:
+        - id
+        - customerId
+        - address
+      properties:
+        id:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        propertyType:
+          type: string
+          enum: [single_family, multi_family, condo, apartment, commercial, industrial]
+        isPrimary:
+          type: boolean
+        accessNotes:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Job:
+      type: object
+      required:
+        - id
+        - companyId
+        - customerId
+        - propertyId
+        - status
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+        customerId:
+          type: string
+          format: uuid
+        propertyId:
+          type: string
+          format: uuid
+        jobNumber:
+          type: string
+        status:
+          type: string
+          enum: [scheduled, en_route, in_progress, completed, cancelled, on_hold]
+        priority:
+          type: string
+          enum: [low, normal, high, emergency]
+        scheduledStartTime:
+          type: string
+          format: date-time
+        scheduledEndTime:
+          type: string
+          format: date-time
+        assignedTechnicianId:
+          type: string
+          format: uuid
+        description:
+          type: string
+        totalAmount:
+          type: number
+          format: decimal
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/tradeflo/health:
+    get:
+      summary: Health check
+      description: Check API health status
+      tags:
+        - System
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: healthy
+                  service:
+                    type: string
+                    example: TradeFlo API
+                  version:
+                    type: string
+                    example: 2.0.0
+                  timestamp:
+                    type: string
+                    format: date-time
+
+  /api/tradeflo/auth/login:
+    post:
+      summary: User login
+      description: Authenticate with email/password and optional MFA code
+      tags:
+        - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                mfaCode:
+                  type: string
+                  pattern: '^\d{6}$'
+                  description: 6-digit TOTP code (required if MFA enabled)
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                    description: JWT access token (24h expiry)
+                  refreshToken:
+                    type: string
+                    description: JWT refresh token (7d expiry)
+                  user:
+                    $ref: '#/components/schemas/User'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '401':
+          description: Invalid credentials or MFA code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/tradeflo/auth/register:
+    post:
+      summary: Register new user and company
+      description: Create a new user account with a new company
+      tags:
+        - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - password
+                - firstName
+                - lastName
+                - companyName
+                - businessType
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  format: password
+                  minLength: 8
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                phone:
+                  type: string
+                companyName:
+                  type: string
+                businessType:
+                  type: string
+                  enum: [hvac, plumbing, electrical, roofing, landscaping, pool_service, general_contractor, other]
+      responses:
+        '201':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+                  user:
+                    $ref: '#/components/schemas/User'
+                  company:
+                    $ref: '#/components/schemas/Company'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: Email already registered
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/tradeflo/auth/refresh:
+    post:
+      summary: Refresh access token
+      description: Get a new access token using refresh token
+      tags:
+        - Authentication
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - refreshToken
+              properties:
+                refreshToken:
+                  type: string
+      responses:
+        '200':
+          description: Token refreshed successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken:
+                    type: string
+                  refreshToken:
+                    type: string
+        '401':
+          description: Invalid or expired refresh token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/tradeflo/auth/logout:
+    post:
+      summary: Logout
+      description: Invalidate current session tokens
+      tags:
+        - Authentication
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Logged out successfully
+        '401':
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/tradeflo/companies:
+    get:
+      summary: Get current company
+      description: Retrieve authenticated user's company details
+      tags:
+        - Companies
+      responses:
+        '200':
+          description: Company details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    patch:
+      summary: Update current company
+      description: Update authenticated user's company details (admin/owner only)
+      tags:
+        - Companies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                phone:
+                  type: string
+                address:
+                  type: string
+                city:
+                  type: string
+                state:
+                  type: string
+                zipCode:
+                  type: string
+                website:
+                  type: string
+                  format: uri
+      responses:
+        '200':
+          description: Company updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Company'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/tradeflo/customers:
+    get:
+      summary: List customers
+      description: Retrieve paginated list of customers with optional search
+      tags:
+        - Customers
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: search
+          in: query
+          description: Search by name, email, or phone
+          schema:
+            type: string
+        - name: type
+          in: query
+          description: Filter by customer type
+          schema:
+            type: string
+            enum: [residential, commercial, property_management]
+      responses:
+        '200':
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Customer'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+    post:
+      summary: Create customer
+      description: Create a new customer with primary property
+      tags:
+        - Customers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - firstName
+                - lastName
+                - type
+                - address
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                type:
+                  type: string
+                  enum: [residential, commercial, property_management]
+                companyName:
+                  type: string
+                address:
+                  type: string
+                  description: Primary property address
+                city:
+                  type: string
+                state:
+                  type: string
+                zipCode:
+                  type: string
+                propertyType:
+                  type: string
+                  enum: [single_family, multi_family, condo, apartment, commercial, industrial]
+      responses:
+        '201':
+          description: Customer created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customer:
+                    $ref: '#/components/schemas/Customer'
+                  property:
+                    $ref: '#/components/schemas/Property'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/tradeflo/customers/{customerId}:
+    get:
+      summary: Get customer
+      description: Retrieve customer details with all properties
+      tags:
+        - Customers
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Customer details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  customer:
+                    $ref: '#/components/schemas/Customer'
+                  properties:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Property'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+    patch:
+      summary: Update customer
+      description: Update customer details
+      tags:
+        - Customers
+      parameters:
+        - name: customerId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                firstName:
+                  type: string
+                lastName:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                phone:
+                  type: string
+                companyName:
+                  type: string
+                tags:
+                  type: array
+                  items:
+                    type: string
+      responses:
+        '200':
+          description: Customer updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Customer'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/tradeflo/jobs:
+    get:
+      summary: List jobs
+      description: Retrieve paginated list of jobs with filtering
+      tags:
+        - Jobs
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [scheduled, en_route, in_progress, completed, cancelled, on_hold]
+        - name: technicianId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: customerId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Job list
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Job'
+                  pagination:
+                    $ref: '#/components/schemas/PaginationMeta'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+components:
+  responses:
+    ValidationError:
+      description: Validation error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Validation failed"
+            details:
+              - field: "email"
+                message: "Invalid email format"
+
+    Unauthorized:
+      description: Not authenticated
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Unauthorized"
+            code: "NO_TOKEN"
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Forbidden"
+            code: "INSUFFICIENT_PERMISSIONS"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: "Resource not found"
+            code: "NOT_FOUND"
