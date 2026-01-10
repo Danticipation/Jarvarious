@@ -9,6 +9,7 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/test/setup.ts',
     css: true,
+    testTimeout: 15000, // Increase timeout for slow userEvent operations
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],

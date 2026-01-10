@@ -52,7 +52,10 @@ describe('Smoke Tests: Navigation', () => {
         />
       );
 
-      const currentPage = screen.getByText('Current Page');
+      // Find the element with aria-current attribute (parent of text)
+      const currentPageText = screen.getByText('Current Page');
+      const currentPage = currentPageText.closest('[aria-current="page"]');
+      expect(currentPage).toBeInTheDocument();
       expect(currentPage).toHaveAttribute('aria-current', 'page');
     });
 
@@ -105,7 +108,7 @@ describe('Smoke Tests: Navigation', () => {
       await waitFor(() => {
         expect(searchInput).toHaveValue('Smith v. Johnson');
       });
-    }, 10000);
+    });
 
     it('shows clear button when input has text', async () => {
       const user = userEvent.setup();
@@ -119,7 +122,7 @@ describe('Smoke Tests: Navigation', () => {
         const container = searchInput.closest('div');
         expect(container?.querySelector('button')).toBeInTheDocument();
       });
-    }, 10000);
+    });
 
     it('clears search when clear button clicked', async () => {
       const user = userEvent.setup();
@@ -141,52 +144,54 @@ describe('Smoke Tests: Navigation', () => {
       await waitFor(() => {
         expect(searchInput).toHaveValue('');
       });
-    }, 10000);
+    });
 
     it('debounces search input', async () => {
       vi.useFakeTimers();
-      const onSearch = vi.fn().mockResolvedValue([]);
-      const user = userEvent.setup({ delay: null });
+      try {
+        const onSearch = vi.fn().mockResolvedValue([]);
+        const user = userEvent.setup({ delay: null });
 
-      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={300} />);
+        renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={300} />);
 
-      const searchInput = screen.getByPlaceholderText(/search/i);
-      await user.type(searchInput, 'test');
+        const searchInput = screen.getByPlaceholderText(/search/i);
+        await user.type(searchInput, 'test');
 
-      // Should not call immediately
-      expect(onSearch).not.toHaveBeenCalled();
+        // Should not call immediately
+        expect(onSearch).not.toHaveBeenCalled();
 
-      // Fast-forward time
-      await vi.advanceTimersByTimeAsync(300);
+        // Fast-forward time and run all timers
+        await vi.advanceTimersByTimeAsync(300);
+        await vi.runAllTimersAsync();
 
-      // Should call after debounce
-      await waitFor(() => {
+        // Should call after debounce (check directly, no waitFor)
         expect(onSearch).toHaveBeenCalled();
-      }, { timeout: 2000 });
-
-      vi.useRealTimers();
-    }, 10000);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
 
     it('shows loading state while searching', async () => {
       vi.useFakeTimers();
-      const onSearch = vi.fn(() => new Promise((resolve) => setTimeout(resolve, 1000)));
-      const user = userEvent.setup({ delay: null });
+      try {
+        const onSearch = vi.fn(() => new Promise((resolve) => setTimeout(resolve, 1000)));
+        const user = userEvent.setup({ delay: null });
 
-      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
+        renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
 
-      const searchInput = screen.getByPlaceholderText(/search/i);
-      await user.type(searchInput, 'test');
+        const searchInput = screen.getByPlaceholderText(/search/i);
+        await user.type(searchInput, 'test');
 
-      await vi.advanceTimersByTimeAsync(100);
+        // Fast-forward past debounce
+        await vi.advanceTimersByTimeAsync(100);
 
-      // Should show loading spinner
-      await waitFor(() => {
+        // Should show loading spinner (check directly)
         const spinner = document.querySelector('.animate-spin');
         expect(spinner).toBeInTheDocument();
-      }, { timeout: 2000 });
-
-      vi.useRealTimers();
-    }, 10000);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
 
     it('handles keyboard navigation', async () => {
       const user = userEvent.setup();
@@ -206,7 +211,7 @@ describe('Smoke Tests: Navigation', () => {
       // Escape should clear focus/close dropdown
       await user.keyboard('{Escape}');
       // After escape, input might lose focus or dropdown closes
-    }, 10000);
+    });
 
     it('respects minimum query length', async () => {
       const onSearch = vi.fn().mockResolvedValue([]);
@@ -231,7 +236,7 @@ describe('Smoke Tests: Navigation', () => {
       await waitFor(() => {
         expect(onSearch).toHaveBeenCalled();
       }, { timeout: 1000 });
-    }, 10000);
+    });
   });
 
   describe('Core Component Rendering', () => {
@@ -275,7 +280,7 @@ describe('Smoke Tests: Navigation', () => {
       await waitFor(() => {
         expect(searchInput).toHaveFocus();
       });
-    }, 10000);
+    });
 
     it('breadcrumb links are keyboard accessible', async () => {
       const user = userEvent.setup();
@@ -304,7 +309,7 @@ describe('Smoke Tests: Navigation', () => {
       await waitFor(() => {
         expect(screen.getByRole('link', { name: /second/i })).toHaveFocus();
       });
-    }, 10000);
+    });
   });
 
   describe('Error Handling', () => {
@@ -322,9 +327,9 @@ describe('Smoke Tests: Navigation', () => {
       // Wait for search to complete and error to be logged
       await waitFor(() => {
         expect(consoleSpy).toHaveBeenCalled();
-      }, { timeout: 1000 });
+      }, { timeout: 2000 });
 
       consoleSpy.mockRestore();
-    }, 10000);
+    });
   });
 });
