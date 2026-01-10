@@ -203,9 +203,10 @@ export const mockConsole = () => {
 };
 
 /**
- * Wait for async operations
+ * Wait for async operations (custom implementation)
+ * For testing-library's waitFor, import from '@testing-library/react'
  */
-export const waitFor = async (
+export const waitForCondition = async (
   callback: () => void | boolean,
   options?: { timeout?: number; interval?: number }
 ) => {
