@@ -3,9 +3,31 @@
  * YoBot Command Center - Legal Practice Management
  *
  * Complete REST API for all legal services
+ *
+ * SECURITY: All routes protected with authentication and authorization
  */
 
 import express, { Request, Response } from 'express';
+
+// Security Middleware
+import { verifyToken } from '../../middleware/authMiddleware.js';
+import {
+  LegalAuthRequest,
+  requireStaffRole,
+  requireAttorneyRole,
+  requireClientOwnership,
+  requireMatterAccess,
+  requireDocumentAccess,
+  requireDualApproval,
+  auditLog,
+  requirePortalAuth
+} from '../../middleware/legalAuthMiddleware.js';
+import {
+  authRateLimit,
+  readRateLimit,
+  writeRateLimit,
+  expensiveOperationLimit
+} from '../../middleware/rateLimitMiddleware.js';
 
 // Import ALL services
 import * as clientService from './clientService';
@@ -23,10 +45,65 @@ import { portalAuth, portalData, portalMessaging, portalPayments } from './porta
 const router = express.Router();
 
 // ============================================================================
+// SECURITY CONFIGURATION
+// ============================================================================
+
+// Public routes (no authentication required) - Must be defined BEFORE global auth
+router.post('/portal/register', authRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { clientId, email, password, firstName, lastName } = req.body;
+    if (!clientId || !email || !password || !firstName || !lastName) {
+      return res.status(400).json({
+        success: false,
+        error: 'clientId, email, password, firstName, and lastName are required',
+      });
+    }
+    const result = await portalAuth.registerUser(clientId, email, password, firstName, lastName);
+    result.success
+      ? res.status(201).json({ success: true, data: result.data })
+      : res.status(400).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.post('/portal/login', authRateLimit, async (req: Request, res: Response) => {
+  try {
+    const { email, password } = req.body;
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'email and password are required' });
+    }
+    const result = await portalAuth.login({ email, password });
+    result.success
+      ? res.status(200).json({ success: true, data: result.data })
+      : res.status(401).json({ success: false, error: result.error });
+  } catch (error: any) {
+    res.status(500).json({ success: false, error: error.message });
+  }
+});
+
+router.get('/health', (req, res) => {
+  res.json({
+    success: true,
+    module: 'LegalFlo',
+    status: 'operational',
+    version: '1.0.0',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// ============================================================================
+// APPLY GLOBAL AUTHENTICATION
+// All routes below this point require authentication
+// ============================================================================
+router.use(verifyToken);
+
+// ============================================================================
 // CLIENT ROUTES
 // ============================================================================
 
-router.post('/clients', async (req: Request, res: Response) => {
+// Create client - requires staff role + write rate limiting
+router.post('/clients', requireStaffRole, writeRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await clientService.createClient(req.body);
     result.success
@@ -37,7 +114,8 @@ router.post('/clients', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/clients', async (req: Request, res: Response) => {
+// List clients - requires staff role + read rate limiting
+router.get('/clients', requireStaffRole, readRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await clientService.getClients({
       query: req.query.query as string,
@@ -53,7 +131,8 @@ router.get('/clients', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/clients/search', async (req: Request, res: Response) => {
+// Search clients - requires staff role
+router.get('/clients/search', requireStaffRole, readRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const query = req.query.q as string;
     if (!query || query.length < 2) return res.json({ success: true, data: [] });
@@ -66,7 +145,8 @@ router.get('/clients/search', async (req: Request, res: Response) => {
   }
 });
 
-router.get('/clients/:id', async (req: Request, res: Response) => {
+// Get client by ID - requires ownership check
+router.get('/clients/:id', requireClientOwnership, readRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await clientService.getClientById(req.params.id);
     result.success
@@ -111,7 +191,8 @@ router.patch('/clients/:id/conflict-status', async (req: Request, res: Response)
   }
 });
 
-router.delete('/clients/:id', async (req: Request, res: Response) => {
+// Delete client - requires staff role + audit logging
+router.delete('/clients/:id', requireStaffRole, auditLog('CLIENT_DELETE'), writeRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await clientService.deleteClient(req.params.id);
     result.success
@@ -578,7 +659,8 @@ router.get('/accounts-receivable', async (req: Request, res: Response) => {
 // TRUST ACCOUNT ROUTES
 // ============================================================================
 
-router.post('/trust/deposit', async (req: Request, res: Response) => {
+// Trust deposit - requires attorney role + audit logging + rate limiting
+router.post('/trust/deposit', requireAttorneyRole, auditLog('TRUST_DEPOSIT'), writeRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await trustService.createTrustDeposit(req.body);
     result.success
@@ -589,7 +671,8 @@ router.post('/trust/deposit', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/trust/withdrawal', async (req: Request, res: Response) => {
+// Trust withdrawal - requires attorney role + dual approval for amounts >= $5,000 + audit
+router.post('/trust/withdrawal', requireAttorneyRole, requireDualApproval(5000), auditLog('TRUST_WITHDRAWAL'), writeRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const result = await trustService.createTrustWithdrawal(req.body);
     result.success
@@ -627,7 +710,8 @@ router.get('/trust/history/:clientId', async (req: Request, res: Response) => {
   }
 });
 
-router.post('/trust/transfer-to-operating', async (req: Request, res: Response) => {
+// Trust to operating transfer - CRITICAL: requires attorney + dual approval + comprehensive audit
+router.post('/trust/transfer-to-operating', requireAttorneyRole, requireDualApproval(1000), auditLog('TRUST_TRANSFER_TO_OPERATING'), writeRateLimit, async (req: LegalAuthRequest, res: Response) => {
   try {
     const { clientId, amount, invoiceId, description, authorizedById } = req.body;
     if (!clientId || !amount || !invoiceId || !description || !authorizedById) {

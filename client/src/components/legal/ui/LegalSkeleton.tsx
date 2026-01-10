@@ -29,7 +29,8 @@ export const LegalSkeleton: React.FC<LegalSkeletonProps> = ({
   className,
   ...props
 }) => {
-  const baseClasses = 'legal-skeleton bg-legal-surface-light';
+  const baseClasses = 'legal-skeleton bg-[var(--lf-bg-surface)] relative overflow-hidden';
+  const shimmerClasses = 'before:absolute before:inset-0 before:-translate-x-full before:animate-[shimmer_2s_infinite] before:bg-gradient-to-r before:from-transparent before:via-white/20 before:to-transparent';
 
   const variantClasses = {
     text: 'h-4 rounded',
@@ -48,7 +49,7 @@ export const LegalSkeleton: React.FC<LegalSkeletonProps> = ({
         {Array.from({ length: lines }).map((_, index) => (
           <div
             key={index}
-            className={cn(baseClasses, variantClasses.text)}
+            className={cn(baseClasses, shimmerClasses, variantClasses.text, 'opacity-70')}
             style={{
               ...style,
               width: index === lines - 1 ? '80%' : '100%',
@@ -59,7 +60,7 @@ export const LegalSkeleton: React.FC<LegalSkeletonProps> = ({
     );
   }
 
-  return <div className={cn(baseClasses, variantClasses[variant], className)} style={style} {...props} />;
+  return <div className={cn(baseClasses, shimmerClasses, variantClasses[variant], 'opacity-70', className)} style={style} {...props} />;
 };
 
 LegalSkeleton.displayName = 'LegalSkeleton';

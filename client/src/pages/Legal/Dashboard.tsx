@@ -44,6 +44,8 @@ import { formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
 import { AICopilot } from '@/components/legal/widgets/AICopilot';
 import { useAISuggestions } from '@/hooks/legal/useAISuggestions';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // TYPES
@@ -89,6 +91,15 @@ export const Dashboard: React.FC = () => {
   const navigate = useNavigate();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
   const { dataMode } = useLegalSettings();
+
+  // Performance monitoring
+  usePerformanceMonitor('Dashboard', {
+    trackRerenders: false,
+    metadata: { dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
 
   // State
   const [loading, setLoading] = useState(true);
@@ -140,19 +151,32 @@ export const Dashboard: React.FC = () => {
 
       console.log('[Dashboard] Fetching dashboard data...');
 
+      // Fetch data with performance monitoring
       const [statsResponse, chartsResponse, insightsResponse] = await Promise.all([
-        apiClient.get<DashboardStats>('/api/legal/dashboard/stats', {
-          cache: { enabled: true, ttl: 30000 },
-        }),
-        apiClient.get<{
-          revenue: ChartDataPoint[];
-          matterStatus: ChartDataPoint[];
-        }>('/api/legal/dashboard/charts', {
-          cache: { enabled: true, ttl: 60000 },
-        }),
-        apiClient.get<AIInsight[]>('/api/legal/dashboard/ai-insights', {
-          cache: { enabled: true, ttl: 120000 },
-        }),
+        measureApi(
+          'fetch-dashboard-stats',
+          () => apiClient.get<DashboardStats>('/api/legal/dashboard/stats', {
+            cache: { enabled: true, ttl: 30000 },
+          }),
+          { endpoint: '/api/legal/dashboard/stats' }
+        ),
+        measureApi(
+          'fetch-dashboard-charts',
+          () => apiClient.get<{
+            revenue: ChartDataPoint[];
+            matterStatus: ChartDataPoint[];
+          }>('/api/legal/dashboard/charts', {
+            cache: { enabled: true, ttl: 60000 },
+          }),
+          { endpoint: '/api/legal/dashboard/charts' }
+        ),
+        measureApi(
+          'fetch-dashboard-ai-insights',
+          () => apiClient.get<AIInsight[]>('/api/legal/dashboard/ai-insights', {
+            cache: { enabled: true, ttl: 120000 },
+          }),
+          { endpoint: '/api/legal/dashboard/ai-insights' }
+        ),
       ]);
 
       if (statsResponse.success && statsResponse.data) {
@@ -172,9 +196,10 @@ export const Dashboard: React.FC = () => {
       if (!statsResponse.success && !chartsResponse.success && !insightsResponse.success) {
         throw new Error('Failed to load dashboard data');
       }
-    } catch (err: any) {
-      console.error('Error fetching dashboard data:', err);
-      setError(err.message || 'Failed to load dashboard data');
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
 
       if (!showLoading) {
         toast.error('Failed to refresh dashboard');
@@ -183,7 +208,7 @@ export const Dashboard: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, measureApi]);
 
   const handleRefresh = useCallback(async () => {
     await fetchDashboardStats(false);

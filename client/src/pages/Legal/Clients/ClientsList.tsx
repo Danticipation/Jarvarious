@@ -11,7 +11,7 @@
  * - Comprehensive error handling
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Search, Users, Filter, Grid, List, Download, X, SlidersHorizontal, Mail, Phone, Calendar, DollarSign, FileText, Check, ChevronDown, RefreshCw } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -31,6 +31,9 @@ import { apiClient } from '@/services/apiClient';
 import { Client, ClientType } from '@/types/legal';
 import { formatDate, formatCurrency } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 type ViewMode = 'table' | 'grid';
 type ConflictStatus = 'clear' | 'potential' | 'conflict';
@@ -38,6 +41,18 @@ type ConflictStatus = 'clear' | 'potential' | 'conflict';
 export const ClientsList: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
+
+  // Performance monitoring
+  usePerformanceMonitor('ClientsList', {
+    trackRerenders: false,
+    metadata: { dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   // Data state
   const [clients, setClients] = useState<Client[]>([]);

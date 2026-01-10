@@ -28,6 +28,9 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
     const errorId = React.useId();
     const helperTextId = React.useId();
 
+    // Defensive: ensure options is always an array
+    const safeOptions = options ?? [];
+
     return (
       <div className="w-full">
         {label && (
@@ -56,7 +59,7 @@ export const LegalSelect = React.forwardRef<HTMLSelectElement, LegalSelectProps>
             )}
             {...props}
           >
-            {options.map(option => (
+            {safeOptions.map(option => (
               <option
                 key={option.value}
                 value={option.value}

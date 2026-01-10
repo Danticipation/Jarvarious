@@ -34,6 +34,7 @@ import { SupportDrawer } from '@/components/support/SupportDrawer';
 import { useSupportContext } from '@/contexts/SupportContextProvider';
 import { LegalGlobalSearch } from '../ui/LegalGlobalSearch';
 import { NetworkStatusBadge, SyncStatusIndicator } from '../widgets/OfflineIndicators';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 
 // ============================================================================
 // NAVIGATION ITEMS
@@ -123,30 +124,39 @@ export const LegalLayout: React.FC = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Keyboard shortcuts
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Cmd/Ctrl+K for command palette
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        setShowCommandPalette(true);
-      }
-      // Cmd/Ctrl+B for sidebar toggle
-      if ((e.metaKey || e.ctrlKey) && e.key === 'b') {
-        e.preventDefault();
-        setSidebarCollapsed(prev => !prev);
-      }
-      // Escape to close mobile menu and dropdowns
-      if (e.key === 'Escape') {
-        if (mobileMenuOpen) setMobileMenuOpen(false);
-        if (showProfileMenu) setShowProfileMenu(false);
-        if (showNotifications) setShowNotifications(false);
-      }
-    };
+  // Keyboard shortcuts - Enhanced with useKeyboardShortcuts hook
+  useKeyboardShortcuts({
+    // Command palette
+    'cmd+k': () => setShowCommandPalette(true),
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [mobileMenuOpen, showProfileMenu, showNotifications]);
+    // Sidebar toggle
+    'cmd+b': () => setSidebarCollapsed(prev => !prev),
+
+    // Navigation - "Go to" pattern (Gmail-style)
+    'g d': () => navigate('/legal/dashboard'),
+    'g m': () => navigate('/legal/matters'),
+    'g c': () => navigate('/legal/clients'),
+    'g f': () => navigate('/legal/documents'), // f for files
+    'g a': () => navigate('/legal/calendar'),
+    'g t': () => navigate('/legal/billing'), // t for time & billing
+    'g r': () => navigate('/legal/reports'),
+    'g s': () => navigate('/legal/settings'),
+
+    // Quick actions
+    'cmd+/': () => setShowAISupport(prev => !prev), // Toggle help/AI support
+
+    // Close overlays
+    'escape': () => {
+      if (mobileMenuOpen) setMobileMenuOpen(false);
+      if (showProfileMenu) setShowProfileMenu(false);
+      if (showNotifications) setShowNotifications(false);
+      if (showCommandPalette) setShowCommandPalette(false);
+      if (showAISupport) setShowAISupport(false);
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true, // Don't trigger while typing
+  });
 
   // Click outside to close dropdowns
   useEffect(() => {
