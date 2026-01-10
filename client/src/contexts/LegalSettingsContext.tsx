@@ -49,10 +49,10 @@ const DATA_MODE_STORAGE_KEY = 'legalflow-data-mode';
 export const LegalSettingsProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // Initialize theme from localStorage or default to dark
+  // Initialize theme from localStorage or default to light
   const [theme, setThemeState] = useState<Theme>(() => {
     const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    return (stored as Theme) || 'dark';
+    return (stored as Theme) || 'light';
   });
 
   // Initialize data mode from localStorage or default to mock for demo purposes

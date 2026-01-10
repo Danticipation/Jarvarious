@@ -2,6 +2,7 @@
  * PermissionGate Component Tests
  */
 
+import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@/test/test-utils';
 import { PermissionGate } from './PermissionGate';

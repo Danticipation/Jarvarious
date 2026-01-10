@@ -61,7 +61,7 @@ const navigationItems = [
 
 const SIDEBAR_WIDTH_EXPANDED = 260; // 16.25rem
 const SIDEBAR_WIDTH_COLLAPSED = 76;  // 4.75rem
-const STORAGE_KEY = 'legalflo-sidebar-collapsed';
+const STORAGE_KEY = 'legalflo-sidebar-state-v2'; // v2: force reset to default expanded state
 
 // ============================================================================
 // COMPONENT
@@ -263,7 +263,7 @@ export const LegalLayout: React.FC = () => {
                 key={item.id}
                 to={item.path}
                 className={cn(
-                  'flex items-center gap-3 px-3 py-3 rounded-lg transition-all duration-150 font-medium relative group',
+                  'flex items-center gap-4 px-3 py-3.5 rounded-lg transition-all duration-150 font-medium relative group',
                   active
                     ? 'bg-[var(--lf-primary)] text-white shadow-sm'
                     : 'text-[var(--lf-text-sidebar-secondary)] hover:bg-[var(--lf-surface-hover)] hover:text-[var(--lf-text-sidebar)]',
@@ -281,7 +281,7 @@ export const LegalLayout: React.FC = () => {
                   strokeWidth={active ? 2.5 : 2}
                 />
                 {!sidebarCollapsed && (
-                  <span className="text-[15px]">{item.label}</span>
+                  <span className="text-base">{item.label}</span>
                 )}
               </Link>
             );

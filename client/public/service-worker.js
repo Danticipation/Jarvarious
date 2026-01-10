@@ -17,12 +17,13 @@ const API_CACHE = `${CACHE_VERSION}-api`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const FONT_CACHE = `${CACHE_VERSION}-fonts`;
 
-// Static assets to cache immediately
+// Static assets to cache immediately (with resilient error handling)
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/offline.html',
   '/manifest.json',
+  '/legalflow-manifest.json',
   '/favicon.ico',
 ];
 
@@ -52,7 +53,7 @@ const CACHE_TTL = {
 };
 
 // ============================================================================
-// INSTALL EVENT - Cache static assets
+// INSTALL EVENT - Cache static assets with resilient error handling
 // ============================================================================
 
 self.addEventListener('install', (event) => {
@@ -60,9 +61,27 @@ self.addEventListener('install', (event) => {
 
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then((cache) => {
-        console.log('[ServiceWorker] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
+      .then(async (cache) => {
+        console.log('[ServiceWorker] Caching static assets...');
+
+        // Cache assets individually with error handling
+        // This prevents the entire installation from failing if one asset is missing
+        const cachePromises = STATIC_ASSETS.map(async (url) => {
+          try {
+            const response = await fetch(url);
+            if (response.ok) {
+              await cache.put(url, response);
+              console.log('[ServiceWorker] ✓ Cached:', url);
+            } else {
+              console.warn('[ServiceWorker] ✗ Failed to cache (status ' + response.status + '):', url);
+            }
+          } catch (error) {
+            console.warn('[ServiceWorker] ✗ Failed to cache:', url, error.message);
+          }
+        });
+
+        await Promise.allSettled(cachePromises);
+        console.log('[ServiceWorker] Static assets caching complete');
       })
       .then(() => {
         console.log('[ServiceWorker] Installed successfully');
@@ -117,9 +136,17 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Skip chrome extensions and non-http(s) requests
+  // Skip non-http(s) protocols (chrome-extension, ws, etc.)
   if (!url.protocol.startsWith('http')) {
     return;
+  }
+
+  // Skip different origins (external requests)
+  if (url.origin !== location.origin) {
+    // But allow fonts from Google Fonts
+    if (!url.hostname.includes('fonts.googleapis.com') && !url.hostname.includes('fonts.gstatic.com')) {
+      return;
+    }
   }
 
   // Determine caching strategy based on request type
@@ -129,11 +156,11 @@ self.addEventListener('fetch', (event) => {
   } else if (request.destination === 'image') {
     // Images - Cache first with network fallback
     event.respondWith(cacheFirstStrategy(request, IMAGE_CACHE));
-  } else if (request.destination === 'font') {
+  } else if (request.destination === 'font' || url.hostname.includes('fonts.gstatic.com')) {
     // Fonts - Cache first (fonts rarely change)
     event.respondWith(cacheFirstStrategy(request, FONT_CACHE));
-  } else if (request.destination === 'script' || request.destination === 'style') {
-    // JS/CSS - Stale while revalidate
+  } else if (request.destination === 'script' || request.destination === 'style' || url.hostname.includes('fonts.googleapis.com')) {
+    // JS/CSS/Font stylesheets - Stale while revalidate
     event.respondWith(staleWhileRevalidate(request, STATIC_CACHE));
   } else {
     // HTML and other - Network first with cache fallback
@@ -170,10 +197,12 @@ async function cacheFirstStrategy(request, cacheName) {
     const networkResponse = await fetch(request);
 
     if (networkResponse && networkResponse.status === 200) {
-      const cache = await caches.open(cacheName);
+      // Clone IMMEDIATELY before any operation
       const responseToCache = networkResponse.clone();
 
-      // Add cache date header
+      const cache = await caches.open(cacheName);
+
+      // Add cache date header by cloning again and adding metadata
       const headers = new Headers(responseToCache.headers);
       headers.append('sw-cache-date', new Date().toISOString());
 
@@ -205,13 +234,13 @@ async function cacheFirstStrategy(request, cacheName) {
  */
 async function networkFirstStrategy(request, cacheName) {
   try {
-    const networkResponse = await fetch(request.clone(), {
-      timeout: 5000, // 5 second timeout
-    });
+    const networkResponse = await fetch(request);
 
     if (networkResponse && networkResponse.status === 200) {
-      const cache = await caches.open(cacheName);
+      // Clone IMMEDIATELY after successful fetch
       const responseToCache = networkResponse.clone();
+
+      const cache = await caches.open(cacheName);
 
       // Add cache date header
       const headers = new Headers(responseToCache.headers);
@@ -265,33 +294,45 @@ async function networkFirstStrategy(request, cacheName) {
  * Stale While Revalidate Strategy
  * Return cached response immediately, update cache in background
  * Good for: JS/CSS files that change occasionally
+ *
+ * FIXED: Proper Response cloning to prevent "body already used" errors
  */
 async function staleWhileRevalidate(request, cacheName) {
   const cachedResponse = await caches.match(request);
 
+  // Start network request in background
   const fetchPromise = fetch(request)
-    .then((networkResponse) => {
+    .then(async (networkResponse) => {
       if (networkResponse && networkResponse.status === 200) {
-        const cache = caches.open(cacheName);
-        cache.then((c) => {
+        try {
+          // Clone IMMEDIATELY after fetch, before ANY other operation
           const responseToCache = networkResponse.clone();
-          const headers = new Headers(responseToCache.headers);
-          headers.append('sw-cache-date', new Date().toISOString());
 
-          const modifiedResponse = new Response(responseToCache.body, {
-            status: responseToCache.status,
-            statusText: responseToCache.statusText,
-            headers: headers,
-          });
+          const cache = await caches.open(cacheName);
 
-          c.put(request, modifiedResponse);
-          limitCacheSize(cacheName, MAX_CACHE_SIZE[getCacheType(cacheName)]);
-        });
+          // We can't modify headers on an already-cloned response without consuming it
+          // So we cache the clone directly and accept the limitation
+          // Alternative: add metadata via a separate cache entry or IndexedDB
+          await cache.put(request, responseToCache);
+
+          await limitCacheSize(cacheName, MAX_CACHE_SIZE[getCacheType(cacheName)]);
+
+          console.log('[ServiceWorker] Background cache updated:', request.url);
+        } catch (error) {
+          console.error('[ServiceWorker] Failed to cache in background:', error);
+        }
       }
+
+      // Return the original response to the user
       return networkResponse;
     })
-    .catch(() => cachedResponse);
+    .catch((error) => {
+      console.log('[ServiceWorker] Background fetch failed:', error.message);
+      // Return the cached response if fetch fails
+      return cachedResponse;
+    });
 
+  // Return cached response immediately if available, otherwise wait for network
   return cachedResponse || fetchPromise;
 }
 
@@ -384,6 +425,22 @@ async function syncTimeEntries() {
 }
 
 /**
+ * Sync documents created while offline
+ */
+async function syncDocuments() {
+  console.log('[ServiceWorker] Syncing documents...');
+  // Implementation would sync pending document uploads
+}
+
+/**
+ * Sync tasks created while offline
+ */
+async function syncTasks() {
+  console.log('[ServiceWorker] Syncing tasks...');
+  // Implementation would sync pending tasks
+}
+
+/**
  * Generic sync function for other entities
  */
 async function syncGeneric(tag) {
@@ -393,9 +450,6 @@ async function syncGeneric(tag) {
     type: 'SYNC_STARTED',
     tag: tag,
   });
-
-  // Implementation would depend on specific entity type
-  // This is a placeholder for extensibility
 }
 
 // ============================================================================
@@ -417,7 +471,8 @@ async function updateDashboardData() {
     const response = await fetch('/api/legal/dashboard/stats');
     if (response.ok) {
       const cache = await caches.open(API_CACHE);
-      await cache.put('/api/legal/dashboard/stats', response);
+      const responseToCache = response.clone();
+      await cache.put('/api/legal/dashboard/stats', responseToCache);
       console.log('[ServiceWorker] Dashboard data updated');
     }
   } catch (error) {
@@ -430,7 +485,8 @@ async function updateCalendarData() {
     const response = await fetch('/api/legal/calendar/events');
     if (response.ok) {
       const cache = await caches.open(API_CACHE);
-      await cache.put('/api/legal/calendar/events', response);
+      const responseToCache = response.clone();
+      await cache.put('/api/legal/calendar/events', responseToCache);
       console.log('[ServiceWorker] Calendar data updated');
     }
   } catch (error) {
@@ -447,7 +503,11 @@ self.addEventListener('push', (event) => {
 
   let data = {};
   if (event.data) {
-    data = event.data.json();
+    try {
+      data = event.data.json();
+    } catch (error) {
+      console.error('[ServiceWorker] Failed to parse push data:', error);
+    }
   }
 
   const options = {
@@ -502,12 +562,30 @@ self.addEventListener('message', (event) => {
   } else if (event.data.type === 'CACHE_URLS') {
     event.waitUntil(
       caches.open(STATIC_CACHE)
-        .then((cache) => cache.addAll(event.data.urls))
+        .then(async (cache) => {
+          // Cache URLs individually with error handling
+          const urls = event.data.urls || [];
+          for (const url of urls) {
+            try {
+              const response = await fetch(url);
+              if (response.ok) {
+                await cache.put(url, response);
+              }
+            } catch (error) {
+              console.warn('[ServiceWorker] Failed to cache URL:', url, error.message);
+            }
+          }
+        })
     );
   } else if (event.data.type === 'CLEAR_CACHE') {
     event.waitUntil(
       caches.keys()
-        .then((cacheNames) => Promise.all(cacheNames.map((name) => caches.delete(name))))
+        .then((cacheNames) => Promise.all(
+          cacheNames.map((name) => caches.delete(name))
+        ))
+        .then(() => {
+          console.log('[ServiceWorker] All caches cleared');
+        })
     );
   }
 });
@@ -523,15 +601,55 @@ async function notifyClients(message) {
 }
 
 /**
- * Simple IndexedDB wrapper (placeholder - actual implementation in separate file)
+ * Simple IndexedDB wrapper (connects to actual implementation)
  */
 async function openIndexedDB() {
-  // This would connect to the actual IndexedDB implementation
-  // For now, returning a mock object
-  return {
-    getAll: async (storeName) => [],
-    delete: async (storeName, id) => {},
-  };
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open('LegalFlowDB', 1);
+
+    request.onerror = () => {
+      console.error('[ServiceWorker] IndexedDB error:', request.error);
+      // Return mock object for graceful degradation
+      resolve({
+        getAll: async (storeName) => [],
+        delete: async (storeName, id) => {},
+      });
+    };
+
+    request.onsuccess = () => {
+      const db = request.result;
+      resolve({
+        getAll: async (storeName) => {
+          return new Promise((res, rej) => {
+            try {
+              const transaction = db.transaction([storeName], 'readonly');
+              const store = transaction.objectStore(storeName);
+              const getAllRequest = store.getAll();
+
+              getAllRequest.onsuccess = () => res(getAllRequest.result);
+              getAllRequest.onerror = () => res([]);
+            } catch (error) {
+              res([]);
+            }
+          });
+        },
+        delete: async (storeName, id) => {
+          return new Promise((res, rej) => {
+            try {
+              const transaction = db.transaction([storeName], 'readwrite');
+              const store = transaction.objectStore(storeName);
+              const deleteRequest = store.delete(id);
+
+              deleteRequest.onsuccess = () => res();
+              deleteRequest.onerror = () => res();
+            } catch (error) {
+              res();
+            }
+          });
+        },
+      });
+    };
+  });
 }
 
 console.log('[ServiceWorker] Service Worker loaded');

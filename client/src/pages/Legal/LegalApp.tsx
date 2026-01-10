@@ -40,21 +40,42 @@ const queryClient = new QueryClient({
 
 export const LegalApp: React.FC = () => {
   useEffect(() => {
-    const fonts = [
+    // Load Google Fonts for LegalFlow
+    const fontFamilies = [
       'Inter:wght@400;500;600;700',
       'Merriweather:wght@400;700',
       'Playfair+Display:wght@600;700',
       'JetBrains+Mono:wght@400;500',
     ];
+
     const existingLink = document.querySelector('link[data-legalflow-fonts]');
+
     if (!existingLink) {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?${fonts.join('&')}&display=swap`;
+
+      // Build proper Google Fonts URL with family= prefix for each font
+      // Produces: css2?family=Inter:wght@400;500;600;700&family=Merriweather:wght@400;700...
+      const fontsQuery = fontFamilies.map(font => `family=${font}`).join('&');
+      link.href = `https://fonts.googleapis.com/css2?${fontsQuery}&display=swap`;
+
       link.setAttribute('data-legalflow-fonts', 'true');
+      link.setAttribute('crossorigin', 'anonymous');
+
+      // Add error and load handlers for debugging
+      link.onerror = () => {
+        console.error('[LegalApp] Failed to load Google Fonts');
+      };
+
+      link.onload = () => {
+        console.log('[LegalApp] Google Fonts loaded successfully');
+      };
+
       document.head.appendChild(link);
     }
+
     document.title = 'LegalFlow - Practice Management Suite';
+
     return () => {
       document.title = 'YoBot Command Center';
     };

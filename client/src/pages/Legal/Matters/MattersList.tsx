@@ -27,7 +27,7 @@ import { MatterStatusBadge } from '@/components/legal/domain/MatterStatusBadge';
 import { NewMatterForm } from '@/components/legal/forms/NewMatterForm';
 import { LegalBadge } from '@/components/legal/ui/LegalBadge';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
-import { toast } from '@/components/legal/ui/LegalToast';
+import { useToast } from '@/components/legal/ui/LegalToast';
 import { apiClient } from '@/services/apiClient';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
@@ -98,7 +98,7 @@ export const MattersList: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { dataMode } = useLegalSettings();
-  const { success: showSuccess, error: showError } = useToastActions();
+  const { success: showSuccess, error: showError } = useToast();
 
   // Initialize filters from URL query params
   const getInitialState = <T,>(key: string, defaultValue: T, parser?: (val: string) => T): T => {
