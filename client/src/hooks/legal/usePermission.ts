@@ -318,8 +318,9 @@ export function usePermission(): UsePermissionReturn {
     if (user.role === 'manager') return 'attorney';
     if (user.role === 'agent') return 'paralegal';
     if (user.role === 'editor') return 'legal-admin';
+    if (user.role === 'user') return 'client'; // Client users
 
-    // Default to attorney for authenticated users
+    // Default to attorney for other authenticated users
     return 'attorney';
   }, [user]);
 

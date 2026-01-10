@@ -61,7 +61,7 @@ describe('LegalButton', () => {
     it('renders danger variant', () => {
       render(<LegalButton variant="danger">Delete</LegalButton>);
       const button = screen.getByRole('button');
-      expect(button).toHaveClass('bg-red-600');
+      expect(button).toHaveClass('bg-[var(--lf-danger)]');
     });
 
     it('renders ghost variant', () => {

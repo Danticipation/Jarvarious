@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen, userEvent, renderWithProviders } from '@/test/test-utils';
+import { screen, userEvent, renderWithProviders } from '@/test/test-utils';
 import { LegalBreadcrumb } from '@/components/legal/ui/LegalBreadcrumb';
 import { LegalGlobalSearch } from '@/components/legal/ui/LegalGlobalSearch';
 import { FileText, Users, Scale } from 'lucide-react';
@@ -12,7 +12,7 @@ import { FileText, Users, Scale } from 'lucide-react';
 describe('Smoke Tests: Navigation', () => {
   describe('Breadcrumb Navigation', () => {
     it('renders breadcrumb trail', () => {
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[
             { label: 'Matters', href: '/legal/matters' },
@@ -29,7 +29,7 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('renders breadcrumb links', () => {
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[
             { label: 'Matters', href: '/legal/matters' },
@@ -43,7 +43,7 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('marks last item as current page', () => {
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[
             { label: 'Matters', href: '/legal/matters' },
@@ -57,7 +57,7 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('includes custom icons', () => {
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[
             {
@@ -74,7 +74,7 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('can hide home link', () => {
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[{ label: 'Matters', href: '/legal/matters' }]}
           showHome={false}
@@ -88,7 +88,7 @@ describe('Smoke Tests: Navigation', () => {
 
   describe('Global Search', () => {
     it('renders search input', () => {
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       expect(
         screen.getByPlaceholderText(/search matters, clients, documents/i)
@@ -97,7 +97,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('accepts user input', async () => {
       const user = userEvent.setup();
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'Smith v. Johnson');
@@ -107,7 +107,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('shows clear button when input has text', async () => {
       const user = userEvent.setup();
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test');
@@ -119,7 +119,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('clears search when clear button clicked', async () => {
       const user = userEvent.setup();
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test query');
@@ -139,7 +139,7 @@ describe('Smoke Tests: Navigation', () => {
       const onSearch = vi.fn().mockResolvedValue([]);
       const user = userEvent.setup({ delay: null });
 
-      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={300} />);
+      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={300} />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test');
@@ -163,7 +163,7 @@ describe('Smoke Tests: Navigation', () => {
       const onSearch = vi.fn(() => new Promise((resolve) => setTimeout(resolve, 1000)));
       const user = userEvent.setup({ delay: null });
 
-      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
+      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test');
@@ -181,7 +181,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('handles keyboard navigation', async () => {
       const user = userEvent.setup();
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
 
@@ -201,7 +201,7 @@ describe('Smoke Tests: Navigation', () => {
       const onSearch = vi.fn().mockResolvedValue([]);
       const user = userEvent.setup();
 
-      render(<LegalGlobalSearch onSearch={onSearch} minQueryLength={3} />);
+      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} minQueryLength={3} />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
 
@@ -223,7 +223,7 @@ describe('Smoke Tests: Navigation', () => {
 
   describe('Core Component Rendering', () => {
     it('renders multiple UI components together', () => {
-      render(
+      renderWithProviders(
         <div>
           <LegalBreadcrumb
             items={[
@@ -245,7 +245,7 @@ describe('Smoke Tests: Navigation', () => {
 
   describe('Accessibility Smoke Tests', () => {
     it('breadcrumb has proper ARIA label', () => {
-      render(<LegalBreadcrumb items={[{ label: 'Test' }]} />);
+      renderWithProviders(<LegalBreadcrumb items={[{ label: 'Test' }]} />);
 
       const nav = screen.getByRole('navigation', { name: /breadcrumb/i });
       expect(nav).toBeInTheDocument();
@@ -253,7 +253,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('search input is keyboard accessible', async () => {
       const user = userEvent.setup();
-      render(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch />);
 
       // Tab to search input
       await user.tab();
@@ -264,7 +264,7 @@ describe('Smoke Tests: Navigation', () => {
 
     it('breadcrumb links are keyboard accessible', async () => {
       const user = userEvent.setup();
-      render(
+      renderWithProviders(
         <LegalBreadcrumb
           items={[
             { label: 'First', href: '/first' },
@@ -293,7 +293,7 @@ describe('Smoke Tests: Navigation', () => {
 
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
-      render(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
+      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test');

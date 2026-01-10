@@ -105,25 +105,26 @@ function sanitizeError(error: any) {
 
 /**
  * Redact PII from a string using patterns
+ * Order matters: More specific patterns first to avoid false matches
  */
 export function redactPII(text: string): string {
   if (!text || typeof text !== 'string') return text;
 
   let redacted = text;
 
-  // Redact emails
+  // Redact emails (very specific pattern)
   redacted = redacted.replace(PII_PATTERNS.email, '[EMAIL_REDACTED]');
 
-  // Redact phone numbers
-  redacted = redacted.replace(PII_PATTERNS.phone, '[PHONE_REDACTED]');
-
-  // Redact SSNs
-  redacted = redacted.replace(PII_PATTERNS.ssn, '[SSN_REDACTED]');
-
-  // Redact credit cards
+  // Redact credit cards (specific 16-digit pattern - must be before phone)
   redacted = redacted.replace(PII_PATTERNS.creditCard, '[CARD_REDACTED]');
 
-  // Redact ZIP codes
+  // Redact SSNs (specific 9-digit pattern - must be before phone)
+  redacted = redacted.replace(PII_PATTERNS.ssn, '[SSN_REDACTED]');
+
+  // Redact phone numbers (less specific - can match parts of other patterns)
+  redacted = redacted.replace(PII_PATTERNS.phone, '[PHONE_REDACTED]');
+
+  // Redact ZIP codes (least specific - just 5 digits)
   redacted = redacted.replace(PII_PATTERNS.zipCode, '[ZIP_REDACTED]');
 
   return redacted;
