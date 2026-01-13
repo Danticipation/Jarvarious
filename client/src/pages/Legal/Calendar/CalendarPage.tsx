@@ -11,7 +11,7 @@
  * - Comprehensive error handling
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   Calendar as CalendarIcon,
   Plus,
@@ -73,6 +73,9 @@ import { cn } from '@/lib/utils';
 import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { toast } from '@/components/legal/ui/LegalToast';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // TYPES
@@ -198,6 +201,18 @@ const generateMockEvents = (): CalendarEvent[] => {
 export const CalendarPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
 
+  // Performance monitoring
+  usePerformanceMonitor('CalendarPage', {
+    trackRerenders: false,
+    metadata: { dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   // State
   const [currentDate, setCurrentDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
@@ -232,6 +247,55 @@ export const CalendarPage: React.FC = () => {
   });
 
   // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Create new event
+    'cmd+n': () => setNewEventModalOpen(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Refresh calendar
+    'cmd+r': () => handleRefresh(),
+
+    // View mode switching
+    'm': () => setViewMode('month'),
+    'w': () => setViewMode('week'),
+    'd': () => setViewMode('day'),
+
+    // Navigation
+    'cmd+left': () => navigatePrevious(),
+    'cmd+right': () => navigateNext(),
+    't': () => setCurrentDate(new Date()), // Today
+
+    // Close modals
+    'escape': () => {
+      if (newEventModalOpen) setNewEventModalOpen(false);
+      if (filterModalOpen) setFilterModalOpen(false);
+      if (selectedEvent) setSelectedEvent(null);
+      if (editingEvent) setEditingEvent(null);
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
+
+  // Navigation helpers
+  const navigatePrevious = () => {
+    if (viewMode === 'month') setCurrentDate(subMonths(currentDate, 1));
+    else if (viewMode === 'week') setCurrentDate(subWeeks(currentDate, 1));
+    else setCurrentDate(subDays(currentDate, 1));
+  };
+
+  const navigateNext = () => {
+    if (viewMode === 'month') setCurrentDate(addMonths(currentDate, 1));
+    else if (viewMode === 'week') setCurrentDate(addWeeks(currentDate, 1));
+    else setCurrentDate(addDays(currentDate, 1));
+  };
+
+  // ============================================================================
   // DATA FETCHING
   // ============================================================================
 
@@ -244,21 +308,26 @@ export const CalendarPage: React.FC = () => {
       }
       setError(null);
 
-      const response = await apiClient.get<CalendarEvent[]>('/api/legal/calendar/events', {
-        params: {
-          dataMode,
-        },
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-calendar-events',
+        () => apiClient.get<CalendarEvent[]>('/api/legal/calendar/events', {
+          params: {
+            dataMode,
+          },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { dataMode }
+      );
 
       if (response.success && response.data) {
         setEvents(response.data);
       } else {
         throw new Error(response.error?.message || 'Failed to load calendar events');
       }
-    } catch (err: any) {
-      console.error('Error fetching calendar events:', err);
-      setError(err.message || 'Failed to load calendar events');
+    } catch (error) {
+      console.error('Error fetching calendar events:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
 
       if (!showLoading) {
         toast.error('Failed to refresh calendar events');
@@ -267,7 +336,7 @@ export const CalendarPage: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [dataMode]);
+  }, [dataMode, measureApi]);
 
   const handleRefresh = useCallback(async () => {
     await fetchEvents(false);
@@ -330,9 +399,10 @@ export const CalendarPage: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to create event');
       }
-    } catch (err: any) {
-      console.error('Error creating event:', err);
-      toast.error(err.message || 'Failed to create event');
+    } catch (error) {
+      console.error('Error creating event:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, [formData, fetchEvents]);
 
@@ -357,9 +427,10 @@ export const CalendarPage: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to update event');
       }
-    } catch (err: any) {
-      console.error('Error updating event:', err);
-      toast.error(err.message || 'Failed to update event');
+    } catch (error) {
+      console.error('Error updating event:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, [editingEvent, formData, fetchEvents]);
 
@@ -376,9 +447,10 @@ export const CalendarPage: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to delete event');
       }
-    } catch (err: any) {
-      console.error('Error deleting event:', err);
-      toast.error(err.message || 'Failed to delete event');
+    } catch (error) {
+      console.error('Error deleting event:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, []);
 
@@ -777,7 +849,8 @@ export const CalendarPage: React.FC = () => {
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--lf-text-muted)]" />
             <LegalInput
-              placeholder="Search events..."
+              ref={searchInputRef}
+              placeholder="Search events... (press / to focus)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="pl-10 w-64"

@@ -4,7 +4,7 @@
  * Financial reports, productivity metrics, and client analytics
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   BarChart3,
   Download,
@@ -40,6 +40,9 @@ import { formatCurrency, formatHours, formatDate } from '@/lib/legalTheme';
 import { apiClient } from '@/services/apiClient';
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { toast } from '@/components/legal/ui/LegalToast';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 import { exportToCSV, exportToPDF, formatDateForExport, formatCurrencyForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
 import { ReportBuilderModal, type ReportConfig } from '@/components/legal/widgets/ReportBuilderModal';
 import { CustomReportRenderer } from '@/components/legal/widgets/CustomReportRenderer';
@@ -241,6 +244,15 @@ const generateCollectionAnalysis = () => [
 export const ReportsPage: React.FC = () => {
   const { dataMode } = useLegalSettings();
 
+  // Performance monitoring
+  usePerformanceMonitor('ReportsPage', {
+    trackRerenders: false,
+    metadata: { dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
   // State
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -286,6 +298,35 @@ export const ReportsPage: React.FC = () => {
   });
 
   // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Refresh reports
+    'cmd+r': () => handleRefresh(),
+
+    // Tab navigation
+    '1': () => setActiveTab('overview'),
+    '2': () => setActiveTab('financial'),
+    '3': () => setActiveTab('productivity'),
+    '4': () => setActiveTab('clients'),
+    '5': () => setActiveTab('matters'),
+
+    // Open report builder
+    'cmd+n': () => setShowReportBuilder(true),
+
+    // Close modals
+    'escape': () => {
+      if (showReportBuilder) setShowReportBuilder(false);
+      if (showTemplateLibrary) setShowTemplateLibrary(false);
+      if (showExportMenu) setShowExportMenu(false);
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
+
+  // ============================================================================
   // DATA FETCHING
   // ============================================================================
 
@@ -299,15 +340,19 @@ export const ReportsPage: React.FC = () => {
       setError(null);
 
       // In production, this would fetch from API based on date range
-      const response = await apiClient.get<any>('/api/legal/reports/data', {
-        params: {
-          dataMode,
-          reportType: 'financial',
-          startDate: customDateRange.startDate,
-          endDate: customDateRange.endDate,
-        },
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-report-data',
+        () => apiClient.get<any>('/api/legal/reports/data', {
+          params: {
+            dataMode,
+            reportType: 'financial',
+            startDate: customDateRange.startDate,
+            endDate: customDateRange.endDate,
+          },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { dataMode, dateRange: customDateRange }
+      );
 
       if (!response.success) {
         throw new Error(response.error?.message || 'Failed to load report data');
@@ -315,9 +360,10 @@ export const ReportsPage: React.FC = () => {
 
       // For now, using mock data - API integration pending
       // When API is ready, we would update state with response.data
-    } catch (err: any) {
-      console.error('Error fetching report data:', err);
-      setError(err.message || 'Failed to load report data');
+    } catch (error) {
+      console.error('Error fetching report data:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
 
       if (!showLoading) {
         toast.error('Failed to refresh report data');
@@ -326,7 +372,7 @@ export const ReportsPage: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [dataMode, customDateRange]);
+  }, [dataMode, customDateRange, measureApi]);
 
   const handleRefresh = useCallback(() => {
     fetchReportData(false);
