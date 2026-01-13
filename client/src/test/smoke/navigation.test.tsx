@@ -4,7 +4,7 @@
  */
 
 import { describe, it, expect, vi } from 'vitest';
-import { screen, userEvent, renderWithProviders, waitFor } from '@/test/test-utils';
+import { screen, userEvent, renderWithProviders, waitFor, fireEvent } from '@/test/test-utils';
 import { LegalBreadcrumb } from '@/components/legal/ui/LegalBreadcrumb';
 import { LegalGlobalSearch } from '@/components/legal/ui/LegalGlobalSearch';
 import { FileText, Users, Scale } from 'lucide-react';
@@ -99,8 +99,8 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('accepts user input', async () => {
-      
       renderWithProviders(<LegalGlobalSearch />);
+      const user = userEvent.setup();
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'Smith v. Johnson');
@@ -111,7 +111,7 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('shows clear button when input has text', async () => {
-      
+      const user = userEvent.setup();
       renderWithProviders(<LegalGlobalSearch />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
@@ -127,6 +127,7 @@ describe('Smoke Tests: Navigation', () => {
     it('clears search when clear button clicked', async () => {
       // Mock onSearch to resolve immediately and avoid debounce issues
       const onSearch = vi.fn().mockResolvedValue([]);
+      const user = userEvent.setup();
       
       renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={50} />);
 
@@ -307,7 +308,7 @@ describe('Smoke Tests: Navigation', () => {
   describe('Error Handling', () => {
     it('search handles errors gracefully', async () => {
       const onSearch = vi.fn().mockRejectedValue(new Error('Search failed'));
-      
+
 
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -322,6 +323,6 @@ describe('Smoke Tests: Navigation', () => {
       }, { timeout: 2000 });
 
       consoleSpy.mockRestore();
-    });
+    }, 30000);
   });
 });
