@@ -13,7 +13,7 @@
  * - Subtasks and dependencies
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -206,6 +206,45 @@ export const TasksList: React.FC = () => {
     tags: [],
   });
 
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Create new task
+    'cmd+n': () => setShowNewTaskModal(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Toggle view mode
+    'cmd+\\': () => setViewMode(prev => prev === 'kanban' ? 'list' : 'kanban'),
+
+    // Refresh data
+    'cmd+r': () => handleRefresh(),
+
+    // Clear filters
+    'escape': () => {
+      if (searchQuery || statusFilter.length > 0 || priorityFilter.length > 0 || showAdvancedFilters) {
+        setSearchQuery('');
+        setStatusFilter([]);
+        setPriorityFilter([]);
+        setAssigneeFilter('');
+        setMatterFilter('');
+        setTagsFilter([]);
+        setShowOverdueOnly(false);
+        setShowAdvancedFilters(false);
+        setShowExportMenu(false);
+      }
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
+
   // ============================================================================
   // API FUNCTIONS
   // ============================================================================
@@ -230,19 +269,24 @@ export const TasksList: React.FC = () => {
       if (sortBy) params.sortBy = sortBy;
       if (sortDirection) params.sortDirection = sortDirection;
 
-      const response = await apiClient.get<Task[]>('/api/legal/tasks', {
-        params,
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-tasks',
+        () => apiClient.get<Task[]>('/api/legal/tasks', {
+          params,
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { endpoint: '/api/legal/tasks', searchQuery, statusFilter: statusFilter.join(',') }
+      );
 
       if (response.success && response.data) {
         setTasks(response.data);
       } else {
         throw new Error(response.error?.message || 'Failed to load tasks');
       }
-    } catch (err: any) {
-      console.error('Error fetching tasks:', err);
-      setError(err.message || 'Failed to load tasks');
+    } catch (error) {
+      console.error('Error fetching tasks:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
       if (!showLoading) {
         toast.error('Failed to refresh tasks');
       }
@@ -250,7 +294,7 @@ export const TasksList: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [searchQuery, statusFilter, priorityFilter, assigneeFilter, matterFilter, tagsFilter, showOverdueOnly, sortBy, sortDirection]);
+  }, [searchQuery, statusFilter, priorityFilter, assigneeFilter, matterFilter, tagsFilter, showOverdueOnly, sortBy, sortDirection, measureApi]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -261,8 +305,8 @@ export const TasksList: React.FC = () => {
       if (response.success && response.data) {
         setStats(response.data);
       }
-    } catch (err: any) {
-      console.error('Error fetching task stats:', err);
+    } catch (error) {
+      console.error('Error fetching task stats:', error);
     }
   }, []);
 
@@ -275,8 +319,8 @@ export const TasksList: React.FC = () => {
       if (response.success && response.data) {
         setTemplates(response.data);
       }
-    } catch (err: any) {
-      console.error('Error fetching task templates:', err);
+    } catch (error) {
+      console.error('Error fetching task templates:', error);
     }
   }, []);
 
@@ -293,9 +337,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to create task');
       }
-    } catch (err: any) {
-      console.error('Error creating task:', err);
-      toast.error(err.message || 'Failed to create task');
+    } catch (error) {
+      console.error('Error creating task:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -312,9 +357,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to update task');
       }
-    } catch (err: any) {
-      console.error('Error updating task status:', err);
-      toast.error(err.message || 'Failed to update task');
+    } catch (error) {
+      console.error('Error updating task status:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -332,9 +378,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to delete task');
       }
-    } catch (err: any) {
-      console.error('Error deleting task:', err);
-      toast.error(err.message || 'Failed to delete task');
+    } catch (error) {
+      console.error('Error deleting task:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -355,9 +402,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to duplicate task');
       }
-    } catch (err: any) {
-      console.error('Error duplicating task:', err);
-      toast.error(err.message || 'Failed to duplicate task');
+    } catch (error) {
+      console.error('Error duplicating task:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -372,9 +420,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to generate AI tasks');
       }
-    } catch (err: any) {
-      console.error('Error generating AI tasks:', err);
-      toast.error(err.message || 'Failed to generate AI tasks');
+    } catch (error) {
+      console.error('Error generating AI tasks:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -392,9 +441,10 @@ export const TasksList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to apply template');
       }
-    } catch (err: any) {
-      console.error('Error applying template:', err);
-      toast.error(err.message || 'Failed to apply template');
+    } catch (error) {
+      console.error('Error applying template:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -748,8 +798,9 @@ export const TasksList: React.FC = () => {
 
             <div className="flex-1 min-w-[200px]">
               <LegalInput
+                ref={searchInputRef}
                 type="search"
-                placeholder="Search tasks..."
+                placeholder="Search tasks... (press / to focus)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 leftIcon={<Search className="w-4 h-4" />}
