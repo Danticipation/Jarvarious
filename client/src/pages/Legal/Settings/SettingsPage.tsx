@@ -16,12 +16,20 @@ import { ApiKeysModal } from '@/components/legal/widgets/ApiKeysModal';
 import { TwoFactorAuthModal } from '@/components/legal/widgets/TwoFactorAuthModal';
 import { toast } from '@/components/legal/ui/LegalToast';
 import { cn } from '@/lib/utils';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // COMPONENT
 // ============================================================================
 
 export const SettingsPage: React.FC = () => {
+  // Performance monitoring
+  usePerformanceMonitor('SettingsPage', {
+    trackRerenders: false,
+  });
+
   const [activeSection, setActiveSection] = useState<
     'appearance' | 'firm' | 'users' | 'billing' | 'integrations' | 'notifications' | 'security'
   >('appearance');
@@ -29,6 +37,31 @@ export const SettingsPage: React.FC = () => {
   const [showApiKeysModal, setShowApiKeysModal] = useState(false);
   const [showTwoFactorModal, setShowTwoFactorModal] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Section navigation (7 sections)
+    '1': () => setActiveSection('appearance'),
+    '2': () => setActiveSection('firm'),
+    '3': () => setActiveSection('users'),
+    '4': () => setActiveSection('billing'),
+    '5': () => setActiveSection('integrations'),
+    '6': () => setActiveSection('notifications'),
+    '7': () => setActiveSection('security'),
+
+    // Close modals
+    'escape': () => {
+      if (showChangePasswordModal) setShowChangePasswordModal(false);
+      if (showApiKeysModal) setShowApiKeysModal(false);
+      if (showTwoFactorModal) setShowTwoFactorModal(false);
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
 
   const handleExportData = useCallback(async () => {
     toast.info('Generating your data export...');
@@ -64,8 +97,9 @@ export const SettingsPage: React.FC = () => {
       URL.revokeObjectURL(url);
 
       toast.success('Your data has been exported successfully');
-    } catch (error: any) {
-      toast.error(error.message || 'Failed to export data');
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, []);
 
