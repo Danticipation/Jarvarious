@@ -125,8 +125,10 @@ describe('Smoke Tests: Navigation', () => {
     });
 
     it('clears search when clear button clicked', async () => {
+      // Mock onSearch to resolve immediately and avoid debounce issues
+      const onSearch = vi.fn().mockResolvedValue([]);
       const user = userEvent.setup();
-      renderWithProviders(<LegalGlobalSearch />);
+      renderWithProviders(<LegalGlobalSearch onSearch={onSearch} debounceMs={100} />);
 
       const searchInput = screen.getByPlaceholderText(/search/i);
       await user.type(searchInput, 'test query');
@@ -135,11 +137,9 @@ describe('Smoke Tests: Navigation', () => {
         expect(searchInput).toHaveValue('test query');
       });
 
-      // Find and click clear button (X icon)
-      const clearButton = searchInput.parentElement?.querySelector('button');
-      if (clearButton) {
-        await user.click(clearButton);
-      }
+      // Wait for loading to finish and clear button to appear
+      const clearButton = await screen.findByTestId('search-clear-button');
+      await user.click(clearButton);
 
       await waitFor(() => {
         expect(searchInput).toHaveValue('');

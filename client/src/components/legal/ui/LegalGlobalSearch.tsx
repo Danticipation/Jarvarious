@@ -367,6 +367,8 @@ export const LegalGlobalSearch: React.FC<LegalGlobalSearchProps> = ({
           <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[var(--lf-text-muted)] animate-spin" />
         ) : query.length > 0 ? (
           <button
+            data-testid="search-clear-button"
+            aria-label="Clear search"
             onClick={() => {
               setQuery('');
               setResults([]);
