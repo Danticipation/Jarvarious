@@ -11,7 +11,7 @@
  * - Real-time sync with email/calendar providers
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Plus,
@@ -56,6 +56,9 @@ import { toast } from '@/components/legal/ui/LegalToast';
 import { apiClient } from '@/services/apiClient';
 import { formatDate, formatDateTime } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF } from '@/utils/exportUtils';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // TYPES
@@ -153,6 +156,14 @@ export const CommunicationsList: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
+  // Performance monitoring
+  usePerformanceMonitor('CommunicationsList', {
+    trackRerenders: false,
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
   // Data state
   const [communications, setCommunications] = useState<Communication[]>([]);
   const [stats, setStats] = useState<CommunicationStats | null>(null);
@@ -193,6 +204,43 @@ export const CommunicationsList: React.FC = () => {
     communicatedAt: new Date().toISOString().slice(0, 16),
   });
 
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Create new communication
+    'cmd+n': () => setShowNewCommModal(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Refresh data
+    'cmd+r': () => handleRefresh(),
+
+    // Clear filters
+    'escape': () => {
+      if (searchQuery || typeFilter.length > 0 || showAdvancedFilters) {
+        setSearchQuery('');
+        setTypeFilter([]);
+        setDirectionFilter('');
+        setSentimentFilter([]);
+        setMatterIdFilter('');
+        setClientIdFilter('');
+        setDateRangeStart('');
+        setDateRangeEnd('');
+        setShowAdvancedFilters(false);
+        setShowExportMenu(false);
+      }
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
+
   // ============================================================================
   // API FUNCTIONS
   // ============================================================================
@@ -218,19 +266,24 @@ export const CommunicationsList: React.FC = () => {
       if (sortBy) params.sortBy = sortBy;
       if (sortDirection) params.sortDirection = sortDirection;
 
-      const response = await apiClient.get<Communication[]>('/api/legal/communications', {
-        params,
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-communications',
+        () => apiClient.get<Communication[]>('/api/legal/communications', {
+          params,
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { endpoint: '/api/legal/communications', searchQuery, typeFilter: typeFilter.join(',') }
+      );
 
       if (response.success && response.data) {
         setCommunications(response.data);
       } else {
         throw new Error(response.error?.message || 'Failed to load communications');
       }
-    } catch (err: any) {
-      console.error('Error fetching communications:', err);
-      setError(err.message || 'Failed to load communications');
+    } catch (error) {
+      console.error('Error fetching communications:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
       if (!showLoading) {
         toast.error('Failed to refresh communications');
       }
@@ -238,7 +291,7 @@ export const CommunicationsList: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [searchQuery, typeFilter, directionFilter, sentimentFilter, matterIdFilter, clientIdFilter, dateRangeStart, dateRangeEnd, sortBy, sortDirection]);
+  }, [searchQuery, typeFilter, directionFilter, sentimentFilter, matterIdFilter, clientIdFilter, dateRangeStart, dateRangeEnd, sortBy, sortDirection, measureApi]);
 
   const fetchStats = useCallback(async () => {
     try {
@@ -249,8 +302,8 @@ export const CommunicationsList: React.FC = () => {
       if (response.success && response.data) {
         setStats(response.data);
       }
-    } catch (err: any) {
-      console.error('Error fetching communication stats:', err);
+    } catch (error) {
+      console.error('Error fetching communication stats:', error);
     }
   }, []);
 
@@ -267,9 +320,10 @@ export const CommunicationsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to log communication');
       }
-    } catch (err: any) {
-      console.error('Error creating communication:', err);
-      toast.error(err.message || 'Failed to log communication');
+    } catch (error) {
+      console.error('Error creating communication:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -283,9 +337,10 @@ export const CommunicationsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to analyze communication');
       }
-    } catch (err: any) {
-      console.error('Error analyzing communication:', err);
-      toast.error(err.message || 'Failed to analyze communication');
+    } catch (error) {
+      console.error('Error analyzing communication:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -301,9 +356,10 @@ export const CommunicationsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to sync emails');
       }
-    } catch (err: any) {
-      console.error('Error syncing emails:', err);
-      toast.error(err.message || 'Failed to sync emails');
+    } catch (error) {
+      console.error('Error syncing emails:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     } finally {
       setRefreshing(false);
     }
@@ -323,9 +379,10 @@ export const CommunicationsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to delete communication');
       }
-    } catch (err: any) {
-      console.error('Error deleting communication:', err);
-      toast.error(err.message || 'Failed to delete communication');
+    } catch (error) {
+      console.error('Error deleting communication:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   };
 
@@ -664,8 +721,9 @@ export const CommunicationsList: React.FC = () => {
           <div className="flex gap-3 flex-wrap">
             <div className="flex-1 min-w-[200px]">
               <LegalInput
+                ref={searchInputRef}
                 type="search"
-                placeholder="Search communications..."
+                placeholder="Search communications... (press / to focus)"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 leftIcon={<Search className="w-4 h-4" />}
