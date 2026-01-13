@@ -232,5 +232,6 @@ export const waitForCondition = async (
 // ============================================================================
 
 export * from '@testing-library/react';
+export { fireEvent } from '@testing-library/react'; // Explicit export for fireEvent
 export { default as userEvent } from '@testing-library/user-event';
 export { vi } from 'vitest';
