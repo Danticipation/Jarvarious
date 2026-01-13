@@ -100,21 +100,26 @@ export const ClientsList: React.FC = () => {
       }
       setError(null);
 
-      const response = await apiClient.get<Client[]>('/api/legal/clients', {
-        params: {
-          query: searchQuery || undefined,
-        },
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-clients',
+        () => apiClient.get<Client[]>('/api/legal/clients', {
+          params: {
+            query: searchQuery || undefined,
+          },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { endpoint: '/api/legal/clients', searchQuery }
+      );
 
       if (response.success && response.data) {
         setClients(response.data);
       } else {
         throw new Error(response.error?.message || 'Failed to load clients');
       }
-    } catch (err: any) {
-      console.error('Error fetching clients:', err);
-      setError(err.message || 'Failed to load clients');
+    } catch (error) {
+      console.error('Error fetching clients:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
 
       if (!showLoading) {
         toast.error('Failed to refresh clients');
@@ -123,7 +128,7 @@ export const ClientsList: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [searchQuery]);
+  }, [searchQuery, measureApi]);
 
   const handleRefresh = useCallback(async () => {
     await fetchClients(false);
@@ -133,6 +138,45 @@ export const ClientsList: React.FC = () => {
   useEffect(() => {
     fetchClients();
   }, [fetchClients]);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Create new client
+    'cmd+n': () => setShowNewClientModal(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Refresh data
+    'cmd+r': () => handleRefresh(),
+
+    // Toggle view mode
+    'cmd+\\': () => setViewMode(prev => prev === 'table' ? 'grid' : 'table'),
+
+    // Clear filters
+    'escape': () => {
+      if (searchQuery || typeFilter.length > 0 || showAdvancedFilters) {
+        setSearchQuery('');
+        setTypeFilter([]);
+        setPortalAccessFilter('all');
+        setConflictStatusFilter([]);
+        setActiveMattersMin('');
+        setActiveMattersMax('');
+        setTrustBalanceMin('');
+        setTrustBalanceMax('');
+        setLastContactRange({});
+        setShowAdvancedFilters(false);
+        setShowExportMenu(false);
+        setShowBulkActions(false);
+      }
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
 
   // ============================================================================
   // COMPUTED VALUES (Memoized for performance)
@@ -562,7 +606,8 @@ export const ClientsList: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
           <div className="md:col-span-5">
             <LegalInput
-              placeholder="Search clients by name, email, phone..."
+              ref={searchInputRef}
+              placeholder="Search clients by name, email, phone... (press / to focus)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}

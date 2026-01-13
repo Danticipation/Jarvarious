@@ -11,7 +11,7 @@
  * - Performance optimized
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Plus, Search, Filter, Grid, List, Download, Check, X, ChevronDown, SlidersHorizontal, Calendar, Scale, RefreshCw } from 'lucide-react';
 import { LegalButton } from '@/components/legal/ui/LegalButton';
@@ -32,6 +32,9 @@ import { apiClient } from '@/services/apiClient';
 import { Matter, PracticeArea, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatDate, formatCurrency } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF, formatDateForExport, formatStatusForExport, type ExportColumn } from '@/utils/exportUtils';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // MOCK DATA
@@ -100,6 +103,18 @@ export const MattersList: React.FC = () => {
   const { dataMode } = useLegalSettings();
   const { success: showSuccess, error: showError } = useToast();
 
+  // Performance monitoring
+  usePerformanceMonitor('MattersList', {
+    trackRerenders: false,
+    metadata: { dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   // Initialize filters from URL query params
   const getInitialState = <T,>(key: string, defaultValue: T, parser?: (val: string) => T): T => {
     const paramValue = searchParams.get(key);
@@ -161,21 +176,64 @@ export const MattersList: React.FC = () => {
 
   // Fetch matters from API
   const fetchMatters = async () => {
-    setLoading(true);
-    setError(null);
+    try {
+      setLoading(true);
+      setError(null);
 
-    const response = await legalApi.getMatters(dataMode, {
-      query: searchQuery || undefined,
-    });
+      const response = await measureApi(
+        'fetch-matters',
+        () => apiClient.get<Matter[]>('/api/legal/matters', {
+          params: {
+            query: searchQuery || undefined,
+          },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { endpoint: '/api/legal/matters', searchQuery }
+      );
 
-    if (response.success && response.data) {
-      setMatters(response.data);
-    } else {
-      setError(response.error || 'Failed to load matters');
+      if (response.success && response.data) {
+        setMatters(response.data);
+      } else {
+        throw new Error(response.error?.message || 'Failed to load matters');
+      }
+    } catch (error) {
+      console.error('Error fetching matters:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts({
+    // Create new matter
+    'cmd+n': () => setShowNewMatterModal(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Toggle view mode
+    'cmd+\\': () => setViewMode(prev => prev === 'table' ? 'grid' : 'table'),
+
+    // Clear filters
+    'escape': () => {
+      if (searchQuery || statusFilter.length > 0 || practiceAreaFilter.length > 0) {
+        setSearchQuery('');
+        setStatusFilter([]);
+        setPracticeAreaFilter([]);
+        setAttorneyFilter([]);
+        setBillingTypeFilter([]);
+        setDateRangeFilter({});
+        setShowAdvancedFilters(false);
+        setShowExportMenu(false);
+        setShowBulkActions(false);
+      }
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
 
   useEffect(() => {
     fetchMatters();
@@ -594,7 +652,8 @@ export const MattersList: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 sm:gap-4">
           <div className="md:col-span-5">
             <LegalInput
-              placeholder="Search matters, clients..."
+              ref={searchInputRef}
+              placeholder="Search matters, clients... (press / to focus)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}

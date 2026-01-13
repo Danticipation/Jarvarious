@@ -58,6 +58,9 @@ import { toast } from '@/components/legal/ui/LegalToast';
 import { apiClient } from '@/services/apiClient';
 import { formatDate, formatDateTime } from '@/lib/legalTheme';
 import { exportToCSV, exportToPDF } from '@/utils/exportUtils';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // TYPES
@@ -156,6 +159,14 @@ const KANBAN_COLUMNS: TaskStatus[] = ['backlog', 'todo', 'in-progress', 'review'
 export const TasksList: React.FC = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+
+  // Performance monitoring
+  usePerformanceMonitor('TasksList', {
+    trackRerenders: false,
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
 
   // Data state
   const [tasks, setTasks] = useState<Task[]>([]);

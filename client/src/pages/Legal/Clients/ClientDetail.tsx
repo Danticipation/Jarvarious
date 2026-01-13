@@ -35,6 +35,9 @@ import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
 import { Client, Matter, MatterStatus } from '@/types/legal';
 import { PracticeAreaConfig, formatCurrency, formatDate, formatDateTime } from '@/lib/legalTheme';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // MOCK DATA
@@ -192,6 +195,15 @@ export const ClientDetail: React.FC = () => {
   const { dataMode } = useLegalSettings();
   const { error: showError } = useToastActions();
 
+  // Performance monitoring
+  usePerformanceMonitor('ClientDetail', {
+    trackRerenders: false,
+    metadata: { clientId, dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
   const [activeTab, setActiveTab] = useState('overview');
   const [client, setClient] = useState<Client | null>(null);
   const [loading, setLoading] = useState(true);
@@ -206,7 +218,11 @@ export const ClientDetail: React.FC = () => {
       setError(null);
 
       try {
-        const response = await legalApi.getClientById(dataMode, clientId);
+        const response = await measureApi(
+          'fetch-client-detail',
+          () => legalApi.getClientById(dataMode, clientId),
+          { clientId, dataMode }
+        );
 
         if (response.success && response.data) {
           setClient(response.data);
@@ -215,8 +231,8 @@ export const ClientDetail: React.FC = () => {
           setError(errorMsg);
           showError('Error', errorMsg);
         }
-      } catch (err: any) {
-        const errorMsg = err.message || 'Failed to load client';
+      } catch (error) {
+        const errorMsg = getErrorMessage(error);
         setError(errorMsg);
         showError('Error', errorMsg);
       } finally {
@@ -225,7 +241,32 @@ export const ClientDetail: React.FC = () => {
     };
 
     fetchClient();
-  }, [clientId, dataMode, showError]);
+  }, [clientId, dataMode, showError, measureApi]);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Go back to clients list
+    'escape': () => navigate('/legal/clients'),
+
+    // Edit client (placeholder - would need modal/form)
+    // 'cmd+e': () => console.log('Edit client'),
+
+    // New matter (placeholder - would need modal)
+    // 'cmd+n': () => console.log('New matter'),
+
+    // Tab navigation
+    '1': () => setActiveTab('overview'),
+    '2': () => setActiveTab('matters'),
+    '3': () => setActiveTab('documents'),
+    '4': () => setActiveTab('communications'),
+    '5': () => setActiveTab('billing'),
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
 
   const tabs = [
     { id: 'overview', label: 'Overview', icon: <User className="w-4 h-4" /> },

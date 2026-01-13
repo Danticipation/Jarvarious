@@ -11,7 +11,7 @@
  * - Comprehensive error handling
  */
 
-import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Upload,
@@ -43,6 +43,9 @@ import { toast } from '@/components/legal/ui/LegalToast';
 import { apiClient } from '@/services/apiClient';
 import { Document, DocumentType } from '@/types/legal';
 import { formatFileSize, formatDateTime } from '@/lib/legalTheme';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // ============================================================================
 // MOCK DATA
@@ -125,6 +128,17 @@ const mockDocuments: Document[] = [
 export const DocumentsList: React.FC = () => {
   const navigate = useNavigate();
 
+  // Performance monitoring
+  usePerformanceMonitor('DocumentsList', {
+    trackRerenders: false,
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
+  // Refs
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
   // Data state
   const [documents, setDocuments] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
@@ -154,22 +168,27 @@ export const DocumentsList: React.FC = () => {
       }
       setError(null);
 
-      const response = await apiClient.get<Document[]>('/api/legal/documents', {
-        params: {
-          query: searchQuery || undefined,
-          type: documentTypeFilter !== 'all' ? documentTypeFilter : undefined,
-        },
-        cache: { enabled: true, ttl: 30000 },
-      });
+      const response = await measureApi(
+        'fetch-documents',
+        () => apiClient.get<Document[]>('/api/legal/documents', {
+          params: {
+            query: searchQuery || undefined,
+            type: documentTypeFilter !== 'all' ? documentTypeFilter : undefined,
+          },
+          cache: { enabled: true, ttl: 30000 },
+        }),
+        { endpoint: '/api/legal/documents', searchQuery, documentTypeFilter }
+      );
 
       if (response.success && response.data) {
         setDocuments(response.data);
       } else {
         throw new Error(response.error?.message || 'Failed to load documents');
       }
-    } catch (err: any) {
-      console.error('Error fetching documents:', err);
-      setError(err.message || 'Failed to load documents');
+    } catch (error) {
+      console.error('Error fetching documents:', error);
+      const errorMessage = getErrorMessage(error);
+      setError(errorMessage);
 
       if (!showLoading) {
         toast.error('Failed to refresh documents');
@@ -178,7 +197,7 @@ export const DocumentsList: React.FC = () => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [searchQuery, documentTypeFilter]);
+  }, [searchQuery, documentTypeFilter, measureApi]);
 
   const handleRefresh = useCallback(async () => {
     await fetchDocuments(false);
@@ -192,6 +211,35 @@ export const DocumentsList: React.FC = () => {
   useEffect(() => {
     fetchDocuments();
   }, [fetchDocuments]);
+
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Upload document
+    'cmd+u': () => setUploadModalOpen(true),
+
+    // Focus search
+    '/': () => searchInputRef.current?.focus(),
+
+    // Toggle view mode
+    'cmd+\\': () => setViewMode(prev => prev === 'grid' ? 'list' : 'grid'),
+
+    // Refresh documents
+    'cmd+r': () => handleRefresh(),
+
+    // Clear filters
+    'escape': () => {
+      if (searchQuery || documentTypeFilter !== 'all') {
+        setSearchQuery('');
+        setDocumentTypeFilter('all');
+      }
+    },
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
 
   // ============================================================================
   // HANDLERS
@@ -226,9 +274,10 @@ export const DocumentsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to delete document');
       }
-    } catch (err: any) {
-      console.error('Error deleting document:', err);
-      toast.error(err.message || 'Failed to delete document');
+    } catch (error) {
+      console.error('Error deleting document:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, []);
 
@@ -277,9 +326,10 @@ export const DocumentsList: React.FC = () => {
       } else {
         throw new Error(response.error?.message || 'Failed to upload documents');
       }
-    } catch (err: any) {
-      console.error('Error uploading documents:', err);
-      toast.error(err.message || 'Failed to upload documents');
+    } catch (error) {
+      console.error('Error uploading documents:', error);
+      const errorMessage = getErrorMessage(error);
+      toast.error(errorMessage);
     }
   }, [fetchDocuments]);
 
@@ -358,7 +408,8 @@ export const DocumentsList: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-center">
           <div className="md:col-span-2">
             <LegalInput
-              placeholder="Search documents..."
+              ref={searchInputRef}
+              placeholder="Search documents... (press / to focus)"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               leftIcon={<Search className="w-4 h-4" />}

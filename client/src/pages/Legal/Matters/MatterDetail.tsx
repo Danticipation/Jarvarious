@@ -19,6 +19,9 @@ import { formatDate, formatCurrency, PracticeAreaConfig } from '@/lib/legalTheme
 import { useLegalSettings } from '@/contexts/LegalSettingsContext';
 import { useToastActions } from '@/components/legal/ui/LegalToast';
 import { legalApi } from '@/services/legalApi';
+import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
+import { usePerformanceMonitor, useApiMonitor } from '@/hooks/usePerformanceMonitor';
+import { getErrorMessage } from '@/lib/errorUtils';
 
 // Tab Components
 import { DocumentsTab } from '@/components/legal/matter-tabs/DocumentsTab';
@@ -75,6 +78,16 @@ export const MatterDetail: React.FC = () => {
   const navigate = useNavigate();
   const { dataMode } = useLegalSettings();
   const { success: showSuccess, error: showError } = useToastActions();
+
+  // Performance monitoring
+  usePerformanceMonitor('MatterDetail', {
+    trackRerenders: false,
+    metadata: { matterId, dataMode },
+  });
+
+  // API performance monitoring
+  const { measure: measureApi } = useApiMonitor();
+
   const [activeTab, setActiveTab] = useState('overview');
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [currentMatter, setCurrentMatter] = useState<Matter>(mockMatter);
@@ -91,13 +104,38 @@ export const MatterDetail: React.FC = () => {
 
   const practiceAreaConfig = PracticeAreaConfig[currentMatter.practiceArea];
 
+  // ============================================================================
+  // KEYBOARD SHORTCUTS
+  // ============================================================================
+
+  useKeyboardShortcuts({
+    // Go back to matters list
+    'escape': () => navigate('/legal/matters'),
+
+    // Tab navigation (7 tabs total)
+    '1': () => setActiveTab('overview'),
+    '2': () => setActiveTab('documents'),
+    '3': () => setActiveTab('time'),
+    '4': () => setActiveTab('billing'),
+    '5': () => setActiveTab('deadlines'),
+    '6': () => setActiveTab('communications'),
+    '7': () => setActiveTab('notes'),
+  }, {
+    enabled: true,
+    disableInInputs: true,
+  });
+
   const handleStatusChange = async (newStatus: MatterStatus) => {
     if (!matterId) return;
 
     setIsUpdatingStatus(true);
 
     try {
-      const response = await legalApi.updateMatterStatus(dataMode, matterId, newStatus);
+      const response = await measureApi(
+        'update-matter-status',
+        () => legalApi.updateMatterStatus(dataMode, matterId, newStatus),
+        { matterId, newStatus }
+      );
 
       if (response.success && response.data) {
         // Update local state with new status
@@ -114,8 +152,9 @@ export const MatterDetail: React.FC = () => {
       } else {
         showError('Error', response.error || 'Failed to update matter status');
       }
-    } catch (error: any) {
-      showError('Error', error.message || 'Failed to update matter status');
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      showError('Error', errorMessage);
     } finally {
       setIsUpdatingStatus(false);
     }
