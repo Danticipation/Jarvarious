@@ -47,6 +47,9 @@ __pycache__/
 *.bak
 *.tmp
 
+# Scratch uploads / screenshots (do not commit)
+attached_assets/
+
 # Command Center zipped page
 client/src/pages/Command-Center.zip
 
